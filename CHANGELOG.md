@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.1 — 28 November 2026: the first batch on a newly placed unlinked token
+
+Full notes in `release-notes-3.721.1.md`. Found in live testing; Graham chose the one guard in the core. The finding is in `unlinked-token-batch-create-finding.md`.
+
+- **Fixed:** overlapping ally auras no longer double on newly placed unlinked creatures after a reload.
+- **The guard:** two or more items or effects created, or deleted, in one call on an unlinked token that holds no change of its own are now sent one row first. Every other call is unchanged.
+- **Not repaired:** tokens in a world that already hold doubled aura effects.
+
 ## 3.721.0 — 28 November 2026: trained fists can deal their Versatile type by default
 
 Full notes in `release-notes-3.721.0.md`. Asked for by Graham, for Inner Tempest's Powerful Fists. Needs Inner Tempest 1.1.2 to show.

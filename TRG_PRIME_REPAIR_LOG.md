@@ -1483,3 +1483,30 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Live verification:** passed, 28 November 2026 (`live-testing-report-3.721.0.md`). No core defect. The module's start-up correction read the prepared item, which inherits the pack's declaration, and so could pass over an old copy; fixed in Inner Tempest 1.1.3.
 - **Delivery:** 3.721.0 and Inner Tempest 1.1.3 (1.1.2 as first installed), branch `fix/powerful-fists-default-bludgeoning` in each repository.
 
+## R-0054 — The first batch on a newly placed unlinked token (3.721.1)
+
+- **Found:** live testing of Inner Tempest 1.1.3, 28 November 2026. An unlinked test token's own items read as empty after a reload. Graham: "Please investigate further the not explained", then "Confirm the exposure", then, of the options, "Your recommendation please".
+- **Source state:** branch `fix/powerful-fists-default-bludgeoning` at 3.721.0 (`7ac3fc3`).
+- **Reproduced in the Test world (Foundry 14.367), with plain gear items:**
+  - One item on a newly placed unlinked token: the server holds it.
+  - Two or three in one call, or two effects: the server reports no stored changes for the token. The next change to its actor returns them all.
+  - Two of the base actor's items deleted in one call: the same.
+  - A batch update, a token already holding a change, a linked actor: unaffected.
+  - No token, scene or delta hook fired during the failing calls; only `createItem`.
+- **Confirmed in play:** an Archangel, a Virtue and a Guardian placed together. The ally-aura pass (`ally-aura-effects-workflow.mjs`) creates each token's effects in one call. After a reload and 1 point of damage the Guardian held four aura effects. Change Shape makes the same kind of batch but writes again straight after, and was unharmed.
+- **Root cause:** the platform's handling of a multi-row create or delete on an unlinked token with no stored delta. Not TRG Prime code. Foundry's server code was not read.
+- **Fix:** new `module/documents/fresh-token-batch.mjs`. `TRGItem` and `TRGActiveEffect` override `createDocuments` and `deleteDocuments` to pass through `sendFirstAlone`, which sends rows singly while the parent is an unlinked token's actor whose delta is blank, then the rest together.
+- **Not done:**
+  - A batch on the base `Item` or `ActiveEffect` class by name bypasses the guard (seen live); no caller exists in the core or the three modules read.
+  - No repair of tokens already holding doubled effects or hidden rows.
+  - Not reported to Foundry.
+- **Testing:**
+  - `verify-fixes-3721-1`: 32 checks. `mutate-fixes-3721-1`: 33 mutations, all caught.
+  - All 417 per-rule verify files passed, with `verify-no-undefined-names` and `verify-rules-have-callers`.
+  - The 16 other mutate files that touch `documents/item.mjs` or `documents/active-effect.mjs` passed (688 mutations).
+  - Inner Tempest 1.1.3: every verify file green except Block 5 (not run). Pillars of Faith 0.12.6: 9,655 checks, failing only its own stale version pin (0.12.5) in nine files. Eldritch Arts: not run (no harness in its repository).
+  - Hot-checked in the Test world with the guard's source loaded in the browser only: the reproduction cases and the three angels, through a reload.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files.
+- **Live verification:** owed once installed.
+- **Delivery:** 3.721.1, branch `fix/unlinked-token-batch-create`.
+

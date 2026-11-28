@@ -18,12 +18,28 @@ import { applyCodexInheritance } from "../codex-inheritance-workflow.mjs";
 import { formLosesOf, naturalAlwaysReady } from "../combat/natural-ready.mjs";
 import { RUNESTONE_TRAITS_FLAG, runestoneRefusal, runestoneTraitsUpdate } from "../runestone.mjs";
 import { isCracked, isRunestone } from "../rune-transfer.mjs";
+import { sendFirstAlone } from "./fresh-token-batch.mjs";
 
 // WHICH ITEMS CARRY RUNES: `runeKindOf` (rune-bearing.mjs), since 3.577.0.
 
 const SYSTEM_ID = "trg-prime";
 
 export class TRGItem extends Item {
+  /**
+   * THE FIRST BATCH ON A NEWLY PLACED UNLINKED TOKEN (3.721.1, R-0054): two
+   * or more rows created, or deleted, in one call on a token that holds no
+   * change of its own are not sent back by the server after a reload. One
+   * row is sent first. See documents/fresh-token-batch.mjs.
+   */
+  static async createDocuments(data = [], operation = {}) {
+    return sendFirstAlone((rows, op) => super.createDocuments(rows, op), data, operation);
+  }
+
+  /** As `createDocuments` above, for a batch delete. */
+  static async deleteDocuments(ids = [], operation = {}) {
+    return sendFirstAlone((rows, op) => super.deleteDocuments(rows, op), ids, operation);
+  }
+
   /**
    * A GRANTED INNATE SPELL TAKES THE FOCUS TRAIT (3.311.3).
    *

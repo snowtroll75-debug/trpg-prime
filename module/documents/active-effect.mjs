@@ -1,6 +1,7 @@
 import { effectSuppressedByModule } from "../magic/cast-hooks.mjs";
 import { parseBonusKey } from "../bonuses/registry.mjs";
 import { itemStatus } from "../items.mjs";
+import { sendFirstAlone } from "./fresh-token-batch.mjs";
 
 /**
  * Active Effect document for TRG Prime.
@@ -22,6 +23,21 @@ import { itemStatus } from "../items.mjs";
  * the pool as a single entry of its type.
  */
 export class TRGActiveEffect extends ActiveEffect {
+  /**
+   * THE FIRST BATCH ON A NEWLY PLACED UNLINKED TOKEN (3.721.1, R-0054): two
+   * or more rows created, or deleted, in one call on a token that holds no
+   * change of its own are not sent back by the server after a reload. One
+   * row is sent first. See documents/fresh-token-batch.mjs.
+   */
+  static async createDocuments(data = [], operation = {}) {
+    return sendFirstAlone((rows, op) => super.createDocuments(rows, op), data, operation);
+  }
+
+  /** As `createDocuments` above, for a batch delete. */
+  static async deleteDocuments(ids = [], operation = {}) {
+    return sendFirstAlone((rows, op) => super.deleteDocuments(rows, op), ids, operation);
+  }
+
   /**
    * BROKEN ITEMS GRANT NOTHING (3.573.0).
    *

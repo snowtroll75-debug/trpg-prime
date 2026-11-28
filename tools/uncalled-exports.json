@@ -191,7 +191,10 @@
     "module/magic/spellbook-free-workflow.mjs#freeSpellFlags": "The Spellbook's Free Spell (3.714.0): used inside its own module, and exported so verify-spellbook-free can drive it directly; openFreeSpellPick, the button's handler, is what calls it.",
     "module/magic/spellbook-free-workflow.mjs#freeSpellQuestion": "The Spellbook's Free Spell (3.714.0): used inside its own module, and exported so verify-spellbook-free can drive it directly; openFreeSpellPick, the button's handler, is what calls it.",
     "module/magic/spellbook-workflow.mjs#spellBookPickLimit": "The Spellbook's multi-pick cap (3.715.0): used inside its own module by openSpellBookPick, and exported so verify-spellbook-picker can drive it directly.",
-    "module/picker-filters.mjs#spellSchoolOf": "The Spellbook's School menu (3.715.0): used inside its own module by PICKER_FACETS.spellbook, and exported so verify-spellbook-picker can drive it directly."
+    "module/picker-filters.mjs#spellSchoolOf": "The Spellbook's School menu (3.715.0): used inside its own module by PICKER_FACETS.spellbook, and exported so verify-spellbook-picker can drive it directly.",
+    "module/documents/fresh-token-batch.mjs#deltaIsBlank": "Fresh-token batch guard (3.721.1, R-0054): used inside its own module, and exported so verify-fixes-3721-1 can test it directly; its behaviour is also covered through sendFirstAlone, which the Item and ActiveEffect classes call.",
+    "module/documents/fresh-token-batch.mjs#parentIsFreshToken": "Fresh-token batch guard (3.721.1, R-0054): used inside its own module, and exported so verify-fixes-3721-1 can test it directly; its behaviour is also covered through sendFirstAlone, which the Item and ActiveEffect classes call.",
+    "module/documents/fresh-token-batch.mjs#rowsToSendAlone": "Fresh-token batch guard (3.721.1, R-0054): used inside its own module, and exported so verify-fixes-3721-1 can test it directly; its behaviour is also covered through sendFirstAlone, which the Item and ActiveEffect classes call."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",
