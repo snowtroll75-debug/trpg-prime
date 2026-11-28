@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.3 — 28 November 2026: a sheet you cannot edit can still be read
+
+Full notes in `release-notes-3.721.3.md`. Asked for by Graham.
+
+- **Read-only actor sheets:** an actor opened from a compendium, or one a player holds only Observer on, was stuck on its Summary tab. Its tabs now work, with the Attributes breakdown, Proficiencies and permanent-effects buttons. Every field and every button that changes the actor stays off.
+- **Limited permission** is unchanged, and there is no migration.
+
 ## 3.721.2 — 28 November 2026: doubled aura effects are removed
 
 Full notes in `release-notes-3.721.2.md`. Asked for by Graham. 3.721.1 passed live (`live-testing-report-3.721.1.md`).

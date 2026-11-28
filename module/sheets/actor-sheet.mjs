@@ -1705,7 +1705,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * A SHEET THAT CANNOT BE EDITED CAN STILL BE READ (3.721.2).
+   * A SHEET THAT CANNOT BE EDITED CAN STILL BE READ (3.721.3).
    *
    * Foundry disables every control in the form of a sheet its user may
    * not edit: an actor opened straight from a locked compendium, or one a

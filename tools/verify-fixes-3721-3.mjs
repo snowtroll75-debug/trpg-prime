@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-readonly-sheet-tabs — a sheet that cannot be edited can still be read.
+ * verify-fixes-3721-3 — a sheet that cannot be edited can still be read.
  *
  * Found on 28 November 2026 during the companion-module spell sweep and
  * confirmed by Graham: an actor opened straight from a compendium showed
@@ -48,8 +48,14 @@ ok("C4 Limited is not enough", /if \(!this\.document\?\.testUserPermission\?\.\(
 ok("C5 only the marked controls are enabled, and not one the template disabled", /for \(const el of marked\) \{\n      if \(!offAlready\.has\(el\)\) el\.disabled = false;\n    \}/.test(fn));
 ok("C6 nothing else is enabled", (fn.match(/\.disabled = false/g) ?? []).length === 1 && !/querySelectorAll\("(button|input|select|\*)/.test(fn));
 
+const system = JSON.parse(read("system.json"));
+const pkg = JSON.parse(read("package.json"));
+const numeric = (v) => String(v).split(".").map(Number);
+const atLeast = (v, min) => { const a = numeric(v), b = numeric(min); for (let i = 0; i < 3; i += 1) { if (a[i] !== b[i]) return a[i] > b[i]; } return true; };
+ok("Z the version is 3.721.3 or later, in both files", atLeast(system.version, "3.721.3") && pkg.version === system.version, `${system.version} / ${pkg.version}`);
+
 if (failures.length) {
-  process.stderr.write(`verify-readonly-sheet-tabs: FAILED ${failures.length} of ${checks}\n  ${failures.join("\n  ")}\n`);
+  process.stderr.write(`verify-fixes-3721-3: FAILED ${failures.length} of ${checks}\n  ${failures.join("\n  ")}\n`);
   process.exit(1);
 }
-process.stdout.write(`verify-readonly-sheet-tabs: OK — ${checks} checks.\n`);
+process.stdout.write(`verify-fixes-3721-3: OK — ${checks} checks.\n`);
