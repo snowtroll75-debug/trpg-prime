@@ -115,6 +115,33 @@ export function allyGrantEffectData({ key, aura, emitter, effect = null, enemy =
   };
 }
 
+/**
+ * THE SAME GRANT HELD MORE THAN ONCE (3.721.2, R-0055). Before 3.721.1 a
+ * newly placed unlinked token's aura effects were made in one call, which
+ * the server did not send back after a reload; the pass made them again,
+ * and the next change to the token returned every copy (R-0054). A token
+ * from such a world can hold one grant two, three or more times.
+ *
+ * Which effects to remove so that each grant is held once: every effect
+ * after the first for its key, in the order given. An effect with no grant
+ * key is never named.
+ *
+ * @param {Array<{id: string, key: string}>} held the creature's ally-grant effects
+ * @returns {string[]} the ids to delete
+ */
+export function doubledAllyGrantIds(held = []) {
+  const seen = new Set();
+  const out = [];
+  for (const row of Array.isArray(held) ? held : []) {
+    const key = typeof row?.key === "string" ? row.key : "";
+    const id = typeof row?.id === "string" ? row.id : "";
+    if (!key || !id) continue;
+    if (seen.has(key)) out.push(id);
+    else seen.add(key);
+  }
+  return out;
+}
+
 /** Of the effects a subject carries, which to lay and which to lift. */
 export function allyGrantDelta(existingKeys = [], wanted = []) {
   const have = new Set(existingKeys);

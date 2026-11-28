@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.2 — 28 November 2026: doubled aura effects are removed
+
+Full notes in `release-notes-3.721.2.md`. Asked for by Graham. 3.721.1 passed live (`live-testing-report-3.721.1.md`).
+
+- **The clean-up:** the ally-aura pass now removes every copy of an aura effect after the first, on each token, each time it runs. A scene from before 3.721.1 is put right as the GM opens it.
+- **Nothing to run by hand,** and no migration.
+
 ## 3.721.1 — 28 November 2026: the first batch on a newly placed unlinked token
 
 Full notes in `release-notes-3.721.1.md`. Found in live testing; Graham chose the one guard in the core. The finding is in `unlinked-token-batch-create-finding.md`.

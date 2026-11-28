@@ -1510,3 +1510,22 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Live verification:** passed, 28 November 2026 (`live-testing-report-3.721.1.md`). No defect.
 - **Delivery:** 3.721.1, branch `fix/unlinked-token-batch-create`.
 
+## R-0055 — Doubled ally-aura effects are removed (3.721.2)
+
+- **Asked for:** Graham, 28 November 2026: "Run the clean up pass and then release please".
+- **Source state:** branch `fix/unlinked-token-batch-create` at 3.721.1 (`11bef41`).
+- **Why:** R-0054 stops new doubles. A token from a world played before it can still hold one aura grant two or more times.
+- **Change:**
+  - `ally-aura-effects.mjs`: `doubledAllyGrantIds(held)` names every effect after the first for its grant key.
+  - `ally-aura-effects-workflow.mjs`: the pass reads each token's grant effects again after its own writes and deletes the ones named.
+- **Not done:** copies still waiting on the server for a token that has not changed since are only seen after that token's next change; they are removed at the pass after it. Not tested live.
+- **Testing:**
+  - `verify-fixes-3721-2`: 15 checks. `mutate-fixes-3721-2`: 19 mutations, all caught.
+  - All 418 per-rule verify files passed, with `verify-no-undefined-names` and `verify-rules-have-callers`.
+  - The four other mutate files on the ally-aura code, and `mutate-fixes-3721-1`, `mutate-fixes-3721-0` and `mutate-release-links`, passed.
+  - Inner Tempest 1.1.3: every verify file green except Block 5 (not run).
+  - Hot-checked in the Test world with the changed pass loaded in the browser only: a doubled and a tripled token each reduced to one of each aura effect; unrelated same-named effects untouched; a second pass wrote nothing.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files, the Pillars of Faith and Eldritch Arts suites.
+- **Live verification:** owed on the installed release.
+- **Delivery:** 3.721.2, branch `fix/ally-aura-doubles`; merged to `main` and published as `v3.721.2` on Graham's instruction, with 3.721.0 and 3.721.1.
+

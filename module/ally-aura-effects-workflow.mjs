@@ -6,7 +6,7 @@
  */
 import { gmConnectionReady, gmConnectionSettled } from "./gm-connection.mjs";
 import { isActingGM } from "./acting-gm.mjs";
-import { ALLY_GRANT_FLAG, allyGrantDelta, allyGrantEffectData, wantedAllyGrants } from "./ally-aura-effects.mjs";
+import { ALLY_GRANT_FLAG, allyGrantDelta, allyGrantEffectData, doubledAllyGrantIds, wantedAllyGrants } from "./ally-aura-effects.mjs";
 
 const SYSTEM_ID = "trg-prime";
 let pending = null;
@@ -24,6 +24,13 @@ async function syncNow() {
     const lift = existing.filter((e) => delta.remove.includes(e.getFlag(SYSTEM_ID, ALLY_GRANT_FLAG))).map((e) => e.id);
     if (lift.length) await actor.deleteEmbeddedDocuments("ActiveEffect", lift);
     if (delta.add.length) await actor.createEmbeddedDocuments("ActiveEffect", delta.add.map((g) => allyGrantEffectData(g)));
+    // A GRANT HELD TWICE IS HELD ONCE (3.721.2, R-0055): the doubles a world
+    // collected before 3.721.1 are removed here, on every pass, so a scene
+    // is put right as the GM opens it. Read again after the writes above.
+    const doubled = doubledAllyGrantIds(Array.from(actor.effects ?? [])
+      .filter((e) => e.getFlag?.(SYSTEM_ID, ALLY_GRANT_FLAG))
+      .map((e) => ({ id: e.id, key: String(e.getFlag(SYSTEM_ID, ALLY_GRANT_FLAG)) })));
+    if (doubled.length) await actor.deleteEmbeddedDocuments("ActiveEffect", doubled);
   }
 }
 
