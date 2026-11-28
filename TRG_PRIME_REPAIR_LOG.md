@@ -1480,6 +1480,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - The eight other mutate files anchored on the changed code passed (342 mutations).
   - Inner Tempest 1.1.2: `verify-block3` 1051 and `verify-block7` 231, and every other block except Block 5 (needs the book text); `mutate-block3` 122 and `mutate-block7` 121, and every other block except Block 5 and the known `mutate-block8` survivor.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files that touch `attack-workflow.mjs`, and the Pillars of Faith and Eldritch Arts suites (neither declares trained fists nor calls the changed code).
-- **Live verification:** owed. Not tested in Foundry.
-- **Delivery:** 3.721.0 and Inner Tempest 1.1.2, branch `fix/powerful-fists-default-bludgeoning` in each repository.
+- **Live verification:** passed, 28 November 2026 (`live-testing-report-3.721.0.md`). No core defect. The module's start-up correction read the prepared item, which inherits the pack's declaration, and so could pass over an old copy; fixed in Inner Tempest 1.1.3.
+- **Delivery:** 3.721.0 and Inner Tempest 1.1.3 (1.1.2 as first installed), branch `fix/powerful-fists-default-bludgeoning` in each repository.
 
