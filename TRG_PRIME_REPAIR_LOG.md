@@ -1538,11 +1538,12 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:**
   - `actor-sheet.hbs`: `data-player-ok` on the tab buttons and on the Attributes breakdown, Proficiencies and permanent-effects buttons.
   - `actor-sheet.mjs`: `_toggleDisabled` re-enables the marked controls on a read-only sheet whose user has Observer or better. A control the template disabled stays disabled.
-- **Chosen, for Graham to confirm:** Limited is left as it was (the Description tab only), so the fix shows a Limited player nothing new.
+- **Chosen:** Limited is left as it was (the Description tab only), so the fix shows a Limited player nothing new.
 - **Testing:**
   - `verify-fixes-3721-3`: 18 checks. `mutate-fixes-3721-3`: 16 mutations, all caught.
   - All 419 per-rule verify files passed. The 52 mutate files touching the actor sheet, 3.721.0 to 3.721.2 or the release links passed.
   - Hot-checked in the Test world with the same logic loaded in the browser only: compendium actor as GM, Observer and Limited as PC Tester, and an owned world actor.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files, the companion modules' suites.
-- **Live verification:** owed on the installed release.
+- **Graham's ruling (28 November 2026):** Limited stays as it is.
+- **Live verification:** passed on the installed 3.721.3 (`live-testing-report-3.721.3.md`): three compendium actors as GM; Observer, Limited and Owner as PC Tester.
 - **Delivery:** 3.721.3, branch `fix/readonly-sheet-tabs`. Not merged to `main`, not published.
