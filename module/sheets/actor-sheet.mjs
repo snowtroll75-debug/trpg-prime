@@ -1704,6 +1704,36 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return groups;
   }
 
+  /**
+   * A SHEET THAT CANNOT BE EDITED CAN STILL BE READ (3.721.2).
+   *
+   * Foundry disables every control in the form of a sheet its user may
+   * not edit: an actor opened straight from a locked compendium, or one a
+   * player holds only Observer on. That pass took the tab
+   * buttons with it, so the sheet opened on Summary and could show
+   * nothing else.
+   *
+   * After Foundry's pass, the controls the template marks
+   * `data-player-ok` are enabled again, as on the Party sheet: the tabs,
+   * and the three show/hide buttons (the Attributes breakdown, the
+   * Proficiencies dialog, the permanent effects). Each only changes what
+   * is on screen and writes nothing. One the template itself disabled
+   * stays disabled. Every field and every button that writes the actor
+   * stays off.
+   */
+  _toggleDisabled(disabled) {
+    const marked = Array.from(this.element?.querySelectorAll("[data-player-ok]") ?? []);
+    const offAlready = new Set(marked.filter((el) => el.disabled));
+    super._toggleDisabled(disabled);
+    if (!disabled) return;
+    // LIMITED IS NOT OBSERVER. A player holding only Limited on a creature
+    // keeps what they had before this fix: the tab the sheet opens on.
+    if (!this.document?.testUserPermission?.(game.user, "OBSERVER")) return;
+    for (const el of marked) {
+      if (!offAlready.has(el)) el.disabled = false;
+    }
+  }
+
   static selectTab(event, target) {
     event.preventDefault();
 

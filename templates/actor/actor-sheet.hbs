@@ -370,6 +370,7 @@
         type="button"
         class="sheet-tab {{tab.cssClass}}"
         data-action="selectTab"
+        data-player-ok
         data-group="primary"
         data-tab="{{tab.id}}"
         data-tooltip="{{tab.label}}"
@@ -508,7 +509,7 @@
             <button
               type="button"
               class="heading-icon-button"
-              data-action="toggleAttributeDetails"
+              data-action="toggleAttributeDetails" data-player-ok
               data-tooltip="{{#if attributesExpanded}}Hide the Attributes breakdown{{else}}Show the Attributes breakdown{{/if}}"
               aria-expanded="{{attributesExpanded}}"
               aria-label="Attributes breakdown"
@@ -933,7 +934,7 @@
               <button
                 type="button"
                 class="heading-icon-button"
-                data-action="showProficiencies"
+                data-action="showProficiencies" data-player-ok
                 data-tooltip="What {{actor.name}} is proficient with"
                 aria-label="Proficiencies"
               ><i class="fa-solid fa-shield-halved"></i></button>
@@ -3521,7 +3522,7 @@
           <button
             type="button"
             class="heading-icon-button"
-            data-action="togglePermanentEffects"
+            data-action="togglePermanentEffects" data-player-ok
             data-tooltip="{{#if permanentEffectsExpanded}}Hide the permanent effects{{else}}Show the permanent effects{{/if}}"
             aria-expanded="{{permanentEffectsExpanded}}"
             aria-label="Permanent effects"
