@@ -7176,13 +7176,23 @@ export async function rollWeaponDamage(actor, weapon, { preset = null } = {}) {
     targetIsPrey: true,
     usedThisRound: Boolean(actor.getFlag?.(SYSTEM_ID, "precisionHunterUsed"))
   });
-  const versatileAlternate = extractVersatileType(weaponData.traits);
+  // TRAINED FISTS ON THIS BUTTON TOO (3.721.0): the Strike reads the fists
+  // through their unarmed profile (Powerful Fists' Versatile B, and since
+  // 3.721.0 bludgeoning as the type dealt by default); this roll read the
+  // bare item, so a Disciple's damage button dealt subdual and asked
+  // nothing. Fist of Rock still wins, as on the Strike: its fists are
+  // bludgeoning and nothing else.
+  const { findMarker: findFistMarker } = await import("../magic/markers.mjs");
+  const standaloneFist = stoneFistProfile(weapon?.system, Boolean(findFistMarker(actor, "fistOfRock")));
+  const standaloneTrained = withUnarmedProfile(weaponData, unarmedProfileFor(actor, weaponData));
+  const standaloneTypeData = standaloneFist ? { ...standaloneTrained, ...standaloneFist } : standaloneTrained;
+  const versatileAlternate = extractVersatileType(standaloneTypeData.traits);
   // Versatile and any declared type option (3.627.0), as the strike asks.
   // A TYPE SET RATHER THAN OFFERED (3.670.0; Tiger and Wolf Stance), here
   // as on the attack path: one is the type without a question.
   const standaloneOptions = declaredStrikeTypeOptions(Array.from(actor.appliedEffects ?? actor.effects ?? []));
   // The holder's unarmed abilities with this weapon (3.671.0, B7-6).
-  const standaloneAbilityData = abilityStrikeView(weaponData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon));
+  const standaloneAbilityData = abilityStrikeView(standaloneTypeData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon));
   const standaloneForced = forcedStrikeTypes(standaloneAbilityData, standaloneOptions);
   const standaloneTypeChoices = standaloneForced.length ? standaloneForced : strikeTypeChoices(
     standaloneAbilityData, standaloneOptions, versatileAlternate);
@@ -7286,9 +7296,7 @@ export async function rollWeaponDamage(actor, weapon, { preset = null } = {}) {
 
   // FIST OF ROCK on the standalone roll too (3.577.0) — the same marker
   // the Strike reads, or a fist would hit harder from one button than
-  // from the other.
-  const { findMarker: findFistMarker } = await import("../magic/markers.mjs");
-  const standaloneFist = stoneFistProfile(weapon?.system, Boolean(findFistMarker(actor, "fistOfRock")));
+  // from the other. Read above (3.721.0), with the type choices.
   // THE DAMAGE CONDITIONALS ON THIS BUTTON TOO (3.630.1, F16 of the 3.630.0
   // live test): Vowkeeper's class bonus was offered on a Strike's damage and
   // not on the sheet's own Damage roll — the second time a damage bonus
@@ -7304,7 +7312,9 @@ export async function rollWeaponDamage(actor, weapon, { preset = null } = {}) {
     glancing: Boolean(result.glancing),
     locationArmoured: Boolean(result.locationArmoured),
     armourAmended: Boolean(result.armourAmended),
-    damageTypeOverride: showVersatile ? result.damageType || null
+    // NOTHING CHOSEN (a held blow landing carries no type): the weapon's
+    // own, unless its Versatile type is the one dealt by default (3.721.0).
+    damageTypeOverride: showVersatile ? result.damageType || (standaloneTypeData.versatileDefault ? standaloneTypeChoices[0].type : null)
       : standaloneForced.length === 1 ? standaloneForced[0].type
       : (standaloneFist?.damageType ?? null),
     damageOverride: standaloneFist?.damage ?? null,

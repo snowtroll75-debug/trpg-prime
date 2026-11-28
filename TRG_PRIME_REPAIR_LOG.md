@@ -1462,3 +1462,24 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files, and the companion modules' suites.
 - **Live verification:** passed, 28 November 2026 (`live-testing-report-3.720.1.md`): the box on both sheets, a kept token held against a Size change, an effect, the scene reopening and a form's resize, a kept prototype handing the tick to a new token, and unticking.
 - **Delivery:** 3.720.1, branch `fix/token-size-link`.
+
+## R-0053 — Powerful Fists deal bludgeoning by default (3.721.0)
+
+- **Asked for:** Graham, 28 November 2026, of Inner Tempest's Powerful Fists: "This ability allows the character to select Bludgeoning as a versatile damage. This works well, but in reality most characters will always choose Bludgeoning as default damage. When a character has this ability, can you please make Bludgeoning the default and Subdual the versatile option."
+- **Source state:** `main` at 3.720.1 (`d98de9e`); Inner Tempest `main` at 1.1.1 (`7a5f6c1`).
+- **Rule:** Inner Tempest, Chapter 3: "your unarmed attacks gain the versatile bludgeoning trait." The printed rule is unchanged; this is which of the two types the Strike deals when nothing is chosen.
+- **Change:**
+  - `unarmed-profile.mjs`: an `unarmedDamage` row may declare `versatileDefault: true`. The profile reports it, and `withUnarmedProfile` marks the Strike's view. The fists' own data is not rewritten, so `isUnarmedStrike` and everything that reads it are unaffected.
+  - `strike-type-options.mjs`: `strikeTypeChoices` puts the Versatile type first, as "normal", for a marked view, and the weapon's own type second, as "Versatile".
+  - `attack-workflow.mjs`: `rollWeaponDamage` reads the fists through the unarmed profile and Fist of Rock, as the Strike does, and deals the default type when none was chosen.
+- **Found on the way:** the standalone damage button never read the unarmed profile for its type choice, so a Disciple's fists dealt subdual there with no question. Fixed with the change.
+- **In the module (1.1.2):** Powerful Fists and the Brawler declare the default; a start-up pass by the acting GM adds it to copies taken earlier, world actors and unlinked tokens, leaving alone a copy set either way by hand.
+- **Testing:**
+  - `verify-fixes-3721-0`: 24 checks. `mutate-fixes-3721-0`: 25 mutations, all caught.
+  - All 416 per-rule verify files passed, with `verify-no-undefined-names` and `verify-rules-have-callers`; four failed in the sweep on a pack-file lock held by a module run and passed alone.
+  - The eight other mutate files anchored on the changed code passed (342 mutations).
+  - Inner Tempest 1.1.2: `verify-block3` 1051 and `verify-block7` 231, and every other block except Block 5 (needs the book text); `mutate-block3` 122 and `mutate-block7` 121, and every other block except Block 5 and the known `mutate-block8` survivor.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files that touch `attack-workflow.mjs`, and the Pillars of Faith and Eldritch Arts suites (neither declares trained fists nor calls the changed code).
+- **Live verification:** owed. Not tested in Foundry.
+- **Delivery:** 3.721.0 and Inner Tempest 1.1.2, branch `fix/powerful-fists-default-bludgeoning` in each repository.
+

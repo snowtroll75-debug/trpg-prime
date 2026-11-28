@@ -113,7 +113,8 @@ export function forcedStrikeTypes(weaponSystem = {}, options = []) {
 
 /**
  * The damage types offered for one strike: the weapon's own first, then a
- * Versatile alternate, then each option in reach — each type once.
+ * Versatile alternate, then each option in reach — each type once. The
+ * first is the one dealt when nothing is chosen.
  *
  * @param {object} weaponSystem
  * @param {Array} options normalised options
@@ -127,8 +128,18 @@ export function strikeTypeChoices(weaponSystem = {}, options = [], versatileAlte
     const t = String(type ?? "").trim().toLowerCase();
     if (t && !out.some((c) => c.type === t)) out.push({ type: t, source });
   };
-  add(normal, "normal");
-  if (versatileAlternate) add(versatileAlternate, "Versatile");
+  // THE VERSATILE TYPE FIRST (3.721.0; Powerful Fists, Graham 28 November
+  // 2026): a view marked `versatileDefault` deals its Versatile type unless
+  // told otherwise, and offers the weapon's own type as the alternate. The
+  // sources keep their words, so the dialog reads "Bludgeoning (normal)",
+  // "Subdual (Versatile)". See combat/unarmed-profile.mjs.
+  if (versatileAlternate && weaponSystem?.versatileDefault === true) {
+    add(versatileAlternate, "normal");
+    add(normal, "Versatile");
+  } else {
+    add(normal, "normal");
+    if (versatileAlternate) add(versatileAlternate, "Versatile");
+  }
   for (const option of options ?? []) if (optionReaches(option, weaponSystem)) add(option.type, option.label);
   return out;
 }

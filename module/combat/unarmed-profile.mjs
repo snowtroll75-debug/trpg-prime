@@ -19,10 +19,21 @@
  *   flags.trg-prime.unarmedDamage = {
  *     die: "1d6",                      // the Unarmed Strike's own die
  *     versatile: "B",                  // a Versatile letter it gains
+ *     versatileDefault: true,          // …and deals by default (3.721.0)
  *     perBAB: { every: 3, value: 1 },  // flat, added to the total
  *     countsAs: { magical: 3, "cold iron": 8, silver: 8, adamantine: 16 },
  *     label: "Powerful Fists"
  *   }
+ *
+ * BLUDGEONING BY DEFAULT (3.721.0; Graham, 28 November 2026): "in reality
+ * most characters will always choose Bludgeoning as default damage. When a
+ * character has this ability, can you please make Bludgeoning the default
+ * and Subdual the versatile option." A row with `versatileDefault: true`
+ * turns the two round: the Versatile type is the one the Strike deals unless
+ * told otherwise, and the fists' own subdual is the alternate offered. The
+ * fists themselves are not rewritten (they are still the subdual Unarmed
+ * Strike every other rule looks for); the Strike's view carries
+ * `versatileDefault`, and `strikeTypeChoices` orders the choice by it.
  *
  * THE DIE AND THE TRAIT are the Unarmed Strike's alone: a Monastic weapon
  * keeps its own die. The flat bonus and what the blow counts as reach every
@@ -124,13 +135,14 @@ function dieSides(die) {
  * @param {object} weaponSystem
  * @param {Array<object>} rows from `declaredUnarmedRows`
  * @param {number} bab the attacker's BAB total
- * @returns {null|{damage: string|null, versatile: string|null, flat: number, flatLabel: string, magical: boolean, materials: string[], labels: string[]}}
+ * @returns {null|{damage: string|null, versatile: string|null, versatileDefault: boolean, flat: number, flatLabel: string, magical: boolean, materials: string[], labels: string[]}}
  */
 export function unarmedProfile(weaponSystem, rows = [], bab = 0) {
   if (!countsAsUnarmed(weaponSystem) || !rows?.length) return null;
   const fists = isUnarmedStrike(weaponSystem);
   let damage = null;
   let versatile = null;
+  let versatileDefault = false;
   let flat = 0;
   const flatLabels = [];
   let magical = false;
@@ -145,7 +157,13 @@ export function unarmedProfile(weaponSystem, rows = [], bab = 0) {
     }
     if (fists && row.versatile) {
       const letter = String(row.versatile).trim().toUpperCase().slice(0, 1);
-      if (["B", "P", "S"].includes(letter)) { versatile = letter; labels.add(row.label); }
+      if (["B", "P", "S"].includes(letter)) {
+        versatile = letter;
+        labels.add(row.label);
+        // THE DEFAULT (3.721.0) goes with the letter that declared it: a
+        // later row's letter without the default takes both.
+        versatileDefault = row.versatileDefault === true;
+      }
     }
     const extra = perBABBonus(row.perBAB, bab);
     if (extra) { flat += extra; flatLabels.push(`${row.label} +${extra}`); labels.add(row.label); }
@@ -158,7 +176,7 @@ export function unarmedProfile(weaponSystem, rows = [], bab = 0) {
   }
   if (!damage && !versatile && !flat && !magical && !materials.size) return null;
   return {
-    damage, versatile, flat,
+    damage, versatile, versatileDefault, flat,
     flatLabel: flatLabels.join(", "),
     magical,
     materials: [...materials],
@@ -180,6 +198,9 @@ export function withUnarmedProfile(weaponSystem, profile) {
   if (profile.damage) out.damage = profile.damage;
   if (profile.versatile && !/\bversatile\b/i.test(String(out.traits ?? ""))) {
     out.traits = [String(out.traits ?? "").trim(), `Versatile ${profile.versatile}`].filter(Boolean).join(", ");
+    // DEALT BY DEFAULT (3.721.0): only with the letter this profile gave —
+    // a fist that kept a Versatile trait of its own keeps its own order.
+    if (profile.versatileDefault) out.versatileDefault = true;
   }
   return out;
 }

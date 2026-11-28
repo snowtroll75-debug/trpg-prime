@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.0 — 28 November 2026: trained fists can deal their Versatile type by default
+
+Full notes in `release-notes-3.721.0.md`. Asked for by Graham, for Inner Tempest's Powerful Fists. Needs Inner Tempest 1.1.2 to show.
+
+- **A Versatile type dealt by default:** an `unarmedDamage` declaration may add `versatileDefault: true`. The Strike then offers the Versatile type first, ticked, as the normal type, and the fists' own subdual as the Versatile choice.
+- **The damage button** on an Unarmed Strike reads trained fists as the Strike does. It dealt subdual and asked nothing.
+- **Nothing else changes:** a world without Inner Tempest 1.1.2 plays as before.
+
 ## 3.720.1 — 28 November 2026: a token can be kept at its own size
 
 Full notes in `release-notes-3.720.1.md`. Asked for by Graham. 3.720.0 passed live (`live-testing-report-3.720.0.md`).
