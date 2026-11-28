@@ -1507,6 +1507,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - Inner Tempest 1.1.3: every verify file green except Block 5 (not run). Pillars of Faith 0.12.6: 9,655 checks, failing only its own stale version pin (0.12.5) in nine files. Eldritch Arts: not run (no harness in its repository).
   - Hot-checked in the Test world with the guard's source loaded in the browser only: the reproduction cases and the three angels, through a reload.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutate files.
-- **Live verification:** owed once installed.
+- **Live verification:** passed, 28 November 2026 (`live-testing-report-3.721.1.md`). No defect.
 - **Delivery:** 3.721.1, branch `fix/unlinked-token-batch-create`.
 

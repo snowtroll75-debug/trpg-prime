@@ -45,4 +45,4 @@
   - Two of the creature's own items deleted: sent as one and one; the server held both removals.
   - A token that already had a name of its own, a world actor, and a single row: one call each, as before.
   - The three angels again: each token's two aura effects were on the server at once. After a reload each had exactly two; after 1 point of damage to the Guardian, still two.
-- **Still owed once installed:** the angels once more on the installed release, and one ordinary session's play for anything that depended on a batch arriving as one call.
+- **Live verification: passed,** 28 November 2026 (`live-testing-report-3.721.1.md`): the reproduction cases and the three angels on the installed release, through reloads, with Change Shape and a critical hit on a newly placed unlinked creature. No defect.
