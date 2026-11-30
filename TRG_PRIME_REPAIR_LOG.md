@@ -1568,3 +1568,21 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - **Not run:** `verify-checks-can-fail`, the other mutate files, the companion modules' suites.
 - **Live verification:** passed as GM on the installed 3.721.4 (`live-testing-report-3.721.4.md`). Owed: a damage roll after the change, a player pass, and in an encounter.
 - **Delivery:** 3.721.4, branch `fix/release-change-grip` (local). Installed in the Test world's system folder on Graham's instruction. Not pushed, not merged to `main`, not published.
+
+## R-0058 — A module could not add a basic action (3.721.5)
+
+- **Reported:** found by Claude building Echoes of Steel Block 2; Graham, 30 November 2026: "Yes on the decision".
+- **Source state:** `fix/release-change-grip` at 3.721.4 (`72e5f4f`), the version installed in the Test world.
+- **The gap:** `registerSkillActions` needs a skill. Change Grip, Defensive Stance, Offensive Stance and Dirty Trick belong to none. `BASIC_ACTIONS` is frozen and read directly by the sheet, Ready and resumed cards. An action with no check returned before `trgPrimeActionResolved`, so a module could not act on one. The hook did not carry the ladder option chosen, and a module could not vary an action's cost.
+- **Change:**
+  - `data/basic-actions.mjs`: a second list for modules, `addBasicActions`, `allBasicActions`, `isModuleBasicAction`. The core's table is untouched.
+  - `module-api.mjs`, `module-api-workflow.mjs`: `registerBasicActions`, queued and pushed after the skill actions, sharing their key namespace.
+  - `sheets/actor-sheet.mjs`, `combat/action-workflow.mjs`: the grid, its button, Ready (two places) and a resumed card read `allBasicActions()`.
+  - `combat/action-workflow.mjs`: `trgPrimeActionAttempt` listeners may set `apCost`; a module's no-check action fires `trgPrimeActionResolved` with `noCheck: true`; the hook carries `timeOption`, kept on a held card.
+- **Chosen:** only a module's own no-check action is announced, so no listener written before this hears a core action it never heard.
+- **Testing:**
+  - `verify-fixes-3721-5`: 37 checks. `mutate-fixes-3721-5`: 44 mutations, all caught.
+  - 421 per-rule verify files passed, three of them after their pinned hook text was updated. Seven mutation files passed.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
+- **Live verification:** owed. Not installed anywhere.
+- **Delivery:** 3.721.5, branch `fix/module-basic-actions` (local). Not pushed, not merged to `main`, not published.

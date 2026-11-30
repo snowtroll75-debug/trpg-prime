@@ -159,7 +159,7 @@ api.resetModuleRegistry?.();
 
 // ── R: the resolved degree on the hook (C10) ───────────────────────────
 ok("R1 trgPrimeActionResolved carries the card's degree beside the raw one",
-  /Hooks\.callAll\("trgPrimeActionResolved", \{ actor, action, degree: rawDegree \?\? degree, resolvedDegree: degree, targetActor, invokedSkillKey, total: checkTotal \}\);/.test(src.action));
+  /Hooks\.callAll\("trgPrimeActionResolved", \{ actor, action, degree: rawDegree \?\? degree, resolvedDegree: degree, targetActor, invokedSkillKey, total: checkTotal, timeOption: chosenTimeOption \}\);/.test(src.action));
 {
   const outcome = bodyOf(src.action, "async function applyActionOutcome(");
   ok("R2 …and `degree` there is the one after the upgrades and the declared rungs",

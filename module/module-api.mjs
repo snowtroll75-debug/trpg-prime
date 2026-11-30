@@ -397,6 +397,7 @@ function emptyRegistry() {
     gripChangeRules: new Map(),
     /** Skill-action entries, in SKILL_ACTIONS shape, appended by the workflow. */
     skillActions: [],
+    basicActions: [],
     /** Feat key → { hint, use } (FEAT_AUTOMATION shape). */
     featAutomation: new Map(),
     /** Feat key → hint string (PASSIVE_AUTOMATION shape). */
@@ -2440,6 +2441,40 @@ export function queueSkillActions(actions, moduleId = null) {
 
 export function queuedSkillActions() {
   return registry.skillActions.slice();
+}
+
+/**
+ * A SOURCEBOOK'S BASIC ACTIONS (3.721.5; Echoes of Steel, D15): actions
+ * every creature has, belonging to no skill. See data/basic-actions.mjs.
+ * Each needs a key, a name, a cost and a check type: "none" (the card, the
+ * cost, and `trgPrimeActionResolved` with `noCheck: true` for the module to
+ * do the rest) or "attack" (an Attack check, which then needs `against`:
+ * "reflexDC", "attackDC" and the rest of the core's list). A `skills` list
+ * is refused: that is a skill action.
+ */
+const BASIC_ACTION_REQUIRED = ["key", "name", "apCost", "checkType"];
+const BASIC_ACTION_CHECKS = ["none", "attack"];
+
+export function queueBasicActions(actions, moduleId = null) {
+  const list = Array.isArray(actions) ? actions : [actions];
+  let added = 0;
+  for (const action of list) {
+    const label = action?.name ?? action?.key ?? "?";
+    const missing = BASIC_ACTION_REQUIRED.filter((field) => action?.[field] === undefined || String(action[field]).trim() === "");
+    if (missing.length) { problem(`registerBasicActions: "${label}" is missing ${missing.join(", ")}`); continue; }
+    if (!BASIC_ACTION_CHECKS.includes(action.checkType)) { problem(`registerBasicActions: "${label}" has check type "${action.checkType}"; a basic action a module adds rolls "none" or "attack"`); continue; }
+    if (action.checkType === "attack" && !String(action.against ?? "").trim()) { problem(`registerBasicActions: "${label}" rolls an Attack check and needs "against"`); continue; }
+    if (action.skills !== undefined) { problem(`registerBasicActions: "${label}" lists skills; register it with registerSkillActions`); continue; }
+    if (registry.basicActions.some((a) => a.key === action.key)) continue;
+    registry.basicActions.push({ ...action });
+    added += 1;
+  }
+  if (added) noteContributor(moduleId);
+  return added;
+}
+
+export function queuedBasicActions() {
+  return (registry.basicActions ?? []).slice();
 }
 
 export function queueFeatAutomation(name, entry, moduleId = null) {

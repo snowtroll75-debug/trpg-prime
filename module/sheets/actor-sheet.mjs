@@ -116,7 +116,7 @@ import {
 import { earnIncomeStatus, openEarnIncomeManager } from "../earn-income-workflow.mjs";
 import { createProjectStatus, openCreateManager } from "../create-crafting-workflow.mjs";
 import { actionNeedsSkillChoice, actionsForSkill, meetsActionRequirement } from "../combat/action.mjs";
-import { BASIC_ACTIONS } from "../data/basic-actions.mjs";
+import { BASIC_ACTIONS, allBasicActions } from "../data/basic-actions.mjs";
 import { SPECIAL_ACTIONS } from "../data/special-actions.mjs";
 import { senseLine } from "../senses.mjs";
 import { perceivedLightShift, visualRangeReport } from "../light-check.mjs";
@@ -1150,7 +1150,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       && String(system.details?.creatureType ?? "").trim().toLowerCase() === "animal"
       ? { military: Boolean(this.actor.getFlag?.("trg-prime", MILITARY_MOUNT_FLAG)) }
       : null;
-    context.basicActions = BASIC_ACTIONS.map((action) => ({
+    // The core's, then any a sourcebook added (3.721.5, D15).
+    context.basicActions = allBasicActions().map((action) => ({
       ...action,
       badge: actionBadge(action)
     }));
@@ -2224,7 +2225,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async useStaticAction(event, target) {
     const source = target.dataset.actionSource;
     const key = target.dataset.actionKey;
-    const registry = source === "special" ? SPECIAL_ACTIONS : BASIC_ACTIONS;
+    const registry = source === "special" ? SPECIAL_ACTIONS : allBasicActions();
     const action = registry.find((entry) => entry.key === key);
     if (!action) return;
     /*

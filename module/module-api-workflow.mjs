@@ -69,7 +69,7 @@ import {
   queueFeatAutomation,
   queuePassiveAutomation,
   queueClassSkillGrant,
-  queuedSkillActions,
+  queuedSkillActions, queueBasicActions, queuedBasicActions,
   queuedFeatAutomation,
   queuedClassSkillGrants,
   registeredLanguages,
@@ -81,6 +81,7 @@ import { KNOWN_SOURCEBOOKS, knownExtenderPacks, sourcebookTitle } from "./source
 import { SYSTEM_ID, contentPack, contentPacksFor, isFederated } from "./content-packs.mjs";
 import { addLanguage } from "./languages.mjs";
 import { addSkillActions, addSkillToAction } from "./data/skill-actions.mjs";
+import { addBasicActions } from "./data/basic-actions.mjs";
 import { FEAT_AUTOMATION, MODULE_HELPERS } from "./feats-workflow.mjs";
 import { addPendingModifier } from "./pending-modifiers.mjs";
 import { itemUsesMax, itemUsesRemaining } from "./uses-workflow.mjs";
@@ -98,6 +99,7 @@ const HOOK_NAME = "trgPrime.registerContent";
 const flushed = {
   languages: new Set(),
   skillActions: new Set(),
+  basicActions: new Set(),
   featAutomation: new Set(),
   classSkillGrants: new Set()
 };
@@ -262,6 +264,8 @@ export function buildModuleApi() {
     registerMetamagicPayment: (key, spec, moduleId) => registerMetamagicPayment(key, spec, moduleId),
     registerCastCostModifier: (key, modify, moduleId) => registerCastCostModifier(key, modify, moduleId),
     registerSkillActions: (actions, moduleId) => queueSkillActions(actions, moduleId),
+    // Actions every creature has, belonging to no skill (3.721.5, D15).
+    registerBasicActions: (actions, moduleId) => queueBasicActions(actions, moduleId),
     registerFeatAutomation: (name, entry, moduleId) => queueFeatAutomation(name, entry, moduleId),
     registerPassiveAutomation: (name, hint, moduleId) => queuePassiveAutomation(name, hint, moduleId),
     registerClassSkillGrant: (entry, moduleId) => queueClassSkillGrant(entry, moduleId),
@@ -864,6 +868,18 @@ export function flushModuleRegistrations() {
     counts.skillActions += added.length;
     for (const key of skipped) {
       console.warn(`TRG Prime | module skill action "${key}" clashes with a core action and was not added.`);
+    }
+  }
+
+  // BASIC ACTIONS (3.721.5, D15), after the skill actions: the two tables
+  // share one key namespace, so a key either holds is refused here.
+  const pendingBasic = queuedBasicActions().filter((a) => !flushed.basicActions.has(a.key));
+  if (pendingBasic.length) {
+    const { added, skipped } = addBasicActions(pendingBasic, SKILL_ACTIONS.map((a) => a.key));
+    for (const key of [...added, ...skipped]) flushed.basicActions.add(key);
+    counts.basicActions = (counts.basicActions ?? 0) + added.length;
+    for (const key of skipped) {
+      console.warn(`TRG Prime | module basic action "${key}" clashes with an action that exists and was not added.`);
     }
   }
 

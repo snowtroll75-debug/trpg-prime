@@ -399,3 +399,49 @@ export const BASIC_ACTIONS = Object.freeze([
     description: "Attempt to knock a creature to the ground: an unarmed attack against the target's Acrobatics DC or Fortitude DC, whichever is higher. You take a -4 circumstance penalty tripping an opponent 2 size categories larger, cumulative -4 per category beyond that (applied automatically against a selected target)."
   }
 ]);
+
+/**
+ * BASIC ACTIONS A SOURCEBOOK ADDS (3.721.5; Echoes of Steel, D15).
+ *
+ * "Basic actions … are universally available to all creatures" is as true
+ * of Echoes of Steel's Change Grip, Defensive Stance, Offensive Stance and
+ * Dirty Trick as of the Core Rulebook's own. A module could register a
+ * SKILL action since 3.560.0 and nothing else: a skill action needs a
+ * skill, and these belong to none.
+ *
+ * The core's table above stays frozen and first. What a module adds is kept
+ * beside it and read through `allBasicActions`, which is what the sheet's
+ * Basic Actions grid, its button, Ready and a resumed card now ask. A key
+ * the core (or an earlier module) already has is skipped and reported,
+ * never replaced.
+ */
+const MODULE_BASIC_ACTIONS = [];
+
+/** Every basic action: the core's, then the modules', in the order added. */
+export function allBasicActions() {
+  return MODULE_BASIC_ACTIONS.length ? [...BASIC_ACTIONS, ...MODULE_BASIC_ACTIONS] : BASIC_ACTIONS;
+}
+
+/** Whether a key is a basic action a module added. */
+export function isModuleBasicAction(key) {
+  return MODULE_BASIC_ACTIONS.some((a) => a.key === key);
+}
+
+/**
+ * Append module-supplied basic actions.
+ *
+ * @param {object[]} actions
+ * @param {string[]} [takenKeys] keys held elsewhere (the skill actions share the namespace)
+ * @returns {{added: string[], skipped: string[]}}
+ */
+export function addBasicActions(actions, takenKeys = []) {
+  const added = [];
+  const skipped = [];
+  for (const action of actions ?? []) {
+    const key = String(action?.key ?? "").trim();
+    if (!key || takenKeys.includes(key) || allBasicActions().some((a) => a.key === key)) { skipped.push(key || "?"); continue; }
+    MODULE_BASIC_ACTIONS.push(Object.freeze({ ...action, moduleAction: true }));
+    added.push(key);
+  }
+  return { added, skipped };
+}

@@ -89,7 +89,7 @@ import { itemRequiredHands } from "../held-items.mjs";
 import { gripChangeCandidates, gripChangeLabel } from "./grip-change.mjs";
 import { registeredGripChangeRules } from "../module-api.mjs";
 import { enterDelay, returnFromDelay, isActorDelayed } from "../documents/delay.mjs";
-import { BASIC_ACTIONS } from "../data/basic-actions.mjs";
+import { BASIC_ACTIONS, allBasicActions, isModuleBasicAction } from "../data/basic-actions.mjs";
 import { SKILL_ACTIONS } from "../data/skill-actions.mjs";
 import {
   isReadyEligible,
@@ -1106,7 +1106,7 @@ async function promptStrikeWeapon(attacks) {
 async function promptReadyChoice() {
   const { DialogV2 } = foundry.applications.api;
   const eligible = [
-    ...BASIC_ACTIONS.map((a) => ({ ...a, invokedSkillKey: null })),
+    ...allBasicActions().map((a) => ({ ...a, invokedSkillKey: null })),
     ...SKILL_ACTIONS.flatMap((a) =>
       (a.skills ?? [null]).map((skillKey) => ({ ...a, invokedSkillKey: skillKey }))
     )
@@ -2457,7 +2457,15 @@ export async function resolveAction(actor, action, {
   // Last Rites on the corpse again until the error has been identified."
   // A handler returning false stops it before anything is spent or rolled;
   // the handler says why.
-  if (globalThis.Hooks?.call?.("trgPrimeActionAttempt", { actor, action, targetActor, invokedSkillKey: requestedSkillKey }) === false) return null;
+  // AND MAY SET WHAT IT COSTS (3.721.5; Echoes of Steel's Change Grip:
+  // "a free action the first time you do it each round. Subsequent changes
+  // of grip cost 1 AP"). A handler that sets `apCost` on what it is handed
+  // has that cost charged and printed for this attempt, and no other.
+  const attempt = { actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null };
+  if (globalThis.Hooks?.call?.("trgPrimeActionAttempt", attempt) === false) return null;
+  if (attempt.apCost !== null && attempt.apCost !== undefined && String(attempt.apCost).trim() !== "") {
+    action = { ...action, apCost: String(attempt.apCost).trim() };
+  }
   // FORCED MOVEMENT (3.376.0) needs TOKENS, not actors — a push is a
   // position on a scene, and two tokens of the same actor are two
   // different places. Captured HERE, beside the target actor, rather than
@@ -2792,7 +2800,7 @@ export async function resolveAction(actor, action, {
         }
 
         const eligible = [
-          ...BASIC_ACTIONS.map((a) => ({ ...a, invokedSkillKey: null })),
+          ...allBasicActions().map((a) => ({ ...a, invokedSkillKey: null })),
           ...SKILL_ACTIONS.flatMap((a) =>
             (a.skills ?? [null]).map((skillKey) => ({ ...a, invokedSkillKey: skillKey }))
           )
@@ -3219,7 +3227,15 @@ export async function resolveAction(actor, action, {
       }
       return null;
     }
-    return postCard(actor, action.name, lines);
+    // A BASIC ACTION A MODULE ADDED HAS NO CHECK TO RESOLVE (3.721.5, D15),
+    // so this is where its module is told it was used: the same hook, with
+    // no degree and `noCheck: true`. Only for a module's own action, so no
+    // listener written before this hears a core action it never heard.
+    const posted = await postCard(actor, action.name, lines);
+    if (isModuleBasicAction(action.key)) {
+      Hooks.callAll("trgPrimeActionResolved", { actor, action, degree: null, resolvedDegree: null, targetActor, invokedSkillKey: null, total: null, timeOption: null, noCheck: true });
+    }
+    return posted;
   }
 
   const resolved = actionTargetDC(
@@ -3963,9 +3979,14 @@ export async function resolveAction(actor, action, {
   const actionLadder = (baseLadder && action.key === "identifyPower")
     ? identifyPowerLadderFor(baseLadder, actorFeatNames)
     : baseLadder;
+  // THE RUNG CHOSEN, for the module that declared the ladder (3.721.5, D14):
+  // handed on with the result. Echoes of Steel's Tactics offers "how many
+  // allies" as its ladder and had to read the answer back off the chat card.
+  let chosenTimeOption = null;
   if (actionLadder) {
     const timeOption = await promptTimeLadder(actionLadder);
     if (!timeOption) return null;
+    chosenTimeOption = { key: timeOption.key, label: timeOption.label, modifier: timeOption.modifier, apCost: timeOption.apCost };
     effectiveApCost = timeOption.apCost;
     identifyTimeModifier = ladderModifier(actionLadder, timeOption);
   }
@@ -4308,6 +4329,8 @@ export async function resolveAction(actor, action, {
   }
 
   const outcomeContext = {
+    // The ladder rung chosen (3.721.5, D14), for trgPrimeActionResolved.
+    timeOption: chosenTimeOption,
     /*
      * WHICH TRADE-OFFS WERE BOUGHT (3.582.0). One of them waives a
      * condition the outcome applies — Climb's flat-footed — so it has to
@@ -4514,6 +4537,7 @@ async function applyActionOutcome({
 } = {}) {
   const {
     invokedSkillKey = null,
+    timeOption: chosenTimeOption = null,
     actorFeatNames = [],
     earnIncomeTaskLevel = null,
     createSetup = null,
@@ -6099,7 +6123,7 @@ async function applyActionOutcome({
   // "When you attempt a Tap Magical Energy … check, treat a Partial result as
   // a Success". Registered as an upgrade, the card said Success while the
   // module, reading `degree`, siphoned the Partial's PP.
-  Hooks.callAll("trgPrimeActionResolved", { actor, action, degree: rawDegree ?? degree, resolvedDegree: degree, targetActor, invokedSkillKey, total: checkTotal });
+  Hooks.callAll("trgPrimeActionResolved", { actor, action, degree: rawDegree ?? degree, resolvedDegree: degree, targetActor, invokedSkillKey, total: checkTotal, timeOption: chosenTimeOption });
   // A DISPEL MODIFIER'S RIDER (3.683.0; Eldritch Arts Block 5, D10, C9), after
   // the outcome card as the hook is, for each modifier that applied:
   // Threadbreaker's Precision's "if you successfully counter a spell, the
@@ -6156,6 +6180,8 @@ function pendingOutcomeContext(actor, action, ctx) {
     actorId: actor?.id ?? null,
     actionKey: action?.key ?? null,
     invokedSkillKey: ctx.invokedSkillKey ?? null,
+    // Kept on a held card (3.721.5, D14), so a DC the GM sets later still hands the rung on.
+    timeOption: ctx.timeOption ?? null,
     earnIncomeTaskLevel: ctx.earnIncomeTaskLevel ?? null,
     createSetup: ctx.createSetup ?? null,
     createReroll: Boolean(ctx.createReroll),
@@ -6214,7 +6240,7 @@ async function restoreOutcomeContext(stored) {
   // and the two share one key namespace. A key in neither returns null,
   // and `resumeActionOutcome` then does nothing rather than guessing.
   const action = stored?.actionKey
-    ? [...BASIC_ACTIONS, ...SKILL_ACTIONS].find((a) => a.key === stored.actionKey) ?? null
+    ? [...allBasicActions(), ...SKILL_ACTIONS].find((a) => a.key === stored.actionKey) ?? null
     : null;
   const item = (id) => (id && actor ? actor.items.get(id) ?? null : null);
   return {
@@ -6222,6 +6248,7 @@ async function restoreOutcomeContext(stored) {
     action,
     ctx: {
       invokedSkillKey: stored?.invokedSkillKey ?? null,
+      timeOption: stored?.timeOption ?? null,
       // RECOMPUTED, not restored — see pendingOutcomeContext.
       actorFeatNames: Array.from(actor?.items ?? [])
         .filter((i) => i.type === "feat")

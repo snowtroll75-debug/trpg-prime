@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.5 — 30 November 2026: a sourcebook can add basic actions
+
+Full notes in `release-notes-3.721.5.md`. Asked for by Graham, for Echoes of Steel.
+
+- **`registerBasicActions`:** a module can add an action every creature has, belonging to no skill, with no check or with an Attack check.
+- **`trgPrimeActionAttempt`** listeners can set what the attempt costs; **`trgPrimeActionResolved`** carries the ladder option chosen.
+- **Nothing changes with the core alone.** No migration. Not yet tested live.
+
 ## 3.721.4 — 30 November 2026: Release changes a weapon's grip
 
 Full notes in `release-notes-3.721.4.md`. Asked for by Graham.
