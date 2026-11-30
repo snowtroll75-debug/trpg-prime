@@ -1566,5 +1566,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - 421 of 422 per-rule verify files passed; `verify-checks-read-source` ran past its time limit and was not completed.
   - 23 mutate files passed: the 14 that touch the held-item code, the basic actions, the release links or 3.721.0 to 3.721.3, and 9 of the 147 that touch the action workflow. The other 138 were not run (the full set takes over an hour).
   - **Not run:** `verify-checks-can-fail`, the other mutate files, the companion modules' suites.
-- **Live verification:** owed. Not installed anywhere.
-- **Delivery:** 3.721.4, branch `fix/release-change-grip` (local). Not pushed, not merged to `main`, not published.
+- **Live verification:** passed as GM on the installed 3.721.4 (`live-testing-report-3.721.4.md`). Owed: a damage roll after the change, a player pass, and in an encounter.
+- **Delivery:** 3.721.4, branch `fix/release-change-grip` (local). Installed in the Test world's system folder on Graham's instruction. Not pushed, not merged to `main`, not published.
