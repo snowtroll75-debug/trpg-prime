@@ -1666,6 +1666,11 @@ export const MODULE_HELPERS = Object.freeze({
   // module heritage that says "select any one Lore specialist skill" is
   // the same chooser a core background is.
   useBackground,
+  // CHANGING GRIP (3.721.4, R-0057): the one write of a Hand & a Half
+  // weapon's grip outside the equip toggle, with its hand-budget check, for a
+  // sourcebook whose own action changes grip (Echoes of Steel's Change Grip).
+  changeWeaponGrip: async (actor, item) => (await import("./held-items-workflow.mjs")).changeWeaponGrip(actor, item),
+  gripChangeCandidates: async (actor) => (await import("./combat/grip-change.mjs")).gripChangeCandidates(actor?.items ?? []),
   // A SPELL CHOICE THE MODULE BUILT (3.669.0): the same chooser, with a spec
   // the item does not carry — `{ names, traitsAny, alsoNames, ppCost,
   // innate, castingAbility, note }`. See backgroundSpellFilter.

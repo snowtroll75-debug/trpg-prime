@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.4 — 30 November 2026: Release changes a weapon's grip
+
+Full notes in `release-notes-3.721.4.md`. Asked for by Graham.
+
+- **Fixed:** Release's "Change Grip" button changed nothing. Release now lists each Hand & a Half weapon you hold and changes its grip, free and without provoking. A change to two-handed is refused while the other hand is full.
+- **For sourcebooks:** `registerGripChangeRule` lets a module's own action take the change of grip over (Echoes of Steel's Change Grip), with `changeWeaponGrip` and `gripChangeCandidates` as helpers.
+- **No migration.** Not yet tested live.
+
 ## 3.721.3 — 28 November 2026: a sheet you cannot edit can still be read
 
 Full notes in `release-notes-3.721.3.md`. Asked for by Graham.

@@ -1547,3 +1547,24 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Graham's ruling (28 November 2026):** Limited stays as it is.
 - **Live verification:** passed on the installed 3.721.3 (`live-testing-report-3.721.3.md`): three compendium actors as GM; Observer, Limited and Owner as PC Tester.
 - **Delivery:** 3.721.3, branch `fix/readonly-sheet-tabs`. Not merged to `main`, not published.
+
+## R-0057 — Release's "Change Grip" changed nothing (3.721.4)
+
+- **Reported:** Graham, 30 November 2026: "check the change grip from core. This should enable a weapon to be changed from one-handed to two handed (for a weapon with the hand and a half trait). Is this actually working." Repair approved the same day ("1. Yes").
+- **Source state:** `fix/readonly-sheet-tabs` at 3.721.3 (`f4bfcda`), the version installed in the Test world.
+- **Reproduced:** in the Test world on 3.721.3. Bastard Sword, Strength 4: 1d8+4 one-handed. Release, "Release Hold / Change Grip Only": `system.twoHandedGrip` still false, damage unchanged. Unequip and re-equip two-handed: 1d10+6.
+- **Root cause:** the grip is stored on the weapon and was written in one place only, the equip toggle on the sheet. Release's dialog still carried a comment from when the grip was chosen per attack, and its button did nothing.
+- **Change:**
+  - `combat/grip-change.mjs` (new, pure): which held weapons can change grip, and the weapon as it would be after.
+  - `held-items-workflow.mjs`: `changeWeaponGrip(actor, item)`, the one write, after `canEquip` is asked about the new grip.
+  - `combat/action-workflow.mjs`: Release lists the candidates, has a Change Grip button, and reports the result. The do-nothing button is renamed "Release Hold Only".
+  - `module-api.mjs`, `module-api-workflow.mjs`, `feats-workflow.mjs`: `registerGripChangeRule`, and the helpers `changeWeaponGrip` and `gripChangeCandidates`.
+  - `basic-actions.mjs`: Release's description says the picker changes grip.
+- **Graham's ruling (30 November 2026):** Echoes of Steel's Change Grip "should replace core when installed". The register is how: with a rule registered, Release leaves the grip rows out and names the module's action.
+- **Testing:**
+  - `verify-fixes-3721-4`: 39 checks. `mutate-fixes-3721-4`: 40 mutations, all caught.
+  - 421 of 422 per-rule verify files passed; `verify-checks-read-source` ran past its time limit and was not completed.
+  - 23 mutate files passed: the 14 that touch the held-item code, the basic actions, the release links or 3.721.0 to 3.721.3, and 9 of the 147 that touch the action workflow. The other 138 were not run (the full set takes over an hour).
+  - **Not run:** `verify-checks-can-fail`, the other mutate files, the companion modules' suites.
+- **Live verification:** owed. Not installed anywhere.
+- **Delivery:** 3.721.4, branch `fix/release-change-grip` (local). Not pushed, not merged to `main`, not published.

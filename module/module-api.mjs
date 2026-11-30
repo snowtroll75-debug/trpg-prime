@@ -394,6 +394,7 @@ function emptyRegistry() {
      * trait". See proficiency-rules.mjs `effectiveWeaponCategory`.
      */
     weaponTraitRules: new Map(),
+    gripChangeRules: new Map(),
     /** Skill-action entries, in SKILL_ACTIONS shape, appended by the workflow. */
     skillActions: [],
     /** Feat key → { hint, use } (FEAT_AUTOMATION shape). */
@@ -2387,6 +2388,31 @@ export function registerWeaponTraitRule(trait, spec, moduleId = null) {
 
 export function registeredWeaponTraitRules() {
   return Array.from(registry.weaponTraitRules.values());
+}
+
+/* ------------------------------------------------------------------ */
+/* Changing grip                                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A SOURCEBOOK'S OWN CHANGE OF GRIP (3.721.4, R-0057). The core changes a
+ * Hand & a Half weapon's grip through Release: free, as often as you like.
+ * Echoes of Steel prints a Change Grip action with a cost of its own (free
+ * once a round, 1 AP after), and Graham ruled on 30 November 2026 that it
+ * "should replace core when installed". A module that registers a rule
+ * here takes the change of grip over: Release stops offering it and names
+ * the module's action instead. `{ label }` is that action's name.
+ */
+export function registerGripChangeRule(key, spec = {}, moduleId = null) {
+  const k = registryKey(key);
+  const label = String(spec?.label ?? "").trim();
+  if (!k || !label) { problem(`registerGripChangeRule: "${key}" needs a key and a label naming the action that changes grip`); return false; }
+  registry.gripChangeRules.set(k, { key: k, label });
+  noteContributor(moduleId);
+  return true;
+}
+export function registeredGripChangeRules() {
+  return Array.from(registry.gripChangeRules?.values?.() ?? []);
 }
 
 /* ------------------------------------------------------------------ */

@@ -27,7 +27,7 @@ export async function promptTwoHandedGrip(weaponName, current = false) {
       <div class="trg-prime trg-check-dialog">
         <div class="form-group">
           <label><input type="checkbox" name="twoHanded"${current ? " checked" : ""}> Wield two-handed</label>
-          <p class="hint">Hand &amp; a Half (Chapter 6): held two-handed, it takes both hands and multiplies your melee Strength damage bonus by 1.5. Leave unchecked to keep a hand free. You can change grip by re-equipping.</p>
+          <p class="hint">Hand &amp; a Half (Chapter 6): held two-handed, it takes both hands and multiplies your melee Strength damage bonus by 1.5. Leave unchecked to keep a hand free. To change grip later, use Release (a free action).</p>
         </div>
       </div>`,
     buttons: [
@@ -86,4 +86,26 @@ export function canEquip(actor, item) {
     };
   }
   return { allowed: true, reason: null };
+}
+
+/**
+ * Change a held Hand & a Half weapon's grip (3.721.4, R-0057). The hand
+ * budget is asked about the grip being moved TO, exactly as equipping asks:
+ * a second hand taken by a shield or torch refuses the two-handed grip.
+ *
+ * @param {Actor} actor
+ * @param {Item} item
+ * @returns {Promise<{changed: boolean, twoHanded: boolean, reason: string|null}>}
+ */
+export async function changeWeaponGrip(actor, item) {
+  const { gripChangeCandidates, gripAfterChange, asRegripped, gripName } = await import("./combat/grip-change.mjs");
+  const current = Boolean(item?.system?.twoHandedGrip);
+  if (!item || !gripChangeCandidates([item]).length) {
+    return { changed: false, twoHanded: current, reason: `${item?.name ?? "That item"} is not a held Hand & a Half weapon.` };
+  }
+  const result = canEquip(actor, asRegripped(item));
+  if (!result.allowed) return { changed: false, twoHanded: current, reason: result.reason };
+  const twoHanded = gripAfterChange(item);
+  await item.update({ "system.twoHandedGrip": twoHanded });
+  return { changed: true, twoHanded, reason: null, grip: gripName(twoHanded) };
 }

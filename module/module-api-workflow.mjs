@@ -49,7 +49,7 @@ import {
   registerSpellWarps,
   registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare,
   registerSpellCheckGate,
-  registerCastSurcharge, registerReleasePath, registerWeaponTraitRule,
+  registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
   registerCastRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
@@ -175,6 +175,7 @@ export function buildModuleApi() {
     registerCastSurcharge: (key, surcharge, moduleId) => registerCastSurcharge(key, surcharge, moduleId),
     registerReleasePath: (key, path, moduleId) => registerReleasePath(key, path, moduleId),
     registerWeaponTraitRule: (trait, spec, moduleId) => registerWeaponTraitRule(trait, spec, moduleId),
+    registerGripChangeRule: (key, spec, moduleId) => registerGripChangeRule(key, spec, moduleId),
     // ELDRITCH ARTS BLOCK 2 (3.678.0): a casting refused (D7), its degree read
     // differently (D7), no Resonance here (D6), an effect switched off (D14),
     // and whose High Magic rules are in force (D1b).

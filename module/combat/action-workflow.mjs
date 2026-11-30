@@ -86,6 +86,8 @@ import {
   coupDeGraceSaveResult
 } from "./coup-de-grace.mjs";
 import { itemRequiredHands } from "../held-items.mjs";
+import { gripChangeCandidates, gripChangeLabel } from "./grip-change.mjs";
+import { registeredGripChangeRules } from "../module-api.mjs";
 import { enterDelay, returnFromDelay, isActorDelayed } from "../documents/delay.mjs";
 import { BASIC_ACTIONS } from "../data/basic-actions.mjs";
 import { SKILL_ACTIONS } from "../data/skill-actions.mjs";
@@ -709,11 +711,15 @@ async function conditionCommitGate(actor, action) {
  * Release (Chapter 4): "You drop an item that you are holding..." —
  * lists the actor's currently equipped hand-occupying items (per the
  * same itemRequiredHands logic the hand-budget system already uses)
- * and unequips the chosen one. The action's other two uses (release
- * your hold on something; change grip) have no persistent state in
- * this system to change — grip is already chosen per-attack for
- * Hand & a Half weapons — so those stay narrative, and choosing
- * "nothing" is a valid way to use the action for them.
+ * and unequips the chosen one.
+ *
+ * CHANGE GRIP IS A REAL CHOICE (3.721.4, R-0057). "…or change grip from
+ * one-handed to two-handed or vice versa": each held Hand & a Half weapon
+ * is listed with the grip it would move to, and choosing one writes the
+ * weapon's stored grip. Until then this was a button that posted a card
+ * and changed nothing (see combat/grip-change.mjs). When a sourcebook has
+ * registered its own change of grip, the rows are left out and its action
+ * is named instead. Releasing a hold has no state here and stays narrative.
  */
 async function promptReleaseItem(actor) {
   const { DialogV2 } = foundry.applications.api;
@@ -732,13 +738,31 @@ async function promptReleaseItem(actor) {
     )
     .join("");
 
+  const takenOver = registeredGripChangeRules();
+  const regrips = takenOver.length ? [] : gripChangeCandidates(actor.items);
+  const gripRows = regrips
+    .map(
+      (item, index) =>
+        `<label style="display:flex;align-items:center;gap:8px;padding:2px 0">
+          <input type="radio" name="regripped" value="${item.id}" ${index === 0 ? "checked" : ""}>
+          <span>${gripChangeLabel(item)}</span>
+        </label>`
+    )
+    .join("");
+  const gripBlock = regrips.length
+    ? `<hr><p class="hint">Change grip (Hand &amp; a Half):</p>${gripRows}`
+    : takenOver.length
+      ? `<hr><p class="hint">To change a weapon's grip, use ${takenOver.map((r) => r.label).join(" or ")}.</p>`
+      : "";
+
   const result = await DialogV2.wait({
-    window: { title: "Release — Drop an Item", icon: "fa-solid fa-hand" },
+    window: { title: regrips.length ? "Release — Drop an Item or Change Grip" : "Release — Drop an Item", icon: "fa-solid fa-hand" },
     classes: ["trg-prime"],
     position: { width: 360 },
     content: `
       <div class="trg-prime trg-check-dialog">
         ${held.length ? rows : "<p class=\"hint\">Nothing hand-occupying is currently equipped.</p>"}
+        ${gripBlock}
       </div>`,
     buttons: [
       ...(held.length
@@ -757,13 +781,32 @@ async function promptReleaseItem(actor) {
             }
           ]
         : []),
-      { action: "none", label: "Release Hold / Change Grip Only", icon: "fa-solid fa-hand-back-fist", default: !held.length },
+      ...(regrips.length
+        ? [
+            {
+              action: "grip",
+              label: "Change Grip",
+              icon: "fa-solid fa-hand-fist",
+              callback: (event, button) => {
+                const form = button.form ?? button.closest?.("form");
+                const FDE =
+                  foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
+                return `grip:${new FDE(form).object.regripped}`;
+              }
+            }
+          ]
+        : []),
+      { action: "none", label: "Release Hold Only", icon: "fa-solid fa-hand-back-fist", default: !held.length },
       { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
     ],
     rejectClose: false
   });
   if (!result || result === "cancel") return null;
   if (result === "none") return { item: null };
+  if (typeof result === "string" && result.startsWith("grip:")) {
+    const weapon = actor.items.get(result.slice(5));
+    return weapon ? { item: null, grip: weapon } : { item: null };
+  }
 
   const item = actor.items.get(result);
   return item ? { item } : { item: null };
@@ -3102,6 +3145,15 @@ export async function resolveAction(actor, action, {
     if (releaseChoice?.item) {
       await releaseChoice.item.update({ "system.equipped": false });
       lines.push(line(`<em>${releaseChoice.item.name} is dropped (unequipped).</em>`));
+    }
+    if (releaseChoice?.grip) {
+      // THE GRIP IS WRITTEN (3.721.4, R-0057), through the one function
+      // that does it, with the hand budget asked about the new grip.
+      const { changeWeaponGrip } = await import("../held-items-workflow.mjs");
+      const regrip = await changeWeaponGrip(actor, releaseChoice.grip);
+      lines.push(line(regrip.changed
+        ? `<em>${releaseChoice.grip.name} is now held <strong>${regrip.grip}</strong>${regrip.twoHanded ? " (die one size larger, ×1.5 Strength to melee damage)" : ""}.</em>`
+        : `<em>The grip is not changed: ${regrip.reason}</em>`));
     }
     if (action.key === "coupDeGrace" && targetActor) {
       const attackTotal = 20 + Number(actor.system?.combat?.attack?.total ?? 0);

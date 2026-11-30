@@ -270,7 +270,7 @@ export const BASIC_ACTIONS = Object.freeze([
     apCost: "Free",
     checkType: "none",
     provokeExempt: true,
-    description: "Drop an item you're holding (a picker of your currently held items opens, and the chosen one is unequipped automatically), release your hold on something, or change grip from one-handed to two-handed or vice versa. Despite being a Manipulate action, this does not trigger reactions such as Attack of Opportunity."
+    description: "Drop an item you're holding (a picker of your currently held items opens, and the chosen one is unequipped automatically), release your hold on something, or change grip from one-handed to two-handed or vice versa (a Hand & a Half weapon you hold is offered there, and choosing it changes the weapon's grip). Despite being a Manipulate action, this does not trigger reactions such as Attack of Opportunity."
   },
   {
     key: "reposition",
