@@ -189,7 +189,7 @@ export async function sweepControlOverflow(actor) {
  * gives the entry a handle that can roll its own save.
  *
  * @param {Actor} actor the caster
- * @param {number} level the conjured creature's level
+ * @param {number} level the Effective Level the casting allows (3.721.6: an EL, not a level)
  * @param {string} spellName
  * @returns {Promise<object|null>} the entry, or null if declined
  */
@@ -199,24 +199,34 @@ export async function offerConjuredControl(actor, level, spellName) {
   const cap = Number(actor.system?.magic?.controlLevels ?? 0);
   const selected = globalThis.canvas?.tokens?.controlled?.[0] ?? null;
 
+  // WHAT MAY BE CONJURED IS SET BY EFFECTIVE LEVEL (3.721.6; Graham, 1 December
+  // 2026), so the selected creature's own EL is read and shown against the
+  // ceiling. See `conjuredFit` in conjured-creature.mjs.
+  const { conjuredControlPrompt, conjuredFit } = await import("./conjured-creature.mjs");
+  const { effectiveLevelOf } = await import("../rewards.mjs");
+  const fit = selected?.actor ? conjuredFit(effectiveLevelOf(selected.actor.system), level) : null;
   const take = await DialogV2.confirm({
     window: { title: "Control Levels" },
-    content: `<p><strong>${spellName}</strong> conjures a level ${level} creature.</p>`
-      + `<p>${actor.name} holds <strong>${held} of ${cap}</strong> control levels; this would make it `
-      + `<strong>${held + level}</strong>${held + level > cap ? " — over the cap, so it will pull to break free each round" : ""}.</p>`
-      + (selected
-        ? `<p>The selected token <strong>${selected.name}</strong> will be recorded as the creature.</p>`
-        : `<p><em>No token selected — the level will be recorded without one, and its Will save rolled by hand.</em></p>`)
-      + `<p>Record it against ${actor.name}'s control levels?</p>`,
+    content: conjuredControlPrompt({
+      spellName, casterName: actor.name, ceiling: level, held, cap,
+      selected: selected?.actor
+        ? { name: selected.name, effectiveLevel: effectiveLevelOf(selected.actor.system), level: Number(selected.actor.system?.identity?.level ?? NaN) }
+        : (selected ? { name: selected.name, effectiveLevel: NaN, level: NaN } : null)
+    }),
     rejectClose: false
   });
   if (!take) return null;
+  // Recorded all the same (the creature is the GM's choice), and said once more
+  // where it will be seen after the prompt has gone.
+  if (fit && !fit.fits) {
+    ui.notifications.warn(`${selected.name} is Effective Level ${fit.effectiveLevel}: ${fit.over} more than ${spellName} may conjure (Effective Level ${fit.ceiling}).`);
+  }
 
   return recordControlled(actor, {
     target: selected?.actor ?? null,
     token: selected,
     level,
-    name: `${spellName} (level ${level})`,
+    name: `${spellName} (up to EL ${level})`,
     source: "conjured"
   });
 }

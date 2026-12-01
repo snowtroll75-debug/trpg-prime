@@ -137,7 +137,7 @@ equal("C4b and one with no conjuredLevel is not this rule at all",
 {
   const mods = aggregateWarpSelection([warpOf(1)], { "warp-0": 3 }).mods;
   ok("N1 THE NOTE NAMES THE RESULTING LEVEL",
-    /level 4/.test(conjuredCreatureNote(mods, 20)),
+    /Effective Level 4/.test(conjuredCreatureNote(mods, 20)),
     conjuredCreatureNote(mods, 20));
   ok("N2 AND SAYS SO WHEN IT CLAMPS",
     /capped at your caster level 3/.test(conjuredCreatureNote(mods, 3)),

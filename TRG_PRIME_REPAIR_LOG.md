@@ -1586,3 +1586,26 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
 - **Live verification:** passed through Echoes of Steel 0.3.0, as GM and as a player (`live-testing-report-3.721.5.md`). Owed: `timeOption`, Ready with a module's basic action.
 - **Delivery:** 3.721.5, branch `fix/module-basic-actions` (local). Installed in the Test world's system folder on Graham's instruction. Not pushed, not merged to `main`, not published.
+
+## R-0059 — A conjuring spell's limit was worded and checked as a level, not an Effective Level (3.721.6)
+
+- **Reported:** Graham, 1 December 2026: "conjure spells (and other spells such as animate dead) are currently using the creatures level to determine what can be summoned. This in fact should be EL and not level."
+- **Source state:** `fix/module-basic-actions` at 3.721.5 (`8c7c0bb`), the version installed in the Test world. `origin/main` is at 3.721.2.
+- **The rule:** this is a ruling, and it differs from the print. The Conjure Spells box (Chapter 8, printed under Conjure Eternal) says "This level is either the creatures level or effective level (EL), whichever is highest." The ruling is EL alone. After the Codex EL audit 131 of Fiends & Fables' 294 creatures have an EL below their level and 108 above it, so the readings differ for most of the book. The spell text in the pack is left as printed.
+- **What the system did:** it never read a creature at all. A warped conjure printed "Conjured creature: up to level N" on the card, and the Control Levels prompt said "conjures a level N creature" and recorded N. Whatever token was selected was recorded without its level or EL being looked at.
+- **Change:**
+  - `magic/conjured-creature.mjs`: the card line says "up to Effective Level N". New `conjuredFit(effectiveLevel, ceiling)` and `conjuredControlPrompt(...)`.
+  - `magic/control-register-workflow.mjs`: the prompt names the ceiling as an Effective Level, reads the selected token's EL with `effectiveLevelOf` (the encounter tools' reader: stored EL, a stored 0, else level), shows it beside the creature's level, and warns when it is above the ceiling. It warns and does not refuse: the creature is the GM's choice. The register entry is named "(up to EL N)".
+- **Not changed, for Graham's decision:**
+  - What is recorded against the caster's control levels is still the ceiling N, as since 3.585.0, whatever creature is chosen. Whether page 242's "creature levels" should count a creature's EL is not ruled.
+  - An unwarped conjure still prints no line and offers no record (as before).
+  - Animate Dead has no level automation at all (its "+1 PP: increase the maximum level" option carries no data), so nothing there read a level.
+  - Spells that test a target's level and summon nothing (Control Undead, Turn Undead, Massacre, Shapechange, Resurrection, Aligned Control) still read level.
+- **Testing:**
+  - `verify-fixes-3721-6`: 30 checks. `mutate-fixes-3721-6`: 29 mutations, all caught.
+  - `verify-conjure-warp` (74 checks; one pinned phrase updated) and `mutate-conjure-warp` (11) pass.
+  - 422 per-rule verify files passed after the pinned current version was raised in the tools that name it. `verify-rules-have-callers` passes (`conjuredFit` is called by the workflow).
+  - Mutation files run: `mutate-control-register-api` (17), `mutate-fixes-3721-5` (44), `mutate-fixes-3721-4` (40), all caught.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites (none of them names the changed text or functions).
+- **Live verification:** not yet run. 3.721.6 is not installed anywhere.
+- **Delivery:** 3.721.6, branch `fix/summon-effective-level` (local, on top of `fix/module-basic-actions`). Not pushed, not merged to `main`, not published.
