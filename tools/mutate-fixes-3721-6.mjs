@@ -25,8 +25,8 @@ const MUTATIONS = [
   { file: CC, name: "the card names a bare level", from: "up to <strong>Effective Level ${result.level}</strong> (printed", to: "up to <strong>level ${result.level}</strong> (printed", breaks: "C1" },
   { file: CC, name: "the card drops the caster-level cap", from: "  return `${head}${body} — capped at your caster level ${casterLevel}.`;", to: "  return `${head}${body}.`;", breaks: "C3" },
   { file: CC, name: "the card prints the uncapped number", from: "<strong>Effective Level ${result.level}</strong>", to: "<strong>Effective Level ${result.warped}</strong>", breaks: "C3" },
-  { file: CC, name: "the prompt names a level", from: "conjures a creature of up to <strong>Effective Level ${ceiling}</strong>.</p>`,", to: "conjures a level ${ceiling} creature.</p>`,", breaks: "D1" },
-  { file: CC, name: "the tally leaves the casting out", from: "  const after = held + ceiling;", to: "  const after = held;", breaks: "D2" },
+  { file: CC, name: "the prompt names a level", from: "brings a creature of up to <strong>Effective Level ${ceiling}</strong>.</p>`,", to: "brings a level ${ceiling} creature.</p>`,", breaks: "D1" },
+  { file: CC, name: "the tally leaves the casting out", from: "  const after = held + counts;", to: "  const after = held;", breaks: "D2" },
   { file: CC, name: "the over-cap words are lost", from: "${after > cap ? \" — over the cap, so it will pull to break free each round\" : \"\"}", to: "", breaks: "D2" },
   { file: CC, name: "the selected creature's numbers are not shown", from: "    lines.push(`<p>The selected token <strong>${escapeHtml(selected.name)}</strong>${numbers} will", to: "    lines.push(`<p>The selected token <strong>${escapeHtml(selected.name)}</strong> will", breaks: "D4" },
   { file: CC, name: "the level is shown as the Effective Level", from: "? ` (Effective Level ${fit.effectiveLevel}${Number.isFinite", to: "? ` (Effective Level ${Math.trunc(Number(selected.level))}${Number.isFinite", breaks: "D4" },
@@ -41,13 +41,12 @@ const MUTATIONS = [
   { file: WF, name: "the prompt is fed the creature's level as its EL", from: "effectiveLevel: effectiveLevelOf(selected.actor.system), level:", to: "effectiveLevel: Number(selected.actor.system?.identity?.level ?? NaN), level:", breaks: "E1" },
   { file: WF, name: "the EL is read some other way", from: "  const { effectiveLevelOf } = await import(\"../rewards.mjs\");", to: "  const effectiveLevelOf = (system) => Number(system?.gm?.challenge ?? 0);", breaks: "E2" },
   { file: WF, name: "the selected creature is not passed", from: "      selected: selected?.actor\n", to: "      unused: selected?.actor\n", breaks: "E1" },
-  { file: WF, name: "the register entry still says level", from: "    name: `${spellName} (up to EL ${level})`,", to: "    name: `${spellName} (level ${level})`,", breaks: "E3" },
-  { file: WF, name: "the selected creature's EL is recorded in place of the ceiling", from: "    token: selected,\n    level,\n    name: `${spellName} (up to EL", to: "    token: selected,\n    level: selected?.actor ? effectiveLevelOf(selected.actor.system) : level,\n    name: `${spellName} (up to EL", breaks: "E3" },
+  { file: WF, name: "the register entry still says level", from: ": `${spellName} (up to EL ${level})`,", to: ": `${spellName} (level ${level})`,", breaks: "E3" },
   { file: WF, name: "the lasting warning reads the creature's level", from: "  const fit = selected?.actor ? conjuredFit(effectiveLevelOf(selected.actor.system), level) : null;", to: "  const fit = selected?.actor ? conjuredFit(Number(selected.actor.system?.identity?.level), level) : null;", breaks: "E4b" },
   { file: WF, name: "a creature above the ceiling is refused", from: "  if (fit && !fit.fits) {\n    ui.notifications.warn(", to: "  if (fit && !fit.fits) {\n    return null; ui.notifications.warn(", breaks: "E4b" },
   { file: WF, name: "no lasting warning", from: "  if (fit && !fit.fits) {\n    ui.notifications.warn(", to: "  if (false) {\n    ui.notifications.warn(", breaks: "E4b" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.6\"", to: "\"version\": \"3.721.5\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.6\"", to: "\"version\": \"3.721.5\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.7\"", to: "\"version\": \"3.721.5\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.7\"", to: "\"version\": \"3.721.5\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

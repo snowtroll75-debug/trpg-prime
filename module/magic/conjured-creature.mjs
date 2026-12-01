@@ -75,6 +75,9 @@ export function conjuredLevelMaxTimes(mods, casterLevel) {
   if (!step) return null;
   const base = Number(mods?.conjuredBase);
   if (!Number.isFinite(base)) return null;
+  // NO PRINTED CEILING, NO CAP (3.721.7): Animate Dead's option does not say
+  // "to a maximum of your caster level". Null is "no computable cap".
+  if (mods?.conjuredUncapped === true) return null;
   const level = Number(casterLevel);
   if (!Number.isFinite(level) || level <= 0) return null;
   // ONE FLOOR, NOT TWO — the same reasoning recorded on
@@ -108,7 +111,8 @@ export function conjuredCreatureLevel(mods, casterLevel) {
   // cast reads the item's own level and a bare workbench preview has
   // none; neither is a reason to report a creature weaker than the PP
   // that was spent on it.
-  const level = Number.isFinite(ceiling) && ceiling > 0 ? Math.min(warped, ceiling) : warped;
+  const capped = mods?.conjuredUncapped !== true && Number.isFinite(ceiling) && ceiling > 0;
+  const level = capped ? Math.min(warped, ceiling) : warped;
   return { base, warped, level, clamped: level < warped };
 }
 
@@ -129,7 +133,8 @@ export function conjuredCreatureNote(mods, casterLevel) {
   const result = conjuredCreatureLevel(mods, casterLevel);
   if (!result || !Math.trunc(Number(mods?.conjuredLevel) || 0)) return "";
   // EFFECTIVE LEVEL, NOT LEVEL (3.721.6; Graham, 1 December 2026): see `conjuredFit`.
-  const head = `Conjured creature: up to <strong>Effective Level ${result.level}</strong> (printed ${result.base}`;
+  const what = String(mods?.conjuredLabel ?? "").trim() || "Conjured creature";
+  const head = `${what}: up to <strong>Effective Level ${result.level}</strong> (printed ${result.base}`;
   const bought = result.warped - result.base;
   const body = `, warped +${bought})`;
   if (!result.clamped) return `${head}${body}.`;
@@ -170,6 +175,26 @@ export function conjuredFit(effectiveLevel, ceiling) {
   return { effectiveLevel: whole, ceiling: top, fits: whole <= top, over: Math.max(0, whole - top) };
 }
 
+/**
+ * WHAT A CONJURED CREATURE COUNTS AGAINST CONTROL LEVELS (3.721.7).
+ *
+ * Graham, 1 December 2026, asked whether it should count the casting's limit
+ * or the chosen creature's own EL: "Go with EL rather than Level". So a known
+ * creature counts its own Effective Level — less than the limit for a weaker
+ * creature, and more for one the GM allowed above it. With no creature
+ * selected there is nothing to read and the casting's limit is counted, as
+ * it was from 3.585.0.
+ *
+ * @param {number} ceiling the Effective Level the casting allows
+ * @param {number} [effectiveLevel] the chosen creature's, when one is known
+ * @returns {number}
+ */
+export function conjuredControlLevels(ceiling, effectiveLevel) {
+  const own = effectiveLevel === null || effectiveLevel === undefined || effectiveLevel === "" ? NaN : Number(effectiveLevel);
+  const top = Math.max(0, Math.trunc(Number(ceiling) || 0));
+  return Number.isFinite(own) ? Math.max(0, Math.trunc(own)) : top;
+}
+
 const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
 /**
@@ -180,8 +205,8 @@ const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&
  * more than the casting allows. It warns and does not refuse: page 242 and
  * the Conjure Spells box leave the creature to the GM.
  *
- * WHAT IS RECORDED IS UNCHANGED: the ceiling, against the caster's control
- * levels, as it has been since 3.585.0.
+ * WHAT IS RECORDED IS THE CREATURE'S OWN EFFECTIVE LEVEL (3.721.7; Graham,
+ * 1 December 2026: "Go with EL rather than Level"): see `conjuredControlLevels`.
  *
  * @param {object} options
  * @param {string} options.spellName
@@ -193,15 +218,16 @@ const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&
  * @returns {string}
  */
 export function conjuredControlPrompt({ spellName = "", casterName = "", ceiling = 0, held = 0, cap = 0, selected = null } = {}) {
-  const after = held + ceiling;
   const fit = selected ? conjuredFit(selected.effectiveLevel, ceiling) : null;
+  const counts = conjuredControlLevels(ceiling, selected?.effectiveLevel);
+  const after = held + counts;
   const lines = [
-    `<p><strong>${escapeHtml(spellName)}</strong> conjures a creature of up to <strong>Effective Level ${ceiling}</strong>.</p>`,
-    `<p>${escapeHtml(casterName)} holds <strong>${held} of ${cap}</strong> control levels; this would make it `
+    `<p><strong>${escapeHtml(spellName)}</strong> brings a creature of up to <strong>Effective Level ${ceiling}</strong>.</p>`,
+    `<p>${escapeHtml(casterName)} holds <strong>${held} of ${cap}</strong> control levels; ${fit ? `this creature counts ${counts}, which` : `this counts ${counts}, which`} would make it `
       + `<strong>${after}</strong>${after > cap ? " — over the cap, so it will pull to break free each round" : ""}.</p>`
   ];
   if (!selected) {
-    lines.push("<p><em>No token selected — the level will be recorded without one, and its Will save rolled by hand.</em></p>");
+    lines.push(`<p><em>No token selected — the casting's limit (${counts}) will be recorded without a creature, and its Will save rolled by hand. Select the creature's token first to record its own Effective Level.</em></p>`);
   } else {
     const numbers = fit
       ? ` (Effective Level ${fit.effectiveLevel}${Number.isFinite(Number(selected.level)) ? `, level ${Math.trunc(Number(selected.level))}` : ""})`

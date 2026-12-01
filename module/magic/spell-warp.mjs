@@ -284,6 +284,10 @@ function emptyWarpMods() {
     // reason `areaMax` is not: it is the spell's number, not a purchase.
     // See magic/conjured-creature.mjs.
     conjuredLevel: 0, conjuredBase: null,
+    // ANIMATE DEAD (3.721.7): its option prints no "to a maximum of your
+    // caster level", so `conjuredUncapped` lifts that ceiling, and
+    // `conjuredLabel` names what arrives ("Animated undead").
+    conjuredUncapped: false, conjuredLabel: "",
     // WHO THE AREA CATCHES, when a warp says so (3.530.0). Aid's "+3 PP:
     // effect all allies in a 10-foot radius" is the only warp in the pack
     // that changes the side rather than the shape, and without this an
@@ -726,6 +730,8 @@ export function aggregateWarpSelection(warps, form) {
     if (m.conjuredLevel) {
       mods.conjuredLevel += Number(m.conjuredLevel) * times;
       if (m.conjuredBase != null) mods.conjuredBase = Math.max(mods.conjuredBase ?? 0, Number(m.conjuredBase));
+      if (m.conjuredUncapped === true) mods.conjuredUncapped = true;
+      if (m.conjuredLabel) mods.conjuredLabel = String(m.conjuredLabel);
     }
     // AN OVERRIDE IS NOT MULTIPLIED BY `times`. "The area becomes a
     // 15-foot cone" is true or it is not, and the chooser offers it as a

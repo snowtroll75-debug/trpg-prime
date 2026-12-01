@@ -137,6 +137,25 @@ export const PACK_REPAIRS = Object.freeze([
   },
 
   /* ---------------------------------------------------------------- *
+   * ANIMATE DEAD (3.721.7) — the option that raised nothing.
+   * ---------------------------------------------------------------- */
+  {
+    id: "animate-dead-el-warp", pack: "spells", name: "Animate Dead",
+    field: "warps", since: "3.721.7",
+    from: [
+      { ppCost: 1, text: "increase the maximum level of the animated undead by 1", mods: {} },
+      { ppCost: 1, text: "You may animate an additional target; you may use a single sustain action to command the creatures to perform the same actions or separate sustain actions to have them act individually", mods: { extraTargets: 1 } }
+    ],
+    to: [
+      { ppCost: 1, text: "increase the maximum level of the animated undead by 1", mods: { conjuredLevel: 1, conjuredBase: 0, conjuredUncapped: true, conjuredLabel: "Animated undead" } },
+      { ppCost: 1, text: "You may animate an additional target; you may use a single sustain action to command the creatures to perform the same actions or separate sustain actions to have them act individually", mods: { extraTargets: 1 } }
+    ],
+    reason: "`mods: {}` again: the option was offered and charged and raised nothing. Graham, "
+      + "1 December 2026: it prints the Effective Level the undead may be and offers the control "
+      + "record, as the conjure spells do, from EL 0. It prints no caster-level ceiling, so none is applied."
+  },
+
+  /* ---------------------------------------------------------------- *
    * BLESS AND BANE (3.426.2) — the warp that charged 2 PP for a
    * behaviour everybody already had for free.
    * ---------------------------------------------------------------- */

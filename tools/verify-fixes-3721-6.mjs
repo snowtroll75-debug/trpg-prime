@@ -54,8 +54,8 @@ ok("C4 the number itself is unchanged", same(cc.conjuredCreatureLevel({ conjured
 
 /* ---- D. the Control Levels prompt -------------------------------------- */
 const P = (extra) => cc.conjuredControlPrompt({ spellName: "Conjure Animal", casterName: "Mira", ceiling: 4, held: 2, cap: 10, ...extra });
-ok("D1 the ceiling is an Effective Level", P({}).includes("<strong>Conjure Animal</strong> conjures a creature of up to <strong>Effective Level 4</strong>."));
-ok("D2 the tally is as before", P({}).includes("Mira holds <strong>2 of 10</strong> control levels; this would make it <strong>6</strong>.") && P({ held: 8 }).includes("<strong>12</strong> — over the cap, so it will pull to break free each round"));
+ok("D1 the ceiling is an Effective Level", P({}).includes("<strong>Conjure Animal</strong> brings a creature of up to <strong>Effective Level 4</strong>."));
+ok("D2 the tally, with no creature selected, counts the casting's limit (as before 3.721.7)", P({}).includes("Mira holds <strong>2 of 10</strong> control levels; this counts 4, which would make it <strong>6</strong>.") && P({ held: 8 }).includes("<strong>12</strong> — over the cap, so it will pull to break free each round"));
 ok("D3 with no token it says so, and gives no verdict", P({}).includes("No token selected") && !P({}).includes("more than this casting may conjure"));
 const bear = P({ selected: { name: "Cave Bear", effectiveLevel: 4, level: 6 } });
 ok("D4 a selected creature's EL and level are both shown", bear.includes("The selected token <strong>Cave Bear</strong> (Effective Level 4, level 6) will be recorded as the creature."));
@@ -70,9 +70,9 @@ ok("D9 names are escaped", P({ spellName: "<i>x</i>", selected: { name: "A & B",
 const wf = read("module", "magic", "control-register-workflow.mjs");
 ok("E1 the prompt is the one above, fed the selected creature's EL as the core reads it", /content: conjuredControlPrompt\(\{\n      spellName, casterName: actor\.name, ceiling: level, held, cap,/.test(wf) && /selected: selected\?\.actor\n        \? \{ name: selected\.name, effectiveLevel: effectiveLevelOf\(selected\.actor\.system\), level: Number\(selected\.actor\.system\?\.identity\?\.level \?\? NaN\) \}/.test(wf));
 ok("E2 the EL reader is the encounter tools' own", /const \{ effectiveLevelOf \} = await import\("\.\.\/rewards\.mjs"\);/.test(wf));
-ok("E3 what is recorded against the control levels is unchanged: the ceiling", /return recordControlled\(actor, \{\n    target: selected\?\.actor \?\? null,\n    token: selected,\n    level,\n    name: `\$\{spellName\} \(up to EL \$\{level\}\)`,\n    source: "conjured"/.test(wf));
+ok("E3 with no creature the register entry is named by the limit (what counts is verify-fixes-3721-7's)", /: `\$\{spellName\} \(up to EL \$\{level\}\)`,\n    source: "conjured"/.test(wf));
 ok("E4 the old wording is gone", !/conjures a level \$\{level\} creature/.test(wf) && !/\(level \$\{level\}\)`/.test(wf));
-ok("E4b a creature above the ceiling is still recorded, with a warning that outlasts the prompt", /const fit = selected\?\.actor \? conjuredFit\(effectiveLevelOf\(selected\.actor\.system\), level\) : null;/.test(wf) && /if \(!take\) return null;[\s\S]{0,220}if \(fit && !fit\.fits\) \{\n    ui\.notifications\.warn\(`\$\{selected\.name\} is Effective Level \$\{fit\.effectiveLevel\}: \$\{fit\.over\} more than \$\{spellName\} may conjure \(Effective Level \$\{fit\.ceiling\}\)\.`\);\n  \}\n\n  return recordControlled\(/.test(wf));
+ok("E4b a creature above the ceiling is still recorded, with a warning that outlasts the prompt", /const fit = selected\?\.actor \? conjuredFit\(effectiveLevelOf\(selected\.actor\.system\), level\) : null;/.test(wf) && /if \(!take\) return null;[\s\S]{0,220}if \(fit && !fit\.fits\) \{\n    ui\.notifications\.warn\(`\$\{selected\.name\} is Effective Level \$\{fit\.effectiveLevel\}: \$\{fit\.over\} more than \$\{spellName\} may conjure \(Effective Level \$\{fit\.ceiling\}\)\.`\);\n  \}\n[\s\S]{0,260}  return recordControlled\(/.test(wf));
 const cast = read("module", "magic", "cast-workflow.mjs");
 ok("E5 the cast still prints the line and offers the record", /const conjuredNote = conjuredCreatureNote\(warpMods, casterLevel\);/.test(cast) && /await offerConjuredControl\(actor, conjured\.level, spell\.name\);/.test(cast));
 

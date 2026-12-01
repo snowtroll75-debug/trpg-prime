@@ -1609,3 +1609,18 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites (none of them names the changed text or functions).
 - **Live verification:** not yet run. 3.721.6 is not installed anywhere.
 - **Delivery:** 3.721.6, branch `fix/summon-effective-level` (local, on top of `fix/module-basic-actions`). Not pushed, not merged to `main`, not published.
+
+## R-0060 — A conjured creature counts its own Effective Level; Animate Dead's option raised nothing (3.721.7)
+
+- **Reported:** Graham, 1 December 2026, on the two points R-0059 left for him: control levels, "Go with EL rather than Level"; Animate Dead printing the Effective Level line and offering the control record from EL 0, "Yes". Spells that test a target's level and summon nothing stay on level ("Yes").
+- **Source state:** `fix/summon-effective-level` at 3.721.6 (`bff35b3`), not installed anywhere.
+- **Change:**
+  - `magic/conjured-creature.mjs`: `conjuredControlLevels(ceiling, effectiveLevel)`. A selected creature counts its own EL against the caster's control levels (less than the limit for a weaker creature, more for one allowed above it); with no creature selected the casting's limit counts, as before. The prompt says what will count.
+  - `magic/control-register-workflow.mjs`: the register entry takes that number.
+  - `magic/conjured-creature.mjs`, `magic/spell-warp.mjs`: two new option fields. `conjuredUncapped` lifts the caster-level ceiling; `conjuredLabel` names what arrives on the card.
+  - `packs/spells` (by `tools/author-animate-dead-el.mjs`) and `data/pack-repairs.mjs`: Animate Dead's "+1 PP: increase the maximum level of the animated undead by 1" carried `mods: {}`. It now carries `conjuredLevel 1, conjuredBase 0, conjuredUncapped, conjuredLabel "Animated undead"`. The book prints no caster-level ceiling on it, so none is applied. Owned copies are repaired, old value matched.
+- **Result:** Animate Dead warped by 3 prints "Animated undead: up to Effective Level 3 (printed 0, warped +3)." and offers the control record. Unwarped it prints nothing, like an unwarped conjure.
+- **Not changed:** Create Undead and Control Undead already carried the conjure option with the caster-level ceiling, which their text does not print either; left as they were. Aligned Control still records the target's level against control levels. Animate Dead's second option (more targets) offers one record, not one per corpse.
+- **Testing:**
+  - `verify-fixes-3721-7`: 31 checks. `mutate-fixes-3721-7`: 25 mutations, all caught.
+  - `verify-fixes-3721-6` (31 checks, four brought in line with the new prompt) and `mutate-fixes-3721-6` (31) pass.

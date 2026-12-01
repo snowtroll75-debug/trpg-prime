@@ -202,7 +202,7 @@ export async function offerConjuredControl(actor, level, spellName) {
   // WHAT MAY BE CONJURED IS SET BY EFFECTIVE LEVEL (3.721.6; Graham, 1 December
   // 2026), so the selected creature's own EL is read and shown against the
   // ceiling. See `conjuredFit` in conjured-creature.mjs.
-  const { conjuredControlPrompt, conjuredFit } = await import("./conjured-creature.mjs");
+  const { conjuredControlPrompt, conjuredFit, conjuredControlLevels } = await import("./conjured-creature.mjs");
   const { effectiveLevelOf } = await import("../rewards.mjs");
   const fit = selected?.actor ? conjuredFit(effectiveLevelOf(selected.actor.system), level) : null;
   const take = await DialogV2.confirm({
@@ -222,11 +222,13 @@ export async function offerConjuredControl(actor, level, spellName) {
     ui.notifications.warn(`${selected.name} is Effective Level ${fit.effectiveLevel}: ${fit.over} more than ${spellName} may conjure (Effective Level ${fit.ceiling}).`);
   }
 
+  // THE CREATURE'S OWN EFFECTIVE LEVEL IS WHAT COUNTS (3.721.7), the casting's
+  // limit only when no creature is selected. See `conjuredControlLevels`.
   return recordControlled(actor, {
     target: selected?.actor ?? null,
     token: selected,
-    level,
-    name: `${spellName} (up to EL ${level})`,
+    level: conjuredControlLevels(level, fit?.effectiveLevel),
+    name: fit ? `${spellName} (${selected.name}, EL ${fit.effectiveLevel})` : `${spellName} (up to EL ${level})`,
     source: "conjured"
   });
 }
