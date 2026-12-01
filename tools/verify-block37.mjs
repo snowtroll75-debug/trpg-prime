@@ -369,7 +369,7 @@ async function packRows(pack) {
     innateCastLevel({ flags: {} }, [ring], 9).level === 9 && innateCastLevel(granted, [], 9).level === 9);
   ok("H2 the DC, the attack and the free budget all read it",
     /innateSaveFor\(spell, castingAbility, innateLevel\)/.test(CAST) && /innateAttackFor\(spell, innateAbility, innateLevel\)/.test(CAST)
-    && /innateWarpBudget\(innateLevel\)/.test(CAST) && /\? innateLevel\s*: casterLevelOf\(system\)/.test(CAST)
+    && /innateWarpBudget\(innateWarpRoom\(innateLevel, spellData\.ppCost\)\)/.test(CAST) && /\? innateLevel\s*: casterLevelOf\(system\)/.test(CAST)
     && !/innateSaveFor\(spell, castingAbility, characterLevel\)/.test(CAST));
 }
 

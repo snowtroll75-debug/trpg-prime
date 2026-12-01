@@ -1630,3 +1630,24 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
 - **Live verification:** passed as GM in the Test world (`live-testing-report-3.721.7.md`).
 - **Delivery:** 3.721.7, branch `fix/summon-effective-level` (local). Installed in the Test world's system folder on Graham's "Yes". Not pushed, not merged to `main`, not published.
+
+## R-0061 — An innate spell is cast, warping included, at a PP equal to the level (3.721.8)
+
+- **Reported:** found by Claude testing Echoes of Steel's Animal Shift (the form gave 0 temporary HP). Graham, 1 December 2026: "For any innate spell it is cast (and potentially warped) at a PP cost equal to the level of the character. This should apply to any innate spell or ability that produces an innate spell effect (such as wildshape)." Asked whether the warping comes out of the level or sits on top of it: "Yes you have the innate rules correct" (it comes out of it). On the form prompt: "Yes lets do the cosmetic change here."
+- **Source state:** `fix/summon-effective-level` at 3.721.7 (`0b0d0f1`), the version installed in the Test world.
+- **What the system did:**
+  - An innate cast's PP was 0 for everything that read it, because the one number served for "what is paid" and "what the spell is". Shape Of The Animal's "temporary HP equal to the PP cost" gave an innate caster 0.
+  - Warping was free up to the level, on top of the printed cost: a 6th-level character's PP 4 spell could be cast with 6 PP of warps.
+- **Change:**
+  - `magic/cast-pp.mjs`: `innateCastPP(level)` and `innateWarpRoom(level, printedPP)`. `castRiderPP` and `metamagicCastPP` take the level: an innate cast counts as its level, plus metamagic paid from the caster's own pool. A caller that passes no level gets the old count.
+  - `magic/cast-workflow.mjs`: the warping room is the level less the spell's printed PP (never below 0). A spell's own effects, a shape change arriving and Spell Turning read the level as an innate cast's PP. The chooser and the card say what the cast is ("cast at 6 PP (your level). The spell itself is 4 PP of that, leaving 2 PP of free warping").
+  - `packs/spells`, `data/pack-repairs.mjs`, `migration.mjs`: Shape Of The Animal's form prompt read "Both cost the same 2 AP"; it reads "Both forms cost the same". The owned-copy pass is re-gated to 3.721.8.
+- **Unchanged:** an innate cast still costs no Power Points; the gate that refuses a spell printed above the level (and its allowance); an item's cast (the item's PP); an innate spell's attack and save DC, which already read the level.
+- **This narrows what innate casters can do.** Every innate spell-like, creatures' and Inner Tempest's included, now has less warping than it had. A spell cast by an allowance (printed above the level) has none.
+- **Testing:**
+  - `verify-fixes-3721-8`: 34 checks. `mutate-fixes-3721-8`: 27 mutations, all caught.
+  - 424 per-rule verify files passed, two after their pinned budget text was updated; `mutate-ea-block6d-core` (154) passes with one anchor updated.
+  - Inner Tempest: 11 of its 12 verify tools pass against this core (the twelfth needs the book file, which this workspace does not have). Pillars of Faith's tools fail on their own version pins, as before this change. Eldritch Arts has no tools in its repository.
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files.
+- **Live verification:** not yet run. 3.721.8 is not installed.
+- **Delivery:** 3.721.8, branch `fix/innate-cast-at-level` (local, on top of `fix/summon-effective-level`). Not pushed, not merged to `main`, not published.

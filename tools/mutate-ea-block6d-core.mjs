@@ -31,7 +31,7 @@ const MUTATIONS = [
   { name: "the settled hook carries no Save DC", file: CW, from: "    saveDC: nominalSaveDC ?? null,\n", to: "", breaks: "V1" },
   { name: "the settled hook's innate DC is never set", file: CW, from: "    if (innateSaveHere) innateSaveDCBase = Number(innateSaveHere.value ?? 0) || null;\n", to: "", breaks: "V1" },
   // P — G12, the PP a spell is cast at (Q101); Dangerous Sorcery (Q146)
-  { name: "an innate cast counts only what it paid (nothing, for a Warlock)", file: CPP, from: "  if (innate) return whole(spellPP) + whole(warpPP) + whole(metamagicPP);", to: "  if (innate) return whole(totalPP);", breaks: "P2" },
+  { name: "an innate cast counts only what it paid (nothing, for a Warlock)", file: CPP, from: "    if (innateLevel === null || innateLevel === undefined) return whole(spellPP) + whole(warpPP) + whole(metamagicPP);", to: "    if (innateLevel === null || innateLevel === undefined) return whole(totalPP);", breaks: "P2" },
   { name: "a cantrip counts its warps", file: CPP, from: "  if (cantrip) return 0;\n", to: "", breaks: "P2" },
   { name: "a rider's perPP is not read", file: CDR, from: "    const perPP = DICE.test(dice) ? 0 : Math.max(0, Math.trunc(Number(raw.perPP) || 0));", to: "    const perPP = 0;", breaks: "P3" },
   { name: "a per-PP rider rides a cantrip", file: CDR, from: "    if (r.perPP && !(Math.trunc(Number(castPP) || 0) > 0)) return false;\n", to: "", breaks: "P4" },

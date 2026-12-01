@@ -103,7 +103,7 @@ ok("G4 the action roll carries the ability-option rows", /\.\.\.actionAbilityRow
 const cw = read("module", "magic", "cast-workflow.mjs");
 ok("G5 castSpell refuses an innate spell above level before anything is committed",
   /const refusal = innateLevelRefusal\(\{\s*actorType: actor\.type, basePP: spellData\.ppCost, castLevel: gateLevel, isItemCast,\s*allowance: innatePPAllowanceOf\(spell\)\s*\}\);\s*if \(refusal\) \{\s*ui\.notifications\.warn\(`\$\{spell\.name\}: \$\{refusal\}\.`\);\s*return null;/.test(cw)
-  && cw.indexOf("innateLevelRefusal({") < cw.indexOf("innateWarpBudget(innateLevel)"));
+  && cw.indexOf("innateLevelRefusal({") < cw.indexOf("innateWarpBudget(innateWarpRoom(innateLevel"));
 ok("G6 the innate attack reads the spell's own ability", /const innateAbilityAttr = isInnate\s*\? innateAbilityKey\(spell, system\.magic\?\.castingAbility, system\.attributes \?\? \{\}\)/.test(cw) && /system\.attributes\?\.\[innateAbilityAttr\]\?\.total/.test(cw));
 ok("G7 the innate save DC reads it too", /system\.attributes\?\.\[isInnate\s*\? innateAbilityKey\(spell, system\.magic\?\.castingAbility, system\.attributes \?\? \{\}\)\s*: system\.magic\?\.castingAbility\]\?\.total/.test(cw));
 ok("G8 the sheet shows each innate spell's own figures", /const ownAbilityKey = innateAbilityKey\(item, this\.actor\.system\?\.magic\?\.castingAbility/.test(read("module", "sheets", "actor-sheet.mjs")));
