@@ -103,7 +103,8 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.718.2: and again for False Health's multiplier warp (Graham, Q2).
 // 3.718.3: and again because the matcher changed — a copy carrying an empty
 // schema default the manifest predates now reads as stale or current.
-export const TRG_SCHEMA_VERSION = "3.718.3";
+// 3.721.7: and again for Animate Dead's Effective Level option (Graham, 1 Dec 2026).
+export const TRG_SCHEMA_VERSION = "3.721.7";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -828,7 +829,8 @@ export async function migrateWorldData(fromVersion = "") {
   // RE-VERSIONED TO 3.718.3: no new entry — the MATCHER changed (pack-repair.mjs,
   // empty schema defaults), so every world runs the pass once more and the
   // copies it used to misread as house rules are repaired.
-  const packCopies = (await runIf("3.718.3", "stale owned copies of repaired pack items",
+  // RE-VERSIONED TO 3.721.7: Animate Dead's Effective Level option (Graham, 1 Dec 2026).
+  const packCopies = (await runIf("3.721.7", "stale owned copies of repaired pack items",
     () => migrateStalePackCopies([...actors, ...tokenActors], Array.from(game.items ?? []))))
     ?? { repaired: [], kept: [] };
   result.packCopies = packCopies;

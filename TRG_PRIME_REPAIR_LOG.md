@@ -1624,3 +1624,9 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:**
   - `verify-fixes-3721-7`: 31 checks. `mutate-fixes-3721-7`: 25 mutations, all caught.
   - `verify-fixes-3721-6` (31 checks, four brought in line with the new prompt) and `mutate-fixes-3721-6` (31) pass.
+  - `migration.mjs`: the owned-copy repair pass and the schema stamp are re-gated to 3.721.7, so each world reads its owned copies of Animate Dead once more. The pass is old-value matched, as always: a house-ruled copy is left alone.
+  - 423 per-rule verify files passed, after the tools that pin the current version, the repair gate and two option counts (`verify-warp-repeats`: 182 to 183 uncapped, 457 to 456 one-shot) were brought up to date.
+  - Mutation files run, all caught: `mutate-conjure-warp` (11, two anchors updated), `mutate-metamagic-targets` (51), `mutate-fixes-3718-3` (6), `mutate-fixes-3721-5` (44).
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
+- **Live verification:** see `live-testing-report-3.721.7-and-fiends-0.50.0.md`.
+- **Delivery:** 3.721.7, branch `fix/summon-effective-level` (local). Not pushed, not merged to `main`, not published.

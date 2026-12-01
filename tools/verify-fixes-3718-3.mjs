@@ -45,7 +45,7 @@ ok("A10 inside a list, too",
   classifyRepairs({ effects: [{ kind: "note", text: "x", extra: "" }] }, [{ id: "e", field: "effects", from: [{ kind: "note", text: "x" }], to: [] }])[0].state === "stale");
 ok("A12 a shared key that differs is somebody's edit", state({ formula: "3d12", type: "electricity", persistent: "", persistentOn: "" }) === "custom");
 const mig = fs.readFileSync(path.join(SYSTEM_ROOT, "module", "migration.mjs"), "utf8");
-ok("A11 the pass is re-gated so every world reads its copies again", /runIf\("3\.718\.3", "stale owned copies of repaired pack items"/.test(mig));
+ok("A11 the pass is re-gated so every world reads its copies again", /runIf\("3\.721\.7", "stale owned copies of repaired pack items"/.test(mig));
 
 if (failures.length) {
   process.stderr.write(`verify-fixes-3718-3: FAILED ${failures.length} of ${checks}\n  ${failures.join("\n  ")}\n`);

@@ -70,8 +70,8 @@ const MUTATIONS = [
   {
     file: C,
     name: "C4 A MISSING BASE IS TREATED AS ZERO",
-    from: "  if (!Number.isFinite(base)) return null;\n  const level = Number(casterLevel);",
-    to: "  const base = Number.isFinite(Number(mods?.conjuredBase)) ? Number(mods?.conjuredBase) : 0;\n  const level = Number(casterLevel);",
+    from: "  const base = Number(mods?.conjuredBase);\n  if (!Number.isFinite(base)) return null;\n  // NO PRINTED CEILING, NO CAP",
+    to: "  const base = Number.isFinite(Number(mods?.conjuredBase)) ? Number(mods?.conjuredBase) : 0;\n  // NO PRINTED CEILING, NO CAP",
     breaks: "C4 — a warp whose base never landed would silently get a cap counted from 0"
   },
 
@@ -79,7 +79,7 @@ const MUTATIONS = [
   {
     file: C,
     name: "L2 THE CASTER LEVEL STOPS CAPPING THE RESULT",
-    from: "  const level = Number.isFinite(ceiling) && ceiling > 0 ? Math.min(warped, ceiling) : warped;",
+    from: "  const level = capped ? Math.min(warped, ceiling) : warped;",
     to: "  const level = warped;",
     breaks: "L2 — the printed 'to a maximum of your caster level' would be enforced nowhere "
       + "on the item-cast path, where the chooser never ran"
