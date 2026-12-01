@@ -1628,5 +1628,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - 423 per-rule verify files passed, after the tools that pin the current version, the repair gate and two option counts (`verify-warp-repeats`: 182 to 183 uncapped, 457 to 456 one-shot) were brought up to date.
   - Mutation files run, all caught: `mutate-conjure-warp` (11, two anchors updated), `mutate-metamagic-targets` (51), `mutate-fixes-3718-3` (6), `mutate-fixes-3721-5` (44).
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
-- **Live verification:** see `live-testing-report-3.721.7-and-fiends-0.50.0.md`.
-- **Delivery:** 3.721.7, branch `fix/summon-effective-level` (local). Not pushed, not merged to `main`, not published.
+- **Live verification:** passed as GM in the Test world (`live-testing-report-3.721.7.md`).
+- **Delivery:** 3.721.7, branch `fix/summon-effective-level` (local). Installed in the Test world's system folder on Graham's "Yes". Not pushed, not merged to `main`, not published.
