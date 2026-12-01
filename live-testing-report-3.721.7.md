@@ -43,7 +43,7 @@ The Ape and Ape Lord prompts were raised by calling the same function the cast c
 
 ## Not tested
 
-- As a player (neither change has a player-side part; a player does not see the control prompt).
+- As a player. A player who casts a conjure spell gets the control prompt on their own screen, and can only select a token they control; that was not exercised.
 - The filter in a world where the pack has folders, or with a creature added to the pack while it is open.
 - Dragging a creature out of a sorted list.
 - Create Undead and Control Undead (unchanged code path; same card line as the conjure spells).
