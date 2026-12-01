@@ -1634,7 +1634,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 ## R-0061 — An innate spell is cast, warping included, at a PP equal to the level (3.721.8)
 
 - **Reported:** found by Claude testing Echoes of Steel's Animal Shift (the form gave 0 temporary HP). Graham, 1 December 2026: "For any innate spell it is cast (and potentially warped) at a PP cost equal to the level of the character. This should apply to any innate spell or ability that produces an innate spell effect (such as wildshape)." Asked whether the warping comes out of the level or sits on top of it: "Yes you have the innate rules correct" (it comes out of it). On the form prompt: "Yes lets do the cosmetic change here."
-- **Source state:** `fix/summon-effective-level` at 3.721.7 (`0b0d0f1`), the version installed in the Test world.
+- **Source state:** `fix/summon-effective-level` at 3.721.7, the version installed in the Test world.
 - **What the system did:**
   - An innate cast's PP was 0 for everything that read it, because the one number served for "what is paid" and "what the spell is". Shape Of The Animal's "temporary HP equal to the PP cost" gave an innate caster 0.
   - Warping was free up to the level, on top of the printed cost: a 6th-level character's PP 4 spell could be cast with 6 PP of warps.
