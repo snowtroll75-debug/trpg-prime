@@ -156,6 +156,18 @@ export const PACK_REPAIRS = Object.freeze([
   },
 
   /* ---------------------------------------------------------------- *
+   * SHAPE OF THE ANIMAL (3.721.8) — a prompt that named a price.
+   * ---------------------------------------------------------------- */
+  {
+    id: "shape-of-the-animal-prompt", pack: "spells", name: "Shape Of The Animal",
+    field: "modePrompt", since: "3.721.8",
+    from: "Shape Of The Animal offers two base forms. Both cost the same 2 AP; the form chooses the numbers. Speed is SET by the form rather than adjusted, so it is stated on the card for you to apply.",
+    to: "Shape Of The Animal offers two base forms. Both forms cost the same; the form chooses the numbers. Speed is SET by the form rather than adjusted, so it is stated on the card for you to apply.",
+    reason: "A cast made at another cost (Echoes of Steel's Animal Shift, at the 1 or 2 AP its "
+      + "Shifting check gives) was told \"2 AP\" while being charged correctly. Graham, 1 December 2026."
+  },
+
+  /* ---------------------------------------------------------------- *
    * BLESS AND BANE (3.426.2) — the warp that charged 2 PP for a
    * behaviour everybody already had for free.
    * ---------------------------------------------------------------- */

@@ -48,8 +48,8 @@ const MUTATIONS = [
   { file: AE, name: "an effect batch create skips the guard", from: "    return sendFirstAlone((rows, op) => super.createDocuments(rows, op), data, operation);", to: "    return super.createDocuments(data, operation);", breaks: "D TRGActiveEffect" },
   { file: AE, name: "an effect batch delete skips the guard", from: "    return sendFirstAlone((rows, op) => super.deleteDocuments(rows, op), ids, operation);", to: "    return super.deleteDocuments(ids, operation);", breaks: "D TRGActiveEffect" },
   { file: AE, name: "the effect class forgets the import", from: "import { sendFirstAlone } from \"./fresh-token-batch.mjs\";\n", to: "", breaks: "D TRGActiveEffect" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.7\"", to: "\"version\": \"3.721.0\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.7\"", to: "\"version\": \"3.721.0\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.8\"", to: "\"version\": \"3.721.0\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.8\"", to: "\"version\": \"3.721.0\"", breaks: "Z" }
 ];
 
 function run() {

@@ -133,7 +133,7 @@ import { aggregateMetamagicSelection, buildMetamagicChooser, buildMetamagicOptio
 import { grantedSpellWarps, warpsWithGranted, warpedDamageRow } from "./granted-warps.mjs";
 import { SPELL_RIDERS_USED_FLAG, declaredSpellDamageRiders, spellDamageRidersFor, spellRidersBurnUpdate, spellRiderFormula, spellRiderLine } from "./caster-damage-riders.mjs";
 // THE PP A CAST IS CAST AT, AND THE SPELL'S OWN (3.684.0; Eldritch Arts Block 6, G12).
-import { castRiderPP, printedSpellPP, spellHasNoDuration } from "./cast-pp.mjs";
+import { castRiderPP, innateCastPP, innateWarpRoom, printedSpellPP, spellHasNoDuration } from "./cast-pp.mjs";
 import { registeredSpellWarps } from "../module-api.mjs";
 import { consumeGearUse } from "../gear-uses-workflow.mjs";
 import { innateSpendUpdate, itemUsesMax, itemUsesRemaining } from "../uses-workflow.mjs";
@@ -1793,7 +1793,11 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // workbench ("the spell in a wand must be warped to the amount of PP
   // that it will be cast with"). Offering the drinker a second, free
   // choice would let a 1 PP potion be cast as a 20 PP one.
-  const innateBudget = (isInnate && !isItemCast) ? innateWarpBudget(innateLevel) : 0;
+  // THE LEVEL IS THE WHOLE CAST (3.721.8; Graham, 1 December 2026): the
+  // spell's own printed PP comes out of it, and the warping is what is left.
+  // Until 3.721.8 the whole level was free warping on top. See cast-pp.mjs.
+  const innatePP = (isInnate && !isItemCast) ? innateCastPP(innateLevel) : 0;
+  const innateBudget = (isInnate && !isItemCast) ? innateWarpBudget(innateWarpRoom(innateLevel, spellData.ppCost)) : 0;
   // THE DIALOG OPENS FOR A MODULE'S METAMAGIC TOO (3.684.0, G1; S-M3: "The
   // dialog's gate opens when any module option is offered, even with no free
   // budget"), and for a charged item's cast that takes metamagic. The spell's
@@ -1808,7 +1812,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       window: { title: `${spell.name} — Warp?` },
       classes: ["trg-prime", "trg-check-dialog"],
       content: (isInnate && warpChooserOpen
-        ? `<p class="hint">Innate spell-like — <strong>free</strong> warping up to <strong>${innateBudget} PP</strong> (${innateAt.itemName ? innateLevelWord : "your level"}). Nothing here costs Power Points.</p>`
+        ? `<p class="hint">Innate spell-like — cast at <strong>${innatePP} PP</strong> (${innateAt.itemName ? innateLevelWord : "your level"}). The spell itself is ${Math.max(0, Math.trunc(Number(spellData.ppCost) || 0))} PP of that, leaving <strong>${innateBudget} PP</strong> of <strong>free</strong> warping. Nothing here costs Power Points.</p>`
         : "")
         // WHO PAYS WHAT THIS DIALOG OFFERS when it is not the warp chooser
         // (Q95: an innate cast's metamagic is paid from the PP pool).
@@ -1864,7 +1868,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       const fit = innateWarpFits(warp, innateBudget, { countRaw: innateMetamagic, metamagicPP: mm.ppSpent });
       if (!fit.ok) {
         ui.notifications.warn(
-          `${spell.name}: ${fit.spent} PP of warping chosen, ${fit.over} more than your free budget of ${fit.budget} (${innateAt.itemName ? innateLevelWord : "your level"}).`
+          `${spell.name}: ${fit.spent} PP of warping chosen, ${fit.over} more than the ${fit.budget} PP left of a cast at ${innatePP} PP (${innateAt.itemName ? innateLevelWord : "your level"}).`
         );
         return null;
       }
@@ -1999,7 +2003,8 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     spellPP: Number(spellData.ppCost ?? 0), itemPP: isItemCast ? (itemCast?.pp ?? null) : null,
     basePP, warpPP: isInnate ? Number(warp?.ppSpent ?? 0) : warpPP, metamagicPP: applyMetamagicPP,
     economicPP: -Math.min(0, Number(mm.ppDelta) || 0),
-    signaturePP: spell.getFlag?.(SYSTEM_ID, "signatureSpell") && (warpPP + applyMetamagicPP) > 0 ? 1 : 0
+    signaturePP: spell.getFlag?.(SYSTEM_ID, "signatureSpell") && (warpPP + applyMetamagicPP) > 0 ? 1 : 0,
+    innateLevel: (isInnate && !isItemCast) ? innateLevel : null, poolPP: moduleTakenPP(mmxOffers, mmxTaken)
   });
   if (mmAP.corePP) mm.ppSpent = Math.max(0, mm.ppSpent - mmAP.corePP);
   mmx = await mmxWorkflow.appliedModuleMetamagic(actor, mmxOffers, mmxTaken, {
@@ -2352,8 +2357,20 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     spellPP: Number(spellData.ppCost ?? 0), itemPP: isItemCast ? (itemCast?.pp ?? null) : null,
     warpPP: isInnate ? Number(warp?.ppSpent ?? 0) : warpPP,
     metamagicPP: isInnate ? Number(mm?.ppSpent ?? 0) + Number(mmx?.ppSpent ?? 0) : metamagicPP,
-    totalPP
+    totalPP,
+    // 3.721.8: an innate cast counts as its level, plus what its pool paid.
+    innateLevel: (isInnate && !isItemCast) ? innateLevel : null, poolPP: Number(mmx?.ppSpent ?? 0)
   });
+  /*
+   * WHAT THE SPELL'S OWN EFFECTS READ AS ITS PP (3.721.8).
+   *
+   * `totalPP` is what is PAID, and an innate cast pays nothing, so a spell
+   * whose effect is "equal to the PP cost of the spell" gave an innate caster
+   * 0: Shape Of The Animal's temporary HP, found through Echoes of Steel's
+   * Animal Shift. Graham, 1 December 2026: an innate spell is cast at a PP
+   * cost equal to the character's level. Everything else is its `totalPP`.
+   */
+  const castAtPP = (isInnate && !isItemCast) ? innatePP : totalPP;
 
   /*
    * AN ITEM A MODULE OFFERS AT THE CAST (3.688.0; Eldritch Arts Block 9a, H19
@@ -4665,7 +4682,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   } else if (isInnate) {
     lines.push(
       line(
-        `<strong>Innate spell</strong> — 0 PP, cast at ${innateLevelWord}, warping free up to ${innateBudget} PP${tradition ? `, ${tradition}` : ""}.`
+        `<strong>Innate spell</strong> — cast at ${innatePP} PP (${innateLevelWord}), none of your own spent${tradition ? `, ${tradition}` : ""}.`
       )
     );
     if (innateTracked && innateSpend) {
@@ -5820,7 +5837,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     if (castCanBeTurned(spellData)) {
       const { offerSpellTurning } = await import("./spell-turning-workflow.mjs");
       const turning = await offerSpellTurning(actor, spell, {
-        spellPP: totalPP, castTotal: Number(check?.outcome?.total ?? 0)
+        spellPP: castAtPP, castTotal: Number(check?.outcome?.total ?? 0)
       });
       for (const l of turning) lines.push(line(l));
     }
@@ -6156,7 +6173,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       const kept = [];
       for (const target of effectTargets) {
         const shaped = await shapeChangeArrives(actor, spell, target, {
-          castTotal: shapeTotal, castPP: totalPP, castId
+          castTotal: shapeTotal, castPP: castAtPP, castId
         });
         for (const said of shaped.lines) lines.push(line(said));
         if (!shaped.blocked) kept.push(target);
@@ -6166,7 +6183,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       // caster, whose rows are resolved inside the effect engine.
       if ((effEffects ?? []).some((r) => r?.target === "self")) {
         const shaped = await shapeChangeArrives(actor, spell, actor, {
-          castTotal: shapeTotal, castPP: totalPP, castId
+          castTotal: shapeTotal, castPP: castAtPP, castId
         });
         for (const said of shaped.lines) lines.push(line(said));
         if (shaped.blocked) selfShapeBlocked = true;
@@ -6243,7 +6260,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       // says which check produced it; whether a Spellcraft cast should
       // earn the bonus at all is a rules question and is not decided here.
       rollData: {
-        level: characterLevel, casterLevel, pp: totalPP, saveDC: nominalSaveDC,
+        level: characterLevel, casterLevel, pp: castAtPP, saveDC: nominalSaveDC,
         // THE CASTING ABILITY SCORE (3.589.0). False Health grants
         // "temporary HP equal to your spellcasting ability score x2",
         // which is the first formula in the pack to need it — every

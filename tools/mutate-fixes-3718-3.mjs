@@ -18,7 +18,7 @@ const MUTATIONS = [
   { file: PR, name: "a filled extra key is waved through", from: "    if (!isEmptyDefault(inA ? a[k] : b[k])) return false;", to: "    continue;", breaks: "A4" },
   { file: PR, name: "an empty list is a value", from: "  if (Array.isArray(value)) return value.length === 0;", to: "  if (Array.isArray(value)) return false;", breaks: "A7" },
   { file: PR, name: "a shared key is not compared", from: "    if (inA && inB) { if (!deepEquals(a[k], b[k])) return false; continue; }", to: "    if (inA && inB) continue;", breaks: "A12" },
-  { file: MIG, name: "the pass is not re-gated", from: "  const packCopies = (await runIf(\"3.721.7\",", to: "  const packCopies = (await runIf(\"3.718.2\",", breaks: "A11" }
+  { file: MIG, name: "the pass is not re-gated", from: "  const packCopies = (await runIf(\"3.721.8\",", to: "  const packCopies = (await runIf(\"3.718.2\",", breaks: "A11" }
 ];
 
 function run() {
