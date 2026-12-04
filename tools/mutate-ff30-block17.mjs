@@ -16,7 +16,7 @@ const CR = m("creature-reactions.mjs"), CRW = m("creature-reactions-workflow.mjs
   ACT = m("creature-activation-workflow.mjs"), CBT = m("documents", "combat.mjs"), MV = m("combat", "movement-workflow.mjs"),
   BOOT = path.join(SYSTEM_ROOT, "scripts", "trg-prime.mjs"), CW = m("codex-actions-workflow.mjs");
 const MUTATIONS = [
-  { name: "the ranged axis is ignored", file: CN, from: "  if (wantedAttackModes && !wantedAttackModes.some((t) => attackModes.includes(t))) return false;\n", to: "", breaks: "B1" },
+  { name: "the ranged axis is ignored", file: CN, from: "  if (wantedAttackModes && !wantedAttackModes.some((t) => wantedModesSeen.includes(t))) return false;\n", to: "", breaks: "B1" }, // re-anchored at 3.721.15 (D50: the extra modes a thrown Strike answers to)
   { name: "the ranged axis cannot be excluded", file: CN, from: "  if (excludes(excluded.attackModes, attackModes)) return false;\n", to: "", breaks: "B2" },
   { name: "partialHolds is dropped in normalising", file: CS, from: "  if (raw.partialHolds === true) out.partialHolds = true;", to: "", breaks: "B3" },
   { name: "a Partial always escapes", file: CS, from: "  const succeeded = key === \"success\" || (key === \"partial\" && !spec.partialHolds);", to: "  const succeeded = key === \"success\" || key === \"partial\";", breaks: "B4" },
