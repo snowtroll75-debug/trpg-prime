@@ -25,7 +25,9 @@ import {
   repertoireSpells,
   repertoireState,
   repertoireSwapCount,
-  repertoireSchedule
+  repertoireSchedule,
+  repertoireTraitLabel,
+  repertoireTraitRule
 } from "./repertoire.mjs";
 import {
   cantripPickEligible,
@@ -152,6 +154,8 @@ export function eligibilityFor(actor, classItem, { firstPick }) {
   const category = String(classItem.system?.repertoireCategory ?? "");
   const casterLevel = Number(actor.system?.magic?.casterLevelValue ?? 0);
   const known = knownSpellKeys(actor.items ?? []);
+  // NAMED SCHOOLS ONLY (3.721.10, D26; the Warmage). See repertoireTraitRule.
+  const traitsAny = repertoireTraitRule(classItem, actor);
   return (entry) =>
     !alreadyKnownSpell(known, entry) &&
     pickAllowed(pickRule, entry.system?.tradition) &&
@@ -160,9 +164,10 @@ export function eligibilityFor(actor, classItem, { firstPick }) {
         tradition: entry.system?.tradition,
         category: entry.system?.category,
         ppCost: entry.system?.ppCost,
-        specialist: entry.system?.specialist
+        specialist: entry.system?.specialist,
+        traits: entry.system?.traits
       },
-      { tradition: "", category, firstPick, casterLevel }
+      { tradition: "", category, firstPick, casterLevel, traitsAny }
     );
 }
 
@@ -174,7 +179,9 @@ function describeFilter(actor, classItem, { firstPick }) {
   const category = String(classItem.system?.repertoireCategory ?? "").trim();
   const cap = Number(actor.system?.magic?.casterLevelValue ?? 0) + 1;
   const kind = [tradition, category].filter(Boolean).join(" ");
-  const spell = `${kind ? `${kind} ` : ""}spell${rule === "any" ? " of any tradition" : ""}`;
+  // "of the Alteration, Invocation or Warding school" (3.721.10, D26).
+  const schools = repertoireTraitLabel(repertoireTraitRule(classItem, actor));
+  const spell = `${kind ? `${kind} ` : ""}spell${rule === "any" ? " of any tradition" : ""}${schools ? ` ${schools}` : ""}`;
   return firstPick
     ? `any PP 2 ${spell} (1st-level pick)`
     : `any ${spell} of PP ${cap} or less (your castable maximum)`;
@@ -217,6 +224,7 @@ export function trackEligibilityFor(actor, classItem, track, { firstPick }) {
   const category = String(classItem.system?.repertoireCategory ?? "");
   const casterLevel = Number(actor.system?.magic?.casterLevelValue ?? 0);
   const known = knownSpellKeys(actor.items ?? []);
+  const traitsAny = repertoireTraitRule(classItem, actor);
   return (entry) =>
     !alreadyKnownSpell(known, entry) &&
     traditionAllowed(track.traditions, entry.system?.tradition) &&
@@ -225,15 +233,17 @@ export function trackEligibilityFor(actor, classItem, track, { firstPick }) {
         tradition: entry.system?.tradition,
         category: entry.system?.category,
         ppCost: entry.system?.ppCost,
-        specialist: entry.system?.specialist
+        specialist: entry.system?.specialist,
+        traits: entry.system?.traits
       },
-      { tradition: "", category, firstPick, casterLevel }
+      { tradition: "", category, firstPick, casterLevel, traitsAny }
     );
 }
 
 function describeTrackFilter(actor, classItem, track, { firstPick }) {
   const cap = Number(actor.system?.magic?.casterLevelValue ?? 0) + 1;
-  const kind = track.traditions === "any" ? "spell of any tradition" : `${traditionRuleLabel(track.traditions)} spell`;
+  const schools = repertoireTraitLabel(repertoireTraitRule(classItem, actor));
+  const kind = `${track.traditions === "any" ? "spell of any tradition" : `${traditionRuleLabel(track.traditions)} spell`}${schools ? ` ${schools}` : ""}`;
   return firstPick
     ? `${track.label}: any PP 2 ${kind}`
     : `${track.label}: any ${kind} of PP ${cap} or less (your castable maximum)`;
@@ -292,7 +302,7 @@ export async function openRepertoirePick(actor) {
   const words = track ? describeTrackFilter(actor, classItem, track, { firstPick }) : describeFilter(actor, classItem, { firstPick });
   const picked = await pickFromPack("spells", {
     title: `Repertoire pick ${context.picked + 1} of ${context.allowed} — ${words}`,
-    fields: ["system.tradition", "system.category", "system.ppCost", "system.specialist"],
+    fields: ["system.tradition", "system.category", "system.ppCost", "system.specialist", "system.traits"],
     filter: track ? trackEligibilityFor(actor, classItem, track, { firstPick }) : eligibilityFor(actor, classItem, { firstPick }),
     emptyMessage: "No spells in the pack match this pick's restrictions — spells already on your sheet are not listed."
   });
@@ -369,7 +379,7 @@ export async function openRepertoireSwap(actor) {
   const outgoingTrack = (context.tracks ?? []).find((t) => t.key === trackOf(outgoing)) ?? null;
   const picked = await pickFromPack("spells", {
     title: `Swap ${outgoing.name} for — ${outgoingTrack ? describeTrackFilter(actor, classItem, outgoingTrack, { firstPick: false }) : describeFilter(actor, classItem, { firstPick: false })}`,
-    fields: ["system.tradition", "system.category", "system.ppCost", "system.specialist"],
+    fields: ["system.tradition", "system.category", "system.ppCost", "system.specialist", "system.traits"],
     filter: outgoingTrack ? trackEligibilityFor(actor, classItem, outgoingTrack, { firstPick: false }) : eligibilityFor(actor, classItem, { firstPick: false }),
     emptyMessage: "No spells in the pack match the repertoire's restrictions — spells already on your sheet are not listed."
   });

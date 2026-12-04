@@ -50,7 +50,7 @@ const MUTATIONS = [
   { name: "a Partial is converted", file: SC, from: "  if (!spec.from.includes(lower(degree))) return null;", to: "  if (lower(degree) === \"success\") return null;", breaks: "F1" },
   { name: "an unconscious mummy hardens its mind", file: SC, from: "  if (CANNOT_ACT.some((c) => held.has(c))) return null;\n", to: "", breaks: "F3" },
   { name: "unknown traits are taken as a yes", file: SC, from: "  if (!known.length) return \"ask\";", to: "  if (!known.length) return \"offer\";", breaks: "F2" },
-  { name: "a Faultless cast pays the core +5 too", file: CW, from: "    defensive: defensive && !declaredDefensive,", to: "    defensive,", breaks: "G4" },
+  { name: "a Faultless cast pays the core +5 too", file: CW, from: "    defensive: defensive && !castDefensivePrice,", to: "    defensive,", breaks: "G4" },
   { name: "the declared part is not named", file: CDC, from: "    parts.push({ label: `${declaredDefensive.label || \"Defensive Casting\"}, defensive`, value: add });", to: "", breaks: "G2" },
   { name: "a Long Jump within Speed still costs its action", file: JP, from: "    freeAction: automatic && jump.actionKey === \"longJump\"", to: "    freeAction: false", breaks: "H2" },
   { name: "a High Jump's reach is the whole Speed", file: JP, from: "  const reach = jump.actionKey === \"highJump\" ? Math.floor(speed / 2) : speed;", to: "  const reach = speed;", breaks: "H3" },

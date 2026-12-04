@@ -147,7 +147,7 @@ const def = cdc.assembledCastingDC({ ...plain, defensive: false, declaredDefensi
 equal("G2 a Faultless cast costs nothing more, and the card names it", [def.dc - cdc.assembledCastingDC(plain).dc, def.parts.map((p) => p.label)], [0, ["Faultless Casting, defensive"]]);
 equal("G3 the core's own Defensive Casting is still +5", cdc.assembledCastingDC({ ...plain, defensive: true }).dc - cdc.assembledCastingDC(plain).dc, 5);
 const cw = read("module", "magic", "cast-workflow.mjs");
-ok("G4 the cast is defensive whenever declared, and the core's +5 is then not added as well", /const defensive = Boolean\(conditions\.defensive\) \|\| Boolean\(declaredDefensive\);/.test(cw) && /defensive: defensive && !declaredDefensive,\s*declaredDefensive,/.test(cw));
+ok("G4 the cast is defensive whenever declared, and the core's +5 is then not added as well", /const defensive = Boolean\(conditions\.defensive\) \|\| Boolean\(declaredDefensive\);/.test(cw) && /defensive: defensive && !castDefensivePrice,\s*declaredDefensive: castDefensivePrice,/.test(cw) && /const castDefensivePrice = cheaperDefensive\(declaredDefensive, /.test(cw));
 
 /* H. Natural Leaper */
 const jp = await mod("jumping.mjs");

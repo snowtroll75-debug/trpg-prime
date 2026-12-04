@@ -278,6 +278,8 @@ function emptyRegistry() {
      */
     checkReactions: new Map(),
     damageReactions: new Map(),
+    // SECONDARY DAMAGE OFFERED AFTER A STRIKE'S BLOW (3.721.10, D28).
+    strikeSecondaryOffers: new Map(),
     castReactions: new Map(),
     criticalReactions: new Map(),
     reactionSteps: new Map(),
@@ -1782,6 +1784,29 @@ export function registerDamageReaction(key, offer, moduleId = null) {
 
 export function registeredDamageReactions() {
   return Array.from(registry.damageReactions.values());
+}
+
+/**
+ * SECONDARY DAMAGE OFFERED AFTER A STRIKE'S BLOW HAS LANDED (3.721.10; Echoes
+ * of Steel's Arcane Impact, seam D28). `offer(ctx)` is awaited on the
+ * attacking client once the Strike's main damage has been applied and HP
+ * damage was taken, with `{ attacker, target, weapon, damageTaken, critical,
+ * melee, attackForm ("weapon"|"unarmed"|"natural"), damageType, damageCase }`.
+ * It may ask the player. It answers `{ packets: [{ dice, type, label,
+ * mundane }], line }` or null; the packets join the Strike's own secondary
+ * damage (runes, riders) and are resolved as theirs are. See
+ * combat/strike-secondary-offer.mjs.
+ */
+export function registerStrikeSecondaryOffer(key, offer, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof offer !== "function") { problem(`registerStrikeSecondaryOffer: "${key}" needs a key and an offer(ctx) function`); return false; }
+  registry.strikeSecondaryOffers.set(k, offer);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredStrikeSecondaryOffers() {
+  return Array.from(registry.strikeSecondaryOffers.entries()).map(([key, offer]) => ({ key, offer }));
 }
 
 /**

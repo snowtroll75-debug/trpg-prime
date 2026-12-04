@@ -420,11 +420,24 @@ async function promptCastingConditions(spell, { extraInc = null, isAttack = fals
   const alwaysDefensive = actor
     ? (await import("./defensive-casting.mjs")).declaredDefensiveCasting(declarationCarriers(actor))
     : null;
+  // A CLASS'S CHEAPER DEFENSIVE CASTING (3.721.10, D27; Battle Casting): the
+  // price the box will cost for this spell, named.
+  let defensivePrice = "DC +5";
+  if (actor && !alwaysDefensive) {
+    const { classCastingRules, declaredClassCasting, isClassSpell } = await import("./class-casting.mjs");
+    const className = (await import("../class-progression.mjs")).classItemOf(actor)?.name ?? "";
+    const rules = classCastingRules(declaredClassCasting(declarationCarriers(actor)), {
+      className,
+      classSpell: isClassSpell(spell, className),
+      focusInHand: Boolean(actor.system?.magic?.focusCasting && actor.system?.magic?.focusReady)
+    });
+    if (rules.defensive && rules.defensive.dcAdd < 5) defensivePrice = `DC ${rules.defensive.dcAdd >= 0 ? "+" : ""}${rules.defensive.dcAdd}, ${esc(rules.defensive.label)}`;
+  }
   const content = `<div class="trg-prime trg-check-dialog">
     <p class="hint">Optional casting conditions for <strong>${spell.name}</strong>.</p>
     ${alwaysDefensive
     ? `<p class="hint">Defensive Casting — always, through ${esc(alwaysDefensive.label)} (DC ${alwaysDefensive.dcAdd >= 0 ? "+" : ""}${alwaysDefensive.dcAdd}).</p>`
-    : check("defensive", "Defensive Casting — avoid reactions (DC +5)")}
+    : check("defensive", `Defensive Casting — avoid reactions (${defensivePrice})`)}
     ${extraField}
     <hr>
     <p class="hint">Situational penalties (Chapter 9):</p>
@@ -2983,11 +2996,27 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "transcend armour"
   );
   const casterProficiency = proficiencyProfile(actor);
+  // ONE CLASS'S SPELLS, ITS OWN CASTING RULES (3.721.10, D27; Echoes of
+  // Steel's Battle Casting): armour tiers that are not prohibited for the
+  // spells of that class, and a cheaper Defensive Casting with the focus in
+  // hand. Only for a spell cast through the class. See magic/class-casting.mjs.
+  const { classCastingRules, declaredClassCasting, isClassSpell, piecesStillProhibited, cheaperDefensive } = await import("./class-casting.mjs");
+  const castClassName = (await import("../class-progression.mjs")).classItemOf(actor)?.name ?? "";
+  const classCast = classCastingRules(declaredClassCasting(declarationCarriers(actor)), {
+    className: castClassName,
+    classSpell: !isItemCast && isClassSpell(spell, castClassName),
+    focusInHand: Boolean(system.magic?.focusCasting && system.magic?.focusReady)
+  });
+  const { OTHER_ARMOUR_TIERS } = await import("../proficiency-rules.mjs");
+  const classAllowedArmourItems = piecesStillProhibited(
+    equippedArmourItems.map((item) => ({ name: item.name, category: item.system?.category, item })),
+    classCast.armourAllowed, OTHER_ARMOUR_TIERS
+  ).map((p) => p.item);
   const penalisingArmour = transcendArmour
-    ? equippedArmourItems
+    ? classAllowedArmourItems
       .filter((item) => !isProficientWith(casterProficiency, item))
       .map((item) => item.system)
-    : equippedArmour;
+    : classAllowedArmourItems.map((item) => item.system);
   // HIGH MAGIC AND ARMOUR "SIMPLY DO NOT MIX" (3.678.0, D1; Graham's Q3):
   // every worn piece's DR × 4, in place of the tradition's rule, for a cast
   // that is High Magic by its caster's class or its spell's trait. Not
@@ -3373,6 +3402,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // the subtitle is built from them, so a tenth contributor cannot be
   // added silently: the only way to move the DC is through `parts`, and
   // everything in `parts` is printed.
+  const castDefensivePrice = cheaperDefensive(declaredDefensive, defensive && classCast.defensive ? { label: classCast.defensive.label, dcAdd: classCast.defensive.dcAdd } : null);
   const castingDCResult = assembledCastingDC({
     isCantrip,
     totalPP,
@@ -3380,8 +3410,10 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     armourPenalty,
     materialPenalty: Number(system.magic?.materialCastingDC ?? 0),
     // A declared defensive casting carries its own price; the core's +5 is then not added.
-    defensive: defensive && !declaredDefensive,
-    declaredDefensive,
+    // A CLASS'S CHEAPER DEFENSIVE CASTING (3.721.10, D27; Battle Casting's +2),
+    // when the caster chose to cast defensively: the cheaper price stands.
+    defensive: defensive && !castDefensivePrice,
+    declaredDefensive: castDefensivePrice,
     runemage,
     runemageDefensive: runeAdjust.defensiveIncrease,
     runemageDefensiveLabel: runeAdjust.label,
@@ -3400,6 +3432,9 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     // HARD (+2), AND ITS ARMOUR (3.678.0, D1).
     highMagicDelta: highMagicCastingDCStep(hmCast),
     armourLabel: highMagicArmour ? "Armour, High Magic ×4" : "",
+    // WHAT A CLASS'S RULE EXCUSED (3.721.10, D27): "Battle Casting: light, medium armour not prohibited".
+    armourExcused: !highMagicArmour && classAllowedArmourItems.length < equippedArmourItems.length
+      ? `${classCast.armourLabel}: ${classCast.armourAllowed.join(", ")} armour not prohibited` : "",
     // A MODULE'S CASTING OPTIONS (3.679.0): Spell Trickery's +2.
     moduleParts: castOptionsApplied.castingDC,
     // RAW POWER'S PP ARE NOT OVERCAST (3.680.0, review).

@@ -1679,3 +1679,23 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Live verification:** passed as GM and as a player in the Test world (`live-testing-report-3.721.9.md`), installed on Graham's "Yes" of 4 December 2026.
 - **D24 closed without a seam:** Graham ruled Strategic Mind's Aid is made against the DC the aided ally faces, set by the GM; Echoes of Steel 0.6.1 builds it as its own action.
 - **Delivery:** 3.721.9, branch `fix/echoes-block4-seams` (local, on top of `fix/innate-cast-at-level`). Not pushed, not merged to `main`, not published.
+
+## R-0063 — Three seams for Echoes of Steel's Warmage (3.721.10)
+
+- **Reported:** proposed by Claude in Echoes of Steel's Block 5 audit (its D26 to D28), after reading the core's repertoire, casting and Strike code. Graham, 4 December 2026: "Yes please" (and W5-12 (a): Arcane Impact as the Strike's own secondary damage).
+- **Source state:** `fix/echoes-block4-seams` at 3.721.9, the version installed in the Test world.
+- **What the system lacked:**
+  - A repertoire filter knew a tradition and one category (the Ranger's "utility"), not a school. Schools are traits.
+  - Arcane casting prohibits every armour piece, and the only change to Defensive Casting's +5 was a creature that always casts defensively. Nothing was scoped to one class's spells.
+  - A Strike's secondary packets were all known before the blow; nothing could add one once the HP damage was seen.
+- **Change:**
+  - `magic/repertoire.mjs`: `repertoireTraitRule`, `spellHasAnyTrait`, `repertoireTraitLabel`; `repertoirePickEligible` takes `traitsAny`. `magic/repertoire-workflow.mjs`: the class's pick, swap and further tracks read it; the pack index carries `system.traits`; the title names the schools.
+  - `magic/class-casting.mjs` (new): `declaredClassCasting`, `isClassSpell`, `classCastingRules`, `armourPieceTier`, `piecesStillProhibited`, `cheaperDefensive`. `magic/cast-workflow.mjs`: the excused pieces leave both armour readings (Transcend Armour's too; High Magic's rule untouched); the cheaper defensive price is used when the caster ticks Defensive Casting; the prompt names it. `magic/casting-dc.mjs`: `armourExcused`, said on the card at +0.
+  - `combat/strike-secondary-offer.mjs` (new): `offeredSecondaryPackets`, `strikeOffersAsked`. `module-api.mjs`: `registerStrikeSecondaryOffer`, `registeredStrikeSecondaryOffers`, exposed through the module API. `combat/attack-workflow.mjs`: asked after the main damage lands, its packets added to the secondary loop.
+- **Unchanged:** with the core alone nothing at the table changes; each seam does nothing until a module declares or registers it. No pack, no migration.
+- **Limits:** the class's spells are its repertoire picks and its specialist spells; a spell another feature grants is not. A strike offer is asked on the attacking client only, once per Strike, and not for a Strike whose damage was replaced by a flat figure.
+- **Testing:**
+  - `verify-fixes-3721-10`: 45 checks. `mutate-fixes-3721-10`: see the CHANGELOG entry.
+- **Live verification:** not yet run. Not installed.
+- **Delivery:** 3.721.10, branch `fix/echoes-block5-seams` (local, on top of `fix/echoes-block4-seams`). Not pushed, not merged to `main`, not published.
+

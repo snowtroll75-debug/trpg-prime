@@ -310,7 +310,8 @@ eq("B2d an extra of the shot's own type stays in the formula",
 ok("B2e the packets join the secondary-damage loop",
   // 3.617.0: the unguents' packets follow them in the same loop.
   // 3.713.0 (C-EA11-1): a weapon's temporary enhancement packets follow those.
-  /\.\.\.areaPackets, \.\.\.typedExtras(?:, \.\.\.unguentPackets(?:, \.\.\.enhancementPackets)?)?\s*\]\)/.test(attackSrc)
+  // 3.721.10 (D28): and what a module offers once the blow has landed.
+  /\.\.\.areaPackets, \.\.\.typedExtras(?:, \.\.\.unguentPackets(?:, \.\.\.enhancementPackets(?:, \.\.\.offeredPackets)?)?)?\s*\]\)/.test(attackSrc)
   && /formula \+= ammunitionFormulaExtra\(ammo, effectiveDamageType\);/.test(attackSrc)
   && !/formula \+= ` \+ \$\{ammoDamage\.extraDamage\}`/.test(attackSrc));
 ok("B2f the neighbours are named for the splash",

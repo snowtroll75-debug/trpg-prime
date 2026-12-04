@@ -186,12 +186,63 @@ export function repertoirePickEligible(spell, {
   tradition = "",
   category = "",
   firstPick = false,
-  casterLevel = 0
+  casterLevel = 0,
+  // A REPERTOIRE OF NAMED SCHOOLS (3.721.10; Echoes of Steel's Warmage, D26):
+  // "You may only select Warmage spells belonging to one of the following
+  // schools: Alteration, Invocation, Warding". See repertoireTraitRule.
+  traitsAny = null
 } = {}) {
   if (!spellShapeMatches(spell, { tradition, category })) return false;
+  if (!spellHasAnyTrait(spell?.traits, traitsAny)) return false;
   const pp = Math.floor(Number(spell?.ppCost) || 0);
   if (firstPick) return pp === REPERTOIRE_FIRST_PICK_PP;
   return pp <= maxPPPerCast(casterLevel);
+}
+
+/* ------------------------------------------------------------------ */
+/* A REPERTOIRE LIMITED TO NAMED SCHOOLS (3.721.10, D26)               */
+/* ------------------------------------------------------------------ */
+/*
+ * Echoes of Steel's Warmage: "Unlike other arcane casters, your magical
+ * talent is extremely narrow. You may only select Warmage spells belonging
+ * to one of the following schools: Alteration, Invocation, Warding."
+ *
+ * A SCHOOL IS A TRAIT in this system: there is no school field, and the
+ * Sindarni heritage's "spells of the Insight school" is already scoped by the
+ * Insight trait (conditionals). So the limit is a list of traits, any of
+ * which admits a spell, declared on the class item beside its schedule:
+ *
+ *   flags.trg-prime.repertoire.traitsAny = ["Alteration", "Invocation", "Warding"]
+ *
+ * It filters the class's own picks and swaps only. Spells from a race, an
+ * innate ability, a feat, an item or another class are not picks, and this
+ * never sees them. Absent, every class reads exactly as before.
+ */
+
+/** The class's school limit, lower-cased, or null for none. Pure. */
+export function repertoireTraitRule(classItem, actor = null) {
+  const raw = actor?.flags?.[SYSTEM_ID]?.repertoire?.traitsAny ?? classItem?.flags?.[SYSTEM_ID]?.repertoire?.traitsAny;
+  const list = (Array.isArray(raw) ? raw : String(raw ?? "").split(/[,;]/))
+    .map((t) => String(t ?? "").trim().toLowerCase())
+    .filter(Boolean);
+  return list.length ? Array.from(new Set(list)) : null;
+}
+
+/** Does a spell's trait list (a comma string or an array) carry any of the rule's? No rule admits all. Pure. */
+function spellHasAnyTrait(traits, rule) {
+  if (!Array.isArray(rule) || !rule.length) return true;
+  const own = (Array.isArray(traits) ? traits : String(traits ?? "").split(/[,;]/))
+    .map((t) => String(t ?? "").trim().toLowerCase())
+    .filter(Boolean);
+  return rule.some((t) => own.includes(t));
+}
+
+/** "the Alteration, Invocation or Warding school", for the pick's title. Pure. */
+export function repertoireTraitLabel(rule) {
+  if (!Array.isArray(rule) || !rule.length) return "";
+  const names = rule.map((t) => t.charAt(0).toUpperCase() + t.slice(1));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0];
+  return `of the ${list} school`;
 }
 
 /* ------------------------------------------------------------------ */

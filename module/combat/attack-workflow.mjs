@@ -6848,6 +6848,31 @@ async function resolveWeaponDamageInScope(
     // scene — but they are the book's "secondary damage" like everything
     // else in this list, so they join the same loop rather than getting
     // a second one. See magic/area-rider.mjs.
+    // SECONDARY DAMAGE OFFERED ONCE THE BLOW HAS LANDED (3.721.10, D28;
+    // Echoes of Steel's Arcane Impact): asked here, after the HP damage is
+    // seen, and resolved in the loop below with the rest. See
+    // combat/strike-secondary-offer.mjs.
+    const offeredPackets = [];
+    {
+      const { offeredSecondaryPackets, strikeOffersAsked } = await import("./strike-secondary-offer.mjs");
+      if (!replacingFlat && strikeOffersAsked({ taken: packet.taken, damageCase: damageResult?.case ?? null })) {
+        const { registeredStrikeSecondaryOffers } = await import("../module-api.mjs");
+        for (const { key, offer } of registeredStrikeSecondaryOffers()) {
+          try {
+            const answer = await offer({
+              attacker: actor, target: targetActor, weapon,
+              damageTaken: Number(packet.taken) || 0, critical: critical || null, melee: Boolean(isMelee),
+              attackForm: attackFormOf(weaponData), damageType: String(effectiveDamageType ?? ""),
+              damageCase: damageResult?.case ?? null
+            });
+            offeredPackets.push(...offeredSecondaryPackets(answer));
+            if (answer?.line) lines.push(line(String(answer.line)));
+          } catch (err) {
+            console.error(`TRG Prime | strike secondary offer "${key}" failed`, err);
+          }
+        }
+      }
+    }
     const areaPackets = areaRiderPackets(targetActor, targetTokenHere);
     // AN UNGUENT'S SECONDARY DAMAGE (3.617.0, C1): Combustion's 1d6 fire,
     // a packet like a Flaming rune's, on the weapon's coat or the round's.
@@ -6883,7 +6908,7 @@ async function resolveWeaponDamageInScope(
     // NO SECONDARY PACKET ON A FLAT REPLACEMENT (3.685.0, H10): "only the 6d6".
     for (const rune of replacingFlat ? [] : [
       // BANE IS IN THE STRIKE ITSELF (above); everything else is a packet.
-      ...strikeRunes.filter((r) => !r.addsToStrike), ...strikeRiderPackets(actor, weapon, riderCtx), ...areaPackets, ...typedExtras, ...unguentPackets, ...enhancementPackets
+      ...strikeRunes.filter((r) => !r.addsToStrike), ...strikeRiderPackets(actor, weapon, riderCtx), ...areaPackets, ...typedExtras, ...unguentPackets, ...enhancementPackets, ...offeredPackets
     ]) {
       if (rune.conditional && (!rune.resolved || !rune.applies)) {
         lines.push(line(`<em>${runeDamageLine(rune, 0)}</em>`));

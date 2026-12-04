@@ -53,7 +53,7 @@ import {
   registerCastRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
-  registerCheckReaction, registerDamageReaction, registerCastReaction, registerCriticalReaction, registerReactionStep,
+  registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
   registerInnateLevelBonus,
   registerCastPrelude,
   registerDyingRecoveryModifier,
@@ -213,6 +213,7 @@ export function buildModuleApi() {
     // critical's roll; and a reaction's own work on the reactor's client.
     registerCheckReaction: (key, spec, moduleId) => registerCheckReaction(key, spec, moduleId),
     registerDamageReaction: (key, offer, moduleId) => registerDamageReaction(key, offer, moduleId),
+    registerStrikeSecondaryOffer: (key, offer, moduleId) => registerStrikeSecondaryOffer(key, offer, moduleId),
     registerCastReaction: (key, offer, moduleId) => registerCastReaction(key, offer, moduleId),
     registerCriticalReaction: (key, offer, moduleId) => registerCriticalReaction(key, offer, moduleId),
     registerReactionStep: (name, run, moduleId) => registerReactionStep(name, run, moduleId),

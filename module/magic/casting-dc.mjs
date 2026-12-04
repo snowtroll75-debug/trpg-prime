@@ -141,6 +141,9 @@ export function assembledCastingDC({
   // the armours DR bonus x4", in place of the tradition's prohibited armour.
   highMagicDelta = 0,
   armourLabel = "",
+  // ARMOUR A CLASS'S RULE EXCUSES (3.721.10, D27; Battle Casting): said on
+  // the card at +0, so the caster sees why the armour cost nothing.
+  armourExcused = "",
   // A MODULE'S CASTING OPTION (3.679.0; Eldritch Arts Block 2b): Spell
   // Trickery's "increase the DC of your casting check by 2", each its own
   // labelled part so the card says what it cost.
@@ -182,6 +185,7 @@ export function assembledCastingDC({
   let dc = base;
   if (!isCantrip) dc += push(parts, "Overcast", Math.max(0, overcastDCIncrease(pp, int(casterLevel)) - 2 * Math.max(0, int(capRaise))));
   dc += push(parts, armourLabel || "Prohibited armour", Math.max(0, int(armourPenalty)));
+  if (String(armourExcused ?? "").trim()) parts.push({ label: String(armourExcused).trim(), value: 0 });
   dc += push(parts, "High Magic, Hard", int(highMagicDelta));
   dc += push(parts, "Eaog armour", Math.max(0, int(materialPenalty)));
   if (defensive) dc += push(parts, "Defensive Casting", 5);

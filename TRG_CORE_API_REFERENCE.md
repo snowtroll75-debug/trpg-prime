@@ -123,6 +123,17 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.10
+
+One registration function, and two declarations, asked for by Graham on 4 December 2026 for Echoes of Steel's Warmage (R-0063):
+
+| Function | Arguments | What it does |
+|---|---|---|
+| `registerStrikeSecondaryOffer` | `key, offer, moduleId = null` | Secondary damage offered once a Strike's blow has landed: `offer({ attacker, target, weapon, damageTaken, critical, melee, attackForm, damageType, damageCase })` is awaited on the attacking client after the main damage is applied and HP damage was taken (not in stasis, not on a flat replacement). It may ask the player. Answers `{ packets: [{ dice, type, label, mundane }], line }` or null; the packets join the Strike's own secondary damage (runes, riders) and are rolled, met against the target's defences, applied and told to `trgPrimeSecondaryDamage` as a rune's are. Magical unless `mundane: true`. See `combat/strike-secondary-offer.mjs`. |
+
+- **`flags.trg-prime.repertoire.traitsAny = ["Alteration", "Invocation", "Warding"]`** on a class item (or the actor): the class's repertoire picks and swaps are limited to spells carrying any of those traits (a school is a trait). The pick's title names them. Spells from other sources are untouched. See `magic/repertoire.mjs` `repertoireTraitRule`.
+- **`flags.trg-prime.classCasting = { class, label, armourAllowed: ["light", "medium"], defensiveDcAdd, defensiveNeedsFocus }`** on an ability or an applied effect: for a spell cast through that class (its repertoire picks and its specialist spells, never innate or item casts), worn armour of the named tiers is not prohibited, and Defensive Casting costs `defensiveDcAdd` instead of +5 (with `defensiveNeedsFocus`, only with the casting focus in hand). Declarations join: tiers by union, the cheapest price. The card names what was excused and the price. See `magic/class-casting.mjs`.
+
 ## Added in 3.721.9
 
 No registration function changed. Five openings, asked for by Graham on 4 December 2026 for Echoes of Steel's Bravo (R-0062):
