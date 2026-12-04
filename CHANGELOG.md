@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.13 — 4 December 2026: two more openings for Echoes of Steel's racial feats
+
+Full notes in `release-notes-3.721.13.md`. Asked for by Graham (R-0066). Contains 3.721.12.
+
+- **An oversized grip** (`flags.trg-prime.oversizedGrip`, and a weapon's `oversizedOneHand`): one size larger in one hand, or two sizes larger in two, at a declared penalty.
+- **Reactions while Flat-Footed once you have acted** (`flags.trg-prime.flatFootedReactions`); the combat stamps `actedInCombat` on each combatant at its first turn.
+- **Nothing changes with the core alone.** No migration.
+
 ## 3.721.12 — 4 December 2026: six openings for Echoes of Steel's racial feats
 
 Full notes in `release-notes-3.721.12.md`. Asked for by Graham (R-0065). D36 and D38 not built.

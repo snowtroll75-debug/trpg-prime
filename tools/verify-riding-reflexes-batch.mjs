@@ -139,7 +139,7 @@ equal("B13b base feat (max 2) plus Improved (+Dex 3) starts the turn on 5",
 // waiver silently stops matching and the feat quietly dies.
 const reactSrc = fs.readFileSync(path.join(SYSTEM_ROOT, "module/combat/reactions.mjs"), "utf8");
 ok("B14 the Flat-Footed block returns the named constant",
-  /if \(flatFooted\) return FLAT_FOOTED_BLOCK;/.test(reactSrc),
+  /if \(flatFooted(?: && !flatFootedWaived)?\) return FLAT_FOOTED_BLOCK;/.test(reactSrc),
   "a literal here would drift from the constant the waiver compares against");
 ok("B15 Confused returns something else",
   /if \(confused\) return "Confused creatures cannot use Reactions";/.test(reactSrc));
