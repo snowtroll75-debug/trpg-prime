@@ -155,7 +155,7 @@ const SHEET_HBS = read("templates", "actor", "actor-sheet.hbs");
     && /fatigueCleared,/.test(REST));
   ok("C10 A6 — Weakened comes off a Strength-based damage roll",
     // RE-ANCHORED AT 3.684.0 (G25): not when a declared ability (Clever Damage's Intelligence) is the one added.
-    /if \(weakened > 0 && isStrengthBasedAttack\(weaponData\)(?: && !declaredDamageAbility)?\) formula \+= ` - \$\{weakened\}`;/.test(ATTACK));
+    /if \(weakened > 0 && isStrengthBasedAttack\(weaponData\)(?: && !declaredDamageAbility)?(?: && !thrownDexterityUsed)?\) formula \+= ` - \$\{weakened\}`;/.test(ATTACK));
   ok("C11 the sheet's Fatigue lines say what now happens",
     /Fatigue 20\+<\/strong> — the character dies\./.test(SHEET_HBS) && /Fatigue 10\+<\/strong> — Unconscious until Fatigue falls below 10\./.test(SHEET_HBS));
 }

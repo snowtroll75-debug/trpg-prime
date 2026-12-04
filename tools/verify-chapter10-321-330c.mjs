@@ -108,7 +108,7 @@ ok("R7d the table does not see bypassed armour", itemsSeenByCritical([...plate, 
 ok("R8 the result carries the bypass", /const armourBypass = armourBypassCategories\(dmg\.critArmourBypass, warpMods\?\.armourStep\);/.test(cast));
 ok("R8b the injury roll is handed it", /armourBypass: ray\.armourBypass \?\? \[\],/.test(cast));
 // BOTH READINGS (3.685.0): the first, and H7's re-read at a lower severity.
-ok("R8c and reads the struck location from what is left", (attackWf.match(/withWholeBodyArmour\(armourAtLocation\(seenItems, hitLocation\)/g) ?? []).length === 2);
+ok("R8c and reads the struck location from what is left", (attackWf.match(/withWholeBodyArmour\(armourAtLocation\(seenItems, hitLocation\)/g) ?? []).length === 3);
 {
   const once = aggregateWarpSelection(PLAN["Sonic Bolt"].warps, { "warp-1": 1 }).mods.armourStep;
   const twice = aggregateWarpSelection(PLAN["Sonic Bolt"].warps, { "warp-1": 2 }).mods.armourStep;

@@ -60,7 +60,7 @@ const MUTATIONS = [
   { file: RULES, name: "A7 — THE OLD DEFECT: Soul Drain deals no damage", from: "  return Math.max(0, (Number(after) || 0) - (Number(before) || 0));", to: "  return 0;", breaks: "C7" },
   { file: ACTOR, name: "a created condition reports nothing", from: "    const [effect] = await this.createEmbeddedDocuments(\"ActiveEffect\", [data]);\n    await settle();", to: "    const [effect] = await this.createEmbeddedDocuments(\"ActiveEffect\", [data]);", breaks: "C8" },
   { file: REST, name: "A5 — THE OLD DEFECT: a full night leaves the Fatigue", from: "  if (activity === \"sleeping\" && wholeHours >= FULL_NIGHT_HOURS && ate && drank && !actorConditionHeld(actor, \"fatigued\")) {", to: "  if (false) {", breaks: "C9" }, // RE-ANCHORED 3.686.0 (H17)
-  { file: ATTACK, name: "A6 — THE OLD DEFECT: Weakened never reaches the damage", from: "    if (weakened > 0 && isStrengthBasedAttack(weaponData) && !declaredDamageAbility) formula += ` - ${weakened}`;", to: "", breaks: "C10" },
+  { file: ATTACK, name: "A6 — THE OLD DEFECT: Weakened never reaches the damage", from: "    if (weakened > 0 && isStrengthBasedAttack(weaponData) && !declaredDamageAbility && !thrownDexterityUsed) formula += ` - ${weakened}`;", to: "", breaks: "C10" },
   // D — movement
   { file: RULES, name: "Petrified can walk", from: "const CANNOT_MOVE_CONDITIONS = Object.freeze([\"immobilised\", \"paralyzed\", \"petrified\"]);", to: "const CANNOT_MOVE_CONDITIONS = Object.freeze([\"immobilised\", \"paralyzed\"]);", breaks: "D1" },
   { file: RULES, name: "Prone may Stride", from: "  if (hasCondition(conds, \"prone\") && armed !== \"crawl\") {", to: "  if (false) {", breaks: "D3" },

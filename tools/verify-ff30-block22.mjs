@@ -81,7 +81,7 @@ ok("S3 a hit that carries a spell rolls no injury and no damage",
   // Re-anchored at 3.667.0: a strike series' later criticals roll no injury either.
   && /if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && !injuryReplaced && !noCriticalInjury\) \{/.test(src.aw)
   // Re-anchored at 3.668.0: a held blow (Black Lotus) defers its damage.
-  && /if \(outcome\.hits && strikeLands( && !held)?\) \{/.test(src.aw));
+  && /if \(outcome\.hits && strikeLands( && !held)?( && !damageWithheld)?\) \{/.test(src.aw));
 ok("S4 the carried spell is cast through core's own cast, its AP already paid, Heightened, the severity on its DC",
   /await castSpell\(actor, spell, \{ presetTargets: Boolean\(token\), apPaid: true, carried: \{ label: spec\.source, heighten: spec\.heighten, dcBonus, severity \} \}\);/.test(src.bw)
   && /highMagicHeightens\(actor, mm\.heightenSave \|\| carried\?\.heighten === true\)/.test(src.cast)

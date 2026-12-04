@@ -134,8 +134,8 @@ equal("H1 the record", [rec.weaponId, rec.targetUuid, rec.critical, rec.label], 
 equal("H2 due when its target's turn starts, in its own combat", [hs.heldStrikeDue(rec, { actorUuid: "Actor.T", combatId: "c1" }), hs.heldStrikeDue(rec, { actorUuid: "Actor.U", combatId: "c1" }), hs.heldStrikeDue(rec, { actorUuid: "Actor.T", combatId: "c2" })], [true, false, false]);
 ok("H3 a held hit rolls no critical and no damage now, and records itself",
   /const held = Boolean\(holdDamage\) && strikeLands && outcome\.hits && Boolean\(targetActor\);/.test(aw)
-  && /\n  if \(!held\) \{\n    if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && targetActor(?: && !noReactions)?\) \{[\s\S]{0,800}\n    if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && !injuryReplaced && !noCriticalInjury\) \{/.test(aw)
-  && /if \(outcome\.hits && strikeLands && !held\) \{/.test(aw) && /await actor\.setFlag\(SYSTEM_ID, "heldStrike", record\);/.test(aw));
+  && /\n  if \(!held(?: && !damageWithheld)?\) \{\n    if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && targetActor(?: && !noReactions)?\) \{[\s\S]{0,800}\n    if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && !injuryReplaced && !noCriticalInjury\) \{/.test(aw)
+  && /if \(outcome\.hits && strikeLands && !held(?: && !damageWithheld)?\) \{/.test(aw) && /await actor\.setFlag\(SYSTEM_ID, "heldStrike", record\);/.test(aw));
 const hsSrc = read("module", "combat", "held-strike.mjs");
 ok("H4 landing: the critical first, then the damage set to that hit, against that target, without a dialog",
   /if \(record\.critical\) \{\s*const injury = await rollCriticalInjury\(actor, \{/.test(hsSrc) && /await rollWeaponDamage\(actor, weapon, \{\s*preset: \{/.test(hsSrc)

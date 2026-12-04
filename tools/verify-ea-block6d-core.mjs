@@ -638,8 +638,8 @@ ok("V2 THE REVIEW ADDITION (Q119): the cast-reaction ctx carries `castPP` — th
     [best(1)?.delta, best(3)?.delta, best(5), ma.declaredMeleeAbilities(docs, "damage")], [3, 1, null, []]);
   ok("H4b the Strike adds the difference over Finesse, melee only; the damage uses it, and Rage and Weakened then leave it alone",
     /bestMeleeAbility\(declared, system\.attributes \?\? \{\}, Number\(system\.combat\?\.attack\?\.ability \?\? 0\) \+ finesseBonus\)/.test(src.attack)
-    && /const strengthMod = declaredDamageAbility \? declaredDamageAbility\.value : weaponFinesseDamage \? dexterityMod : hardmanStrength;/.test(src.attack)
-    && /isStrengthBasedAttack\(weaponData\) && !declaredDamageAbility\) \{/.test(src.attack));
+    && /(?:const|let) strengthMod = declaredDamageAbility \? declaredDamageAbility\.value : weaponFinesseDamage \? dexterityMod : hardmanStrength;/.test(src.attack)
+    && /isStrengthBasedAttack\(weaponData\) && !declaredDamageAbility(?: && !thrownDexterityUsed)?\) \{/.test(src.attack));
 }
 {
   const mark = sr.normaliseStrikeRider({ label: "Spellblade's Mark", dice: "1d6", damageType: "force", scope: "any", targetUuids: ["Actor.mark"], once: false });

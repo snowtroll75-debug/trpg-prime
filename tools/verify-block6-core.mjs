@@ -81,8 +81,8 @@ const ck = read("module", "dice", "check.mjs");
     [bonus, bb.withBleedBonus(tags, bonus.value), bb.withBleedBonus([{ key: "stunned", value: 1 }], 1), bb.withBleedBonus(tags, 0) === tags],
     [{ value: 1, labels: ["Tiger Stance"] }, [{ key: "bleeding", value: 3 }, { key: "flatFooted", value: null }], [{ key: "stunned", value: 1 }], true]);
   ok("C3 a critical injury's bleed is raised, and the card says by whom",
-    /const bleed = targetActor === actor \? \{ value: 0, labels: \[\] \}\n\s*: declaredBleedBonus\(\[\.\.\.Array\.from\(actor\?\.items \?\? \[\]\), \.\.\.Array\.from\(actor\?\.appliedEffects \?\? actor\?\.effects \?\? \[\]\)\]\);\n\s*const raised = withBleedBonus\(tags, bleed\.value\);\n\s*if \(raised !== tags\) \{\n\s*tags = raised;/.test(aw));
-  ok("C3 …but not on an injury a creature deals itself (found in review)", /const bleed = targetActor === actor \? \{ value: 0, labels: \[\] \}/.test(aw));
+    /const (?:bleed|declared) = targetActor === actor \? \{ value: 0, labels: \[\] \}\n\s*: declaredBleedBonus\(\[\.\.\.Array\.from\(actor\?\.items \?\? \[\]\), \.\.\.Array\.from\(actor\?\.appliedEffects \?\? actor\?\.effects \?\? \[\]\)\]\);\n(?:\s*\/\/[^\n]*\n\s*const bleed = \{ value: declared\.value \+ reactionBleed\.value, labels: \[\.\.\.declared\.labels, \.\.\.reactionBleed\.labels\] \};\n)?\s*const raised = withBleedBonus\(tags, bleed\.value\);\n\s*if \(raised !== tags\) \{\n\s*tags = raised;/.test(aw));
+  ok("C3 …but not on an injury a creature deals itself (found in review)", /const (?:bleed|declared) = targetActor === actor \? \{ value: 0, labels: \[\] \}/.test(aw));
   ok("C3 …and so is the bleed a Strike lays after it (a declared after-Strike condition)",
     /const raised = withBleedBonus\(tags, bleed\.value\);\n\s*if \(raised !== tags\) \{ tags\.splice\(0, tags\.length, \.\.\.raised\);/.test(read("module", "combat", "declared-after-strikes-workflow.mjs")));
 }

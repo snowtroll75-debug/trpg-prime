@@ -36,7 +36,7 @@ ok("A3 …before the card's summary and lines are written, and the card says so"
 const gate = pos(aw, "  if (typeof beforeDamage === \"function\") {");
 ok("A4 the pair is asked after the card and before the grab, the hit condition, the carried spell, the injury and the damage",
   gate > pos(aw, "  await check.toMessage();\n")
-  && ["const grabOnly = isGrabOnly(weapon);", "const hitCondition = hitConditionOf(weapon);", "const strikeLands = !grabOnly && !hitCondition && !spellCarried;", "  if (!held) {", "  if (outcome.hits && strikeLands && !held) {"].every((n) => pos(aw, n) > gate));
+  && ["const grabOnly = isGrabOnly(weapon);", "const hitCondition = hitConditionOf(weapon);", "const strikeLands = !grabOnly && !hitCondition && !spellCarried;", "  if (!held && !damageWithheld) {", "  if (outcome.hits && strikeLands && !held && !damageWithheld) {"].every((n) => pos(aw, n) > gate));
 ok("A5 a void turns the hit into a miss, critical and all",
   /const verdict = await beforeDamage\(\{ outcome, check \}\);\n    if \(verdict\?\.void && outcome\.hits\) \{\n      voidedByPair = true;\n      outcome\.hits = false;\n      outcome\.critical = null;\n    \}/.test(aw));
 ok("A6 the check reports both to its caller", /check\.voidedByPair = voidedByPair;\n  check\.criticalDowngraded = criticalDowngraded;/.test(aw));

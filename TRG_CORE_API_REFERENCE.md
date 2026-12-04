@@ -123,6 +123,18 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.14
+
+No new registration function; two new helpers. Nine openings, asked for by Graham on 4 December 2026 ("All of them please") for Echoes of Steel's class feats (R-0067):
+
+- **`flags.trg-prime.convictionPerRound = { extra, label }`** on a declaration carrier: so many more Conviction points a round (extras add, one per label). The spend record now counts (`{ combatId, round, count }`). `conviction.mjs`: `convictionPerRound`, `spentThisRound`, `convictionRoundSpent`. (D40: Tactical Fortune.)
+- **`flags.trg-prime.opportunityOnMovement = { label, damageMode }`** on an applied effect: an attack of opportunity offered on **any** move the bearer's foe begins within its reach, provoking or not, on a card naming the rule. `damageMode` "none" (the hit deals no damage and no injury), "critical" (only a critical does) or "normal"; the most generous declared holds. `rollWeaponAttack`'s `opportunityRule`; `trgPrimeStrikeResolved` carries `opportunityRule` and `damageWithheld`. What the hit does instead is the module's. `combat/opportunity-rules.mjs`: `declaredMovementOpportunity`, `opportunityRuleWithholds`, `movementStartsInReach`. (D41: Hold the Line, Hampering Strike, Anchor the Advance.)
+- **`flags.trg-prime.injuryRollBonus = [{ value, label, requires: ["raging"], minBab }]`** on the attacker's carriers: added to the injury roll of a critical it scores on another creature; the largest of one label holds. `combat/injury-roll-bonus.mjs`. (D42: Critical Rager.)
+- **A critical reaction's `after` answer may carry `bleedBonus: n`** (the bleed this injury inflicts raised by n) **or `reroll: true`** (the injury roll made again, the second standing, before any lowering). Every `after` answer is now asked; the first lowering still holds. (D43: Arterial Wound; D44: Furious Resilience.)
+- **`flags.trg-prime.rageRules = { revokeApReduction, fatigueSeconds, label }`**: Revoke Rage costs less when the rage ends (never below 0); the shortest declared fatigue duration replaces the hour. Helpers **`isRaging(actor)`** and **`endRage(actor, { fatigue })`**. `combat/rage.mjs`: `declaredRageRules`, `revokeRageApCost`; `rage-workflow.mjs`: `rageFatigueSeconds`. (D45: Raging Will, Raging Recovery.)
+- **`flags.trg-prime.environmentalResistance = { label }`**: Chapter 12's environmental damage halved (rounded down). **`flags.trg-prime.exhaustionDC = { value, label }`**: the Exhaustion check's DC moved. `environment-declarations.mjs`. (D47: Primal Endurance.)
+- **A weapon rule's answer may carry `thrownRangePenalty`** (the penalty per range increment for a thrown Strike, −4 to 0, the gentlest holding) **and `thrownDamageAbility: "dexterity"`** (a thrown Strike adds Dexterity to damage when it is higher; Rage and Weakened then leave it). `rangeIncrementPenalty`'s `penaltyPerIncrement`. (D48: Distance Thrower; D49: Finesse Thrower.)
+
 ## Added in 3.721.13
 
 No new registration function. Two openings, asked for by Graham on 4 December 2026 ("Core changes") for Echoes of Steel's racial feats (R-0066):

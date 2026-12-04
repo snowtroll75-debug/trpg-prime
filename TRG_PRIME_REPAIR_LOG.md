@@ -1758,3 +1758,21 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Limits:** a weapon two sizes larger held by the grip takes no ×1.5 (the book's ×1.5 is for one size larger). "Acted" is "its first turn has started": a surprised creature skipped in the surprise round has not; a creature that Delays has.
 - **Testing:** `verify-fixes-3721-13` (19 checks) and `mutate-fixes-3721-13` (30 mutations, all caught). The battery: 429 verify files pass. Eleven mutation files on the changed code, all caught (listed in `release-notes-3.721.13.md`). Installed in the Test world and run live as GM and player: `live-testing-report-3.721.13.md`.
 - **Delivery:** 3.721.13, branch `fix/echoes-block6-seams-2` (local). Not pushed, not merged to `main`, not published.
+
+## R-0067 — Nine openings for Echoes of Steel's class feats (3.721.14)
+
+- **Reported:** proposed in Echoes of Steel's Block 7 audit (its D40 to D49; D46 withdrawn). Graham, 4 December 2026: "All of them please".
+- **Source state:** `fix/echoes-block6-seams-2` at 3.721.13, installed in the Test world. Branch `fix/echoes-block7-seams`.
+- **What the system lacked:** more than one Conviction point a round; an attack of opportunity on a move that does not provoke, and a hit that deals no damage; a bonus to the injury roll a feat gives; a reaction's bleed bonus or reroll of an injury roll; Revoke Rage's cost and rage's fatigue from a feat; resistance to the environment and an Exhaustion DC change; a thrown weapon's range penalty and damage ability from a feat.
+- **Change:**
+  - `conviction.mjs`: `convictionPerRound`, `spentThisRound`, `convictionRoundSpent`; the spend record counts. `traits-workflow.mjs`: Conviction-trait actions read it.
+  - `combat/opportunity-rules.mjs`, `combat/opportunity.mjs`: the declared movement opportunity, its offer and card; `combat/movement-workflow.mjs`: asked on every permitted move; `combat/attack-workflow.mjs`: `opportunityRule`, the withheld damage and injury.
+  - `combat/injury-roll-bonus.mjs` (new); `combat/attack-workflow.mjs` `rollCriticalInjury`: the bonus, the reaction's reroll and bleed. `reactions/reactions-workflow.mjs` `criticalAfterReactionsFor`: every answer asked, bleed and reroll gathered.
+  - `combat/rage.mjs`, `combat/rage-workflow.mjs`, `combat/action-workflow.mjs`: the rage rules; `module-api-workflow.mjs`: `isRaging`, `endRage`.
+  - `environment-declarations.mjs` (new); `environment-workflow.mjs`, `combat/exhaustion-workflow.mjs`.
+  - `weapon-enhancements.mjs`, `combat/ranged.mjs`, `combat/attack-workflow.mjs`: the thrown penalty and Dexterity.
+- **Unchanged:** with the core alone nothing at the table changes. No pack, no migration.
+- **Limits:** Hold the Line's "any action with the Movement trait" is read from token moves on the mover's turn (an action that moves no token is the GM's). A thrown Strike's Dexterity is used only when it beats the Strength it replaces.
+- **Testing:** see `release-notes-3.721.14.md`.
+- **Delivery:** 3.721.14, branch `fix/echoes-block7-seams` (local). Not pushed, not merged to `main`, not published.
+

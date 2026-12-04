@@ -204,7 +204,7 @@ const TEMPLATE = JSON.parse(read("template.json"));
     traitRestriction({ traits: "Conviction" }, emptyTraitUsage(), { convictionSpentThisRound: true }).blocked
     && !traitRestriction({ traits: "Conviction" }, emptyTraitUsage(), { convictionSpentThisRound: false }).blocked
     && !("conviction" in emptyTraitUsage())
-    && /convictionSpentThisRound: Boolean\(spent && combat && spent\.combatId === combat\.id && spent\.round === combat\.round\)/.test(TRAITS_WF));
+    && /convictionSpentThisRound: Boolean\(spent && combat\) && convictionRoundSpent\(actor\),/.test(TRAITS_WF));
 }
 
 /* F — Luck of Heroes and Hero's Resolve */

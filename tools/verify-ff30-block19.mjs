@@ -94,7 +94,7 @@ ok("S1 a grab-only hit Grabs, marks who holds it, and rolls neither injury nor d
   // Re-anchored at 3.667.0: a strike series' later criticals roll no injury either.
   && /if \(strikeLands && outcome\.critical && !outcome\.critical\.injuryImmune && !injuryReplaced && !noCriticalInjury\) \{/.test(src.atk)
   // Re-anchored at 3.668.0: a held blow (Black Lotus) defers its damage.
-  && /if \(outcome\.hits && strikeLands( && !held)?\) \{/.test(src.atk));
+  && /if \(outcome\.hits && strikeLands( && !held)?( && !damageWithheld)?\) \{/.test(src.atk));
 ok("S2 both Stealthy Strike dice sites read the printed dice",
   /sneakDice = sneakDiceFor\(actor, system\.skills\?\.stealth\?\.ranks \?\? 0\);/.test(src.atk) && /\? sneakDiceFor\(actor, actor\.system\?\.skills\?\.stealth\?\.ranks \?\? 0\)/.test(src.atk));
 ok("S3 Shift Form offers only the neighbouring forms, refuses in a frenzy, and spends the degree's AP",

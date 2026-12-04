@@ -89,7 +89,7 @@ const TEMPLATE = JSON.parse(read("template.json"));
     && /if \(gear\) modifiers\.push\(\{ label: gear\.label, value: gear\.value, type: gear\.type \}\);/.test(EXH)
     && ENV.ENVIRONMENTAL_DAMAGE.extremeCold.cold && ENV.ENVIRONMENTAL_DAMAGE.blizzard.cold && !ENV.ENVIRONMENTAL_DAMAGE.extremeHeat.cold);
   ok("B4 R13 — the GM's DC, or Chapter 7's Easy level DC without one",
-    /dc: gmDC \?\? levelDC\(Number\(actor\.system\?\.identity\?\.level \?\? 0\)\),/.test(EXH)
+    /dc: \(gmDC \?\? levelDC\(Number\(actor\.system\?\.identity\?\.level \?\? 0\)\)\) \+ dcChange\.value,/.test(EXH)
     && /\.\.\.\(gmDC \? \{\} : \{ difficulty: "easy" \}\),/.test(EXH));
   ok("B5 R13 — the environment's damage on top of the Fatigue, from the check's degree",
     /const fatigue = exhaustionFatigue\(degree\);[\s\S]*lines\.push\(\.\.\.await applyEnvironment\(actor, environment, degree\)\);/.test(EXH));
@@ -97,7 +97,7 @@ const TEMPLATE = JSON.parse(read("template.json"));
     /name="environment"/.test(EXH) && /name="dc"/.test(EXH)
     && /dc: Number\(result\.dc\) \|\| null,\s*environment: result\.environment \|\| ""/.test(EXH));
   ok("B7 the damage goes through the creature's defences, typed",
-    /const dealt = await applyTypedDamage\(actor, \{ amount: roll\.total, type: damage\.type \}\);/.test(ENV_WF));
+    /const dealt = await applyTypedDamage\(actor, \{ amount, type: damage\.type \}\);/.test(ENV_WF));
 }
 
 /* C — Quicksand */
