@@ -28,7 +28,7 @@ const { weaponEnhancementsFor, enhancedLoad } = await import("../module/weapon-e
 const { craftingTimeModifiers, timeValueFor } = await import("../module/crafting-feats.mjs");
 
 /* A */
-equal("A1 nothing registered: no rows, no damage, no packets, no reload change", weaponEnhancementsFor({ id: "w" }, {}), { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [] });
+equal("A1 nothing registered: no rows, no damage, no packets, no reload change", weaponEnhancementsFor({ id: "w" }, {}), { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1 }); // 3.721.12: base dice, traits and a range multiple (D34, D35)
 ok("A2 registerWeaponEnhancement refuses a non-function", api.registerWeaponEnhancement("x", 3) === false);
 ok("A3 ...and takes a function", api.registerWeaponEnhancement("test", (w) => (w.id === "w" ? [{ label: "Up", attack: 1 }, { label: "Oc", damage: 1, damageType: "untyped", packets: [{ dice: "1d4", type: "fire" }, { dice: "bad", type: "fire" }], reloadReduction: 1 }] : null), "test") === true);
 const got = weaponEnhancementsFor({ id: "w" }, {});

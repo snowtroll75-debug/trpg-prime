@@ -172,7 +172,7 @@ equal("H21 Leybound: one more base die when its module says so, none otherwise; 
   [rd.runeExtraBaseDice(weapon("Leybound"), { nearLine: true }), rd.runeExtraBaseDice(weapon("Leybound"), { nearLine: false }).dice, rd.runeExtraBaseDice(weapon("Gravitas"), {}).dice],
   [{ dice: 1, labels: ["Leybound"] }, 0, 0]);
 ok("H21 …added to the Strike's base dice, with a line on the damage card",
-  /extraBaseDiceOverride\(weaponData\.damage, extraBaseDice \+ \(brace\?\.extraDice \?\? 0\) \+ runeBaseDice\.dice\)/.test(aw)
+  /extraBaseDiceOverride\(weaponData\.damage, extraBaseDice \+ \(brace\?\.extraDice \?\? 0\) \+ runeBaseDice\.dice(?: \+ strikeEnhancement\.baseDice)?\)/.test(aw) // 3.721.12: a module's weapon rule's base dice (D34) beside the rune's
   && /const runeBaseDice = runeExtraBaseDice\(weapon, \{ actor, target: targetActor \?\? null, token: attackerToken \?\? null \}\);/.test(aw)
   && /\.\.\.\(runeBaseDice\.dice \? \[`\$\{runeBaseDice\.labels\.join\(", "\)\}: \+\$\{runeBaseDice\.dice\} die of the weapon's base damage`\] : \[\]\)/.test(aw));
 equal("H21 Gravitas: Fumble DC +2", [rd.runeFumbleDCModifier(weapon("Gravitas")), rd.runeFumbleDCModifier(weapon("Leybound"))], [2, 0]);

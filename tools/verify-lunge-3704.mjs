@@ -162,7 +162,7 @@ const FW = read("module", "feats-workflow.mjs");
 {
   ok("G1 rollWeaponAttack takes grantTraits and waiveReachPenalty", /\n  grantTraits = \[\],\n/.test(AW) && /\n  waiveReachPenalty = false,\n/.test(AW));
   ok("G2 the grant is applied to weaponData itself, before anything reads it",
-    /const grantedTraits = traitsWithGranted\(grouped\.traits, grantTraits\);\n  const weaponData = grantedTraits === grouped\.traits \? grouped : \{ \.\.\.grouped, traits: grantedTraits \};/.test(AW));
+    /const grantedTraits = traitsWithGranted\(grouped\.traits, (?:grantTraits|\[\.\.\.grantTraits, \.\.\.strikeEnhancement\.traits\])\);\n  const weaponData = grantedTraits === grouped\.traits \? grouped : \{ \.\.\.grouped, traits: grantedTraits \};/.test(AW));
   ok("G3 the reach extension is read from that weaponData", /const reachExtension = weaponReachExtension\(weaponData\);/.test(AW)
     && AW.indexOf("const grantedTraits = traitsWithGranted(") < AW.indexOf("const reachExtension = weaponReachExtension(weaponData);"));
   ok("G4 the Reach -2 row is skipped only when waived", /if \(measuresReach && reach\.penalty && !waiveReachPenalty\) \{/.test(AW));

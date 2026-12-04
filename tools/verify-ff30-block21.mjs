@@ -74,7 +74,7 @@ ok("S3 the choice is offered after the strike, and the spell released free at th
   && /source\.system\.components = \{ somatic: false, verbal: false, material: false, focus: false \};/.test(src.daw));
 ok("S4 a creature's own jump sets the AP, skips the +2 trade, and leaves its move unprovoking",
   /const ownJump = \["highJump", "longJump"\]\.includes\(action\.key\) \? abilityJump\(Array\.from\(actor\.items \?\? \[\]\)\) : null;\n\s+if \(ownJump\) effectiveApCost = String\(ownJump\.ap\);/.test(src.aw)
-  && /if \(hasTradeoffs\(action\.key\) && !ownJump && !skipDialog\(event\)\) \{/.test(src.aw)
+  && /if \(hasTradeoffs\(action\.key(?:, tradeoffExtra)?\) && !ownJump && !skipDialog\(event\)\) \{/.test(src.aw)
   && /if \(ownJump\?\.noProvoke && game\.combat\?\.started\) await actor\.setFlag\(SYSTEM_ID, "jumpReactionsAvoided", true\);/.test(src.aw)
   && /const jumpAvoided = Boolean\(actor\?\.getFlag\?\.\(SYSTEM_ID, "jumpReactionsAvoided"\)\);\n\s+if \(jumpAvoided\) actor\?\.unsetFlag/.test(src.mw)
   && /const moverImmune = jumpAvoided (?:\|\| firstFree )?\|\| Boolean\(/.test(src.mw));
