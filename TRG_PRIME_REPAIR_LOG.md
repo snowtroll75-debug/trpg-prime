@@ -1695,7 +1695,9 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Unchanged:** with the core alone nothing at the table changes; each seam does nothing until a module declares or registers it. No pack, no migration.
 - **Limits:** the class's spells are its repertoire picks and its specialist spells; a spell another feature grants is not. A strike offer is asked on the attacking client only, once per Strike, and not for a Strike whose damage was replaced by a flat figure.
 - **Testing:**
-  - `verify-fixes-3721-10`: 45 checks. `mutate-fixes-3721-10`: see the CHANGELOG entry.
+  - `verify-fixes-3721-10`: 45 checks. `mutate-fixes-3721-10`: 59 mutations, all caught.
+  - The per-rule battery: 426 pass, none fails. Nineteen further mutation files on the changed code, all caught (listed in `release-notes-3.721.10.md`); `mutate-ea-block6a-core`'s anchor, stale since 3.721.8, brought up to date.
+  - Echoes of Steel 0.7.0's harness against this core: verify-block1 to 5 and mutate-block1 to 5 pass.
 - **Live verification:** not yet run. Not installed.
 - **Delivery:** 3.721.10, branch `fix/echoes-block5-seams` (local, on top of `fix/echoes-block4-seams`). Not pushed, not merged to `main`, not published.
 

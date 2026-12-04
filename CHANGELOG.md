@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.10 — 4 December 2026: three openings for Echoes of Steel's Warmage
+
+Full notes in `release-notes-3.721.10.md`. Asked for by Graham (R-0063).
+
+- **A repertoire limited to named schools:** `flags.trg-prime.repertoire.traitsAny` on a class item.
+- **Casting rules for one class's spells:** `flags.trg-prime.classCasting` (armour tiers not prohibited; a cheaper Defensive Casting, optionally only with the focus in hand).
+- **`registerStrikeSecondaryOffer`:** secondary damage offered once a Strike's HP damage has landed, joining the Strike's own secondary packets.
+- **Nothing changes with the core alone.** No migration. Not yet run in Foundry.
+
 ## 3.721.9 — 4 December 2026: five openings for Echoes of Steel's Bravo
 
 Full notes in `release-notes-3.721.9.md`. Asked for by Graham (R-0062).

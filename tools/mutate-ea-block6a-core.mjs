@@ -119,7 +119,7 @@ const MUTATIONS = [
   // M — 3.684.1, `castPP` in apply(ctx) (Graham, 4 November 2026, Wellspring Conduit)
   { name: "castPP leaves out the metamagic", file: CPP, from: "whole(basePP) + whole(warpPP) + whole(metamagicPP) - whole(economicPP)", to: "whole(basePP) + whole(warpPP) - whole(economicPP)", breaks: "M20" },
   { name: "castPP ignores Economic Spell", file: CPP, from: " - whole(economicPP) - whole(signaturePP));", to: " - whole(signaturePP));", breaks: "M20" },
-  { name: "castPP reads an innate's 0 base, not its printed PP", file: CPP, from: "  return castRiderPP({ cantrip, innate, itemCast, spellPP, itemPP, warpPP, metamagicPP, totalPP: asCast });", to: "  return cantrip ? 0 : asCast;", breaks: "M20" },
+  { name: "castPP reads an innate's 0 base, not its printed PP", file: CPP, from: "  return castRiderPP({ cantrip, innate, itemCast, spellPP, itemPP, warpPP, metamagicPP, totalPP: asCast, innateLevel, poolPP });", to: "  return cantrip ? 0 : asCast;", breaks: "M20" },
   { name: "a rod-paid option's PP counts", file: MM, from: "    return offer && offer.source !== \"rod\" ? sum + takenPP(offer, t) : sum;", to: "    return offer ? sum + takenPP(offer, t) : sum;", breaks: "M21" },
   { name: "apply(ctx) is not handed castPP", file: CW, from: "    ...mmxBase,\n    castPP: applyCastPP,", to: "    ...mmxBase,", breaks: "M23" },
   { name: "castPP counts the core's PP after G3 moved some to AP", file: CW, from: "  const applyMetamagicPP = mm.ppSpent + moduleTakenPP(mmxOffers, mmxTaken);", to: "  const applyMetamagicPP = mm.ppSpent - mmAP.corePP + moduleTakenPP(mmxOffers, mmxTaken);", breaks: "M23" }
