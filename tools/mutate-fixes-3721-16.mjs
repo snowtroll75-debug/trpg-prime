@@ -46,13 +46,13 @@ const MUTATIONS = [
   { file: MA, name: "spending is never per round", from: "  if (String(record.combatId ?? \"\") !== String(combatId ?? \"\") || Number(record.round) !== Number(round)) return 0;\n", to: "", breaks: "A4" },
   { file: MA, name: "no share", from: "  return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(spentThisRound)));", to: "  return pool;", breaks: "A5" },
   { file: MW, name: "the declared pool at any sync", from: "const rule = turnStart ? pairMountedActionPoints(carriersOf(actor), carriersOf(partner)) : null;", to: "const rule = pairMountedActionPoints(carriersOf(actor), carriersOf(partner));", breaks: "A6" },
-  { file: CMB, name: "the turn start is not told", from: "const pool = await syncSharedAP(actor, null, { turnStart: true });", to: "const pool = await syncSharedAP(actor);", breaks: "A6" },
+  { file: M("module", "combat", "action-workflow.mjs"), name: "mounting mid-turn takes the declared pool", from: "const pool = await syncSharedAP(actor, null, { turnStart: false });", to: "const pool = await syncSharedAP(actor);", breaks: "A6" },
   { file: APW, name: "the gate asks no share", from: "const share = mountedApAvailable(currentAP, pair.rule, spent);", to: "const share = currentAP;", breaks: "A7" },
-  { file: APW, name: "the refund keeps the old ceiling", from: "  if (pair) max = Math.max(max, pair.rule.pool);\n", to: "", breaks: "A7" },
+  { file: APW, name: "the refund keeps the old ceiling", from: ", pair ? pair.rule.pool : 0);", to: ", 0);", breaks: "A7" },
   // D52
   { file: AA, name: "rounded up", from: "  return Math.floor(d * (1 - rule.reduction));", to: "  return Math.ceil(d * (1 - rule.reduction));", breaks: "B1" },
   { file: AA, name: "more than all", from: "const reduction = Math.min(1, Math.max(0, Number(raw.reduction) || 0));", to: "const reduction = Math.max(0, Number(raw.reduction) || 0);", breaks: "B2" },
-  { file: ATK, name: "the amendment ignores it", from: "const armourDamage = amendedArmourDamage(rolledAmendment, amendmentRule);", to: "const armourDamage = rolledAmendment;", breaks: "B3" },
+  { file: ATK, name: "the amendment ignores it", from: "applyItemDamage(hp.value, armourTakes, itemDR)", to: "applyItemDamage(hp.value, armourDamage, itemDR)", breaks: "B3" },
   // D53
   { file: SB, name: "a label counted twice", from: "    if (!had || db + dr > had.db + had.dr) byLabel.set(label, { db, dr });", to: "    byLabel.set(`${label}${byLabel.size}`, { db, dr });", breaks: "C1" },
   { file: SBK, name: "a shield with no DR gains it", from: "const dr = effectiveDR(base > 0 ? base + Math.trunc(Number(drRise) || 0) : base, bdb);", to: "const dr = effectiveDR(base + Math.trunc(Number(drRise) || 0), bdb);", breaks: "C2" },
@@ -76,7 +76,7 @@ const MUTATIONS = [
   { file: OA, name: "melee is any weapon", from: "  if (spec.against === \"melee\") return kind === \"weapon\" && event.melee === true;", to: "  if (spec.against === \"melee\") return kind === \"weapon\";", breaks: "G1" },
   { file: OA, name: "melee unknown", from: "    : declared === \"melee\" ? \"melee\"\n", to: "", breaks: "G1" },
   { file: ATK, name: "the Strike does not say", from: "{ kind: \"weapon\", melee: !isRanged, attackerUuid", to: "{ kind: \"weapon\", attackerUuid", breaks: "G2" },
-  { file: REL, name: "the relay drops it", from: "        melee: payload.event?.melee === true", to: "        melee: false", breaks: "G2" },
+  { file: REL, name: "the relay drops it", from: "...(payload.event?.melee === true ? { melee: true } : {})", to: "", breaks: "G2" },
   // D58
   { file: OR, name: "any mover", from: "    if (only.length && !only.includes(String(moverUuid ?? \"\"))) continue;\n", to: "", breaks: "H1" },
   { file: OR, name: "any direction", from: "    if (raw.awayOnly === true && movedAway !== true) continue;\n", to: "", breaks: "H1" },
@@ -91,9 +91,10 @@ const MUTATIONS = [
   { file: ATK, name: "the Strike does not ask", from: "const declared = declaredRangedAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], weaponData);", to: "const declared = [];", breaks: "J3" },
   // D61
   { file: RW, name: "the redirect dropped", from: "lines, ...(redirect ? { redirect } : {}) };", to: "lines };", breaks: "K1" },
-  { file: RW, name: "the critical untold", from: "    critical: verdict?.critical ?? null,\n", to: "", breaks: "K1" },
-  { file: ATK, name: "the roll not kept", from: "redirectHolder.redirect = { tokenUuid: answered.redirect, label: answered.missedBy, dice: check.dice, modifiers: check.modifiers ?? [] };", to: "void 0;", breaks: "K2" },
-  { file: ATK, name: "the moved roll is a fresh one", from: "presetDice: moved.dice, mapFrozen: true, mapOverride: mapOfCheck(moved.modifiers), redirectHolder: null", to: "mapFrozen: true, mapOverride: mapOfCheck(moved.modifiers), redirectHolder: null", breaks: "K3" },
+  { file: RW, name: "the critical untold", from: "    critical: verdict?.critical ?? check?.strikeCritical ?? null,\n", to: "", breaks: "K1" },
+  { file: ATK, name: "the roll not kept", from: "redirectMove = { tokenUuid: answered.redirect, label: answered.missedBy, dice: check.dice, modifiers: check.modifiers ?? [] };", to: "void 0;", breaks: "K2" },
+  { file: ATK, name: "the moved roll never resolved", from: "  if (redirectMove) {\n    const doc = await fromUuid(redirectMove.tokenUuid)", to: "  if (false) {\n    const doc = await fromUuid(redirectMove.tokenUuid)", breaks: "K3" },
+  { file: ATK, name: "the moved roll is a fresh one", from: "presetDice: redirectMove.dice, mapFrozen: true, mapOverride: mapOfCheck(redirectMove.modifiers)", to: "mapFrozen: true, mapOverride: mapOfCheck(redirectMove.modifiers)", breaks: "K3" },
   // records
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.16", to: "## Added later", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0069", to: "## R-XXXX", breaks: "R2" },

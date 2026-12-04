@@ -264,7 +264,7 @@ ok("N3 the attack's vs-trait half and second pool, and the save's immune alterna
   const alch = read("module", "alchemical-workflow.mjs");
   const act = read("module", "combat", "action-workflow.mjs");
   ok("D6b …so every attack caller names its kind: the Strike \"weapon\", the bomb \"bomb\", an action \"action\"",
-    /defenceDCBonus\(targetActor, "defence", "", attackerTypes, actor\?\.uuid \?\? "", attackerAlignments, \[\.\.\.creatureTraits\(actor\.system \?\? \{\}\), \.\.\.summonedTraitsOf\(actor\)\], \{ attackKind: "weapon" \}\)/.test(src.attack) // RE-ANCHORED AT 3.689.0 (H21)
+    /defenceDCBonus\(targetActor, "defence", "", attackerTypes, actor\?\.uuid \?\? "", attackerAlignments, \[\.\.\.creatureTraits\(actor\.system \?\? \{\}\), \.\.\.summonedTraitsOf\(actor\)\], \{ attackKind: "weapon", attackMode: isRanged \? "ranged" : "melee" \}\)/.test(src.attack) // RE-ANCHORED AT 3.689.0 (H21)
     && /creatureTraits\(actor\.system \?\? \{\}\), \{ attackKind: "bomb" \}\n\s*\);/.test(alch)
     && /creatureTraits\(actor\?\.system \?\? \{\}\), \{ attackKind: "action" \}\);/.test(act));
   const spend = src.cast.indexOf('await consumeOneAttackEffects(targetActor, { kind: "spell", attackerUuid: actor?.uuid ?? "" });');

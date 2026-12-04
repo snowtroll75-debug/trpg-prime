@@ -873,8 +873,8 @@ export async function performRelay(request, deps) {
         kind: String(payload.event?.kind ?? ""),
         actionKey: String(payload.event?.actionKey ?? ""),
         attackerUuid: String(payload.event?.attackerUuid ?? ""),
-        // A MELEE STRIKE (3.721.16, D57).
-        melee: payload.event?.melee === true
+        // A MELEE STRIKE (3.721.16, D57), said only when it was one.
+        ...(payload.event?.melee === true ? { melee: true } : {})
       };
       const removed = await deps.consumeOneAttack(target, event);
       return { ok: true, result: removed ?? [] };

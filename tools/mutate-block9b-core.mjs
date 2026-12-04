@@ -31,11 +31,11 @@ const MUTATIONS = [
   { name: "Aegisflow adds its share where a helmet covers the head", file: AW, from: "      if (locationCovered || item.type !== \"armour\"", to: "      if (item.type !== \"armour\"" },
   { name: "the rune's defence rows not read", file: DD, from: "    for (const raw of runeDefenceRows(item, owned)) {", to: "    for (const raw of []) {" },
   { name: "a rune's attack kind alone is no scope", file: DD, from: "{ fromStance: false, kindIsScope: true });", to: "{ fromStance: false });" },
-  { name: "any row's attack kind is scope", file: DD, from: "const kindScoped = kindIsScope && attackKinds.length > 0;", to: "const kindScoped = attackKinds.length > 0;" },
-  { name: "a rune row's empty kind list is scope", file: DD, from: "const kindScoped = kindIsScope && attackKinds.length > 0;", to: "const kindScoped = kindIsScope;" },
-  { name: "every row is a scope", file: DD, from: "  if (!stanceGated && !actions.length && !sourceTypes.length", to: "  if (false && !stanceGated && !actions.length && !sourceTypes.length" },
+  { name: "any row's attack kind is scope", file: DD, from: "const kindScoped = (kindIsScope || raw.when?.anyAttacker === true) && attackKinds.length > 0;", to: "const kindScoped = attackKinds.length > 0;" },
+  { name: "a rune row's empty kind list is scope", file: DD, from: "const kindScoped = (kindIsScope || raw.when?.anyAttacker === true) && attackKinds.length > 0;", to: "const kindScoped = (kindIsScope || raw.when?.anyAttacker === true);" }, // re-anchored at 3.721.16 (D56: every attacker of a kind),
+  { name: "every row is a scope", file: DD, from: "  if (!stanceGated && !attackModes.length && !actions.length && !sourceTypes.length", to: "  if (false && !stanceGated && !attackModes.length && !actions.length && !sourceTypes.length" }, // re-anchored at 3.721.16 (D56)
   { name: "a rune's kind-scoped row is marked a stance's", file: DD, from: "    fromStance: Boolean(stanceRow || fromStance),", to: "    fromStance: Boolean(stanceGated || fromStance)," },
-  { name: "the summoned attacker is not named on a Strike", file: AW, from: "[...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: \"weapon\" }", to: "creatureTraits(actor.system ?? {}), { attackKind: \"weapon\" }" },
+  { name: "the summoned attacker is not named on a Strike", file: AW, from: "[...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: \"weapon\", attackMode", to: "creatureTraits(actor.system ?? {}), { attackKind: \"weapon\", attackMode" }, // re-anchored at 3.721.16 (D56: the Strike names its mode)
   { name: "the summoned attacker is not named on a spell attack", file: CW, from: "[...creatureTraits(actor.system ?? {}), ...(await import(\"./control-register-workflow.mjs\")).summonedTraitsOf(actor)], { attackKind: \"spell\", lightLevel }", to: "creatureTraits(actor.system ?? {}), { attackKind: \"spell\", lightLevel }" },
   { name: "every register entry is a summons", file: CRW, from: "      if (![\"bound\", \"conjured\"].includes(entry?.source)) continue;", to: "" },
   { name: "Binding Sigils not on the save", file: CRW, from: "      ...(sigils ? [{ label: `${actor.name}'s binding runes`, value: sigils, type: \"untyped\" }] : [])", to: "" },
@@ -54,9 +54,9 @@ const MUTATIONS = [
   { name: "the natural die not on the strike", file: AW, from: "      natural: Number(check?.dice?.unmodified ?? 0) || 0,\n      fumble: Boolean(confirmedFumble)", to: "      fumble: Boolean(confirmedFumble)" },
   { name: "the fumble not on the strike", file: AW, from: "      natural: Number(check?.dice?.unmodified ?? 0) || 0,\n      fumble: Boolean(confirmedFumble)", to: "      natural: Number(check?.dice?.unmodified ?? 0) || 0" },
   { name: "the weapon fumble not announced", file: AW, from: "      Hooks.callAll(\"trgPrimeWeaponFumble\", {", to: "      (() => ({" },
-  { name: "Z the version is not raised", file: SJ, from: "\"version\": \"3.721.15\"", to: "\"version\": \"3.688.4\"" },
-  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.15/trg-prime.zip", to: "releases/download/v3.688.4/trg-prime.zip" },
-  { name: "Z package.json is left behind", file: PJ, from: "\"version\": \"3.721.15\"", to: "\"version\": \"3.688.4\"" }
+  { name: "Z the version is not raised", file: SJ, from: "\"version\": \"3.721.16\"", to: "\"version\": \"3.688.4\"" },
+  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.16/trg-prime.zip", to: "releases/download/v3.688.4/trg-prime.zip" },
+  { name: "Z package.json is left behind", file: PJ, from: "\"version\": \"3.721.16\"", to: "\"version\": \"3.688.4\"" }
 ];
 
 const verify = path.join(SYSTEM_ROOT, "tools", "verify-block9b-core.mjs");

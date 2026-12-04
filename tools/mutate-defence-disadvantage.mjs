@@ -10,7 +10,7 @@ const m = (...p) => path.join(SYSTEM_ROOT, "module", ...p);
 const DD = m("combat", "defence-dc.mjs"), CO = m("conditionals.mjs"), AW = m("combat", "action-workflow.mjs");
 const MUTATIONS = [
   { name: "a disadvantage row is refused", file: DD, from: "  if (!(isDefendableDC(dc) || (disadvantage && dc === \"any\"))) return null;", to: "  if (!isDefendableDC(dc)) return null;", breaks: "A1" },
-  { name: "a disadvantage row is unscoped", file: DD, from: "  if (!stanceGated && !actions.length && !sourceTypes.length", to: "  if (false && !stanceGated && !actions.length && !sourceTypes.length", breaks: "A2" },
+  { name: "a disadvantage row is unscoped", file: DD, from: "  if (!stanceGated && !attackModes.length && !actions.length && !sourceTypes.length", to: "  if (false && !stanceGated && !attackModes.length && !actions.length && !sourceTypes.length", breaks: "A2" }, // re-anchored at 3.721.16 (D56)
   { name: "a value row may name any DC", file: DD, from: "  if (!(isDefendableDC(dc) || (disadvantage && dc === \"any\"))) return null;", to: "  if (!(isDefendableDC(dc) || dc === \"any\")) return null;", breaks: "A4" },
   { name: "the row is read as a modifier", file: DD, from: "    kind: disadvantage ? \"disadvantage\" : \"modifier\",", to: "    kind: \"modifier\",", breaks: "A1" },
   { name: "\"any\" never matches", file: DD, from: "    if (entry.dc !== \"any\" && !againsts.includes(entry.dc)) return false;", to: "    if (!againsts.includes(entry.dc)) return false;", breaks: "B1" },

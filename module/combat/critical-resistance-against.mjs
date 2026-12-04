@@ -21,7 +21,7 @@
  * Pure.
  */
 const SYSTEM_ID = "trg-prime";
-export const CR_AGAINST_FLAG = "criticalResistanceAgainst";
+const CR_AGAINST_FLAG = "criticalResistanceAgainst";
 const MODES = Object.freeze(["melee", "ranged"]);
 
 /** The CR these declarations add against a Strike of this mode, with labels. */

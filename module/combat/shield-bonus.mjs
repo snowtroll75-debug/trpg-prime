@@ -19,7 +19,7 @@
  * Pure.
  */
 const SYSTEM_ID = "trg-prime";
-export const SHIELD_BONUS_FLAG = "shieldBonus";
+const SHIELD_BONUS_FLAG = "shieldBonus";
 
 /** `{ db, dr, labels }` summed over the declarations, one per label. */
 export function declaredShieldBonus(carriers = []) {

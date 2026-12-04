@@ -134,7 +134,7 @@ equal("H21 …a row not worn is not read", dd.defenceDCBonus(actorWith([armour("
 ok("H21 the defence rows read a rune's rows beside the items' and effects' flags",
   /for \(const item of owned\) \{\n\s*for \(const raw of runeDefenceRows\(item, owned\)\) \{/.test(ddSrc)
   && /normaliseDefenceDC\(raw, \{ id: item\.id, name: item\.name \}, \{ fromStance: false, kindIsScope: true \}\)/.test(ddSrc)
-  && /const kindScoped = kindIsScope && attackKinds\.length > 0;\n\s*const stanceGated = stanceRow \|\| kindScoped;\n\s*if \(!stanceGated && !actions\.length/.test(ddSrc)
+  && /const kindScoped = \(kindIsScope \|\| raw\.when\?\.anyAttacker === true\) && attackKinds\.length > 0;\n\s*const stanceGated = stanceRow \|\| kindScoped;\n\s*if \(!stanceGated && !attackModes\.length && !actions\.length/.test(ddSrc)
   && /fromStance: Boolean\(stanceRow \|\| fromStance\),/.test(ddSrc));
 equal("H21 …and a row scoped by nothing is still refused", dd.normaliseDefenceDC({ dc: "defence", value: 1, when: {} }, { id: "x", name: "x" }), null);
 equal("H21 …a kind alone is scope for a rune's row only; any other row keeps the 3.684.0 rule",
@@ -144,7 +144,7 @@ equal("H21 …a kind alone is scope for a rune's row only; any other row keeps t
 equal("H21 …and a rune's row is not a stance's", dd.normaliseDefenceDC({ dc: "defence", value: 1, when: { attackKinds: ["spell"] } }, { id: "x", name: "x" }, { kindIsScope: true })?.fromStance, false);
 ok("H21 a summoned attacker: the register's bound and conjured entries name it, beside its own traits, on the Strike and the spell attack",
   /if \(!\["bound", "conjured"\]\.includes\(entry\?\.source\)\) continue;/.test(crw) && /out\.add\("summoned"\);\n\s*if \(entry\.source === "conjured"\) out\.add\("conjured"\);/.test(crw)
-  && /\[\.\.\.creatureTraits\(actor\.system \?\? \{\}\), \.\.\.summonedTraitsOf\(actor\)\], \{ attackKind: "weapon" \}/.test(aw)
+  && /\[\.\.\.creatureTraits\(actor\.system \?\? \{\}\), \.\.\.summonedTraitsOf\(actor\)\], \{ attackKind: "weapon", attackMode: isRanged \? "ranged" : "melee" \}/.test(aw)
   && /\.summonedTraitsOf\(actor\)\], \{ attackKind: "spell", lightLevel \}/.test(cw));
 
 // Control save.
@@ -204,8 +204,8 @@ ok("H22 …once a swing (inside the one-fumble-a-swing branch)", aw.indexOf('Hoo
 
 /* ================================================================== Z */
 const sys = JSON.parse(read("system.json"));
-equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download], ["3.721.15", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.15/trg-prime.zip"]);
-equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.15");
+equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download], ["3.721.16", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.16/trg-prime.zip"]);
+equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.16");
 
 if (failures.length) { for (const f of failures) console.log(`  ✗ ${f}`); console.log(`verify-block9b-core: ${failures.length} failure(s) of ${checks}`); process.exit(1); }
 console.log(`verify-block9b-core: all ${checks} checks pass`);

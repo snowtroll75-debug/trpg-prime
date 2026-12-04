@@ -629,43 +629,7 @@ export function weaponManeuverModifiers(actor, weapon) {
   return rows;
 }
 
-/**
- * A STRIKE, AND WHAT A REACTION MOVED ONTO ANOTHER CREATURE (3.721.16, D61;
- * Echoes of Steel's Legendary Defender, approved by Graham on 4 December 2026:
- * "Yes": "you move adjacent to your ally, and the attack is then resolved
- * against you instead of them"). The Strike is resolved as always; when a
- * check reaction answered `{ miss: true, redirect: tokenUuid }`, the same roll
- * (its dice, at the same multiple attack penalty, paid for already) is then
- * resolved against that creature: its own DB and Critical Resistance decide
- * the hit and the severity there.
- */
-export async function rollWeaponAttack(actor, weapon, options = {}) {
-  const redirectHolder = {};
-  const result = await rollOneWeaponAttack(actor, weapon, { ...options, redirectHolder });
-  const moved = redirectHolder.redirect;
-  if (!moved) return result;
-  const doc = await fromUuid(moved.tokenUuid).catch(() => null);
-  const token = doc?.object ?? null;
-  if (!token) {
-    ui.notifications?.warn?.(`${moved.label}: the creature the attack was moved to could not be found.`);
-    return result;
-  }
-  const { mapOfCheck } = await import("../codex-action-rules.mjs");
-  const before = Array.from(game.user?.targets ?? []);
-  token.setTarget(true, { releaseOthers: true, groupSelection: false });
-  try {
-    await rollOneWeaponAttack(actor, weapon, {
-      ...options, apPaid: true, skipTargetPrompt: true, reachAlreadyEstablished: true,
-      presetDice: moved.dice, mapFrozen: true, mapOverride: mapOfCheck(moved.modifiers), redirectHolder: null
-    });
-  } finally {
-    token.setTarget(false, { releaseOthers: true, groupSelection: false });
-    for (const t of before) t.setTarget?.(true, { releaseOthers: false, groupSelection: false });
-  }
-  return result;
-}
-
-async function rollOneWeaponAttack(actor, weapon, {
+export async function rollWeaponAttack(actor, weapon, {
   event,
   isReaction = false,
   // A REACTION FEAT'S STRIKE WITH ITS MAP FROZEN (3.684.6): paid for by the
@@ -768,8 +732,6 @@ async function rollOneWeaponAttack(actor, weapon, {
   // first hit rolled, shared by formula. See codex-actions-workflow.mjs
   // `sweepingStrike`.
   presetDice = null,
-  // WHERE A REACTION MOVES THE ATTACK (3.721.16, D61): set by the export.
-  redirectHolder = null,
   sharedDamage = null,
   // A SERIES OF STRIKES THAT MEETS ITS DEFENCES ONCE (3.667.0; Inner
   // Tempest's Flurry of Blows): "If both hit the same creature, apply DR,
@@ -3227,9 +3189,13 @@ async function rollOneWeaponAttack(actor, weapon, {
   // to reroll", and Second Chance's ally who misses. Asked here because only
   // here is the hit known; the reroll is this check made again in place, and
   // the second result stands. Not on a shared strike's later creatures.
+  // WHERE A REACTION MOVES THE ATTACK (3.721.16, D61): resolved at the end.
+  let redirectMove = null;
   if (targetActor && !presetDice && outcome.resolved) {
     const { checkReactionsAfter } = await import("../reactions/reactions-workflow.mjs");
-    const answered = await checkReactionsAfter(check, { type: "attack", succeeded: outcome.hits, failed: !outcome.hits, target: targetActor, critical: outcome.critical?.severity ?? null });
+    // ITS CRITICAL, FOR THE REACTIONS (3.721.16, D61): the severity, or null.
+    check.strikeCritical = outcome.critical?.severity ?? null;
+    const answered = await checkReactionsAfter(check, { type: "attack", succeeded: outcome.hits, failed: !outcome.hits, target: targetActor });
     if (answered.rerolled || answered.modified) {
       check = answered.check;
       outcome = outcomeOf(check);
@@ -3240,15 +3206,10 @@ async function rollOneWeaponAttack(actor, weapon, {
     if (answered.missed) {
       const { missedByReaction } = await import("../reactions/reactions.mjs");
       outcome = missedByReaction(outcome);
+      reactionDetailLines.push(answered.redirect ? `${answered.missedBy}: the attack is resolved against another creature instead.` : `${answered.missedBy}: the hit is a miss.`);
       // RESOLVED AGAINST ANOTHER (3.721.16, D61): the same roll is resolved
-      // against the named creature once this Strike is done (see the
-      // exported `rollWeaponAttack` below).
-      if (answered.redirect && redirectHolder) {
-        redirectHolder.redirect = { tokenUuid: answered.redirect, label: answered.missedBy, dice: check.dice, modifiers: check.modifiers ?? [] };
-        reactionDetailLines.push(`${answered.missedBy}: the attack is resolved against another creature instead.`);
-      } else {
-        reactionDetailLines.push(`${answered.missedBy}: the hit is a miss.`);
-      }
+      // against the named creature at the end of this Strike.
+      if (answered.redirect) redirectMove = { tokenUuid: answered.redirect, label: answered.missedBy, dice: check.dice, modifiers: check.modifiers ?? [] };
     }
     // KEPT FOR THE CARD (found in review): the card's detail lines are
     // written whole below, so the reaction's own lines and its reroll line
@@ -4258,6 +4219,38 @@ async function rollOneWeaponAttack(actor, weapon, {
   // Strike hit, which the feat cannot otherwise know once the Strike's own
   // target question has been answered.
   if (check && typeof check === "object") check.strikeTarget = targetActor ?? null;
+  /*
+   * RESOLVED AGAINST ANOTHER (3.721.16, D61; Echoes of Steel's Legendary
+   * Defender, approved by Graham on 4 December 2026: "Yes": "you move adjacent
+   * to your ally, and the attack is then resolved against you instead of
+   * them"). A check reaction answered `{ miss: true, redirect: tokenUuid }`:
+   * this Strike missed the creature struck, and the same roll (its dice, at
+   * the same multiple attack penalty, already paid) is now resolved against
+   * the named creature, whose own DB and Critical Resistance decide the hit
+   * and the severity. No reaction is asked of a preset roll, so it cannot
+   * move again.
+   */
+  if (redirectMove) {
+    const doc = await fromUuid(redirectMove.tokenUuid).catch(() => null);
+    const token = doc?.object ?? null;
+    if (!token) {
+      ui.notifications?.warn?.(`${redirectMove.label}: the creature the attack was moved to could not be found.`);
+    } else {
+      const { mapOfCheck } = await import("../codex-action-rules.mjs");
+      const before = Array.from(game.user?.targets ?? []);
+      token.setTarget(true, { releaseOthers: true, groupSelection: false });
+      try {
+        await rollWeaponAttack(actor, weapon, {
+          isReaction, extraModifiers, extraBaseDice, extraFlatDamage, criticalBoost, extraPrecisionDice, extraTypedDamage,
+          apPaid: true, skipTargetPrompt: true, reachAlreadyEstablished: true,
+          presetDice: redirectMove.dice, mapFrozen: true, mapOverride: mapOfCheck(redirectMove.modifiers)
+        });
+      } finally {
+        token.setTarget(false, { releaseOthers: true, groupSelection: false });
+        for (const t of before) t.setTarget?.(true, { releaseOthers: false, groupSelection: false });
+      }
+    }
+  }
   return check;
 }
 
@@ -7305,18 +7298,18 @@ async function resolveWeaponDamageInScope(
           `base die x${AMENDMENT_MULTIPLIER[critical] ?? 1}`);
         if (poolLine) lines.push(poolLine);
       } else if (targetArmourItem) {
+        const armourDamage = await amendmentDamage();
         // LOWERED BY A DECLARATION (3.721.16, D52; Hardened by Experience).
         const { declaredArmourAmendment, amendedArmourDamage } = await import("./armour-amendment.mjs");
         const amendmentRule = declaredArmourAmendment([...Array.from(targetActor.items ?? []), ...Array.from(targetActor.appliedEffects ?? [])]);
-        const rolledAmendment = await amendmentDamage();
-        const armourDamage = amendedArmourDamage(rolledAmendment, amendmentRule);
-        if (amendmentRule && armourDamage !== rolledAmendment) {
-          lines.push(line(`<em>${amendmentRule.label}: the armour's damage for reducing the critical is ${Math.round(amendmentRule.reduction * 100)}% lower (${rolledAmendment} → ${armourDamage}).</em>`));
+        const armourTakes = amendedArmourDamage(armourDamage, amendmentRule);
+        if (amendmentRule && armourTakes !== armourDamage) {
+          lines.push(line(`<em>${amendmentRule.label}: the armour's damage for reducing the critical is ${Math.round(amendmentRule.reduction * 100)}% lower (${armourDamage} → ${armourTakes}).</em>`));
         }
         const hp = targetArmourItem.system?.hp;
         if (hp && Number(hp.max) > 0) {
           const itemDR = effectiveArmourDR(targetArmourItem, effectiveDamageType);
-          const newValue = applyItemDamage(hp.value, armourDamage, itemDR);
+          const newValue = applyItemDamage(hp.value, armourTakes, itemDR);
           // THE PERMISSION BOUNDARY (3.339.4). The armour is an item on
           // the target, so writing to it needs the target's permissions.
           await relayItemHp(targetActor, targetArmourItem.id, newValue, () =>
@@ -7324,13 +7317,13 @@ async function resolveWeaponDamageInScope(
           const status = itemStatus(newValue, hp.max);
           lines.push(
             line(
-              `<em>${targetArmourItem.name} absorbs the critical:</em> ${armourDamage} damage (base die x${AMENDMENT_MULTIPLIER[critical] ?? 1}), reduced by its own DR ${itemDR}. Now ${newValue} / ${hp.max} HP${status !== "intact" ? ` (<strong>${status}</strong>)` : ""}.`
+              `<em>${targetArmourItem.name} absorbs the critical:</em> ${armourTakes} damage (base die x${AMENDMENT_MULTIPLIER[critical] ?? 1}), reduced by its own DR ${itemDR}. Now ${newValue} / ${hp.max} HP${status !== "intact" ? ` (<strong>${status}</strong>)` : ""}.`
             )
           );
         } else {
           lines.push(
             line(
-              `<em>${targetArmourItem.name} absorbs the critical</em> (${armourDamage} damage) but has no Max HP set — item damage isn't tracked for it.`
+              `<em>${targetArmourItem.name} absorbs the critical</em> (${armourTakes} damage) but has no Max HP set — item damage isn't tracked for it.`
             )
           );
         }

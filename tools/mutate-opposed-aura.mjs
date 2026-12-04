@@ -191,7 +191,8 @@ const MUTATIONS = [
     name: "S3 an unscoped entry becomes legal",
     // Re-anchored at 3.668.0: the excluded-creature axis joined the guard.
     // Re-anchored at 3.684.0: a light-gated row (G20) joined the guard.
-    from: "  if (!stanceGated && !actions.length && !sourceTypes.length && !sourceUuids.length && !sourceAlignments.length && !sourceTraits.length && !notSourceUuids.length && !lightLevels) return null;",
+    // Re-anchored at 3.721.16: a row scoped by melee or ranged (D56) joined the guard.
+    from: "  if (!stanceGated && !attackModes.length && !actions.length && !sourceTypes.length && !sourceUuids.length && !sourceAlignments.length && !sourceTraits.length && !notSourceUuids.length && !lightLevels) return null;",
     to: "  if (false) return null;",
     breaks: "D11 — the guard this file's header calls a much larger claim"
   },
@@ -202,7 +203,7 @@ const MUTATIONS = [
     name: "E1 the defence channel stops being told who is attacking",
     // RE-ANCHORED AT 3.684.0: the Strike names its `attackKind` (G20 review).
     // RE-ANCHORED AT 3.689.0: a summoned attacker's register traits join its own (H21).
-    from: 'defenceDCBonus(targetActor, "defence", "", attackerTypes, actor?.uuid ?? "", attackerAlignments, [...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: "weapon" })',
+    from: 'defenceDCBonus(targetActor, "defence", "", attackerTypes, actor?.uuid ?? "", attackerAlignments, [...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: "weapon", attackMode: isRanged ? "ranged" : "melee" })',
     to: 'defenceDCBonus(targetActor, "defence", "", attackerTypes, actor?.uuid ?? "")',
     breaks: "E1 — the axis exists, the entry exists, and nothing ever matches"
   },

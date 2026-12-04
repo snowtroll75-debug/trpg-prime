@@ -18,7 +18,7 @@
  * Pure.
  */
 const SYSTEM_ID = "trg-prime";
-export const ARMOUR_AMENDMENT_FLAG = "armourAmendment";
+const ARMOUR_AMENDMENT_FLAG = "armourAmendment";
 
 /** The largest declared reduction (0 to 1) and its label, or null. */
 export function declaredArmourAmendment(carriers = []) {

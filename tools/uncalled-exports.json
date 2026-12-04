@@ -203,6 +203,7 @@
     "module/held-items.mjs#oversizedOneHandSet": "3.721.13 (R-0066, D36/D38): used inside its own module, and exported for sourcebook modules (Echoes of Steel's Titan's Grip and Regal Defence) and for verify-fixes-3721-13, which tests it directly.",
     "module/held-items.mjs#OVERSIZED_ONE_HAND_FLAG": "3.721.13 (R-0066, D36): the weapon flag's name, exported so a sourcebook module (Echoes of Steel's Titan's Grip Use button) sets the flag the core reads, rather than a copy of the string.",
     "module/combat/thrown-as-melee.mjs#alsoAttackModesFor": "3.721.15 (R-0068, D50): the pure statement of which modes a thrown Strike adds, for a module and the harness; the Strike writes the same rule inline beside the label it reads.",
+    "module/combat/mounted-ap.mjs#declaredMountedActionPoints": "3.721.16 (R-0069, D51): one carrier list's declaration, for a module and the harness; the workflow asks pairMountedActionPoints, which reads it for each half.",
     "module/combat/opportunity.mjs#detectMovementRuleAoO": "3.721.14 (R-0067, D41): called by movement-workflow.mjs through a dynamic import (as detectMovementAoO is), which the caller scan does not see.",
     "module/conviction.mjs#convictionPerRound": "3.721.14 (R-0067, D40/D41): used inside its own module, and exported for verify-fixes-3721-14, which tests it directly.",
     "module/conviction.mjs#spentThisRound": "3.721.14 (R-0067, D40/D41): used inside its own module, and exported for verify-fixes-3721-14, which tests it directly."

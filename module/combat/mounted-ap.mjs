@@ -19,7 +19,7 @@
  * and writes.
  */
 const SYSTEM_ID = "trg-prime";
-export const MOUNTED_AP_FLAG = "mountedActionPoints";
+const MOUNTED_AP_FLAG = "mountedActionPoints";
 /** The per-creature record of AP spent from a declared pool this round. */
 export const MOUNTED_AP_SPENT_FLAG = "mountedApSpent";
 
@@ -52,7 +52,7 @@ export function pairMountedActionPoints(riderCarriers = [], mountCarriers = []) 
 }
 
 /** What this half has spent of the pool in this round. */
-export function mountedApSpentThisRound(record, { combatId = null, round = null } = {}) {
+export function mountedApUsedThisRound(record, { combatId = null, round = null } = {}) {
   if (!record || typeof record !== "object") return 0;
   if (String(record.combatId ?? "") !== String(combatId ?? "") || Number(record.round) !== Number(round)) return 0;
   return whole(record.value);
@@ -60,15 +60,15 @@ export function mountedApSpentThisRound(record, { combatId = null, round = null 
 
 /** The record after spending `amount` more in this round. */
 export function nextMountedApRecord(record, amount, { combatId = null, round = null } = {}) {
-  return { combatId: combatId ?? null, round: round ?? null, value: mountedApSpentThisRound(record, { combatId, round }) + whole(amount) };
+  return { combatId: combatId ?? null, round: round ?? null, value: mountedApUsedThisRound(record, { combatId, round }) + whole(amount) };
 }
 
 /**
  * What this half may still draw from the pool: the pool, but no more than its
  * own cap less what it has spent this round.
  */
-export function mountedApAvailable(poolValue, rule, spentThisRound = 0) {
+export function mountedApAvailable(poolValue, rule, usedThisRound = 0) {
   const pool = whole(poolValue);
   if (!rule) return pool;
-  return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(spentThisRound)));
+  return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(usedThisRound)));
 }

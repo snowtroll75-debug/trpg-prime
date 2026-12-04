@@ -89,12 +89,13 @@ async function mountPartnerOf(actor) {
  *   omitted
  * @returns {Promise<number|null>} the shared value, or null if not mounted
  */
-export async function syncSharedAP(actor, value = null, { turnStart = false } = {}) {
+export async function syncSharedAP(actor, value = null, { turnStart = true } = {}) {
   const partner = await mountPartnerOf(actor);
   if (!partner) return null;
   // A DECLARED POOL (3.721.16, D51; Ride Like the Wind): at the start of the
-  // pair's turn, the declared pool in place of the lower of the two. Only
-  // then: mounting mid-turn still shares what the two have left.
+  // pair's turn (a sync with no value), the declared pool in place of the
+  // lower of the two. Mounting mid-turn says `turnStart: false` and shares
+  // what the two have left.
   const rule = turnStart ? pairMountedActionPoints(carriersOf(actor), carriersOf(partner)) : null;
   const shared = value === null
     ? (rule ? rule.pool : sharedActionPoints(

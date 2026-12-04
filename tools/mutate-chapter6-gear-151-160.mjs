@@ -164,8 +164,9 @@ const MUTATIONS = [
   {
     file: BLOCK,
     name: "shields weighed at their base against a spell's final figure",
-    from: "const dr = effectiveDR(effectiveShieldDR(shield), bdb);",
-    to: "const dr = effectiveShieldDR(shield);",
+    // Re-anchored at 3.721.16: a declared rise of the shield's DR (D53) joins the base.
+    from: "const dr = effectiveDR(base > 0 ? base + Math.trunc(Number(drRise) || 0) : base, bdb);",
+    to: "const dr = base > 0 ? base + Math.trunc(Number(drRise) || 0) : base;",
     breaks: "F2 — a x3 heavy shield loses to a DR-2 spell"
   },
   {

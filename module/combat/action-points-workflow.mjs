@@ -66,24 +66,25 @@ export async function ensureActionPoints(actor, apCost, actionName = "This actio
   // for a Stride. What this action may draw on is the general points plus
   // any restricted point that serves it.
   const kinds = useKindsOf(actionName, { use, traits });
-  let currentAP = apAvailable(actor, kinds);
+  const currentAP = apAvailable(actor, kinds);
   // A DECLARED MOUNTED POOL (3.721.16, D51; Ride Like the Wind): this half may
   // draw no more than its own share of the pair's pool in the round.
   let mountedLine = "";
+  let drawable = currentAP;
   {
     const { mountedApRuleFor } = await import("./mounted-workflow.mjs");
     const pair = await mountedApRuleFor(actor);
     if (pair) {
-      const { mountedApAvailable, mountedApSpentThisRound, MOUNTED_AP_SPENT_FLAG } = await import("./mounted-ap.mjs");
-      const spent = mountedApSpentThisRound(actor.getFlag?.(SYSTEM_ID, MOUNTED_AP_SPENT_FLAG), { combatId: game.combat?.id, round: game.combat?.round });
+      const { mountedApAvailable, mountedApUsedThisRound, MOUNTED_AP_SPENT_FLAG } = await import("./mounted-ap.mjs");
+      const spent = mountedApUsedThisRound(actor.getFlag?.(SYSTEM_ID, MOUNTED_AP_SPENT_FLAG), { combatId: game.combat?.id, round: game.combat?.round });
       const share = mountedApAvailable(currentAP, pair.rule, spent);
       if (share < currentAP) {
         mountedLine = `<p>${pair.rule.label}: ${actor.name} may spend no more than ${pair.rule.perCreature} of the pair's ${pair.rule.pool} AP this round (${spent} spent).</p>`;
-        currentAP = share;
+        drawable = share;
       }
     }
   }
-  const { cost, affordable, shortfall } = canAffordAP(currentAP, apCost);
+  const { cost, affordable, shortfall } = canAffordAP(drawable, apCost);
   if (!cost || affordable) return true;
   const barred = restrictedHeld(actor).filter((e) => !e.actions.some((a) => kinds.includes(a)));
   const barredLine = barred.length
@@ -94,7 +95,7 @@ export async function ensureActionPoints(actor, apCost, actionName = "This actio
     window: { title: `${actionName} — Not Enough AP` },
     classes: ["trg-prime"],
     content: `<div class="trg-prime trg-check-dialog">
-      <p><strong>${actionName}</strong> costs <strong>${cost} AP</strong>, and ${actor.name} has <strong>${currentAP}</strong> to spend on it — ${shortfall} short.</p>${barredLine}${mountedLine}
+      <p><strong>${actionName}</strong> costs <strong>${cost} AP</strong>, and ${actor.name} has <strong>${drawable}</strong> to spend on it — ${shortfall} short.</p>${barredLine}${mountedLine}
       <p class="hint">Proceed anyway? Take this only for a GM override or a bonus-AP source the sheet does not model. The pool will still be reduced to 0.</p>
     </div>`,
     yes: { icon: "fa-solid fa-triangle-exclamation", label: "Proceed anyway" },
@@ -274,12 +275,11 @@ export async function refundActionCost(actor, apCost, { receipt = null } = {}) {
   const current = Number(actor.system?.resources?.ap?.value ?? 0);
   // THE TURN'S BONUS AP COUNTS (3.648.0): a hasted creature's 4 is not
   // clamped back to 3 by a cancelled spell.
-  let max = Number(actor.system?.resources?.ap?.max ?? 0) + (Number(grantOf(actor)?.bonus) || 0);
   // A DECLARED MOUNTED POOL (3.721.16, D51): the pool is the ceiling, and the
   // refund comes off what this half has drawn this round.
   const { mountedApRuleFor, syncSharedAP } = await import("./mounted-workflow.mjs");
   const pair = await mountedApRuleFor(actor);
-  if (pair) max = Math.max(max, pair.rule.pool);
+  const max = Math.max(Number(actor.system?.resources?.ap?.max ?? 0) + (Number(grantOf(actor)?.bonus) || 0), pair ? pair.rule.pool : 0);
   const restored = Math.min(Math.max(0, max), Math.max(0, current) + cost);
   if (restored === current) return;
   const taken = receipt?.restricted ?? [];
@@ -287,17 +287,17 @@ export async function refundActionCost(actor, apCost, { receipt = null } = {}) {
     ? { [`flags.${SYSTEM_ID}.${AP_GRANT_FLAG}.entries`]: restrictedGivenBack(grantOf(actor).entries ?? [], taken, restored) }
     : {};
   if (pair) {
-    const { mountedApSpentThisRound, MOUNTED_AP_SPENT_FLAG } = await import("./mounted-ap.mjs");
+    const { mountedApUsedThisRound, MOUNTED_AP_SPENT_FLAG } = await import("./mounted-ap.mjs");
     const when = { combatId: game.combat?.id ?? null, round: game.combat?.round ?? null };
-    const spent = mountedApSpentThisRound(actor.getFlag?.(SYSTEM_ID, MOUNTED_AP_SPENT_FLAG), when);
+    const spent = mountedApUsedThisRound(actor.getFlag?.(SYSTEM_ID, MOUNTED_AP_SPENT_FLAG), when);
     grantBack[`flags.${SYSTEM_ID}.${MOUNTED_AP_SPENT_FLAG}`] = { ...when, value: Math.max(0, spent - (restored - current)) };
   }
   await actor.update({ "system.resources.ap.value": restored, ...grantBack }, { trgPrimeNextActionDeferred: true });
-  if (pair) await syncSharedAP(actor, restored);
   // A CANCELLED ACTION KEEPS THE STEP (3.684.6; Graham, 5 November 2026):
   // the refund gives back an Agile Display Step its spend removed.
   const { restoreNextActionLeg } = await import("./movement-workflow.mjs");
   await restoreNextActionLeg(actor);
+  if (pair) await syncSharedAP(actor, restored);
 }
 
 /**

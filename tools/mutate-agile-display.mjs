@@ -81,7 +81,7 @@ const MUTATIONS = [
   { name: "a Strike's own spend keeps a saved Step", file: APW, from: "    if (deferNextAction) await forgetLapsedLeg(actor);\n", to: "    if (deferNextAction) {}\n", breaks: "N21b" },
   { name: "a continuing spend is a new one", file: APW, from: "  if (!continuesSpend) {\n", to: "  {\n", breaks: "N21" },
   { name: "spendActionCost drops continuesSpend", file: APW, from: "{ use, traits, continuesSpend });", to: "{ use, traits });", breaks: "N21" },
-  { name: "a refund does not restore it", file: APW, from: "  await restoreNextActionLeg(actor);\n}", to: "}", breaks: "N17/N19" },
+  { name: "a refund does not restore it", file: APW, from: "  await restoreNextActionLeg(actor);\n  if (pair)", to: "  if (pair)", breaks: "N17/N19" }, // re-anchored at 3.721.16 (D51: the mounted pool synced after)
   { name: "the lapse keeps no record", file: MW, from: "  if (Number.isFinite(spendFrom)) await actor.setFlag?.(SYSTEM_ID, LAPSED_LEG_FLAG, { leg: { ...leg }, apBefore: Number(spendFrom) });\n  else await forgetLapsedLeg(actor);", to: "  await forgetLapsedLeg(actor);", breaks: "N17/N18" },
   { name: "any lapse keeps a record (review 1)", file: MW, from: "  if (Number.isFinite(spendFrom)) await actor.setFlag?.(SYSTEM_ID, LAPSED_LEG_FLAG, { leg: { ...leg }, apBefore: Number(spendFrom) });\n  else await forgetLapsedLeg(actor);", to: "  await actor.setFlag?.(SYSTEM_ID, LAPSED_LEG_FLAG, { leg: { ...leg }, apBefore: Number(spendFrom ?? leg.apAtArm) });", breaks: "N20" },
   { name: "a spend that stood keeps its saved Step (review 2)", file: MW, from: "    if (apNow === null || apNow === undefined) await forgetLapsedLeg(actor);\n", to: "", breaks: "N21" },

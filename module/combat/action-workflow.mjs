@@ -326,7 +326,7 @@ async function settleMount(actor, targetActor) {
     // BOTH ENDS OF THE LINK (page 200; R13), so the shared AP pool and
     // the shared multiple attack penalty can be asked from either.
     await markRidden(actor, targetActor);
-    const pool = await syncSharedAP(actor);
+    const pool = await syncSharedAP(actor, null, { turnStart: false });
     return `<strong>${actor.name} is mounted</strong>${next.mount ? ` on ${next.mount}` : ""}.`
       + (pool === null ? "" : ` <em>One shared pool of <strong>${pool} AP</strong>, and one `
         + "multiple attack penalty between them (page 200).</em>");

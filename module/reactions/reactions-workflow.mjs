@@ -255,7 +255,7 @@ export async function checkReactionsAfter(check, verdict = null) {
     degree, succeeded, failed, exploded: diceExploded(check.dice), total: Number(check.outcome?.total ?? 0),
     dc: check.dc ?? null, traits: check.traits ?? "", target: verdict?.target ?? null,
     // AN ATTACK'S CRITICAL, IF IT IS ONE (3.721.16, D61): its severity, or null.
-    critical: verdict?.critical ?? null,
+    critical: verdict?.critical ?? check?.strikeCritical ?? null,
     token: await tokenOf(check.actor)
   };
   for (const spec of specs) {

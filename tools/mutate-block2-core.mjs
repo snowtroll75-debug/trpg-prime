@@ -20,7 +20,7 @@ const MUTATIONS = [
   { name: "a DB defence is spent by an action too", file: OA, from: "  if (kind === \"action\") return spec.actions.includes(lower(event.actionKey));", to: "  if (kind === \"action\") return true;", breaks: "A2" },
   { name: "Impact Absorption is spent by a spell", file: OA, from: "  if (spec.against === \"weapon\") return kind === \"weapon\";", to: "  if (spec.against === \"weapon\") return ATTACK_KINDS.includes(kind);", breaks: "A3" },
   { name: "a disabled effect is spent", file: OA, from: "    if (!effect?.id || effect.disabled) continue;", to: "    if (!effect?.id) continue;", breaks: "A5" },
-  { name: "THE DEFECT: a Strike leaves the bonus behind", file: AW, from: "    await consumeOneAttackEffects(targetActor, { kind: \"weapon\", attackerUuid: actor?.uuid ?? \"\" });\n", to: "", breaks: "A6" },
+  { name: "THE DEFECT: a Strike leaves the bonus behind", file: AW, from: "    await consumeOneAttackEffects(targetActor, { kind: \"weapon\", melee: !isRanged, attackerUuid: actor?.uuid ?? \"\" });\n", to: "", breaks: "A6" },
   { name: "a spell attack leaves it behind", file: CW, from: "    await consumeOneAttackEffects(targetActor, { kind: \"spell\", attackerUuid: actor?.uuid ?? \"\" });\n", to: "", breaks: "A7" },
   { name: "a Shove leaves Root the Body behind", file: ACW, from: "    await consumeOneAttackEffects(targetActor, { kind: \"action\", actionKey: action.key, attackerUuid: actor?.uuid ?? \"\" });\n", to: "", breaks: "A8" },
   { name: "the GM's client trusts the asker's list", file: RL, from: "      const removed = await deps.consumeOneAttack(target, event);", to: "      const removed = await deps.consumeOneAttack(target, payload.effects ?? event);", breaks: "A9" },

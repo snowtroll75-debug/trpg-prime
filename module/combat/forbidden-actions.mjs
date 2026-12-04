@@ -19,7 +19,7 @@
  * Pure.
  */
 const SYSTEM_ID = "trg-prime";
-export const FORBIDDEN_ACTIONS_FLAG = "forbiddenActions";
+const FORBIDDEN_ACTIONS_FLAG = "forbiddenActions";
 const norm = (v) => String(v ?? "").trim().toLowerCase();
 
 /** Every forbidden action key, with the label that forbids it. */
