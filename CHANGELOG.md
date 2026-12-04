@@ -2,6 +2,18 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.14 — 4 December 2026: nine openings for Echoes of Steel's class feats
+
+Full notes in `release-notes-3.721.14.md`. Asked for by Graham (R-0067).
+
+- **More than one Conviction point a round** (`flags.trg-prime.convictionPerRound`).
+- **An attack of opportunity on any move in reach** (`flags.trg-prime.opportunityOnMovement`), its hit's damage withheld as declared; `rollWeaponAttack`'s `opportunityRule`.
+- **A bonus to the injury roll** (`flags.trg-prime.injuryRollBonus`); a critical reaction's `bleedBonus` and `reroll`.
+- **The rage's rules** (`flags.trg-prime.rageRules`); helpers `isRaging` and `endRage`.
+- **The environment** (`environmentalResistance`, `exhaustionDC`).
+- **Thrown weapons:** a weapon rule's `thrownRangePenalty` and `thrownDamageAbility`.
+- **Nothing changes with the core alone.** No migration. Not yet run in Foundry.
+
 ## 3.721.13 — 4 December 2026: two more openings for Echoes of Steel's racial feats
 
 Full notes in `release-notes-3.721.13.md`. Asked for by Graham (R-0066). Contains 3.721.12.

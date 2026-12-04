@@ -32,7 +32,8 @@ const MUTATIONS = [
   { name: "the exemption is ignored", file: OP, from: "    if (exempt.has(String(enemy?.id))) continue;\n", to: "", breaks: "M1" },
   { name: "the exemption silences everyone", file: OP, from: "    if (exempt.has(String(enemy?.id))) continue;", to: "    if (exempt.size) continue;", breaks: "M1" },
   { name: "the hook drops the exemption", file: MW, from: "m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds })", to: "m.detectMovementAoO(tokenDocument, movement)", breaks: "W9" },
-  { name: "detection drops the exemption", file: OP, from: "movementReactors(moverToken, movement, { exemptTokenIds }), \"movement\"", to: "movementReactors(moverToken, movement), \"movement\"", breaks: "W9/W10" },
+  // Re-anchored at 3.721.14: the line was split at 3.721.9 (D25), when the approach offer joined it.
+  { name: "detection drops the exemption", file: OP, from: "const left = movementReactors(moverToken, movement, { exemptTokenIds });", to: "const left = movementReactors(moverToken, movement);", breaks: "W9/W10" },
   // F — the failure
   { name: "the departure is offered as a ranged provoke", file: OP, from: "    await offerAttacksOfOpportunity(moverToken, stationaryReactors(moverToken), \"movement\");\n  } catch (_e) {\n    /* detection is best-effort */\n  }\n}\n", to: "    await offerAttacksOfOpportunity(moverToken, stationaryReactors(moverToken), \"ranged\");\n  } catch (_e) {\n    /* detection is best-effort */\n  }\n}\n", breaks: "W10" },
   { name: "a failure's reactions are never offered", file: AW, from: "          void tumbleFailureReactions(actor).catch(() => {});\n", to: "", breaks: "W5" },

@@ -77,7 +77,8 @@ const MUTATIONS = [
   {
     file: OPP,
     name: "Shielded Stride is told every AoO was provoked by movement",
-    from: '      provokedByMovement: triggerKind === "movement",',
+    // 3.721.14 (D41): a declared movement opportunity (Hold the Line) is provoked by movement too.
+    from: '      provokedByMovement: triggerKind === "movement" || triggerKind === "movementRule",',
     to: "      provokedByMovement: true,",
     breaks: "C4 — a manipulate provoke gains the defender's movement-only bonus"
   },
