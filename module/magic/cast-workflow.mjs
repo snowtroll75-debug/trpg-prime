@@ -6703,7 +6703,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
           { levelBump: warpMods?.levelBump, casterLevel, kindGate: spellData.kindGate }),
         // THE WARP THE CASTER MAY HAVE BOUGHT. Frozen means the list
         // drawn up at the cast stands wherever anybody walks.
-        frozen: membershipFrozen(warpMods)
+        frozen: membershipFrozen(warpMods, liveEmanationEffects(spellData))
       });
       // SAID AT THE CAST, because the cast itself rolls nothing (3.609.0, R3).
       {
@@ -6724,7 +6724,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
           await setActiveSpells(actor, entries);
   
           }
-          lines.push(line(membershipFrozen(warpMods)
+          lines.push(line(membershipFrozen(warpMods, liveEmanationEffects(spellData))
             ? "<em>The area's targets are fixed as cast — they keep the effect wherever they go.</em>"
             : "<em>The emanation follows you; its effect applies to those inside it.</em>"));
         }

@@ -9,6 +9,7 @@ import {
   shieldAbsorbedLine, shieldCasterGoneLine
 } from "../magic/sacrificing-shield.mjs";
 import { clearUnconsciousIfConscious, healingWhileDying, reapDead } from "./death-state.mjs";
+import { damageReductionSplit, damageReductionLine, reductionCarrier } from "./damage-reduction.mjs";
 import { resolveAgainstDefences } from "./damage-workflow.mjs";
 import {
   hasNoDeathState,
@@ -257,8 +258,29 @@ async function applyDamageDirect(
   // cases where the target had just reached 0 — so the damage card read
   // "Now undefined / 30 HP" at exactly the dramatic moment. Found live
   // at 3.239.0 by killing a Raider Thug with a critical.
-  const incoming = Math.max(0, Math.floor(Number(damage) || 0));
+  let incoming = Math.max(0, Math.floor(Number(damage) || 0));
   if (!incoming) return { case: "none", newHP: Number(actor.system?.resources?.hp?.value ?? 0) };
+  const inStasis = Array.from(actor?.effects ?? []).some((e) => !e.disabled && e.flags?.["trg-prime"]?.stasis);
+
+  /*
+   * A DECLARED REDUCTION TAKES ITS SHARE FIRST (3.721.11, D29; Echoes of
+   * Steel's Arcane Brace): "after all normal damage mitigation but before
+   * applying temporary HP". The number here has met its defences already;
+   * nothing below (Delayed Respite, temporary HP, Sacrificing Shield, the
+   * dying machinery, the record Regeneration reads) has seen it yet. Spent
+   * by this blow whatever is left of it. Not in stasis (nothing lands), and
+   * not by a redirected wound. See combat/damage-reduction.mjs.
+   */
+  if (!redirected && !inStasis) {
+    const carrier = reductionCarrier(actor?.effects, "trg-prime");
+    if (carrier) {
+      const split = damageReductionSplit(carrier.record, incoming);
+      if (actor?.effects?.get?.(carrier.effect.id)) await carrier.effect.delete();
+      await postCard(actor, carrier.record.label, [line(damageReductionLine(actor.name, carrier.record.label, split))]);
+      incoming = split.remaining;
+      if (!incoming) return { case: "reduced", reduced: split.reduced, newHP: Number(actor.system?.resources?.hp?.value ?? 0) };
+    }
+  }
   // DAMAGE SINCE ITS LAST TURN (3.631.0): what Regeneration's lockout reads
   // — "damage of an amount equal to or greater than its regeneration in a
   // given round". Summed here, at the one primitive every route crosses;
@@ -276,7 +298,7 @@ async function applyDamageDirect(
   // IMPERVIOUS IN STASIS (3.614.0, R2): "the target becomes impervious to
   // all forms of damage". At the shared primitive, for the reason Delayed
   // Respite gives below — every route that damages something crosses here.
-  if (Array.from(actor?.effects ?? []).some((e) => !e.disabled && e.flags?.["trg-prime"]?.stasis)) {
+  if (inStasis) {
     return { case: "stasis", newHP: Number(actor.system?.resources?.hp?.value ?? 0) };
   }
 

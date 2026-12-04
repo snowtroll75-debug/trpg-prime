@@ -523,7 +523,7 @@ ok("F6 the hooks are registered at boot",
 ok("F7 the cast records a live emanation",
   /emanationIsLive\(spellData\) && placedArea\?\.regionId/.test(cast));
 ok("F8 and records whether the caster froze it",
-  /frozen: membershipFrozen\(warpMods\)/.test(cast));
+  /frozen: membershipFrozen\(warpMods, liveEmanationEffects\(spellData\)\)/.test(cast));
 
 /* ================================================================== *
  * G. THE EFFECT PLACED AND LIFTED

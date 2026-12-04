@@ -317,8 +317,14 @@ export function liveEmanationEffects(spellData) {
  * @param {object|null} warpMods The accumulated `mods` of chosen warps.
  * @returns {boolean}
  */
-export function membershipFrozen(warpMods) {
-  return Boolean(warpMods?.freezeMembership);
+export function membershipFrozen(warpMods, effects = []) {
+  if (warpMods?.freezeMembership) return true;
+  // OR THE SPELL SAYS SO ITSELF (3.721.11, D30; Echoes of Steel's Bastion
+  // Pulse: "A creature must be within the area when the spell is cast, but
+  // may subsequently leave it without losing the benefits"). A live row
+  // carrying `freezeMembership: true` freezes the list drawn up at the cast,
+  // as the warp does, with nothing to buy. Absent, nothing changes.
+  return Array.from(effects ?? []).some((e) => e?.freezeMembership === true);
 }
 
 /**

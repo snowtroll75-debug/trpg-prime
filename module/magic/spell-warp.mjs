@@ -91,8 +91,32 @@ export function warpScalesWithRepeats(warp) {
  * @param {number|null} casterLevel the caster's level, where one is known
  * @returns {number} 1, a computed cap, or WARP_UNLIMITED
  */
+/**
+ * A warp's own `maxTimes` (3.721.11, D31): a whole number of at least 1, or
+ * WARP_UNLIMITED for "unlimited"; null when it says nothing usable.
+ *
+ * @param {object} warp
+ * @returns {number|null}
+ */
+function authoredMaxTimes(warp) {
+  const raw = warp?.maxTimes;
+  if (raw === undefined || raw === null || raw === "") return null;
+  if (String(raw).trim().toLowerCase() === "unlimited") return WARP_UNLIMITED;
+  const n = Math.floor(Number(raw));
+  return Number.isFinite(n) && n >= 1 ? n : null;
+}
+
 export function warpMaxTimes(warp, areaText = "", casterLevel = null) {
   const m = warp?.mods ?? {};
+  // THE WARP SAYS HOW MANY (3.721.11, D31; Echoes of Steel's Warmage spells).
+  // An authored `maxTimes` on the option wins over every reckoning below: a
+  // whole number of at least 1, or "unlimited". It is for what the mods
+  // cannot say — a warp whose effect the core does not read (Arcane Footwork's
+  // "+5 feet", read by the module from the PP paid), or a printed maximum the
+  // arithmetic below miscounts (Bastion Pulse's "+1 (max +3)" from a printed
+  // +1 is two purchases). Anything else falls through, as before.
+  const authored = authoredMaxTimes(warp);
+  if (authored !== null) return authored;
   // BOUGHT ONCE, BECAUSE THE PAGE SAYS "TO" (3.613.0). Talon Strike's "+4
   // PP: increase the secondary damage TO 2d6" is a destination, not a step:
   // a second purchase would buy a 3d6 the page never sells.

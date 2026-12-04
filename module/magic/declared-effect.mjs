@@ -23,6 +23,7 @@
  *     text: "…" }             // optional: the cast line's description
  */
 import { normaliseStrikeRider } from "./strike-riders.mjs";
+import { normaliseDamageReduction } from "../combat/damage-reduction.mjs";
 
 /** The flags a declared effect may carry. */
 const DECLARABLE_FLAGS = Object.freeze([
@@ -48,7 +49,10 @@ const DECLARABLE_FLAGS = Object.freeze([
   //                            (C4) — creature-ability-rules.mjs
   //   foretell                 Foretell Failure (C8) — dice/foretell.mjs
   //   refocusExtra             Tranquil Mastery (C7) — combat/refocus.mjs
-  "ignoresDifficultTerrain", "firstMoveNoReactions", "creatureAbility", "foretell", "refocusExtra"
+  "ignoresDifficultTerrain", "firstMoveNoReactions", "creatureAbility", "foretell", "refocusExtra",
+  // ONE BLOW'S HP DAMAGE REDUCED (3.721.11, D29; Echoes of Steel's Arcane
+  // Brace) — combat/damage-reduction.mjs, read where damage is applied.
+  "damageReduction"
 ]);
 
 /** The flags that may only be a plain `true`. */
@@ -77,6 +81,10 @@ export function normaliseDeclaredEffect(row, { spellName = "" } = {}) {
     if (raw[key] === undefined || raw[key] === null) continue;
     if (key === "strikeRider") {
       const spec = normaliseStrikeRider(raw[key]);
+      if (!spec) return null;
+      flags[key] = spec;
+    } else if (key === "damageReduction") {
+      const spec = normaliseDamageReduction(raw[key]);
       if (!spec) return null;
       flags[key] = spec;
     } else if (TRUE_ONLY_FLAGS.includes(key)) {
@@ -150,7 +158,8 @@ export function declaredCastLine(spec) {
     parts.push(`its next ${(n.damageTypes ?? []).join(" or ")} spell${n.extraDie ? " deals one more damage die" : n.dice ? ` deals +${n.dice}` : ""}${n.ignoreResistance ? ` and ignores ${(n.damageTypes ?? []).join(" or ")} resistance` : ""}`);
   }
   if (spec.flags.strikeRider) parts.push(`its next Strike dealing ${(spec.flags.strikeRider.whenDamageTypes ?? []).join(" or ") || spec.flags.strikeRider.damageType} damage adds +${spec.flags.strikeRider.dice}`);
-  if (spec.flags.fateDeclare) parts.push("once, before a d20 roll, it may declare a Success without rolling");
+  if (spec.flags.damageReduction) parts.push(`the HP damage of the next blow to reach it is reduced by ${spec.flags.damageReduction.amount}, after its defences and before temporary HP`);
+    if (spec.flags.fateDeclare) parts.push("once, before a d20 roll, it may declare a Success without rolling");
   if (spec.flags.fumbleNoReactions) parts.push(`it cannot use Reactions${spec.rounds === 1 ? " until the end of its next turn" : ""}`);
   if (spec.flags.ignoresDifficultTerrain) parts.push("difficult terrain costs it nothing extra, and formidable terrain counts as difficult");
   if (spec.flags.firstMoveNoReactions) parts.push("the first move of each of its turns provokes no reactions");

@@ -77,15 +77,15 @@ const MUTATIONS = [
     // THE INERT WARP, restored: 2 PP for what everyone had for free.
     file: RULE,
     name: "THE INERT WARP: freezing costs 2 PP and changes nothing",
-    from: "  return Boolean(warpMods?.freezeMembership);",
-    to: "  return true;",
+    from: "  if (warpMods?.freezeMembership) return true;\n",
+    to: "  return true;\n",
     breaks: "D1/D2 — every emanation frozen, so the warp buys what you already had"
   },
   {
     file: RULE,
     name: "the frozen warp is never honoured",
-    from: "  return Boolean(warpMods?.freezeMembership);",
-    to: "  return false;",
+    from: "  if (warpMods?.freezeMembership) return true;\n",
+    to: "",
     breaks: "D2 — a caster pays 2 PP and their targets still lose it on walking out"
   },
   {
@@ -208,7 +208,7 @@ const MUTATIONS = [
   {
     file: CAST,
     name: "the frozen warp is not recorded on the cast",
-    from: "        frozen: membershipFrozen(warpMods)",
+    from: "        frozen: membershipFrozen(warpMods, liveEmanationEffects(spellData))",
     to: "          frozen: false",
     breaks: "F8 — the 2 PP is spent and the record does not know"
   },

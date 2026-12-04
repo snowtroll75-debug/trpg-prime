@@ -3120,6 +3120,12 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
           if (Array.isArray(spec.flags.conditionals) && warpBonus) {
             spec.flags.conditionals = declaredConditionalsWarped(spec.flags.conditionals, warpBonus, warpBonusMax);
           }
+          // A REDUCTION THAT GROWS BY A WARP (3.721.11, D29) — Arcane Brace's
+          // "+1 PP: increase the damage reduction by 2", authored as
+          // `bonusValue: 2`, the key Sacrificing Shield's own warp grows by.
+          if (spec.flags.damageReduction && warpBonus > 0) {
+            spec.flags.damageReduction = { ...spec.flags.damageReduction, amount: spec.flags.damageReduction.amount + Math.trunc(warpBonus) };
+          }
           // COMMUNAL LITANY'S "+2 PP: use the benefit twice" (3.630.0).
           if (spec.flags.saveConvert && Number(warpMods?.declareUses) > 0) {
             spec.flags.saveConvert = { ...spec.flags.saveConvert, uses: Math.max(1, Number(spec.flags.saveConvert.uses) || 1) + Number(warpMods.declareUses) };

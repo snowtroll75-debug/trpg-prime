@@ -1701,3 +1701,21 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Live verification:** not yet run. Not installed.
 - **Delivery:** 3.721.10, branch `fix/echoes-block5-seams` (local, on top of `fix/echoes-block4-seams`). Not pushed, not merged to `main`, not published.
 
+## R-0064 — Three more seams for Echoes of Steel's Warmage spells (3.721.11)
+
+- **Reported:** proposed by Claude while building Echoes of Steel's Block 5 (its D29 to D31). Graham, 4 December 2026: "Yes please" to each.
+- **Source state:** `fix/echoes-block5-seams` at 3.721.10 (not installed). Branch `fix/echoes-block5-seams-2`.
+- **What the system lacked:**
+  - A reduction of one blow's HP damage after its defences and before temporary HP. A damage reaction grants resistance or immunity, which meet the blow with its defences; Sacrificing Shield moves damage below temporary HP onto another creature.
+  - A spell whose emanation's members keep its benefit after leaving, without a warp. Only the `freezeMembership` warp froze the list.
+  - A warp that says how many times it may be bought. The chooser counts from the mods, so a warp whose effect a module reads (empty mods) was a checkbox, and a bonus warp whose maximum counts the spell's own bonus was sold once too often.
+- **Change:**
+  - `combat/damage-reduction.mjs` (new): `normaliseDamageReduction`, `damageReductionSplit`, `reductionCarrier`, `damageReductionLine`. `combat/dying-workflow.mjs` `applyDamageDirect`: the declaration is read and spent first, before the damage-since-turn record, Delayed Respite, temporary HP and Sacrificing Shield; not in stasis or for a redirected wound. `magic/declared-effect.mjs`: `damageReduction` is declarable. `magic/spell-effects.mjs`: a bonus warp grows it.
+  - `magic/emanation.mjs` `membershipFrozen(warpMods, effects)`: a live row's `freezeMembership: true` freezes the list. `magic/cast-workflow.mjs`: both readings pass the live rows.
+  - `magic/spell-warp.mjs`: `authoredMaxTimes`; `warpMaxTimes` reads it first.
+- **Unchanged:** with the core alone nothing at the table changes; no core spell carries any of the three. No pack, no migration.
+- **Not changed (Graham: "Leave it"):** the chooser's count for a bonus warp whose maximum includes the spell's own bonus (22 core spells).
+- **Testing:**
+  - `verify-fixes-3721-11` and `mutate-fixes-3721-11`: see the release notes.
+- **Live verification:** see `live-testing-report-3.721.11.md`.
+- **Delivery:** 3.721.11, branch `fix/echoes-block5-seams-2` (local, on top of `fix/echoes-block5-seams`). Not pushed, not merged to `main`, not published.

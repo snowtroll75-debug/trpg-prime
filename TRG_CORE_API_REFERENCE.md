@@ -123,6 +123,14 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.11
+
+No registration function. Three declarations, asked for by Graham on 4 December 2026 for Echoes of Steel's Warmage spells (R-0064):
+
+- **`flags.trg-prime.damageReduction = { amount, label }`** on an applied effect: the next blow to reach the creature has its HP damage reduced by `amount` after its defences (DR, resistances, weaknesses, immunities) and before Delayed Respite, temporary HP and Sacrificing Shield. The effect is deleted by that blow. Not spent in stasis or by a redirected wound. A spell lays it with a `declare` row (`flags: { damageReduction: { amount, label } }`), which a bonus warp (`bonusValue`) grows. A critical injury and the attack's other effects are untouched. See `combat/damage-reduction.mjs`.
+- **A live emanation row carrying `freezeMembership: true`**: the area's members are fixed at the cast and keep the row's effect wherever they go, as the `freezeMembership` warp does, with nothing to buy. See `magic/emanation.mjs` `membershipFrozen`.
+- **`maxTimes` on a warp option** (a whole number of at least 1, or `"unlimited"`): how many times the chooser lets it be bought, over its own reckoning from the mods. Each purchase costs its PP. See `magic/spell-warp.mjs` `authoredMaxTimes`.
+
 ## Added in 3.721.10
 
 One registration function, and two declarations, asked for by Graham on 4 December 2026 for Echoes of Steel's Warmage (R-0063):

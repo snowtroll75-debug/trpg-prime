@@ -94,7 +94,9 @@ const row = (name, kind, i = 0) => (PLAN[name]?.effects ?? []).filter((e) => e.k
   ok("A7 a round off is a round off both clocks",
     short["flags.trg-prime.conditionExpiresRound"] === 6 && short["flags.trg-prime.spellEffectEnd"] === 112);
   ok("A8 impervious: the damage primitive refuses a creature in stasis",
-    /if \(Array\.from\(actor\?\.effects \?\? \[\]\)\.some\(\(e\) => !e\.disabled && e\.flags\?\.\["trg-prime"\]\?\.stasis\)\) \{\s*\n\s*return \{ case: "stasis"/.test(DYING)
+    // 3.721.11 (D29): the stasis is read once, before the declared reduction, and refused at the same place.
+    /const inStasis = Array\.from\(actor\?\.effects \?\? \[\]\)\.some\(\(e\) => !e\.disabled && e\.flags\?\.\["trg-prime"\]\?\.stasis\);/.test(DYING)
+    && /if \(inStasis\) \{\s*\n\s*return \{ case: "stasis"/.test(DYING)
     && ATTACK.includes('if (damageResult.case === "stasis") {'));
   // FOUR SWEEPS AT 3.707.2: the turn-end sweep ("until the end of your next turn").
   ok("A9 no time passes: all four expiry sweeps skip what the stasis freezes",
