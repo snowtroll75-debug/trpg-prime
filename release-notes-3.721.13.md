@@ -3,6 +3,7 @@
 4 December 2026. Branch `fix/echoes-block6-seams-2`, on top of 3.721.12 (`fix/echoes-block6-seams`). R-0066. Contains 3.721.12, which was built and delivered but never installed.
 
 - **Install over 3.721.11 or 3.721.12.** No migration, no pack change.
+- **Installed in the Test world and run live, as GM and player** (`live-testing-report-3.721.13.md`).
 - **Nothing changes at the table with the core alone.** No core item declares either opening. Echoes of Steel 0.8.1 uses them.
 - **Companion modules:** none needs an update.
 

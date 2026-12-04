@@ -1741,7 +1741,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:**
   - `verify-fixes-3721-12` (32 checks) and `mutate-fixes-3721-12` (48 mutations, all caught).
   - The battery: 428 verify files pass. 35 mutation files on the changed code, all caught. Seventeen pinned anchors moved (listed in `release-notes-3.721.12.md`).
-  - Not yet run in Foundry.
+  - Run live with 3.721.13: see `live-testing-report-3.721.13.md`.
 - **Delivery:** 3.721.12, branch `fix/echoes-block6-seams` (local, on top of `fix/echoes-block5-seams-2`). Not pushed, not merged to `main`, not published.
 
 ## R-0066 — Two more openings for Echoes of Steel's racial feats (3.721.13)
@@ -1756,5 +1756,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - `combat/reactions.mjs`: `reactionBlockReason`'s `flatFootedWaived`; `declaredFlatFootedReactions`, `actorHasActedInCombat`, `flatFootedReactionsWaived` (new); `actorReactionBlock` asks it. `documents/combat.mjs`: the combatant stamped `actedInCombat` at the start of its first turn.
 - **Unchanged:** with the core alone nothing at the table changes; nothing in the core declares either. No pack, no migration. The stamp is written once per combatant per combat.
 - **Limits:** a weapon two sizes larger held by the grip takes no ×1.5 (the book's ×1.5 is for one size larger). "Acted" is "its first turn has started": a surprised creature skipped in the surprise round has not; a creature that Delays has.
-- **Testing:** `verify-fixes-3721-13` (19 checks) and `mutate-fixes-3721-13` (30 mutations, all caught). The battery: 429 verify files pass. Eleven mutation files on the changed code, all caught (listed in `release-notes-3.721.13.md`).
+- **Testing:** `verify-fixes-3721-13` (19 checks) and `mutate-fixes-3721-13` (30 mutations, all caught). The battery: 429 verify files pass. Eleven mutation files on the changed code, all caught (listed in `release-notes-3.721.13.md`). Installed in the Test world and run live as GM and player: `live-testing-report-3.721.13.md`.
 - **Delivery:** 3.721.13, branch `fix/echoes-block6-seams-2` (local). Not pushed, not merged to `main`, not published.
