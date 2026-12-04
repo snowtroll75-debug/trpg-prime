@@ -255,8 +255,8 @@ const MUTATIONS = [
     from: "    (effect) => !effect.disabled && effect.getFlag?.(\"trg-prime\", \"fumbleNoReactions\") === true",
     to: "    (effect) => effect.getFlag?.(\"trg-prime\", \"fumbleNoReactions\") !== undefined", breaks: "L3b" },
   { file: REACTIONS, name: "L: the fumble block outranks Flat-Footed",
-    from: "  if (flatFooted) return FLAT_FOOTED_BLOCK;\n  if (confused)",
-    to: "  if (fumbled) return FUMBLE_REACTION_BLOCK;\n  if (flatFooted) return FLAT_FOOTED_BLOCK;\n  if (confused)",
+    from: "  if (flatFooted && !flatFootedWaived) return FLAT_FOOTED_BLOCK;\n  if (confused)",
+    to: "  if (fumbled) return FUMBLE_REACTION_BLOCK;\n  if (flatFooted && !flatFootedWaived) return FLAT_FOOTED_BLOCK;\n  if (confused)",
     breaks: "L2b" },
 
   /* ── K: the wiring ─────────────────────────────────────────────── */

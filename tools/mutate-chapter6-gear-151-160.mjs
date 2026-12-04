@@ -51,7 +51,7 @@ const MUTATIONS = [
   {
     file: HELD,
     name: "one-size-larger weapons lose the x1.5 (D1 as shipped)",
-    from: "if (itemStep !== null && itemStep - actorStep === 1) return true;",
+    from: "if (itemStep !== null && itemStep - actorStep === 1) return !oversizedGripState(item, actorSize).oneHanded;",
     to: "if (false) return true;",
     breaks: "B1 — seventeen Large weapons add plain Strength"
   },
