@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.15 — 4 December 2026: a thrown Strike that takes the bearer's melee benefits
+
+Full notes in `release-notes-3.721.15.md`. Asked for by Graham (R-0068). Contains 3.721.14.
+
+- **`flags.trg-prime.thrownAsMelee`:** melee-scoped conditionals reach a thrown Strike (Flying Blade), with a Conviction point when declared; `trgPrimeStrikeResolved`'s `meleeBenefits`.
+- **Nothing changes with the core alone.** No migration.
+
 ## 3.721.14 — 4 December 2026: nine openings for Echoes of Steel's class feats
 
 Full notes in `release-notes-3.721.14.md`. Asked for by Graham (R-0067).
