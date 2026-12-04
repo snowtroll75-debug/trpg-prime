@@ -629,7 +629,43 @@ export function weaponManeuverModifiers(actor, weapon) {
   return rows;
 }
 
-export async function rollWeaponAttack(actor, weapon, {
+/**
+ * A STRIKE, AND WHAT A REACTION MOVED ONTO ANOTHER CREATURE (3.721.16, D61;
+ * Echoes of Steel's Legendary Defender, approved by Graham on 4 December 2026:
+ * "Yes": "you move adjacent to your ally, and the attack is then resolved
+ * against you instead of them"). The Strike is resolved as always; when a
+ * check reaction answered `{ miss: true, redirect: tokenUuid }`, the same roll
+ * (its dice, at the same multiple attack penalty, paid for already) is then
+ * resolved against that creature: its own DB and Critical Resistance decide
+ * the hit and the severity there.
+ */
+export async function rollWeaponAttack(actor, weapon, options = {}) {
+  const redirectHolder = {};
+  const result = await rollOneWeaponAttack(actor, weapon, { ...options, redirectHolder });
+  const moved = redirectHolder.redirect;
+  if (!moved) return result;
+  const doc = await fromUuid(moved.tokenUuid).catch(() => null);
+  const token = doc?.object ?? null;
+  if (!token) {
+    ui.notifications?.warn?.(`${moved.label}: the creature the attack was moved to could not be found.`);
+    return result;
+  }
+  const { mapOfCheck } = await import("../codex-action-rules.mjs");
+  const before = Array.from(game.user?.targets ?? []);
+  token.setTarget(true, { releaseOthers: true, groupSelection: false });
+  try {
+    await rollOneWeaponAttack(actor, weapon, {
+      ...options, apPaid: true, skipTargetPrompt: true, reachAlreadyEstablished: true,
+      presetDice: moved.dice, mapFrozen: true, mapOverride: mapOfCheck(moved.modifiers), redirectHolder: null
+    });
+  } finally {
+    token.setTarget(false, { releaseOthers: true, groupSelection: false });
+    for (const t of before) t.setTarget?.(true, { releaseOthers: false, groupSelection: false });
+  }
+  return result;
+}
+
+async function rollOneWeaponAttack(actor, weapon, {
   event,
   isReaction = false,
   // A REACTION FEAT'S STRIKE WITH ITS MAP FROZEN (3.684.6): paid for by the
@@ -732,6 +768,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // first hit rolled, shared by formula. See codex-actions-workflow.mjs
   // `sweepingStrike`.
   presetDice = null,
+  // WHERE A REACTION MOVES THE ATTACK (3.721.16, D61): set by the export.
+  redirectHolder = null,
   sharedDamage = null,
   // A SERIES OF STRIKES THAT MEETS ITS DEFENCES ONCE (3.667.0; Inner
   // Tempest's Flurry of Blows): "If both hit the same creature, apply DR,
@@ -1840,6 +1878,16 @@ export async function rollWeaponAttack(actor, weapon, {
       type: "untyped"
     });
   }
+  // A DECLARED ABILITY FOR A RANGED WEAPON OF A GROUP (3.721.16, D60;
+  // Strongbow): the best of Dexterity and the declared ones.
+  if (isRanged && !spellcraftBased) {
+    const { declaredRangedAbilities, bestMeleeAbility } = await import("./melee-ability.mjs");
+    const declared = declaredRangedAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], weaponData);
+    const better = declared.length
+      ? bestMeleeAbility(declared, system.attributes ?? {}, Number(system.combat?.attack?.ability ?? 0) + rangedAbilityBonus)
+      : null;
+    if (better) modifiers.push({ label: `${better.label} (${better.ability.charAt(0).toUpperCase()}${better.ability.slice(1)})`, value: better.delta, type: "untyped" });
+  }
 
   if (spellcraftBased) {
     const row = spellcraftAttackRow(weapon, actor.system, Number(actor.system.combat?.attack?.total ?? 0));
@@ -2663,7 +2711,7 @@ export async function rollWeaponAttack(actor, weapon, {
     // kind still meets every attack, as before.
     // AND WHETHER IT IS SOMEBODY'S SUMMONS (3.689.0, H21): Bound Circle's
     // "attacks made by either conjured or summoned creatures".
-    ? defenceDCBonus(targetActor, "defence", "", attackerTypes, actor?.uuid ?? "", attackerAlignments, [...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: "weapon" })
+    ? defenceDCBonus(targetActor, "defence", "", attackerTypes, actor?.uuid ?? "", attackerAlignments, [...creatureTraits(actor.system ?? {}), ...summonedTraitsOf(actor)], { attackKind: "weapon", attackMode: isRanged ? "ranged" : "melee" })
     : { total: 0, entries: [] };
   // AID DEFENSIVE (Chapter 4): "+N circumstance to Defence, only against
   // that target's next attack." Read here rather than off a shared
@@ -3130,8 +3178,13 @@ export async function rollWeaponAttack(actor, weapon, {
       // Mage Armour and Bracers cover the named location too (3.617.4).
       || wholeBodyArmour(targetActor.system).armoured
     : true;
+  // CR AGAINST THIS KIND OF ATTACK (3.721.16, D55; Iron Crossguard).
+  const { criticalResistanceAgainst } = await import("./critical-resistance-against.mjs");
+  const crAgainst = targetActor
+    ? criticalResistanceAgainst([...Array.from(targetActor.items ?? []), ...Array.from(targetActor.appliedEffects ?? [])], isRanged ? "ranged" : "melee")
+    : { value: 0, labels: [] };
   const crBypass = armourCRBypass({
-    criticalResistance: Number(targetActor?.system?.combat?.criticalResistance ?? 0),
+    criticalResistance: Number(targetActor?.system?.combat?.criticalResistance ?? 0) + crAgainst.value,
     armourCriticalResistance: Number(targetActor?.system?.combat?.armourCriticalResistance ?? 0),
     declaredLocation,
     locationArmoured: declaredLocationArmoured
@@ -3176,7 +3229,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // the second result stands. Not on a shared strike's later creatures.
   if (targetActor && !presetDice && outcome.resolved) {
     const { checkReactionsAfter } = await import("../reactions/reactions-workflow.mjs");
-    const answered = await checkReactionsAfter(check, { type: "attack", succeeded: outcome.hits, failed: !outcome.hits, target: targetActor });
+    const answered = await checkReactionsAfter(check, { type: "attack", succeeded: outcome.hits, failed: !outcome.hits, target: targetActor, critical: outcome.critical?.severity ?? null });
     if (answered.rerolled || answered.modified) {
       check = answered.check;
       outcome = outcomeOf(check);
@@ -3187,7 +3240,15 @@ export async function rollWeaponAttack(actor, weapon, {
     if (answered.missed) {
       const { missedByReaction } = await import("../reactions/reactions.mjs");
       outcome = missedByReaction(outcome);
-      reactionDetailLines.push(`${answered.missedBy}: the hit is a miss.`);
+      // RESOLVED AGAINST ANOTHER (3.721.16, D61): the same roll is resolved
+      // against the named creature once this Strike is done (see the
+      // exported `rollWeaponAttack` below).
+      if (answered.redirect && redirectHolder) {
+        redirectHolder.redirect = { tokenUuid: answered.redirect, label: answered.missedBy, dice: check.dice, modifiers: check.modifiers ?? [] };
+        reactionDetailLines.push(`${answered.missedBy}: the attack is resolved against another creature instead.`);
+      } else {
+        reactionDetailLines.push(`${answered.missedBy}: the hit is a miss.`);
+      }
     }
     // KEPT FOR THE CARD (found in review): the card's detail lines are
     // written whole below, so the reaction's own lines and its reroll line
@@ -4153,7 +4214,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // answered, damage included. See one-attack.mjs.
   if (targetActor) {
     const { consumeOneAttackEffects } = await import("./target-relay-workflow.mjs");
-    await consumeOneAttackEffects(targetActor, { kind: "weapon", attackerUuid: actor?.uuid ?? "" });
+    await consumeOneAttackEffects(targetActor, { kind: "weapon", melee: !isRanged, attackerUuid: actor?.uuid ?? "" });
   }
   // A STRIKE RESOLVED (3.668.0): announced once the hit, the critical and
   // the damage are settled, with what happened. `trgPrimeStrikeRolled` is
@@ -7244,7 +7305,14 @@ async function resolveWeaponDamageInScope(
           `base die x${AMENDMENT_MULTIPLIER[critical] ?? 1}`);
         if (poolLine) lines.push(poolLine);
       } else if (targetArmourItem) {
-        const armourDamage = await amendmentDamage();
+        // LOWERED BY A DECLARATION (3.721.16, D52; Hardened by Experience).
+        const { declaredArmourAmendment, amendedArmourDamage } = await import("./armour-amendment.mjs");
+        const amendmentRule = declaredArmourAmendment([...Array.from(targetActor.items ?? []), ...Array.from(targetActor.appliedEffects ?? [])]);
+        const rolledAmendment = await amendmentDamage();
+        const armourDamage = amendedArmourDamage(rolledAmendment, amendmentRule);
+        if (amendmentRule && armourDamage !== rolledAmendment) {
+          lines.push(line(`<em>${amendmentRule.label}: the armour's damage for reducing the critical is ${Math.round(amendmentRule.reduction * 100)}% lower (${rolledAmendment} → ${armourDamage}).</em>`));
+        }
         const hp = targetArmourItem.system?.hp;
         if (hp && Number(hp.max) > 0) {
           const itemDR = effectiveArmourDR(targetArmourItem, effectiveDamageType);

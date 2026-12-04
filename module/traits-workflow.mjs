@@ -10,6 +10,7 @@
  * round before using another" spans turns, so the round a stance was
  * entered is recorded in its own flag and deliberately not cleared.
  */
+import { declaredForbiddenActions, forbiddenActionReason } from "./combat/forbidden-actions.mjs";
 import { convictionRoundSpent } from "./conviction.mjs";
 import {
   emptyTraitUsage,
@@ -116,6 +117,13 @@ export function traitGate(actor, action, actionName = "This action") {
   const result = traitCheck(actor, action);
   if (result.blocked) {
     ui.notifications.warn(`${actionName}: ${result.reason}.`);
+    return false;
+  }
+  // FORBIDDEN BY A DECLARATION (3.721.16, D54; Ironwall and Valor Stance).
+  const forbidden = forbiddenActionReason(declaredForbiddenActions(
+    [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? [])]), action?.key);
+  if (forbidden) {
+    ui.notifications.warn(`${actionName}: ${forbidden}.`);
     return false;
   }
   return true;

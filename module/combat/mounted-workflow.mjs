@@ -21,6 +21,10 @@
 import { attackCountOf, setAttackCount } from "./turn-records.mjs";
 import { actorHandle, resolveActorHandle } from "../actor-handle.mjs";
 import { mountedState, sharedActionPoints } from "./mounted.mjs";
+import { pairMountedActionPoints } from "./mounted-ap.mjs";
+
+/** An actor's declaration carriers: its items and applied effects. */
+const carriersOf = (actor) => [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? [])];
 
 const SYSTEM_ID = "trg-prime";
 
@@ -85,13 +89,17 @@ async function mountPartnerOf(actor) {
  *   omitted
  * @returns {Promise<number|null>} the shared value, or null if not mounted
  */
-export async function syncSharedAP(actor, value = null) {
+export async function syncSharedAP(actor, value = null, { turnStart = false } = {}) {
   const partner = await mountPartnerOf(actor);
   if (!partner) return null;
+  // A DECLARED POOL (3.721.16, D51; Ride Like the Wind): at the start of the
+  // pair's turn, the declared pool in place of the lower of the two. Only
+  // then: mounting mid-turn still shares what the two have left.
+  const rule = turnStart ? pairMountedActionPoints(carriersOf(actor), carriersOf(partner)) : null;
   const shared = value === null
-    ? sharedActionPoints(
+    ? (rule ? rule.pool : sharedActionPoints(
       Number(actor.system?.resources?.ap?.value ?? 0),
-      Number(partner.system?.resources?.ap?.value ?? 0))
+      Number(partner.system?.resources?.ap?.value ?? 0)))
     : Math.max(0, Math.floor(Number(value) || 0));
   for (const who of [actor, partner]) {
     if (Number(who.system?.resources?.ap?.value ?? 0) !== shared) {
@@ -168,3 +176,13 @@ export async function alignSteedInitiative(combat) {
   return moved;
 }
 
+/**
+ * THE PAIR'S DECLARED POOL (3.721.16, D51), for the spend path: the rule and
+ * the partner, or null when this creature is not half of a pair under one.
+ */
+export async function mountedApRuleFor(actor) {
+  const partner = await mountPartnerOf(actor);
+  if (!partner) return null;
+  const rule = pairMountedActionPoints(carriersOf(actor), carriersOf(partner));
+  return rule ? { rule, partner } : null;
+}

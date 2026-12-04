@@ -206,8 +206,10 @@ export function shieldBaseDR(items = []) {
  * mitigation, not something you have merely by carrying a shield, and
  * `totalDamageReduction` leaves it out on purpose.
  */
-export function shieldBlockDR(items = [], bdb = 0) {
-  return effectiveDR(shieldBaseDR(items), bdb);
+export function shieldBlockDR(items = [], bdb = 0, baseRise = 0) {
+  // A DECLARED RISE (3.721.16, D53): to the base, before BDB scales it.
+  const base = shieldBaseDR(items);
+  return effectiveDR(base > 0 ? base + Math.trunc(Number(baseRise) || 0) : base, bdb);
 }
 
 /**

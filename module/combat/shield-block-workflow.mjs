@@ -53,16 +53,16 @@ async function postCard(actor, title, lines) {
 }
 
 /** The incoming damage, asked for once. */
-async function promptIncomingDamage(shieldName, blockDR) {
+async function promptIncomingDamage(shieldName, blockDR, allyName = "") {
   const result = await DialogV2.wait({
     window: { title: "Shield Block", icon: "fa-solid fa-shield-halved" },
     classes: ["trg-prime"],
     position: { width: 400 },
     content: `
       <div class="trg-prime trg-check-dialog">
-        <p class="hint">${esc(shieldName)} stops <strong>${blockDR}</strong> of the incoming damage. You and the shield take whatever is left.</p>
+        <p class="hint">${esc(shieldName)} stops <strong>${blockDR}</strong> of the incoming damage. ${allyName ? `${esc(allyName)} and the shield take` : "You and the shield take"} whatever is left.</p>
         <div class="form-group">
-          <label for="trg-block-damage">Damage taken from the attack</label>
+          <label for="trg-block-damage">Damage ${allyName ? `${esc(allyName)} took` : "taken"} from the attack</label>
           <input id="trg-block-damage" type="number" name="damage" value="0" min="0">
         </div>
       </div>`,
@@ -130,7 +130,9 @@ export async function resolveShieldBlock(actor, action) {
   const spellShields = spellShieldSources(
     actor?.getFlag?.(SYSTEM_ID, SPELL_SHIELD_FLAG) ?? [], casterBSB(actor));
   const bdb = Number(actor?.system?.combat?.bdb?.total ?? 0);
-  const eligibility = shieldBlockEligibility(items, spellShields, { bdb });
+  const { declaredShieldBonus } = await import("./shield-bonus.mjs");
+  const drRise = declaredShieldBonus([...items, ...Array.from(actor?.appliedEffects ?? [])]).dr;
+  const eligibility = shieldBlockEligibility(items, spellShields, { bdb, drRise });
 
   // "if your shield does not have a DR bonus, it cannot be used to
   // Shield Block" — refused rather than resolved to nothing, because a
@@ -156,10 +158,21 @@ export async function resolveShieldBlock(actor, action) {
   const spell = carried ? null : (eligibility.spellShield ?? null);
   const blockerName = carried?.name ?? spell?.label ?? "Shield";
   const blockDR = Number(eligibility.dr) || 0;
-  const damage = await promptIncomingDamage(blockerName, blockDR);
+  // FOR AN ALLY (3.721.16, D59; Echoes of Steel's Shielded Interpose: "If the
+  // attack hits regardless, you may use your Shield Block as part of this
+  // reaction"). An effect on the blocker declaring
+  //   flags.trg-prime.shieldBlockFor = { allyUuid, allyName, label }
+  // makes this block the ally's: their damage is asked for, the ally and the
+  // shield take what is left, and no second reaction is spent (it is part of
+  // the reaction that laid the effect). The effect is spent by the block.
+  const forAlly = Array.from(actor?.appliedEffects ?? actor?.effects ?? [])
+    .find((e) => !e.disabled && e.flags?.[SYSTEM_ID]?.shieldBlockFor?.allyName) ?? null;
+  const ally = forAlly ? forAlly.flags[SYSTEM_ID].shieldBlockFor : null;
+  const damage = await promptIncomingDamage(blockerName, blockDR, ally?.allyName ?? "");
   if (damage === null) return null;
 
-  await spendReaction(actor, action?.name ?? "Shield Block", { traits: action?.traits ?? "" });
+  if (forAlly) await actor.deleteEmbeddedDocuments("ActiveEffect", [forAlly.id]);
+  else await spendReaction(actor, action?.name ?? "Shield Block", { traits: action?.traits ?? "" });
 
   // OFFENSIVE PARRY (Chapter 5) is a FREE action riding on this
   // reaction — "Trigger You use the Shield Block reaction". Offered
@@ -184,9 +197,10 @@ export async function resolveShieldBlock(actor, action) {
   const lines = [
     line(`<strong>${esc(blockerName)}</strong> stops <strong>${outcome.prevented}</strong> of ${outcome.damage}.`),
     outcome.halved || !carried
-      ? line(`<strong>${esc(actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>.`)
-      : line(`<strong>${esc(actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>, and so does the shield.`)
+      ? line(`<strong>${esc(ally?.allyName || actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>.`)
+      : line(`<strong>${esc(ally?.allyName || actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>, and so does the shield.`)
   ];
+  if (ally) lines.push(line(`<em>${esc(ally.label || "Interposed")}: blocked for ${esc(ally.allyName)}, as part of the same reaction.</em>`));
 
   if (shellback && outcome.halved) {
     lines.push(line(

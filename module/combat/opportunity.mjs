@@ -29,6 +29,7 @@ import {
   disruptsOnCritical,
   flatFootedOpportunityAllowed,
   declaredMovementOpportunity,
+  movementEndsFarther,
   movementStartsInReach
 } from "./opportunity-rules.mjs";
 
@@ -607,9 +608,12 @@ function movementRuleReactors(moverToken, movement) {
   const reactors = [];
   const rules = {};
   for (const enemy of hostileTokens(moverToken)) {
-    const rule = declaredMovementOpportunity(Array.from(enemy.actor?.appliedEffects ?? enemy.actor?.effects ?? []));
+    const pathFeet = centres.map((p) => feetFromPointToToken(p, enemy));
+    // ONE NAMED CREATURE, MOVING AWAY (3.721.16, D58; Knight's Challenge).
+    const rule = declaredMovementOpportunity(Array.from(enemy.actor?.appliedEffects ?? enemy.actor?.effects ?? []),
+      { moverUuid: moverToken?.actor?.uuid ?? null, movedAway: movementEndsFarther(pathFeet) });
     if (!rule) continue;
-    if (!movementStartsInReach(centres.map((p) => feetFromPointToToken(p, enemy)), opportunityReachOf(enemy))) continue;
+    if (!movementStartsInReach(pathFeet, opportunityReachOf(enemy))) continue;
     const elig = eligibleReactor(enemy);
     if (elig) { reactors.push(elig); rules[String(enemy.actor?.id ?? "")] = rule; }
   }

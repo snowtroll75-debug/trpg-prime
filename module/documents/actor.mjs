@@ -1,3 +1,4 @@
+import { declaredShieldBonus } from "../combat/shield-bonus.mjs";
 import { DUAL_MINDS_AP, DUAL_MINDS_REACTIONS, hasDualMinds } from "../dual-minds.mjs";
 import { ageShiftOf, withoutAge } from "../age-modifiers.mjs";
 import { statSizeOf } from "../change-shape.mjs";
@@ -719,7 +720,11 @@ function prepareArmourProtection(system, actor) {
     // belongs where the value is used. `blockDR` is that use. Both are
     // kept because a player looking at a masterwork shield wants to see
     // its 3, and a player pressing Shield Block wants to see the 9.
-    system.combat.shield.blockDR = shieldBlockDR(shieldItems, system.combat?.bdb?.total ?? 0);
+    // A DECLARED RISE OF THE SHIELD'S DR (3.721.16, D53; Bulwark Stance):
+    // added to the base, before BDB scales it, for a shield that has one.
+    const shieldDrRise = shieldDR > 0
+      ? declaredShieldBonus([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])]).dr : 0;
+    system.combat.shield.blockDR = shieldBlockDR(shieldItems, system.combat?.bdb?.total ?? 0, shieldDrRise);
     system.combat.shield.hardness = Number(shieldItems[0]?.system?.hardness ?? 0);
   }
 }
@@ -1279,6 +1284,8 @@ function prepareCombat(system, actor) {
     // it stacks onto each piece's own bonus the same way rather than
     // replacing or capping alongside it.
     const shieldAlly = shieldAllyBonus(actor);
+    // A DECLARED RISE (3.721.16, D53; Bulwark Stance), the same shape.
+    const declaredShield = declaredShieldBonus([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])]);
     // THE BUCKLER WHOSE ARM IS BUSY IS LEFT OUT HERE (3.575.0), before
     // highest-wins, instead of being subtracted afterwards. The old
     // subtraction took the buckler's printed DB off whatever shield bonus
@@ -1291,7 +1298,7 @@ function prepareCombat(system, actor) {
       .filter((piece) => !(bucklerArmBusy && piece.buckler))
       .map((piece) =>
         ((piece.defenceBonus ?? 0) > 0
-          ? (piece.defenceBonus ?? 0) + shieldFocus + shieldAlly
+          ? (piece.defenceBonus ?? 0) + shieldFocus + shieldAlly + declaredShield.db
           : (piece.defenceBonus ?? 0)));
     const parry = parryBonus(
       Array.from(actor.items ?? []),

@@ -1234,7 +1234,12 @@ export class TRGCombat extends Combat {
     // start the turn with and every spend below comes out of it.
     {
       const { syncSharedAP } = await import("../combat/mounted-workflow.mjs");
-      const pool = await syncSharedAP(actor);
+      const pool = await syncSharedAP(actor, null, { turnStart: true });
+      if (pool !== null && pool > finalAP) {
+        lines.push(TRGCombat.#chatLine(
+          `<strong>Mounted:</strong> one shared pool of <strong>${pool} AP</strong> with the mount `
+          + "(a declared pool, 3.721.16; neither of you may spend more than its own share)."));
+      }
       if (pool !== null && pool < finalAP) {
         lines.push(TRGCombat.#chatLine(
           `<strong>Mounted:</strong> one shared pool of <strong>${pool} AP</strong> with the mount `

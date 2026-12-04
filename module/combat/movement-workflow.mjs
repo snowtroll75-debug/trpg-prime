@@ -11,6 +11,7 @@
  * person actually initiated — so a GM arranging tokens before initiative,
  * or nudging someone else's token mid-round, costs nothing.
  */
+import { declaredForbiddenActions, forbiddenActionReason } from "./forbidden-actions.mjs";
 import { apAvailable } from "./restricted-ap.mjs";
 import { allTerrainDifficult, movementRefusal } from "../conditions/condition-rules.mjs";
 import { spendActionPoints } from "./action-points-workflow.mjs";
@@ -949,6 +950,16 @@ function onPreMoveToken(tokenDocument, movement) {
   // A LEG THAT IS A STEP (3.684.2; Agile Display) is eased as a Step is
   // (Feather Step). See movement.mjs `armedMovementKind`.
   const armedAs = armedMovementKind(armedNow, armedNow === COMPOUND_LEG_KEY ? (actor?.getFlag?.(SYSTEM_ID, COMPOUND_LEG_KEY) ?? null) : null);
+  // FORBIDDEN BY A DECLARATION (3.721.16, D54; Ironwall Stance): the move
+  // is the armed action, or a Stride when none is armed.
+  {
+    const forbidden = forbiddenActionReason(declaredForbiddenActions(
+      [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? [])]), armedAs ?? "stride");
+    if (forbidden) {
+      ui.notifications.warn(`${actor?.name ?? "This creature"}: ${forbidden}.`);
+      return false;
+    }
+  }
   const { cost: measured, flown, eased, easedBy } = pathCost(movement, actor, armedAs);
   // The creature-square surcharge page 198 adds, on top of whatever the
   // ruler already priced. See `spaceRules`.

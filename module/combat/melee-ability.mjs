@@ -70,3 +70,42 @@ export function bestMeleeAbility(declared = [], attributes = {}, current = 0) {
   const delta = best.value - Math.trunc(Number(current) || 0);
   return delta > 0 ? { ...best, delta } : null;
 }
+
+/*
+ * AND FOR A RANGED WEAPON OF A GROUP (3.721.16, D60; Echoes of Steel's
+ * Strongbow, approved by Graham on 4 December 2026: "Yes"): "You may use your
+ * Strength modifier instead of Dexterity for attack rolls when using longbows
+ * and shortbows (not crossbows)." Declared beside `meleeAbility`:
+ *
+ *   flags["trg-prime"].rangedAbility = {
+ *     label: "Strongbow",
+ *     attack: ["strength"],
+ *     groups: ["bow"],              // the weapon's group
+ *     notTraits: ["mechanical"]     // not a weapon carrying any of these
+ *   }
+ *
+ * The best of Dexterity (the ranged attack's own) and the declared ones, for a
+ * ranged Strike with a weapon of a named group and none of the excluded
+ * traits. Attack rolls only.
+ */
+export function declaredRangedAbilities(docs = [], weaponSystem = {}) {
+  const group = String(weaponSystem?.group ?? "").trim().toLowerCase();
+  const traits = String(weaponSystem?.traits ?? "").toLowerCase().split(/,\s*/).map((t) => t.trim().split(/\s+/)[0]).filter(Boolean);
+  const out = [];
+  for (const doc of Array.from(docs ?? [])) {
+    if (!doc || doc.disabled) continue;
+    if (doc.type === "ability" && doc.system?.active === false) continue;
+    const raw = doc.flags?.[SYSTEM_ID]?.rangedAbility;
+    if (!raw || typeof raw !== "object") continue;
+    const groups = (Array.isArray(raw.groups) ? raw.groups : []).map((g) => String(g).trim().toLowerCase()).filter(Boolean);
+    if (groups.length && !groups.includes(group)) continue;
+    const not = (Array.isArray(raw.notTraits) ? raw.notTraits : []).map((t) => String(t).trim().toLowerCase()).filter(Boolean);
+    if (not.some((t) => traits.includes(t))) continue;
+    for (const a of Array.isArray(raw.attack) ? raw.attack : []) {
+      const ability = String(a ?? "").trim().toLowerCase();
+      if (!ABILITIES.includes(ability)) continue;
+      out.push({ ability, label: String(raw.label ?? doc.name ?? "").trim() || "Declared ability" });
+    }
+  }
+  return out;
+}

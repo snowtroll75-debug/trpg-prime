@@ -123,6 +123,22 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.16
+
+No new registration function. Eleven openings, asked for by Graham on 4 December 2026 for Echoes of Steel's feats of the core's archetypes (R-0069: "Go ahead" for D51 to D58, "Core change" for D59, "Yes to both" for D60 and D61):
+
+- **`flags.trg-prime.mountedActionPoints = { pool, perCreature, label }`** on the rider or the mount: at the start of the pair's turn the shared pool is `pool` in place of the lower of the two; neither half spends more than `perCreature` of it in a round (the AP gate refuses, naming the label). Each half's spending is kept in `flags.trg-prime.mountedApSpent`; a refund gives it back. `combat/mounted-ap.mjs`. (D51: Ride Like the Wind.) A dragged move spends from the pool without the share being asked first.
+- **`flags.trg-prime.armourAmendment = { reduction, label }`**: the worn armour's damage for reducing a critical is lowered by the fraction (the damage kept rounded down); the largest holds. `combat/armour-amendment.mjs`. (D52: Hardened by Experience.)
+- **`flags.trg-prime.shieldBonus = { db, dr, label }`**: `db` joins each shield's own DB bonus where Shield Focus and Shield Ally do (lost with it); `dr` joins a shield's base DR for a Shield Block, before BDB scales it (a shield with no DR gains none). One per label. `combat/shield-bonus.mjs`. (D53: Bulwark Stance.)
+- **`flags.trg-prime.forbiddenActions = { actions: ["stride", "tumble"], label }`**: those action keys are refused before anything is spent, and a dragged move with nothing armed (a Stride) or with a forbidden action armed is refused. `combat/forbidden-actions.mjs`. (D54: Ironwall Stance, Valor Stance.)
+- **`flags.trg-prime.criticalResistanceAgainst = { value, attackModes: ["melee"], label }`** on the defender: Critical Resistance added where a Strike's outcome is decided, against Strikes of the named mode ("melee" or "ranged"; any when none is named). One per label. `combat/critical-resistance-against.mjs`. (D55: Iron Crossguard.)
+- **Defence rows (`defenceDC`) may name `when.attackModes: ["ranged"]` or `["melee"]`**, told by the Strike (`defenceDCBonus`'s `attackMode`), and are scoped by it. **`when.anyAttacker: true`** lets a row be scoped by its attack kind alone ("against spell attacks"). (D56: Evasive Layering.)
+- **A one-attack effect may declare `{ against: "melee" }`**: spent by a melee weapon Strike only; the Strike's event carries `melee`, and the relay passes it. (D57: Ironwall Stance's "+2 base DR against the first melee attack made against you each round", laid again each round by the module.)
+- **`opportunityOnMovement` may add `targetUuids: [uuid]` and `awayOnly: true`**: read only for a move by one of those creatures, and only one that ends farther from the bearer than it began. `movementEndsFarther`. (D58: Knight's Challenge.)
+- **`flags.trg-prime.shieldBlockFor = { allyUuid, allyName, label }`** on an effect of the blocker: the next Shield Block is the ally's (their damage asked; the ally and the shield take what is left), as part of the reaction that laid it (no second reaction); the effect is spent by the block. (D59: Shielded Interpose.)
+- **`flags.trg-prime.rangedAbility = { label, attack: ["strength"], groups: ["bow"], notTraits: ["mechanical"] }`**: for a ranged Strike with a weapon of a named group and none of the excluded traits, the better of Dexterity and the declared abilities. `combat/melee-ability.mjs` `declaredRangedAbilities`. (D60: Strongbow.)
+- **A check reaction's `{ miss: true }` answer to an attack may carry `redirect: tokenUuid`**: the hit misses the creature struck, and the same roll (its dice, at the same multiple attack penalty, already paid) is then resolved against the named creature, its own DB and Critical Resistance deciding the hit and the severity. A check reaction's `after` context now carries **`critical`** (the severity, or null). (D61: Legendary Defender.)
+
 ## Added in 3.721.15
 
 No new registration function. One opening, asked for by Graham on 4 December 2026 ("Please do it") for Echoes of Steel's Flying Blade (R-0068):

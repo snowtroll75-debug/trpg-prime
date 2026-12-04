@@ -1787,3 +1787,13 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** see `release-notes-3.721.15.md`. Installed in the Test world and run live as GM and player: `live-testing-report-3.721.15.md`.
 - **Delivery:** 3.721.15, branch `fix/echoes-block7-d50` (local). Not pushed, not merged to `main`, not published.
 
+## R-0069 — Eleven openings for Echoes of Steel's feats of the core's archetypes (3.721.16)
+
+- **Reported:** proposed in Echoes of Steel's Block 7b audit (its S1 to S8, then D59 to D61). Graham, 4 December 2026: "Go ahead" (D51 to D58); "Core change" (D59, Shielded Interpose's Shield Block); "Yes to both" (D60 Strongbow, D61 Legendary Defender).
+- **Source state:** `fix/echoes-block7-d50` at 3.721.15 (installed in the Test world). Branch `fix/echoes-block7b-seams`.
+- **What the system lacked:** a mounted pool other than the lower of the two (D51); a lighter armour amendment (D52); a declared rise of a shield's DB and DR (D53); a way to forbid actions (D54); Critical Resistance against one kind of attack (D55); defence rows scoped to melee or ranged (D56); a one-attack effect for melee Strikes (D57); a movement opportunity for one named creature moving away (D58); a Shield Block for an ally (D59); a declared ability for a ranged weapon group (D60); a hit moved onto another creature (D61).
+- **Change:** new `combat/mounted-ap.mjs`, `armour-amendment.mjs`, `shield-bonus.mjs`, `forbidden-actions.mjs`, `critical-resistance-against.mjs`; `mounted-workflow.mjs`, `action-points-workflow.mjs`, `documents/combat.mjs` (D51); `attack-workflow.mjs` (D52, D55, D56, D57, D60, D61; `rollWeaponAttack` now wraps `rollOneWeaponAttack`); `documents/actor.mjs`, `items.mjs`, `shield-block.mjs`, `shield-block-workflow.mjs` (D53, D59); `traits-workflow.mjs`, `movement-workflow.mjs` (D54); `defence-dc.mjs` (D56); `one-attack.mjs`, `target-relay.mjs` (D57); `opportunity-rules.mjs`, `opportunity.mjs` (D58); `melee-ability.mjs` (D60); `reactions/reactions-workflow.mjs` (D61).
+- **Unchanged:** with the core alone nothing at the table changes: every opening is read only from a declaration or an answer a module gives. No pack, no migration.
+- **Limits:** a dragged move spends from a declared mounted pool without its share being asked first (D51). D61's moved hit is resolved with the attacker's original options; the reaction that moved it decides who and must move the token itself.
+- **Testing:** see `release-notes-3.721.16.md`.
+- **Delivery:** 3.721.16, branch `fix/echoes-block7b-seams` (local). Not pushed, not merged to `main`, not published.

@@ -254,6 +254,8 @@ export async function checkReactionsAfter(check, verdict = null) {
     check, actor: check.actor, type, subject: check.subject ?? "", label: check.label ?? "",
     degree, succeeded, failed, exploded: diceExploded(check.dice), total: Number(check.outcome?.total ?? 0),
     dc: check.dc ?? null, traits: check.traits ?? "", target: verdict?.target ?? null,
+    // AN ATTACK'S CRITICAL, IF IT IS ONE (3.721.16, D61): its severity, or null.
+    critical: verdict?.critical ?? null,
     token: await tokenOf(check.actor)
   };
   for (const spec of specs) {
@@ -268,7 +270,11 @@ export async function checkReactionsAfter(check, verdict = null) {
     // A HIT MADE A MISS (3.685.0, H6): an attack that hit, answered `miss`,
     // misses. The first such answer ends the asking; nothing is rerolled.
     if (out?.miss === true && type === "attack" && succeeded) {
-      return { check, rerolled: false, missed: true, missedBy: String(out.label ?? "").trim() || spec.key, lines };
+      // AND RESOLVED AGAINST ANOTHER (3.721.16, D61; Echoes of Steel's
+      // Legendary Defender): `redirect: tokenUuid` names the creature the
+      // same roll is then resolved against.
+      const redirect = typeof out.redirect === "string" && out.redirect.trim() ? out.redirect.trim() : null;
+      return { check, rerolled: false, missed: true, missedBy: String(out.label ?? "").trim() || spec.key, lines, ...(redirect ? { redirect } : {}) };
     }
     // A BONUS ONCE THE RESULT IS SEEN (3.721.9; Echoes of Steel's Dramatic
     // Flare, seam D22: "you may add an additional Top Ended D6 to the result

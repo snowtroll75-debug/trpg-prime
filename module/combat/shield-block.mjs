@@ -57,7 +57,7 @@ import { effectiveDR } from "./damage.mjs";
  * @param {object[]} items the character's items
  * @returns {{able: boolean, shield: object|null, dr: number, why: string}}
  */
-export function shieldBlockEligibility(items = [], spellShields = [], { bdb = 0 } = {}) {
+export function shieldBlockEligibility(items = [], spellShields = [], { bdb = 0, drRise = 0 } = {}) {
   const shields = (items ?? []).filter(
     (item) => item?.type === "shield" && item?.system?.equipped);
   const spellSources = (Array.isArray(spellShields) ? spellShields : [])
@@ -84,7 +84,9 @@ export function shieldBlockEligibility(items = [], spellShields = [], { bdb = 0 
   let best = null;
   let bestDR = 0;
   for (const shield of shields) {
-    const dr = effectiveDR(effectiveShieldDR(shield), bdb);
+    // A DECLARED RISE (3.721.16, D53; Bulwark Stance): to a shield that has DR.
+    const base = effectiveShieldDR(shield);
+    const dr = effectiveDR(base > 0 ? base + Math.trunc(Number(drRise) || 0) : base, bdb);
     if (dr > bestDR) {
       best = shield;
       bestDR = dr;

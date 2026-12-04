@@ -287,9 +287,18 @@ export function normaliseDefenceDC(raw, source = {}, { stanceGated: stanceRow = 
   // is still "every attacker". Such a row is scoped as a stance row is, so
   // it joins `stanceGated` for the guard alone; `fromStance` below reads the
   // stance itself (`stanceRow`), so a rune's row is never a stance's.
-  const kindScoped = kindIsScope && attackKinds.length > 0;
+  // MELEE OR RANGED (3.721.16, D56; Echoes of Steel's Evasive Layering: "+1
+  // item DB vs ranged and spell attacks"). `attackModes: ["ranged"]` meets a
+  // ranged Strike (a thrown one too), `["melee"]` a melee Strike; told by the
+  // Strike. A row naming a mode is scoped by it: "against ranged attacks" is
+  // the rule's own narrowing.
+  const attackModes = list(raw.when?.attackModes).filter((m) => ["melee", "ranged"].includes(m));
+  // EVERY ATTACKER OF A KIND (3.721.16, D56): a row that says so
+  // (`when.anyAttacker: true`) is scoped by its attack kind alone, as a rune's
+  // is ("against spell attacks"). Without it, the 3.684.0 rule stands.
+  const kindScoped = (kindIsScope || raw.when?.anyAttacker === true) && attackKinds.length > 0;
   const stanceGated = stanceRow || kindScoped;
-  if (!stanceGated && !actions.length && !sourceTypes.length && !sourceUuids.length && !sourceAlignments.length && !sourceTraits.length && !notSourceUuids.length && !lightLevels) return null;
+  if (!stanceGated && !attackModes.length && !actions.length && !sourceTypes.length && !sourceUuids.length && !sourceAlignments.length && !sourceTraits.length && !notSourceUuids.length && !lightLevels) return null;
 
   // ITS APPENDIX 1 TYPE (3.684.1) — see `stackDefenceRows`. `type` or the
   // `bonusType` a spell row and a ward already spell it with; a row that
@@ -312,6 +321,7 @@ export function normaliseDefenceDC(raw, source = {}, { stanceGated: stanceRow = 
     sourceTraits,
     notSourceUuids,
     ...(attackKinds.length ? { attackKinds } : {}),
+    ...(attackModes.length ? { attackModes } : {}),
     ...(lightLevels ? { lightLevels } : {}),
     // WHAT A STANCE GIVES (3.668.0): a row read only in a stance, or carried
     // by the stance's own effect. Formless Cut "ignores the target's active
@@ -413,7 +423,10 @@ export function collectDefenceDC(actor) {
  *   notCounted: {entry: object, reason: string}[]}} `total` is stacked by
  *   type (3.684.1), against the DB's own breakdown when `against` is "defence".
  */
-export function defenceDCBonus(targetActor, against, actionKey, attackerTypes = [], attackerUuid = "", attackerAlignments = [], attackerTraits = [], { attackKind = "", lightLevel = null } = {}) {
+export function defenceDCBonus(targetActor, against, actionKey, attackerTypes = [], attackerUuid = "", attackerAlignments = [], attackerTraits = [], { attackKind = "", lightLevel = null, attackMode = "" } = {}) {
+  // MELEE OR RANGED (3.721.16, D56): told by a Strike; blank elsewhere, where
+  // a row naming a mode meets nothing.
+  const mode = String(attackMode ?? "").trim().toLowerCase();
   const key = String(actionKey ?? "").trim().toLowerCase();
   // WHAT KIND OF ATTACK, AND THE DEFENDER'S LIGHT (3.684.0, G20): told by the
   // caller that knows. Every attack caller names its kind (review): "weapon"
@@ -464,6 +477,7 @@ export function defenceDCBonus(targetActor, against, actionKey, attackerTypes = 
     // EVERYONE BUT ONE (3.668.0): the excluded creature meets nothing.
     if ((entry.notSourceUuids ?? []).length && entry.notSourceUuids.includes(uuid)) return false;
     if ((entry.attackKinds ?? []).length && !entry.attackKinds.includes(kind)) return false;
+    if ((entry.attackModes ?? []).length && !entry.attackModes.includes(mode)) return false;
     if (entry.lightLevels && (light === null || !entry.lightLevels.includes(light))) return false;
     return true;
   });

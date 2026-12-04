@@ -21,6 +21,11 @@
  *   {against: "weapon"}         a weapon or natural-weapon Strike only
  *                               (Impact Absorption: "a targeted physical
  *                               attack")
+ *   {against: "melee"}          a melee weapon Strike only (3.721.16, D57;
+ *                               Echoes of Steel's Ironwall Stance, "+2 base DR
+ *                               against the first melee attack made against
+ *                               you each round": the module lays it again each
+ *                               round, and the first melee Strike spends it)
  *   {against: "spell"}          a spell attack only (3.683.0; Eldritch Arts
  *                               Block 5, C3: Glyph Unleashed's "+2 racial
  *                               bonus to your … DB against that spell")
@@ -53,6 +58,7 @@ export function oneAttackSpec(raw) {
   const actions = (Array.isArray(raw.actions) ? raw.actions : []).map(lower).filter(Boolean);
   const declared = lower(raw.against);
   const against = declared === "weapon" ? "weapon"
+    : declared === "melee" ? "melee"
     : declared === "spell" ? "spell"
     : declared === "attack" ? "attack"
     : actions.length ? null : "attack";
@@ -73,6 +79,8 @@ export function oneAttackUsedBy(spec, event) {
   const kind = String(event.kind ?? "");
   if (kind === "action") return spec.actions.includes(lower(event.actionKey));
   if (spec.against === "weapon") return kind === "weapon";
+  // A MELEE STRIKE ONLY (3.721.16, D57): the Strike says whether it was.
+  if (spec.against === "melee") return kind === "weapon" && event.melee === true;
   // A SPELL ATTACK ONLY (3.683.0, C3): not a Strike, a bomb or a spiritual
   // weapon, which a spell-only ward would otherwise be spent by.
   if (spec.against === "spell") return kind === "spell";

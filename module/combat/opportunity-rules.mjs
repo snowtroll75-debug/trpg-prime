@@ -102,13 +102,29 @@ export function declaresApproachOpportunity(effects) {
  */
 const DAMAGE_MODES = Object.freeze(["none", "critical", "normal"]);
 
+/*
+ * ONE NAMED CREATURE, MOVING AWAY (3.721.16, D58; Echoes of Steel's Knight's
+ * Challenge, approved by Graham on 4 December 2026: "Go ahead"): "If they move
+ * away from you willingly, they provoke an attack of opportunity (even if
+ * they normally wouldn't)." A declaration may add
+ *
+ *   targetUuids: [uuid]   only a move by one of these creatures
+ *   awayOnly: true        only a move that ends farther from the bearer than
+ *                         it began
+ *
+ * and is read only for such a move; a row without them is read as before.
+ */
+
 /** The reactor's declared movement opportunity, or null. */
-export function declaredMovementOpportunity(effects = []) {
+export function declaredMovementOpportunity(effects = [], { moverUuid = null, movedAway = null } = {}) {
   let best = null;
   for (const effect of effects ?? []) {
     if (!effect || effect.disabled) continue;
     const raw = effect.flags?.["trg-prime"]?.opportunityOnMovement;
     if (!raw || typeof raw !== "object") continue;
+    const only = (Array.isArray(raw.targetUuids) ? raw.targetUuids : []).map((u) => String(u ?? "").trim()).filter(Boolean);
+    if (only.length && !only.includes(String(moverUuid ?? ""))) continue;
+    if (raw.awayOnly === true && movedAway !== true) continue;
     const mode = DAMAGE_MODES.includes(String(raw.damageMode)) ? String(raw.damageMode) : "none";
     const label = String(raw.label ?? effect.name ?? "").trim() || "Attack of Opportunity";
     if (!best) { best = { label, damageMode: mode }; continue; }
@@ -124,6 +140,14 @@ export function opportunityRuleWithholds(rule, critical = false) {
   if (mode === "normal") return false;
   if (mode === "critical") return !critical;
   return true;
+}
+
+/** Did the move end farther from the reactor than it began (3.721.16, D58)? */
+export function movementEndsFarther(pathFeet) {
+  if (!Array.isArray(pathFeet) || pathFeet.length < 2) return false;
+  const first = Number(pathFeet[0]);
+  const last = Number(pathFeet[pathFeet.length - 1]);
+  return Number.isFinite(first) && Number.isFinite(last) && last > first;
 }
 
 /** Was the mover within the reactor's reach when it began to move? */
