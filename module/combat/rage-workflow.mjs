@@ -18,8 +18,15 @@ import {
   rageTemporaryHP,
   rageExpiry,
   rageHasElapsed,
-  castsWhileRagingFrom
+  castsWhileRagingFrom,
+  declaredRageRules
 } from "./rage.mjs";
+import { declarationCarriers } from "../declaration-carriers.mjs";
+
+/** How long rage's fatigue lasts for this actor (3.721.14, D45): the book's hour unless a feat declares less. */
+export function rageFatigueSeconds(actor) {
+  return declaredRageRules(declarationCarriers(actor)).fatigueSeconds;
+}
 
 const SYSTEM_ID = "trg-prime";
 const RAGE_FLAG = "rage";
@@ -397,7 +404,7 @@ export async function endRage(actor, { fatigue = 1 } = {}) {
     // "Fatigued 1 for 1 hour" — a real duration, so it expires on its
     // own rather than sitting on the sheet until someone remembers.
     if (effectDoc?.update && applied.length) {
-      await effectDoc.update({ duration: { seconds: RAGE_FATIGUE_SECONDS } });
+      await effectDoc.update({ duration: { seconds: rageFatigueSeconds(actor) } });
     }
   }
 
@@ -511,7 +518,7 @@ export async function endRageOnDisable(effect, { fatigue = null } = {}) {
     (e) => !e.disabled && e.statuses?.has?.("fatigued")
   );
   if (fatigueDoc?.update && applied.length) {
-    await fatigueDoc.update({ duration: { seconds: RAGE_FATIGUE_SECONDS } });
+    await fatigueDoc.update({ duration: { seconds: rageFatigueSeconds(actor) } });
   }
   return { fatigue: owed, temporaryHPLost };
 }

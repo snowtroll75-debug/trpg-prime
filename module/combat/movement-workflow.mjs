@@ -506,6 +506,15 @@ async function maybeOfferMovementAoO(tokenDocument, movement, armedKey) {
       });
     const provokes = moveActionProvokes(
       armedKey, config?.provokesReactions, avoided, moverImmune);
+    // ANY MOVEMENT, FOR THOSE WHO DECLARE IT (3.721.14, D41; Hold the Line:
+    // "including those that normally do not provoke reactions"). Asked of
+    // every permitted move of the mover's turn, provoking or not; a creature
+    // immune to movement's reactions is immune to these too.
+    if (!moverImmune) {
+      import("./opportunity.mjs")
+        .then((m) => m.detectMovementRuleAoO(tokenDocument, movement))
+        .catch(() => {});
+    }
     if (!provokes) return;
     import("./opportunity.mjs")
       .then((m) => m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds }))

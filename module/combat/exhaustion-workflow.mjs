@@ -122,6 +122,11 @@ export async function rollExhaustionCheck(actor, { modifier = 0, activity = "", 
   // should be set according to the severity of the condition and the
   // players' level." Without one, Chapter 7's Easy level-based save.
   const gmDC = Math.floor(Number(dc) || 0) > 0 ? Math.floor(Number(dc)) : null;
+  // A DECLARED DC CHANGE (3.721.14, D47; Primal Endurance: "reduce the DC of
+  // exhaustion checks by 2"), on the GM's DC or the level-based one alike.
+  const { declaredExhaustionDC } = await import("../environment-declarations.mjs");
+  const { declarationCarriers } = await import("../declaration-carriers.mjs");
+  const dcChange = declaredExhaustionDC(declarationCarriers(actor));
   // ADVANTAGE IN NATURAL HEAT (3.653.0, block 20 R4 — Enduring Reserves).
   const { heatExhaustionAdvantage } = await import("../creature-ability-rules.mjs");
   const heatAdvantage = heatExhaustionAdvantage(Array.from(actor.items ?? []), environment);
@@ -130,9 +135,10 @@ export async function rollExhaustionCheck(actor, { modifier = 0, activity = "", 
     actor,
     label: row ? `Exhaustion Check — ${row.label}` : "Exhaustion Check",
     subject: saveKey,
-    subtitle: (activity || (gmDC ? `${saveLabel} save, the GM's DC` : `Easy (DC -2) level-based ${saveLabel} save`)) + (heatAdvantage ? ` — advantage (${heatAdvantage})` : ""),
+    subtitle: (activity || (gmDC ? `${saveLabel} save, the GM's DC` : `Easy (DC -2) level-based ${saveLabel} save`)) + (heatAdvantage ? ` — advantage (${heatAdvantage})` : "")
+      + (dcChange.value ? ` — DC ${dcChange.value > 0 ? "+" : ""}${dcChange.value} (${dcChange.labels.join(", ")})` : ""),
     type: "save",
-    dc: gmDC ?? levelDC(Number(actor.system?.identity?.level ?? 0)),
+    dc: (gmDC ?? levelDC(Number(actor.system?.identity?.level ?? 0))) + dcChange.value,
     ...(gmDC ? {} : { difficulty: "easy" }),
     modifiers
   });

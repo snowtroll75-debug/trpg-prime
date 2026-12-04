@@ -10,6 +10,7 @@
  * round before using another" spans turns, so the round a stance was
  * entered is recorded in its own flag and deliberately not cleared.
  */
+import { convictionRoundSpent } from "./conviction.mjs";
 import {
   emptyTraitUsage,
   hasTrait,
@@ -62,7 +63,8 @@ export function traitCheck(actor, action) {
     round: combat?.round ?? null,
     lastStanceRound: lastStanceRoundIn(actor, combat),
     inEncounter: Boolean(combat),
-    convictionSpentThisRound: Boolean(spent && combat && spent.combatId === combat.id && spent.round === combat.round),
+    // EVERY POINT THE ROUND ALLOWS (3.721.14, D40): Tactical Fortune's second.
+    convictionSpentThisRound: Boolean(spent && combat) && convictionRoundSpent(actor),
     attacksThisTurn: ownTurn ? Number(actor?.getFlag?.(SYSTEM_ID, "attackCount") ?? 0) : 0,
     actedThisTurn: Boolean(ownTurn && apStamp && apStamp.combatId === combat.id
       && apStamp.round === combat.round && apStamp.turn === combat.turn)

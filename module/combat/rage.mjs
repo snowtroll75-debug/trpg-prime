@@ -380,3 +380,49 @@ export function rageCastingActionAllowed(action = {}, blocked = {}, castsWhileRa
   // own reason first, so a Defence-trait action is never let through.
   return /concentrate/i.test(String(blocked.reason ?? ""));
 }
+
+/*
+ * RAGE RULES A FEAT DECLARES (3.721.14; Echoes of Steel's Raging Will and
+ * Raging Recovery, seam D45, approved by Graham on 4 December 2026).
+ *
+ *   Raging Will: "end your rage for one less AP" → revokeApReduction: 1
+ *   Raging Recovery: "only fatigued for 10 minutes after the rage action
+ *     ends. If you are a Berserker, … only fatigued for 1 minute" →
+ *     fatigueSeconds: 600 (or 60)
+ *
+ *   flags.trg-prime.rageRules = { revokeApReduction, fatigueSeconds, label }
+ *
+ * on a declaration carrier. Reductions add, one per label, and take Revoke
+ * Rage's cost no lower than 0 when the rage ends (a failed Revoke still costs
+ * what it costs: the rage did not end). The shortest fatigue duration holds;
+ * none declared is the book's hour. "End your rage immediately" is the
+ * module's own step, through the `endRage` helper.
+ */
+export function declaredRageRules(carriers = []) {
+  let revokeApReduction = 0;
+  let fatigueSeconds = null;
+  const labels = [];
+  const seen = new Set();
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.rageRules;
+    if (!raw || typeof raw !== "object") continue;
+    const label = String(raw.label ?? carrier.name ?? "").trim();
+    const key = label.toLowerCase();
+    const cut = Math.trunc(Number(raw.revokeApReduction) || 0);
+    if (cut > 0 && !seen.has(`ap:${key}`)) { seen.add(`ap:${key}`); revokeApReduction += cut; if (label) labels.push(label); }
+    const secs = Math.trunc(Number(raw.fatigueSeconds) || 0);
+    if (secs > 0 && (fatigueSeconds === null || secs < fatigueSeconds)) {
+      fatigueSeconds = secs;
+      if (label && !labels.includes(label)) labels.push(label);
+    }
+  }
+  return { revokeApReduction, fatigueSeconds: fatigueSeconds ?? RAGE_FATIGUE_SECONDS, labels };
+}
+
+/** Revoke Rage's AP with a declared reduction: lowered only when the rage ends, never below 0. */
+export function revokeRageApCost(result, reduction = 0) {
+  const cost = Math.max(0, Math.trunc(Number(result?.apCost) || 0));
+  if (!result?.ended) return cost;
+  return Math.max(0, cost - Math.max(0, Math.trunc(Number(reduction) || 0)));
+}

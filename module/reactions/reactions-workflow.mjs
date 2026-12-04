@@ -455,19 +455,28 @@ export async function castReactionsFor(ctx) {
 export async function criticalAfterReactionsFor(ctx) {
   const specs = registeredCriticalAfterReactions();
   const lines = [];
-  if (!specs.length || !ctx?.target) return { steps: 0, lines };
+  // 3.721.14 (Echoes of Steel, D43 and D44): an answer may also carry
+  // `bleedBonus: n` (bleed this injury inflicts raised by n; Arterial Wound)
+  // or `reroll: true` (the injury roll made again, the second standing;
+  // Furious Resilience). Every answer is asked; the first lowering holds.
+  const extra = { bleedBonus: 0, bleedLabels: [], reroll: false, rerollBy: "" };
+  if (!specs.length || !ctx?.target) return { steps: 0, lines, ...extra };
   const { severityStepsFrom } = await import("../combat/critical-severity.mjs");
+  let steps = 0;
   for (const offer of specs) {
     try {
       const out = await offer({ ...ctx });
       if (said(out)) lines.push(said(out));
-      const steps = severityStepsFrom([out]);
-      if (steps < 0) return { steps, lines };
+      const n = Math.trunc(Number(out?.bleedBonus) || 0);
+      if (n > 0) { extra.bleedBonus += n; extra.bleedLabels.push(String(out?.label ?? "Bleed")); }
+      if (out?.reroll === true && !extra.reroll) { extra.reroll = true; extra.rerollBy = String(out?.label ?? "A reaction"); }
+      const lowered = severityStepsFrom([out]);
+      if (lowered < 0 && steps === 0) steps = lowered;
     } catch (error) {
       console.error("TRG Prime | a critical reaction (after) failed", error);
     }
   }
-  return { steps: 0, lines };
+  return { steps, lines, ...extra };
 }
 
 /**

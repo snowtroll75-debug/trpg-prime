@@ -660,6 +660,11 @@ export function buildModuleApi() {
       // CONVICTION, BY THE CORE'S RULE (3.681.0): `convictionState` resolves
       // `{ value, max, ok, reason }` (one point a round in combat);
       // `spendConviction` spends one and stamps the round, resolving whether it could.
+      // RAGE (3.721.14, D45; Raging Will's "end your rage immediately"):
+      // `isRaging(actor)`; `endRage(actor)` ends it as Revoke Rage does, with
+      // its fatigue (`{ fatigue }` to change the amount).
+      isRaging: async (actor) => (await import("./combat/rage-workflow.mjs")).isRaging(actor),
+      endRage: async (actor, opts = {}) => (await import("./combat/rage-workflow.mjs")).endRage(actor, opts ?? {}),
       convictionState: async (actor) => (await import("./conviction.mjs")).getConvictionState(actor),
       spendConviction: async (actor) => {
         const { getConvictionState, markConvictionSpent } = await import("./conviction.mjs");

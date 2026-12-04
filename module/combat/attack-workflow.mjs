@@ -704,6 +704,11 @@ export async function rollWeaponAttack(actor, weapon, {
   // Charge). Set by Charge (charge-workflow.mjs); asked by a module's weapon
   // rule (weapon-enhancements.mjs) and carried on trgPrimeStrikeResolved.
   charge = false,
+  // A DECLARED OPPORTUNITY RULE'S STRIKE (3.721.14; Echoes of Steel's Hold the
+  // Line, seam D41): `{ label, damageMode }` from opportunity.mjs. "none": a
+  // hit deals no damage and no injury; "critical": only a critical does;
+  // "normal": as any Strike. The hit itself is reported to the hook either way.
+  opportunityRule = null,
   // THE REACH TRAIT'S -2 WAIVED FOR THIS STRIKE (3.704.0): a Lunge made in
   // Lunging Stance, whose "penalties … are completely negated" (3.705.1).
   waiveReachPenalty = false,
@@ -2194,10 +2199,12 @@ export async function rollWeaponAttack(actor, weapon, {
     const increment = rangeIncrement;
 
     if (distance !== null && increment > 0) {
-      const range = rangeIncrementPenalty(distance, increment);
+      // A THROWN STRIKE'S GENTLER PENALTY (3.721.14, D48; Distance Thrower).
+      const perIncrement = thrownAttack && strikeEnhancement.thrownRangePenalty !== null ? strikeEnhancement.thrownRangePenalty : -4;
+      const range = rangeIncrementPenalty(distance, increment, { penaltyPerIncrement: perIncrement });
       if (range.penalty) {
         modifiers.push({
-          label: `Range increment ${range.increments} (${distance} ft)`,
+          label: `Range increment ${range.increments} (${distance} ft)${perIncrement !== -4 ? ` — ${perIncrement} each (${strikeEnhancement.thrownRangePenaltyLabel})` : ""}`,
           value: range.penalty,
           type: "untyped"
         });
@@ -3579,6 +3586,16 @@ export async function rollWeaponAttack(actor, weapon, {
   // attacker may trade the injury for a lesser effect, asked before it rolls.
   // HELD (3.668.0): the hit is decided; its critical and damage wait.
   const held = Boolean(holdDamage) && strikeLands && outcome.hits && Boolean(targetActor);
+  // A HIT THAT DEALS NO DAMAGE (3.721.14, D41): Hold the Line's "instead of
+  // inflicting damage". See `opportunityRuleWithholds`.
+  const { opportunityRuleWithholds } = await import("./opportunity-rules.mjs");
+  const damageWithheld = strikeLands && Boolean(outcome.hits) && opportunityRuleWithholds(opportunityRule, Boolean(outcome.critical));
+  if (damageWithheld) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="trg-prime trg-check-card">${line(`<strong>${opportunityRule.label}</strong>: the hit deals no damage${outcome.critical ? " (and no critical injury)" : ""} — its effect is the rule's own.`)}</div>`
+    });
+  }
   if (held) {
     const { heldStrikeRecord } = await import("./held-strike.mjs");
     const record = heldStrikeRecord({
@@ -3594,7 +3611,7 @@ export async function rollWeaponAttack(actor, weapon, {
   }
   let injuryReplaced = false;
   // A HELD BLOW (3.668.0) rolls no injury now: it lands with the damage.
-  if (!held) {
+  if (!held && !damageWithheld) {
     if (strikeLands && outcome.critical && !outcome.critical.injuryImmune && targetActor && !noReactions) {
       const { offerCriticalReplacement } = await import("../creature-reactions-workflow.mjs");
       injuryReplaced = await offerCriticalReplacement(actor, weapon, targetActor);
@@ -3675,7 +3692,7 @@ export async function rollWeaponAttack(actor, weapon, {
       if (hurt && hurt.uuid === targetActor.uuid) hitDealt += Math.max(0, Number(amount) || 0);
     })
     : null;
-  if (outcome.hits && strikeLands && !held) {
+  if (outcome.hits && strikeLands && !held && !damageWithheld) {
     // Precision Hunter's window is "the first time you DAMAGE your
     // hunted prey" — the marker burns here, on a hit that rolls
     // damage, not on the attempt.
@@ -3796,6 +3813,9 @@ export async function rollWeaponAttack(actor, weapon, {
       // …AND A WEAPON RUNE'S EXTRA DIE (3.689.0, H21; Eldritch Arts' Leybound:
       // "deal an additional die of base damage" within 30 feet of a ley line).
       damageOverride: stoneFist?.damage ?? extraBaseDiceOverride(weaponData.damage, extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice + strikeEnhancement.baseDice),
+      // DEXTERITY TO A THROWN STRIKE'S DAMAGE (3.721.14, D49; Finesse Thrower).
+      thrownDamageAbility: thrownAttack ? strikeEnhancement.thrownDamageAbility : "",
+      thrownDamageAbilityLabel: strikeEnhancement.thrownDamageAbilityLabel,
       extraTypedDamage,
       sharedDamage,
       usedTwoHanded,
@@ -4135,6 +4155,9 @@ export async function rollWeaponAttack(actor, weapon, {
       isReaction: Boolean(isReaction), mapFrozen: Boolean(mapFrozen), optionLabel: String(optionLabel ?? ""),
       // A CHARGE'S STRIKE (3.721.12, D34).
       charge: Boolean(charge),
+      // A DECLARED OPPORTUNITY RULE'S STRIKE (3.721.14, D41): its label, and
+      // whether its damage was withheld.
+      opportunityRule: String(opportunityRule?.label ?? ""), damageWithheld: Boolean(damageWithheld),
       held: Boolean(held), damageTaken: Number(damageOutcome?.taken ?? 0) || 0,
       // THE ATTACK MISSED (3.670.0, found in review): resolved, and not a
       // hit. `hits` is false too for an attack never resolved and for a hit
@@ -4349,6 +4372,22 @@ export async function rollCriticalInjury(
       .map((i) => i.name);
     if (ignored.length) lines.push(line(armourBypassLine(armourBypassSource, armourBypass, ignored)));
   }
+  // A DECLARED BONUS TO THE INJURY ROLL YOU SCORE (3.721.14; Echoes of
+  // Steel's Critical Rager, seam D42): rows of `flags.trg-prime.injuryRollBonus`
+  // on the attacker's carriers. A rolled injury only, never one a creature
+  // deals itself. See combat/injury-roll-bonus.mjs.
+  if (forced === null && targetActor && targetActor !== actor) {
+    const { declaredInjuryRollBonus } = await import("./injury-roll-bonus.mjs");
+    const { declarationCarriers } = await import("../declaration-carriers.mjs");
+    const { isRaging } = await import("./rage-workflow.mjs");
+    const bonus = declaredInjuryRollBonus(declarationCarriers(actor), {
+      raging: isRaging(actor), bab: Number(actor?.system?.combat?.bab?.total ?? actor?.system?.combat?.bab ?? 0)
+    });
+    if (bonus.value) {
+      modifier = Number(modifier || 0) + bonus.value;
+      lines.push(line(`${bonus.labels.join(", ")}: +${bonus.value} to the critical injury roll.`));
+    }
+  }
   let result = percentile.value + Number(modifier || 0);
   // THE STRUCK CREATURE'S RUNE LOWERS THE ROLL (3.689.0, H21; Eldritch Arts'
   // Astral Echoes I–III: "reduce the result of the critical injury roll based
@@ -4481,6 +4520,7 @@ export async function rollCriticalInjury(
    * armour, the row and its "no armour" clause follow the new reading. Not
    * for a forced re-read (Ambush, Sniping): that is the same injury.
    */
+  let reactionBleed = { value: 0, labels: [] };
   if (targetActor && targetActor !== actor && forced === null) {
     const { criticalAfterReactionsFor } = await import("../reactions/reactions-workflow.mjs");
     const lowered = await criticalAfterReactionsFor({
@@ -4488,6 +4528,27 @@ export async function rollCriticalInjury(
       percentile: { value: percentile.value, tens: percentile.tens, unit: percentile.unit, drawn: percentile.drawn ?? null }
     });
     for (const said of lowered.lines) lines.push(line(said));
+    // THE INJURY ROLL MADE AGAIN (3.721.14, D44; Furious Resilience): the
+    // same severity and edge, the second roll standing. Read before any
+    // lowering, which then applies to the new dice.
+    if (lowered.reroll) {
+      const first = percentile.value;
+      percentile = await rollPercentile({ drawTen: async () => (await draw(10)) % 10, drawUnit: async () => (await draw(10)) % 10, bias });
+      hitLocation = hitLocationFromUnitDie(percentile.unit);
+      seenItems = itemsSeenByCritical(Array.from(targetActor?.items ?? []), armourBypass);
+      targetArmour = withWholeBodyArmour(armourAtLocation(seenItems, hitLocation), targetActor.system);
+      targetArmoured = targetArmour.armoured;
+      result = percentile.value + Number(modifier || 0);
+      row = lookupTableRow(table, result);
+      const alternateRe = criticalRowRiders(row).alternateResult;
+      if (alternateRe !== null && !targetArmoured) {
+        const replacement = lookupTableRow(table, alternateRe);
+        if (replacement && replacement !== row) { result = alternateRe; row = replacement; }
+      }
+      lines.push(line(`<strong>${lowered.rerollBy}</strong>: the injury roll is made again — ${first} → <strong>${percentile.value}</strong>; the second stands.`));
+    }
+    // BLEED RAISED BY A REACTION (3.721.14, D43; Arterial Wound).
+    if (lowered.bleedBonus > 0) reactionBleed = { value: lowered.bleedBonus, labels: lowered.bleedLabels };
     if (lowered.steps < 0) {
       const { loweredCriticalReading } = await import("./critical-severity.mjs");
       const reread = loweredCriticalReading(percentile, bias, lowered.steps, severity ?? "minor");
@@ -4784,8 +4845,10 @@ export async function rollCriticalInjury(
     // fumble's, a backlash's: found in review).
     {
       const { declaredBleedBonus, withBleedBonus } = await import("./bleed-bonus.mjs");
-      const bleed = targetActor === actor ? { value: 0, labels: [] }
+      const declared = targetActor === actor ? { value: 0, labels: [] }
         : declaredBleedBonus([...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? actor?.effects ?? [])]);
+      // AND A REACTION'S (3.721.14, D43; Arterial Wound), for this injury only.
+      const bleed = { value: declared.value + reactionBleed.value, labels: [...declared.labels, ...reactionBleed.labels] };
       const raised = withBleedBonus(tags, bleed.value);
       if (raised !== tags) {
         tags = raised;
@@ -5760,7 +5823,7 @@ async function resolveWeaponDamage(actor, weapon, options = {}) {
 async function resolveWeaponDamageInScope(
   actor,
   weapon,
-  { critical = null, glancing = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "" } = {}
+  { critical = null, glancing = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "" } = {}
 ) {
   /*
    * WHETHER THIS BLOW TREATS ITS TARGET AS UNARMOURED (3.585.0).
@@ -6032,7 +6095,13 @@ async function resolveWeaponDamageInScope(
     const declared = declaredMeleeAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], "damage");
     if (declared.length) declaredDamageAbility = bestMeleeAbility(declared, system.attributes ?? {}, weaponFinesseDamage ? dexterityMod : hardmanStrength);
   }
-  const strengthMod = declaredDamageAbility ? declaredDamageAbility.value : weaponFinesseDamage ? dexterityMod : hardmanStrength;
+  let strengthMod = declaredDamageAbility ? declaredDamageAbility.value : weaponFinesseDamage ? dexterityMod : hardmanStrength;
+  // A THROWN STRIKE'S DEXTERITY (3.721.14, D49; Finesse Thrower), when higher.
+  let thrownDexterityUsed = false;
+  if (thrownDamageAbility === "dexterity" && !declaredDamageAbility && dexterityMod > strengthMod) {
+    strengthMod = dexterityMod;
+    thrownDexterityUsed = true;
+  }
   const hasPropulsive = !isMelee && /\bpropulsive\b/i.test(String(weaponData.traits ?? ""));
   // THE SLING (3.576.0): "A sling is treated as a thrown weapon for
   // determining damage modifiers" — full Strength, as a thrown weapon adds.
@@ -6052,7 +6121,7 @@ async function resolveWeaponDamageInScope(
   // attacks too, not only to the attack roll. Added to the formula here
   // rather than through the bonus pools, since damage is a rolled
   // expression rather than a derived total with typed slots.
-  if (isRaging(actor) && isStrengthBasedAttack(weaponData) && !declaredDamageAbility) {
+  if (isRaging(actor) && isStrengthBasedAttack(weaponData) && !declaredDamageAbility && !thrownDexterityUsed) {
     formula += ` + ${RAGE_BONUS}`;
   }
 
@@ -6061,7 +6130,7 @@ async function resolveWeaponDamageInScope(
   // as Rage's just above, and a status penalty of the condition's value.
   {
     const weakened = Number(actor.getConditionValue?.("weakened") ?? 0);
-    if (weakened > 0 && isStrengthBasedAttack(weaponData) && !declaredDamageAbility) formula += ` - ${weakened}`;
+    if (weakened > 0 && isStrengthBasedAttack(weaponData) && !declaredDamageAbility && !thrownDexterityUsed) formula += ` - ${weakened}`;
   }
 
   // Weapon Specialisation (Class, Chapter 5): "+2 extra base damage"

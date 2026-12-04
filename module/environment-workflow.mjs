@@ -41,9 +41,15 @@ export async function applyEnvironment(actor, key, degree) {
   if (!damage) return row.suffocation ? [] : [line(`<strong>${row.label}</strong> — no damage.`)];
   const roll = await new Roll(damage.formula).evaluate();
   const { applyTypedDamage, describeDamage } = await import("./combat/damage-workflow.mjs");
-  const dealt = await applyTypedDamage(actor, { amount: roll.total, type: damage.type });
+  // RESISTANCE TO THE ENVIRONMENT (3.721.14, D47; Primal Endurance): half.
+  const { declaredEnvironmentalResistance, resistedEnvironmentalDamage } = await import("./environment-declarations.mjs");
+  const { declarationCarriers } = await import("./declaration-carriers.mjs");
+  const resistedBy = declaredEnvironmentalResistance(declarationCarriers(actor));
+  const amount = resistedEnvironmentalDamage(roll.total, Boolean(resistedBy));
+  const dealt = await applyTypedDamage(actor, { amount, type: damage.type });
   return [
     line(`<strong>${row.label}</strong> — the ${damage.column} column: ${damage.formula} = <strong>${roll.total} ${damage.type}</strong>.`),
+    ...(resistedBy ? [line(`${resistedBy}: resistance to environmental damage — ${roll.total} halved to <strong>${amount}</strong>.`)] : []),
     line(describeDamage(dealt.packet, actor.name))
   ];
 }

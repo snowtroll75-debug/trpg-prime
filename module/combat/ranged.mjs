@@ -24,7 +24,7 @@
  * @param {{firstIncrementBonus?: number}} [options]
  * @returns {{increments: number, penalty: number, outOfRange: boolean}}
  */
-export function rangeIncrementPenalty(distance, increment, { firstIncrementBonus = 0 } = {}) {
+export function rangeIncrementPenalty(distance, increment, { firstIncrementBonus = 0, penaltyPerIncrement = -4 } = {}) {
   const inc = Math.max(1, Math.floor(Number(increment) || 0));
   const dist = Math.max(0, Number(distance) || 0);
   const firstBand = inc + Math.max(0, Math.floor(Number(firstIncrementBonus) || 0));
@@ -33,7 +33,10 @@ export function rangeIncrementPenalty(distance, increment, { firstIncrementBonus
     ? 1
     : 1 + Math.ceil((dist - firstBand) / inc);
   const outOfRange = increments > 6;
-  const penalty = outOfRange ? null : -4 * (increments - 1);
+  // THE PENALTY PER INCREMENT (3.721.14, D48): −4 as printed, or a declared
+  // gentler one for a thrown weapon (Distance Thrower's −2). Never a bonus.
+  const per = Math.min(0, Math.max(-4, Math.trunc(Number(penaltyPerIncrement)) || 0));
+  const penalty = outOfRange ? null : (increments > 1 ? per * (increments - 1) : 0);
 
   return { increments, penalty, outOfRange };
 }

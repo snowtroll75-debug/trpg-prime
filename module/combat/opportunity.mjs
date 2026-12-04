@@ -27,7 +27,9 @@ import {
   declaresApproachOpportunity,
   reactorEligibility,
   disruptsOnCritical,
-  flatFootedOpportunityAllowed
+  flatFootedOpportunityAllowed,
+  declaredMovementOpportunity,
+  movementStartsInReach
 } from "./opportunity-rules.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -37,7 +39,8 @@ const TRIGGER_LABEL = {
   movement: "moving through your reach",
   approach: "moving into a square adjacent to you",
   manipulate: "using a manipulate action in your reach",
-  ranged: "making a ranged attack in your reach"
+  ranged: "making a ranged attack in your reach",
+  movementRule: "moving within your reach"
 };
 
 function line(text) {
@@ -348,7 +351,7 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
   const buttons = reactors
     .map(
       ({ token, actor }) =>
-        `<div style="margin:3px 0"><button type="button" class="trg-aoo-button" data-action="takeAoO" data-reactor="${actor.id}">${actor.name} — Attack of Opportunity</button></div>`
+        `<div style="margin:3px 0"><button type="button" class="trg-aoo-button" data-action="takeAoO" data-reactor="${actor.id}">${actor.name} — ${found?.rules?.[actor.id]?.label ? `${found.rules[actor.id].label} (Attack of Opportunity)` : "Attack of Opportunity"}</button></div>`
     )
     .join("");
 
@@ -375,7 +378,7 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
           provokerTokenId: provokerToken?.id ?? null,
           provokerSceneId: provokerToken?.scene?.id ?? canvas?.scene?.id ?? null,
           triggerKind,
-          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name })),
+          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name, ...(found?.rules?.[actor.id] ? { rule: found.rules[actor.id] } : {}) })),
           used: []
         }
       }
@@ -421,7 +424,7 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
  * @param {string|null} [options.triggerKind] "movement" | "manipulate" | …
  * @returns {Promise<object|null>} the attack result, or null if none happened.
  */
-async function performOpportunityStrike(reactor, { provokerToken = null, triggerKind = null } = {}) {
+async function performOpportunityStrike(reactor, { provokerToken = null, triggerKind = null, opportunityRule = null } = {}) {
   const reactorToken = activeToken(reactor);
 
   // Re-check: the reaction may already be gone, or a condition applied.
@@ -472,7 +475,8 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   try {
     result = await rollWeaponAttack(reactor, weapon, {
       isReaction: true,
-      provokedByMovement: triggerKind === "movement",
+      provokedByMovement: triggerKind === "movement" || triggerKind === "movementRule",
+      opportunityRule: opportunityRule && typeof opportunityRule === "object" ? opportunityRule : null,
       // The offer was only made because this reactor threatened the
       // provoker, and `movementReactors`/`stationaryReactors` measured that
       // before the card existed. By the time the button is clicked the
@@ -548,7 +552,9 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
 
   const result = await performOpportunityStrike(reactor, {
     provokerToken: canvas?.tokens?.get?.(card.provokerTokenId) ?? null,
-    triggerKind: card.triggerKind
+    triggerKind: card.triggerKind,
+    // THE DECLARED RULE THIS OFFER WAS MADE FOR (3.721.14, D41).
+    opportunityRule: entry.rule ?? null
   });
   if (!result) return null;
 
@@ -588,6 +594,39 @@ export async function useAttackOfOpportunity(actor) {
 /* -------------------------------------------- */
 /*  Public detection entry points                 */
 /* -------------------------------------------- */
+
+/**
+ * Enemies who declare an attack of opportunity on ANY movement within their
+ * reach (3.721.14, D41; Hold the Line), for a move by the mover. The mover
+ * must begin it within the reactor's reach. Offered beside the ordinary
+ * provoke, never instead of it; one reaction either way.
+ */
+function movementRuleReactors(moverToken, movement) {
+  const centres = pathSquareCentres(moverToken, movement);
+  if (centres.length < 2) return { reactors: [], blocked: [], rules: {} };
+  const reactors = [];
+  const rules = {};
+  for (const enemy of hostileTokens(moverToken)) {
+    const rule = declaredMovementOpportunity(Array.from(enemy.actor?.appliedEffects ?? enemy.actor?.effects ?? []));
+    if (!rule) continue;
+    if (!movementStartsInReach(centres.map((p) => feetFromPointToToken(p, enemy)), opportunityReachOf(enemy))) continue;
+    const elig = eligibleReactor(enemy);
+    if (elig) { reactors.push(elig); rules[String(enemy.actor?.id ?? "")] = rule; }
+  }
+  return { reactors, blocked: [], rules };
+}
+
+/** Any movement action (3.721.14, D41): the declared movement rule's offers. */
+export async function detectMovementRuleAoO(tokenDocument, movement) {
+  try {
+    const moverToken = tokenDocument?.object ?? activeToken(tokenDocument?.actor);
+    if (!moverToken) return;
+    const found = movementRuleReactors(moverToken, movement);
+    if (found.reactors.length) await offerAttacksOfOpportunity(moverToken, found, "movementRule");
+  } catch (_e) {
+    /* detection is best-effort */
+  }
+}
 
 /** Movement provoke: called from the movement hook for a provoking move. */
 export async function detectMovementAoO(tokenDocument, movement, { exemptTokenIds = [] } = {}) {

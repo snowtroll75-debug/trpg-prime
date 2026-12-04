@@ -5394,10 +5394,15 @@ async function applyActionOutcome({
       // can end the rage state early.
       if (action.key === "revokeRage") {
         const result = revokeRageResult(degree);
-        await spendActionCost(actor, String(result.apCost), action.name);
+        // A DECLARED REDUCTION (3.721.14, D45; Raging Will), when the rage ends.
+        const { declaredRageRules, revokeRageApCost } = await import("./rage.mjs");
+        const { declarationCarriers } = await import("../declaration-carriers.mjs");
+        const rules = declaredRageRules(declarationCarriers(actor));
+        const apCost = revokeRageApCost(result, rules.revokeApReduction);
+        await spendActionCost(actor, String(apCost), action.name);
         lines.push(
           line(
-            `Spends <strong>${result.apCost} AP</strong> — this action's cost is its result.`
+            `Spends <strong>${apCost} AP</strong> — this action's cost is its result${apCost !== result.apCost ? ` (${rules.labels.join(", ")}: ${result.apCost - apCost} less)` : ""}.`
           )
         );
         if (result.ended) {
@@ -5406,7 +5411,8 @@ async function applyActionOutcome({
           if (ended.temporaryHPLost > 0) {
             lines.push(line(`Loses <strong>${ended.temporaryHPLost}</strong> unspent temporary HP.`));
           }
-          lines.push(line(`Now <strong>Fatigued ${ended.fatigue}</strong> for 1 hour.`));
+          { const { rageFatigueSeconds } = await import("./rage-workflow.mjs"); const secs = rageFatigueSeconds(actor);
+            lines.push(line(`Now <strong>Fatigued ${ended.fatigue}</strong> for ${secs >= 3600 ? `${secs / 3600} hour${secs === 3600 ? "" : "s"}` : secs >= 60 ? `${secs / 60} minute${secs === 60 ? "" : "s"}` : `${secs} seconds`}.`)); }
         } else if (result.mustRideOut) {
           await markRageRideOut(actor);
           lines.push(

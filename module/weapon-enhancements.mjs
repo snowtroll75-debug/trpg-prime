@@ -70,7 +70,7 @@ const DICE = /^\d*d\d+([+-]\d+)?$/i;
  *   reloadReduction: number, labels: string[]}}
  */
 export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {}) {
-  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1 };
+  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" };
   if (!weapon) return out;
   const facts = Object.freeze({ charge: ctx?.charge === true });
   for (const { key, fn } of providers ?? registeredWeaponEnhancements()) {
@@ -129,6 +129,25 @@ export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {})
       const mult = Number(e.rangeMultiplier);
       if (Number.isFinite(mult) && mult > out.rangeMultiplier) {
         out.rangeMultiplier = mult;
+        used = true;
+      }
+      // A THROWN WEAPON'S RANGE PENALTY PER INCREMENT (3.721.14, D48;
+      // Distance Thrower: "–2 per range increment beyond the first"): a
+      // whole number from −4 to 0, the gentlest answer holding.
+      if (e.thrownRangePenalty !== undefined && e.thrownRangePenalty !== null && e.thrownRangePenalty !== "") {
+        const per = Math.trunc(Number(e.thrownRangePenalty));
+        if (Number.isFinite(per) && per <= 0 && per >= -4 && (out.thrownRangePenalty === null || per > out.thrownRangePenalty)) {
+          out.thrownRangePenalty = per;
+          out.thrownRangePenaltyLabel = label;
+          used = true;
+        }
+      }
+      // THE ABILITY A THROWN STRIKE ADDS TO DAMAGE (3.721.14, D49; Finesse
+      // Thrower: "add your Dex to damage rolls instead of Str"). Only
+      // "dexterity" is read; the damage step uses it when it is the higher.
+      if (String(e.thrownDamageAbility ?? "").trim().toLowerCase() === "dexterity" && !out.thrownDamageAbility) {
+        out.thrownDamageAbility = "dexterity";
+        out.thrownDamageAbilityLabel = label;
         used = true;
       }
       if (used) out.labels.push(label);

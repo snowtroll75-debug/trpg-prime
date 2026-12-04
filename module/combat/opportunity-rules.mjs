@@ -82,6 +82,58 @@ export function declaresApproachOpportunity(effects) {
   return "";
 }
 
+/*
+ * AN ATTACK OF OPPORTUNITY ON ANY MOVEMENT, DECLARED (3.721.14; Echoes of
+ * Steel's Hold the Line, Hampering Strike and Anchor the Advance, seam D41,
+ * approved by Graham on 4 December 2026).
+ *
+ * Hold the Line: "Trigger A creature within your reach attempts any action
+ * with the Movement trait (including those that normally do not provoke
+ * reactions). You may make an Attack of Opportunity against the creature. If
+ * your attack hits, instead of inflicting damage, the target's movement is
+ * reduced by half until the end of their turn." Hampering Strike: a critical
+ * deals normal damage. Anchor the Advance: every hit does.
+ *
+ *   flags.trg-prime.opportunityOnMovement = { label, damageMode }
+ *
+ * on an applied effect of the reactor. damageMode "none" | "critical" |
+ * "normal"; the most generous declared holds, and its label names the offer.
+ * The halved movement is the declaring module's, on the hook.
+ */
+const DAMAGE_MODES = Object.freeze(["none", "critical", "normal"]);
+
+/** The reactor's declared movement opportunity, or null. */
+export function declaredMovementOpportunity(effects = []) {
+  let best = null;
+  for (const effect of effects ?? []) {
+    if (!effect || effect.disabled) continue;
+    const raw = effect.flags?.["trg-prime"]?.opportunityOnMovement;
+    if (!raw || typeof raw !== "object") continue;
+    const mode = DAMAGE_MODES.includes(String(raw.damageMode)) ? String(raw.damageMode) : "none";
+    const label = String(raw.label ?? effect.name ?? "").trim() || "Attack of Opportunity";
+    if (!best) { best = { label, damageMode: mode }; continue; }
+    if (DAMAGE_MODES.indexOf(mode) > DAMAGE_MODES.indexOf(best.damageMode)) best = { label: best.label, damageMode: mode };
+  }
+  return best;
+}
+
+/** Does a declared rule's Strike withhold this hit's damage? */
+export function opportunityRuleWithholds(rule, critical = false) {
+  if (!rule || typeof rule !== "object") return false;
+  const mode = String(rule.damageMode ?? "none");
+  if (mode === "normal") return false;
+  if (mode === "critical") return !critical;
+  return true;
+}
+
+/** Was the mover within the reactor's reach when it began to move? */
+export function movementStartsInReach(pathFeet, reachFeet) {
+  if (!Array.isArray(pathFeet) || pathFeet.length < 2) return false;
+  const first = pathFeet[0];
+  if (first === null || first === undefined || !Number.isFinite(Number(first))) return false;
+  return Number(first) <= Number(reachFeet);
+}
+
 /**
  * Whether a movement action provokes at all. The unarmed default move
  * (Stride — no armed key) provokes; an armed action provokes per its own

@@ -1,5 +1,6 @@
 import { buildOutcome } from "./dice/resolution.mjs";
 import { CHANGE_TYPE } from "./effect-change-types.mjs";
+import { declarationCarriers } from "./declaration-carriers.mjs";
 
 /**
  * Conviction (Core 3.1, Chapter 12 — Rewards).
@@ -101,19 +102,58 @@ export function surgeResult(current, reduce) {
  *   combat context, or null outside combat.
  * @returns {{ok: boolean, reason: string|null}}
  */
-export function convictionEligibility({ pool, spent, current }) {
+export function convictionEligibility({ pool, spent, current, perRound = 1 }) {
   if (!(Number(pool) > 0)) {
     return { ok: false, reason: "No conviction points remain." };
   }
-  if (spent && current) {
-    if (spent.combatId === current.combatId && spent.round === current.round) {
-      return {
-        ok: false,
-        reason: "Only one conviction point may be spent per round."
-      };
-    }
+  const allowed = Math.max(1, Math.trunc(Number(perRound) || 1));
+  if (spentThisRound(spent, current) >= allowed) {
+    return {
+      ok: false,
+      reason: allowed === 1
+        ? "Only one conviction point may be spent per round."
+        : `Only ${allowed} conviction points may be spent per round.`
+    };
   }
   return { ok: true, reason: null };
+}
+
+/**
+ * HOW MANY POINTS THIS ROUND (3.721.14, D40). The spend record is
+ * `{ combatId, round, count }`; a record from before 3.721.14 has no count
+ * and stands for one point. 0 outside a combat or in another round.
+ */
+export function spentThisRound(spent, current) {
+  if (!spent || !current) return 0;
+  if (spent.combatId !== current.combatId || spent.round !== current.round) return 0;
+  return Math.max(1, Math.trunc(Number(spent.count) || 1));
+}
+
+/**
+ * MORE THAN ONE POINT A ROUND, DECLARED (3.721.14; Echoes of Steel's Tactical
+ * Fortune, seam D40, approved by Graham on 4 December 2026): "You may use an
+ * additional conviction point each round."
+ *
+ *   flags.trg-prime.convictionPerRound = { extra: 1, label: "Tactical Fortune" }
+ *
+ * on a declaration carrier. Extras add, one per label. Returns the points a
+ * round this actor may spend (at least 1).
+ */
+export function convictionPerRound(carriers = []) {
+  const seen = new Set();
+  let extra = 0;
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.[SYSTEM_ID]?.convictionPerRound;
+    if (!raw || typeof raw !== "object") continue;
+    const n = Math.trunc(Number(raw.extra) || 0);
+    if (n <= 0) continue;
+    const label = String(raw.label ?? carrier.name ?? "").trim().toLowerCase();
+    if (seen.has(label)) continue;
+    seen.add(label);
+    extra += n;
+  }
+  return 1 + extra;
 }
 
 /**
@@ -231,7 +271,8 @@ export function getConvictionState(actor) {
   const eligibility = convictionEligibility({
     pool: Number(resource.value ?? 0),
     spent: actor?.getFlag(SYSTEM_ID, SPENT_FLAG) ?? null,
-    current: currentCombatContext()
+    current: currentCombatContext(),
+    perRound: convictionPerRound(declarationCarriers(actor))
   });
   return {
     value: Number(resource.value ?? 0),
@@ -246,7 +287,18 @@ export async function markConvictionSpent(actor) {
   await actor.update({
     "system.resources.conviction.value": Math.max(0, value - 1)
   });
-  await actor.setFlag(SYSTEM_ID, SPENT_FLAG, currentCombatContext());
+  // THE ROUND'S COUNT (3.721.14, D40): a second point in the same round
+  // counts up rather than restamping one.
+  const current = currentCombatContext();
+  const before = spentThisRound(actor.getFlag(SYSTEM_ID, SPENT_FLAG) ?? null, current);
+  await actor.setFlag(SYSTEM_ID, SPENT_FLAG, current ? { ...current, count: before + 1 } : null);
+}
+
+/** Has this actor spent every point it may this round? (Conviction-trait actions.) */
+export function convictionRoundSpent(actor) {
+  const combat = globalThis.game?.combat;
+  const current = combat?.started ? { combatId: combat.id, round: combat.round } : null;
+  return spentThisRound(actor?.getFlag?.(SYSTEM_ID, SPENT_FLAG) ?? null, current) >= convictionPerRound(declarationCarriers(actor));
 }
 
 /** Award conviction (chaos results, GM rewards), capped at the pool max. */
