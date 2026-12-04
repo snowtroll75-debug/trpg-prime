@@ -1773,7 +1773,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - `weapon-enhancements.mjs`, `combat/ranged.mjs`, `combat/attack-workflow.mjs`: the thrown penalty and Dexterity.
 - **Unchanged:** with the core alone nothing at the table changes. No pack, no migration.
 - **Limits:** Hold the Line's "any action with the Movement trait" is read from token moves on the mover's turn (an action that moves no token is the GM's). A thrown Strike's Dexterity is used only when it beats the Strength it replaces.
-- **Testing:** see `release-notes-3.721.14.md`.
+- **Testing:** see `release-notes-3.721.14.md`. Run live with 3.721.15: see `live-testing-report-3.721.15.md`.
 - **Delivery:** 3.721.14, branch `fix/echoes-block7-seams` (local). Not pushed, not merged to `main`, not published.
 
 ## R-0068 — A thrown Strike that takes the bearer's melee benefits (3.721.15)
@@ -1784,6 +1784,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:** `combat/thrown-as-melee.mjs` (new); `conditionals.mjs` `matchesCheck`: `alsoAttackModes` read for what a rule wants (never for an exclusion); `dice/check.mjs`: the config and the context carry it; `combat/attack-workflow.mjs`: asked on a thrown Strike, passed to the attack check, the damage roll and the declared rending, a card line, and `meleeBenefits` / `thrownAsMelee` on `trgPrimeStrikeResolved`.
 - **Unchanged:** with the core alone nothing at the table changes. No pack, no migration. The core's own feats that test "melee" in code keep their rules.
 - **Limits:** the attack ability (Strength or Dexterity) and the range penalty are the thrown Strike's own; only the declared melee benefits follow.
-- **Testing:** see `release-notes-3.721.15.md`.
+- **Testing:** see `release-notes-3.721.15.md`. Installed in the Test world and run live as GM and player: `live-testing-report-3.721.15.md`.
 - **Delivery:** 3.721.15, branch `fix/echoes-block7-d50` (local). Not pushed, not merged to `main`, not published.
 
