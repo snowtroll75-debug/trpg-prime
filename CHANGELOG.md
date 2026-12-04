@@ -2,6 +2,17 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.12 — 4 December 2026: six openings for Echoes of Steel's racial feats
+
+Full notes in `release-notes-3.721.12.md`. Asked for by Graham (R-0065). D36 and D38 not built.
+
+- **A declared armour check penalty reduction** (`flags.trg-prime.acpReduction`), read after Iron Walker and Armour Exemplar.
+- **Ally-aura conditions:** `whileConscious` and `mustSee`.
+- **A Strike that knows it is a Charge** (`rollWeaponAttack`'s `charge`), and a weapon rule's `baseDice`, `traits` and `rangeMultiplier`.
+- **Trade-offs:** a waiver's `dc`, and options a character's item adds (`flags.trg-prime.tradeoffOptions`).
+- **A critical reaction's `advantage`** on the injury roll.
+- **Nothing changes with the core alone.** No migration. Not yet run in Foundry.
+
 ## 3.721.11 — 4 December 2026: three more openings for Echoes of Steel's Warmage spells
 
 Full notes in `release-notes-3.721.11.md`. Asked for by Graham (R-0064). Contains 3.721.10.

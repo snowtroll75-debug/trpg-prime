@@ -1739,5 +1739,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Unchanged:** with the core alone nothing at the table changes; nothing in the core declares any of these. No pack, no migration.
 - **Limits:** "can see" is read from the board's plain facts (Blinded, Invisible); line of sight, darkness and concealment are the GM's. A weapon rule's traits are the Strike's, not the token's standing reach.
 - **Testing:**
-  - `verify-fixes-3721-12` and `mutate-fixes-3721-12` (counts in `release-notes-3.721.12.md`).
+  - `verify-fixes-3721-12` (32 checks) and `mutate-fixes-3721-12` (48 mutations, all caught).
+  - The battery: 428 verify files pass. 35 mutation files on the changed code, all caught. Seventeen pinned anchors moved (listed in `release-notes-3.721.12.md`).
+  - Not yet run in Foundry.
 - **Delivery:** 3.721.12, branch `fix/echoes-block6-seams` (local, on top of `fix/echoes-block5-seams-2`). Not pushed, not merged to `main`, not published.
