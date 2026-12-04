@@ -1,3 +1,4 @@
+import { knownDegreeShift } from "../dice/degree-shift.mjs";
 import { attackCountOf, setAttackCount } from "./turn-records.mjs";
 import { BIAS, TRGCheck } from "../dice/check.mjs";
 import { resolveBias, biasWithKinds } from "../conditionals.mjs";
@@ -1578,7 +1579,13 @@ export async function resolveAction(actor, action, {
   // Parry's Shove answer the creature whose attack triggered them, which
   // their own triggers place. A Disarm is not exempt, reaction or not
   // (Graham, 20 November 2026: "Yes disarm does use reach").
-  reachExempt = false
+  reachExempt = false,
+  // THIS ONE CHECK'S DEGREE MOVED (3.721.9; Echoes of Steel's Mocking Feint,
+  // seam D19: "The results of your check are considered to be one step
+  // higher"): a named shift from dice/degree-shift.mjs ("stepUp"), and who
+  // gives it, for the card. For this use only; `registerDegreeUpgrades` is
+  // the standing kind.
+  degreeShift = "", degreeShiftBy = ""
 } = {}) {
   // Same fix as promptTrackQuarry above: two dialogs in this function used
   // DialogV2 without binding it.
@@ -4135,6 +4142,7 @@ export async function resolveAction(actor, action, {
     ...(presetDice && Array.isArray(presetModifiers) ? { presetModifiers } : {}),
     ...(exactFirst ? { allowConviction: false, declaredDegree: exactDegree } : {}),
     label: config.label,
+    ...(knownDegreeShift(degreeShift) ? { degreeShift: knownDegreeShift(degreeShift), degreeShiftBy: String(degreeShiftBy ?? "") } : {}),
     subtitle:
       `${apCostLabel(effectiveApCost) ? `${apCostLabel(effectiveApCost)} — ` : ""}` +
       (targetActor

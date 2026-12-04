@@ -39,7 +39,7 @@ const MUTATIONS = [
   { file: WF, name: "every GM resizes on unticking", from: "    if (!isActingGM() || !foundry.utils.hasProperty(changed ?? {}, `flags.", to: "    if (!foundry.utils.hasProperty(changed ?? {}, `flags.", breaks: "C7" },
   { file: MV, name: "a form resizes a kept token", from: "  if (keepsOwnSize(tokenDocument)) return;\n", to: "", breaks: "D1" },
   { file: CW, name: "a companion's growth resizes a kept prototype", from: "if (proto && !keepsOwnSize(proto) && companion.isOwner && ", to: "if (proto && companion.isOwner && ", breaks: "D2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.8\"", to: "\"version\": \"3.720.0\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.9\"", to: "\"version\": \"3.720.0\"", breaks: "Z" }
 ];
 
 function run() {

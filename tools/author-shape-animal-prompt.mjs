@@ -3,7 +3,7 @@
  * author-shape-animal-prompt — Shape Of The Animal's form chooser no longer
  * states a price.
  *
- * NEW at 3.721.8. The chooser said "Both cost the same 2 AP". Echoes of
+ * NEW at 3.721.9. The chooser said "Both cost the same 2 AP". Echoes of
  * Steel's Animal Shift casts the spell at the 1 or 2 AP its Shifting check
  * gives, so the sentence was wrong there (the right AP was charged). Graham,
  * 1 December 2026: "Yes lets do the cosmetic change here."

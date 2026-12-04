@@ -23,6 +23,8 @@ import { lungeWeapons, lungingStanceActive, lungingStanceThreatExtension } from 
 import {
   effectiveReach,
   movementProvokes,
+  approachProvokes,
+  declaresApproachOpportunity,
   reactorEligibility,
   disruptsOnCritical,
   flatFootedOpportunityAllowed
@@ -33,6 +35,7 @@ const AOO_FLAG = "aooCard";
 
 const TRIGGER_LABEL = {
   movement: "moving through your reach",
+  approach: "moving into a square adjacent to you",
   manipulate: "using a manipulate action in your reach",
   ranged: "making a ranged attack in your reach"
 };
@@ -259,6 +262,28 @@ export function movementReactors(moverToken, movement, { exemptTokenIds = [] } =
     }
   }
   return { reactors, blocked };
+}
+
+/**
+ * Enemies the mover comes ADJACENT to during this move, who have declared
+ * that they answer it (3.721.9; Echoes of Steel's En Garde, seam D25). Beside
+ * `movementReactors`, never instead of it: `exclude` holds the tokens already
+ * offered for leaving a reach, since one move draws one answer from each.
+ */
+export function approachReactors(moverToken, movement, { exemptTokenIds = [], excludeTokenIds = [] } = {}) {
+  const centres = pathSquareCentres(moverToken, movement);
+  if (centres.length < 2) return { reactors: [], blocked: [] };
+  const skip = new Set([...(exemptTokenIds ?? []), ...(excludeTokenIds ?? [])].map(String));
+  const reactors = [];
+  for (const enemy of hostileTokens(moverToken)) {
+    if (skip.has(String(enemy?.id))) continue;
+    if (!declaresApproachOpportunity(Array.from(enemy.actor?.appliedEffects ?? enemy.actor?.effects ?? []))) continue;
+    if (!approachProvokes(centres.map((p) => feetFromPointToToken(p, enemy)))) continue;
+    const elig = eligibleReactor(enemy);
+    if (elig) reactors.push(elig);
+  }
+  // Nobody is told when a declared reactor could not answer: the move did not provoke in the ordinary way.
+  return { reactors, blocked: [] };
 }
 
 /**
@@ -569,7 +594,11 @@ export async function detectMovementAoO(tokenDocument, movement, { exemptTokenId
   try {
     const moverToken = tokenDocument?.object ?? activeToken(tokenDocument?.actor);
     if (!moverToken) return;
-    await offerAttacksOfOpportunity(moverToken, movementReactors(moverToken, movement, { exemptTokenIds }), "movement");
+    const left = movementReactors(moverToken, movement, { exemptTokenIds });
+    await offerAttacksOfOpportunity(moverToken, left, "movement");
+    // AND THOSE IT CAME ADJACENT TO, WHO ANSWER THAT (3.721.9, D25).
+    const near = approachReactors(moverToken, movement, { exemptTokenIds, excludeTokenIds: left.reactors.map((r) => r.token?.id) });
+    if (near.reactors.length) await offerAttacksOfOpportunity(moverToken, near, "approach");
   } catch (_e) {
     /* detection is best-effort — never disturb the move */
   }

@@ -50,6 +50,39 @@ export function movementProvokes(departedFeet, reachFeet) {
 }
 
 /**
+ * MOVING ADJACENT (3.721.9; Echoes of Steel's En Garde, seam D25): "if a
+ * creature moves into a square adjacent to you during this time, you may
+ * make an attack of opportunity against them". The mover started outside
+ * `adjacentFeet` and some square it then entered is within it. A creature
+ * already adjacent that shuffles round does not "move into" adjacency.
+ *
+ * @param {Array<number|null>} pathFeet the mover's distance at each square of its path, the first being where it started
+ * @param {number} [adjacentFeet]
+ * @returns {boolean}
+ */
+export function approachProvokes(pathFeet, adjacentFeet = 5) {
+  if (!Array.isArray(pathFeet) || pathFeet.length < 2) return false;
+  const near = (d) => d !== null && d !== undefined && Number.isFinite(Number(d)) && Number(d) <= (Number(adjacentFeet) || 5);
+  const known = (d) => d !== null && d !== undefined && Number.isFinite(Number(d));
+  if (!known(pathFeet[0]) || near(pathFeet[0])) return false;
+  return pathFeet.slice(1).some(near);
+}
+
+/**
+ * WHO ANSWERS AN APPROACH (3.721.9, D25): an effect that is not disabled and
+ * carries `flags.trg-prime.opportunityOnApproach: true`.
+ * @param {Iterable<object>} effects the would-be reactor's applied effects
+ * @returns {string} the declaring effect's name ("" when none declares)
+ */
+export function declaresApproachOpportunity(effects) {
+  for (const effect of effects ?? []) {
+    if (!effect || effect.disabled) continue;
+    if (effect.flags?.["trg-prime"]?.opportunityOnApproach === true) return String(effect.name ?? "").trim() || "a special rule";
+  }
+  return "";
+}
+
+/**
  * Whether a movement action provokes at all. The unarmed default move
  * (Stride — no armed key) provokes; an armed action provokes per its own
  * `provokesReactions` config (Step is false, Crawl/Reposition true).

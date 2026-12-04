@@ -170,3 +170,29 @@ export function targetStatesOf({ flatFooted = false, targetAlliesAdjacent = null
   if (attackerAlliesAdjacent === false) out.push("duel");
   return out;
 }
+
+/**
+ * FLAT-FOOTED TO ONE ATTACKER, DECLARED (3.721.9; Echoes of Steel's
+ * Showstopper, seam D23). An effect on the ATTACKER carries
+ *
+ *   flags.trg-prime.flatFootedTargets = { targetUuids: [uuid, …], label }
+ *
+ * and every Strike of theirs at a named creature treats it as flat-footed,
+ * exactly as `treatAsFlatFooted` does for one Strike. A disabled effect
+ * declares nothing. Uuids are compared as written: they are case-sensitive.
+ *
+ * @param {Iterable<object>} effects the attacker's applied effects
+ * @param {string} targetUuid
+ * @returns {string} the declaring effect's label ("" when none declares)
+ */
+export function declaredFlatFootedTo(effects, targetUuid) {
+  const uuid = String(targetUuid ?? "").trim();
+  if (!uuid) return "";
+  for (const effect of effects ?? []) {
+    if (!effect || effect.disabled) continue;
+    const spec = effect.flags?.["trg-prime"]?.flatFootedTargets;
+    const uuids = Array.isArray(spec?.targetUuids) ? spec.targetUuids.map((u) => String(u ?? "").trim()) : [];
+    if (uuids.includes(uuid)) return String(spec.label ?? "").trim() || String(effect.name ?? "").trim() || "a special rule";
+  }
+  return "";
+}

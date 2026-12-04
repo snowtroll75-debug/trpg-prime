@@ -343,6 +343,9 @@ export class TRGCheck {
     // A NAMED DEGREE SHIFT (3.612.0, R4) — Fateful Temptation's. Carried in
     // the card flags so a rebuilt outcome keeps it. See dice/degree-shift.mjs.
     this.degreeShift = String(config.degreeShift ?? "");
+    // WHO MOVED IT (3.721.9, D19): named on the card's line. Fateful
+    // Temptation's own shift is set later and names itself.
+    this.degreeShiftBy = String(config.degreeShiftBy ?? "");
     this.rollMode = config.rollMode ?? game.settings.get("core", "messageMode");
 
     // A flat check "never includes any modifiers, bonuses, or penalties".
@@ -1483,7 +1486,7 @@ export class TRGCheck {
     if (check.outcome?.shiftedFrom) {
       const from = DEGREES.find((d) => d.key === check.outcome.shiftedFrom)?.label ?? check.outcome.shiftedFrom;
       check.extraDetailLines = [...(check.extraDetailLines ?? []),
-        degreeShiftLine("Fateful Temptation", from, check.outcome.degree.label)];
+        degreeShiftLine(check.degreeShift === "fateful" ? "Fateful Temptation" : (check.degreeShiftBy || "A special rule"), from, check.outcome.degree.label)];
     }
 
     // THE CONVICTION BONUS, BEFORE ANYBODY READS THE RESULT (3.645.0, F2).

@@ -269,6 +269,20 @@ export async function checkReactionsAfter(check, verdict = null) {
     if (out?.miss === true && type === "attack" && succeeded) {
       return { check, rerolled: false, missed: true, missedBy: String(out.label ?? "").trim() || spec.key, lines };
     }
+    // A BONUS ONCE THE RESULT IS SEEN (3.721.9; Echoes of Steel's Dramatic
+    // Flare, seam D22: "you may add an additional Top Ended D6 to the result
+    // after seeing the result"). `modifiers`, as a before-answer carries them,
+    // added to the check as rolled and the outcome rebuilt, as Conviction's
+    // +1d6 is. The first such answer ends the asking; nothing is rerolled.
+    const added = out?.reroll ? [] : reactionModifiersOf(out, spec.key);
+    if (added.length) {
+      const was = check.outcome;
+      for (const row of added) check.applyExtraModifier(row);
+      const label = String(out.label ?? "").trim() || spec.key;
+      check.extraDetailLines = [...(check.extraDetailLines ?? []),
+        `${label}: ${added.map((r) => `${r.value > 0 ? "+" : ""}${r.value}`).join(", ")} after the roll — ${was?.total ?? "?"} becomes <strong>${check.outcome?.total ?? "?"}</strong>${was?.degree?.key !== check.outcome?.degree?.key ? `, ${was?.degree?.label ?? "?"} becomes <strong>${check.outcome?.degree?.label ?? "?"}</strong>` : ""}.`];
+      return { check, rerolled: false, modified: true, lines };
+    }
     if (!out?.reroll) continue;
     const first = check.outcome;
     const firstDice = check.dice;

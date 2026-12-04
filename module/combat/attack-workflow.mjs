@@ -648,6 +648,11 @@ export async function rollWeaponAttack(actor, weapon, {
   // { severityUp, extraDamageMultiplier }) — see combat/compound-action.mjs.
   extraFlatDamage = 0,
   criticalBoost = null,
+  // THIS STRIKE'S RESULT RAISED A STEP (3.721.9; Echoes of Steel's Deadly
+  // Reversal, seam D20): `{ steps, deadlyInjuryModifier, label }`. A hit is a
+  // Minor critical, a Minor a Serious, a Serious a Deadly, and a Deadly adds
+  // to its injury roll. See combat/critical-raise.mjs.
+  criticalRaise = null,
   mapOverride = null,
   // A STRIKE THAT "COUNTS AS TWO ATTACKS WHEN CALCULATING YOUR MULTIPLE
   // ATTACK PENALTY" (3.670.0; Inner Tempest's Perfect Strike and Perfect
@@ -1978,13 +1983,26 @@ export async function rollWeaponAttack(actor, weapon, {
   }
   // TREATED AS FLAT-FOOTED (3.668.0; Formless Cut): paid as "flat-footed to
   // you" is, as a bonus on this Strike, unless it is flat-footed already.
+  // …OR DECLARED SO, AGAINST THIS ATTACKER (3.721.9; Echoes of Steel's
+  // Showstopper, seam D23: "The target is flat-footed against your attacks").
+  // An effect on the attacker names the creatures; every Strike of theirs at
+  // one of them is this option, whoever rolls it and from wherever.
+  let flatFootedBy = "";
+  if (!treatAsFlatFooted && targetActor) {
+    const { declaredFlatFootedTo } = await import("./strike-options.mjs");
+    const declared = declaredFlatFootedTo(Array.from(actor.appliedEffects ?? actor.effects ?? []), targetActor.uuid);
+    if (declared) {
+      treatAsFlatFooted = true;
+      flatFootedBy = declared;
+    }
+  }
   if (treatAsFlatFooted && targetActor) {
     const { flatFootedLoss, treatedFlatFootedRow } = await import("./strike-options.mjs");
     const row = treatedFlatFootedRow({
       alreadyFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || surpriseAttackOn,
       loses: flatFootedLoss(targetActor.system?.combat?.defence),
       targetName: targetActor.name,
-      label: optionLabel || "this Strike"
+      label: flatFootedBy || optionLabel || "this Strike"
     });
     if (row) modifiers.push(row);
   }
@@ -3120,10 +3138,12 @@ export async function rollWeaponAttack(actor, weapon, {
   if (targetActor && !presetDice && outcome.resolved) {
     const { checkReactionsAfter } = await import("../reactions/reactions-workflow.mjs");
     const answered = await checkReactionsAfter(check, { type: "attack", succeeded: outcome.hits, failed: !outcome.hits, target: targetActor });
-    if (answered.rerolled) {
+    if (answered.rerolled || answered.modified) {
       check = answered.check;
       outcome = outcomeOf(check);
     }
+    // A BONUS AFTER THE ROLL (3.721.9, D22) writes its own line on the check.
+    if (answered.modified) reactionDetailLines.push(...(check.extraDetailLines ?? []).slice(-1));
     // OR THE HIT IS A MISS (3.685.0, H6): a duplicate struck in your place.
     if (answered.missed) {
       const { missedByReaction } = await import("../reactions/reactions.mjs");
@@ -3140,6 +3160,16 @@ export async function rollWeaponAttack(actor, weapon, {
       // belongs to dice no longer read.
       fumbleConfirmedEarly = null;
     }
+  }
+  // RAISED A STEP (3.721.9, D20), once the hit is final and before anything
+  // reads it: the card, the injury and the damage dice then agree.
+  let raisedInjuryModifier = 0;
+  if (criticalRaise && outcome.resolved && outcome.hits) {
+    const { raisedStrikeOutcome } = await import("./critical-raise.mjs");
+    const raised = raisedStrikeOutcome(outcome, criticalRaise, { criticalImmune: Boolean(critImmunity) });
+    outcome = raised.outcome;
+    raisedInjuryModifier = raised.injuryModifier;
+    if (raised.line) reactionDetailLines.push(raised.line);
   }
   // ONE CRITICAL FOR THE PAIR (3.668.2): read as an ordinary hit before the
   // card is written, so the card, the bonus dice and the injury all agree.
@@ -3581,6 +3611,8 @@ export async function rollWeaponAttack(actor, weapon, {
           // for THIS attack is the type the player chose for it.
           damageType: versatileDamageType || weaponData.damageType || "slashing",
           severity: outcome.critical.severity,
+          // A DEADLY RAISED FURTHER (3.721.9, D20): "+10 modifier".
+          ...(raisedInjuryModifier ? { modifier: raisedInjuryModifier } : {}),
           attackBonus: Number(system.combat?.attack?.total ?? 0),
           hasSerrated: /\bserrated\b/i.test(String(weaponData.traits ?? "")),
           // Ambush and Sniping are reactions to this critical; capture the

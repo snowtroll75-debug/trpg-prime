@@ -123,6 +123,16 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.9
+
+No registration function changed. Five openings, asked for by Graham on 4 December 2026 for Echoes of Steel's Bravo (R-0062):
+
+- **`resolveAction(actor, action, { degreeShift, degreeShiftBy })`**: this one check's degree is moved by a named shift from `dice/degree-shift.mjs`. `"stepUp"` reads every degree one step higher (a Heroic stays). `degreeShiftBy` names the rule on the card. An unknown name is ignored.
+- **`rollWeaponAttack(actor, weapon, { criticalRaise: { steps, deadlyInjuryModifier, label } })`**: the Strike's result is raised: a hit is a Minor critical, a Minor a Serious, a Serious a Deadly; a Deadly adds `deadlyInjuryModifier` to its injury roll. A miss is unchanged. See `combat/critical-raise.mjs`. (`criticalBoost.severityUp` is unchanged and still steps only the damage dice.)
+- **A check reaction's `after` answer may carry `modifiers: [{ label, value, type }]`**: added to the check after the roll and the outcome rebuilt, as Conviction's die is. The first such answer ends the asking. For an attack, a save or a skill check.
+- **`flags.trg-prime.flatFootedTargets = { targetUuids, label }`** on an effect on the ATTACKER: every Strike of theirs at a named creature treats it as flat-footed, as `treatAsFlatFooted` does for one Strike (the bonus, and everything that asks whether the target is flat-footed).
+- **`flags.trg-prime.opportunityOnApproach = true`** on an effect: its bearer is offered an attack of opportunity when an enemy's provoking move brings it from outside 5 feet into a square adjacent to them. One offer a move from each reactor.
+
 ## Added in 3.713.0
 
 | Function | Arguments | What it does |

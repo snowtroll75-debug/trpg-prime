@@ -1649,5 +1649,28 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - 424 per-rule verify files passed, two after their pinned budget text was updated; `mutate-ea-block6d-core` (154) passes with one anchor updated.
   - Inner Tempest: 11 of its 12 verify tools pass against this core (the twelfth needs the book file, which this workspace does not have). Pillars of Faith's tools fail on their own version pins, as before this change. Eldritch Arts has no tools in its repository.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files.
-- **Live verification:** not yet run. 3.721.8 is not installed.
+- **Live verification:** not yet run for the innate rule itself. Graham installed 3.721.8 himself on 3 December (the files match this build) and Echoes of Steel's Block 4 was run on it on 4 December; Animal Shift has not been re-run.
 - **Delivery:** 3.721.8, branch `fix/innate-cast-at-level` (local, on top of `fix/summon-effective-level`). Not pushed, not merged to `main`, not published.
+
+## R-0062 — Five seams for Echoes of Steel's Bravo (3.721.9)
+
+- **Reported:** proposed by Claude while building Echoes of Steel's Block 4 (its D19 to D25). Graham, 4 December 2026: "Yes to all".
+- **Source state:** `fix/innate-cast-at-level` at 3.721.8, the version installed in the Test world.
+- **What the system lacked:**
+  - No way to read one check's degree a step higher. `registerDegreeUpgrades` is standing; the named shift was Fateful Temptation's alone.
+  - `criticalBoost.severityUp` stepped a critical's damage dice only: the injury was rolled first, from the unboosted severity, and a plain hit could not be made a critical.
+  - A check reaction could reroll a result or make a hit a miss, but not add to it once seen.
+  - Flat-footed "to you" came only from the attacker's own conditions or a per-Strike option.
+  - An attack of opportunity was offered for leaving a reach, never for coming adjacent.
+- **Change:**
+  - `dice/degree-shift.mjs`: the named shift `stepUp`; `knownDegreeShift`. `combat/action-workflow.mjs`: `resolveAction` takes `degreeShift` and `degreeShiftBy`. `dice/check.mjs`: the card's line names who moved the degree.
+  - `combat/critical-raise.mjs` (new): `raisedStrikeOutcome`. `combat/attack-workflow.mjs`: `rollWeaponAttack` takes `criticalRaise`, applied once the hit is final and before the card, the injury and the damage read it; a Deadly's bonus is passed to the injury roll.
+  - `reactions/reactions-workflow.mjs`: an after-answer's `modifiers` are added to the check and the outcome rebuilt. The attack workflow re-reads its outcome.
+  - `combat/strike-options.mjs`: `declaredFlatFootedTo`. The Strike asks it before the per-Strike option is paid.
+  - `combat/opportunity-rules.mjs`: `approachProvokes`, `declaresApproachOpportunity`. `combat/opportunity.mjs`: `approachReactors`, offered beside the departure offer.
+- **Unchanged:** with the core alone nothing at the table changes; each seam does nothing until a module uses it. No pack, no migration.
+- **Not built:** D21 needed no seam (Perfect Parry and Blade Diversion fit the check reaction's `miss` answer). D24 (Strategic Mind's Aid with Diplomacy) needs a ruling on the DC first.
+- **Limits:** the approach offer is made only on a move that provokes (a Step draws none). It is not told to the GM when a declared reactor could not answer.
+- **Testing:** see the release notes.
+- **Live verification:** not yet run. 3.721.9 is not installed.
+- **Delivery:** 3.721.9, branch `fix/echoes-block4-seams` (local, on top of `fix/innate-cast-at-level`). Not pushed, not merged to `main`, not published.

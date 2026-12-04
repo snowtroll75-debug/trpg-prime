@@ -23,8 +23,22 @@
 import { DEGREE_BY_KEY, bonusCheckModifier } from "./resolution.mjs";
 
 const DEGREE_SHIFTS = Object.freeze({
-  fateful: Object.freeze({ success: "critical", failure: "fumble" })
+  fateful: Object.freeze({ success: "critical", failure: "fumble" }),
+  // ONE STEP HIGHER, FOR ONE CHECK (3.721.9; Echoes of Steel's Mocking Feint,
+  // seam D19: "The results of your check are considered to be one step
+  // higher"). Every degree but the top moves; a Heroic has nowhere to go.
+  // Named like the first, for the same reason: the card re-applies it.
+  stepUp: Object.freeze({ blunder: "fumble", fumble: "failure", failure: "partial", partial: "success", success: "critical", critical: "heroic" })
 });
+
+/** The shifts a caller may name. */
+export const DEGREE_SHIFT_KEYS = Object.freeze(Object.keys(DEGREE_SHIFTS));
+
+/** A shift's key if it is one, "" otherwise: an unknown name moves nothing and is not carried. */
+export function knownDegreeShift(shift) {
+  const key = String(shift ?? "").trim();
+  return Object.hasOwn(DEGREE_SHIFTS, key) ? key : "";
+}
 
 /**
  * The degree key a shift turns `key` into; `key` itself when it does not move.
