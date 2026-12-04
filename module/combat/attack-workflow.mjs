@@ -4215,10 +4215,6 @@ export async function rollWeaponAttack(actor, weapon, {
       total: Number(check?.outcome?.total ?? check?.total ?? NaN)
     });
   }
-  // WHOM IT WAS AGAINST (3.706.0): Combat Grapple grabs the creature its
-  // Strike hit, which the feat cannot otherwise know once the Strike's own
-  // target question has been answered.
-  if (check && typeof check === "object") check.strikeTarget = targetActor ?? null;
   /*
    * RESOLVED AGAINST ANOTHER (3.721.16, D61; Echoes of Steel's Legendary
    * Defender, approved by Graham on 4 December 2026: "Yes": "you move adjacent
@@ -4251,6 +4247,10 @@ export async function rollWeaponAttack(actor, weapon, {
       }
     }
   }
+  // WHOM IT WAS AGAINST (3.706.0): Combat Grapple grabs the creature its
+  // Strike hit, which the feat cannot otherwise know once the Strike's own
+  // target question has been answered.
+  if (check && typeof check === "object") check.strikeTarget = targetActor ?? null;
   return check;
 }
 

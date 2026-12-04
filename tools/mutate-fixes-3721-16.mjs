@@ -44,7 +44,7 @@ const MUTATIONS = [
   { file: MA, name: "a disabled carrier declares", from: "    if (!c || c.disabled) continue;\n    if (c.type === \"ability\" && c.system?.active === false) continue;\n    const raw = c.flags?.[SYSTEM_ID]?.[MOUNTED_AP_FLAG];", to: "    if (!c) continue;\n    const raw = c.flags?.[SYSTEM_ID]?.[MOUNTED_AP_FLAG];", breaks: "A2" },
   { file: MA, name: "only the rider declares", from: "  if (!a) return b;", to: "  if (!a) return null;", breaks: "A3" },
   { file: MA, name: "spending is never per round", from: "  if (String(record.combatId ?? \"\") !== String(combatId ?? \"\") || Number(record.round) !== Number(round)) return 0;\n", to: "", breaks: "A4" },
-  { file: MA, name: "no share", from: "  return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(spentThisRound)));", to: "  return pool;", breaks: "A5" },
+  { file: MA, name: "no share", from: "  return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(usedThisRound)));", to: "  return pool;", breaks: "A5" },
   { file: MW, name: "the declared pool at any sync", from: "const rule = turnStart ? pairMountedActionPoints(carriersOf(actor), carriersOf(partner)) : null;", to: "const rule = pairMountedActionPoints(carriersOf(actor), carriersOf(partner));", breaks: "A6" },
   { file: M("module", "combat", "action-workflow.mjs"), name: "mounting mid-turn takes the declared pool", from: "const pool = await syncSharedAP(actor, null, { turnStart: false });", to: "const pool = await syncSharedAP(actor);", breaks: "A6" },
   { file: APW, name: "the gate asks no share", from: "const share = mountedApAvailable(currentAP, pair.rule, spent);", to: "const share = currentAP;", breaks: "A7" },
