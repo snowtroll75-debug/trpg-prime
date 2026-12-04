@@ -43,7 +43,7 @@ const MUTATIONS = [
   { name: "Aetherfang's bypass not on the Strike's packet", file: AW, from: "      resistances: unstoppable ? new Set() : keptResistances(targetDefences.resistances),", to: "      resistances: unstoppable ? new Set() : targetDefences.resistances," },
   { name: "Aetherfang bypasses every resistance", file: AW, from: "      const kept = Array.from(list ?? []).filter((k) => !runeIgnores.types.includes(String(k).trim().toLowerCase()));", to: "      const kept = [];" },
   { name: "a `when` that says no still adds the die", file: RD, from: "    if (!applies && typeof d.spec?.when === \"function\") {", to: "    if (!applies && typeof d.spec?.when === \"function\") { applies = true; } if (false) {" },
-  { name: "Leybound's die not added to the Strike", file: AW, from: "extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice)", to: "extraBaseDice + (brace?.extraDice ?? 0))" },
+  { name: "Leybound's die not added to the Strike", file: AW, from: "extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice + strikeEnhancement.baseDice)", to: "extraBaseDice + (brace?.extraDice ?? 0) + strikeEnhancement.baseDice)" }, // re-anchored at 3.721.12 (D34)
   { name: "Gravitas's FDC not read", file: AW, from: " + runeFumbleDCModifier(weapon));", to: ");" },
   { name: "a suppressed resistance still counts", file: CT, from: "  for (const type of suppressedResistancesOf(actorSystem?.parent ?? null)) resistances.delete(type);", to: "" },
   { name: "a disabled effect still suppresses", file: CT, from: "    if (!effect || effect.disabled) continue;\n    const list = effect.flags?.[\"trg-prime\"]?.suppressedResistances;", to: "    if (!effect) continue;\n    const list = effect.flags?.[\"trg-prime\"]?.suppressedResistances;" },

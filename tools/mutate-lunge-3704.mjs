@@ -29,7 +29,7 @@ const MUTATIONS = [
   { name: "E no Reach granted", file: AF, from: "    grantTraits: [\"Reach\"],\n    // NO PENALTY", to: "    grantTraits: [],\n    // NO PENALTY" },
   { name: "F the feat charges its own AP again", file: AF, from: "    strikePays: true,\n    summary: \"Take an attack action", to: "    summary: \"Take an attack action" },
   { name: "F the requirement always met", file: AF, from: "    case REQUIREMENTS.meleeWeapon:\n      return Boolean(state.meleeWeapon);", to: "    case REQUIREMENTS.meleeWeapon:\n      return true;" },
-  { name: "G the grant not passed to weaponData", file: AW, from: "  const grantedTraits = traitsWithGranted(grouped.traits, grantTraits);", to: "  const grantedTraits = grouped.traits;" },
+  { name: "G the grant not passed to weaponData", file: AW, from: "  const grantedTraits = traitsWithGranted(grouped.traits, [...grantTraits, ...strikeEnhancement.traits]);", to: "  const grantedTraits = grouped.traits;" }, // re-anchored at 3.721.12 (D35)
   { name: "G the waiver ignored", file: AW, from: "if (measuresReach && reach.penalty && !waiveReachPenalty) {", to: "if (measuresReach && reach.penalty) {" },
   { name: "G strikePlan always pre-paid", file: AFW, from: "      apPaid: !entry?.strikePays,", to: "      apPaid: true," },
   { name: "G strikePlan drops the grant", file: AFW, from: "      grantTraits,                // Lunge: the Strike gains Reach\n", to: "" },

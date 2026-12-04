@@ -49,7 +49,7 @@ const MUTATIONS = [
   { name: "THE GAP: mapSteps is ignored", file: AW, from: "    const mapSteps = Math.max(powerSteps, Math.max(1, Math.trunc(Number(mapStepsOption) || 1)));", to: "    const mapSteps = powerSteps;", breaks: "C8" },
   // C9
   { name: "THE GAP: a declared waiver is never read", file: ACW, from: "      Object.assign(waivers, declaredTradeoffWaivers(", to: "      Object.assign({}, declaredTradeoffWaivers(", breaks: "C9" },
-  { name: "a waiver reaches every action", file: DT, from: "      if (option && actions.includes(wanted)) out[option] = { dc: 0 };", to: "      if (option) out[option] = { dc: 0 };", breaks: "C9" },
+  { name: "a waiver reaches every action", file: DT, from: "      if (!option || !actions.includes(wanted)) continue;", to: "      if (!option) continue;", breaks: "C9" }, // re-anchored at 3.721.12 (D37: a waiver's own price)
   // C10
   { name: "THE GAP: the preset modifiers are ignored", file: CK, from: "      this.modifiers = config.presetModifiers.map((m) => ({ ...m }));\n", to: "", breaks: "C10" },
   { name: "the preset result is asked its tick-boxes again", file: CK, from: "      this.conditionalsResolved = true;\n      this.allowConviction = false;\n    }", to: "      this.allowConviction = false;\n    }", breaks: "C10" },
