@@ -123,6 +123,13 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.13
+
+No new registration function. Two openings, asked for by Graham on 4 December 2026 ("Core changes") for Echoes of Steel's racial feats (R-0066):
+
+- **`flags.trg-prime.oversizedGrip = { penalty, label }`** on a declaration carrier (applied effect or active ability) of the wielder: a weapon two sizes larger than the wielder can be held in two hands, and a weapon one size larger in one hand when the weapon carries **`flags.trg-prime.oversizedOneHand: true`** (otherwise it takes two, as normal, with no penalty; the 2-Handed trait always keeps two). Either costs `penalty` on the weapon's attack rolls and maneuvers ("<label> (two sizes larger)" or "(one size larger, one hand)"). Held in one hand, it is not two-handed for the ×1.5 Strength. Read through the item's own actor (`item.parent`). Helpers in `held-items.mjs`: `declaredOversizedGrip`, `oversizedGripState`, `oversizedGripAttackRow`, `oversizedOneHandSet`, `OVERSIZED_ONE_HAND_FLAG`. (D36: Titan's Grip.)
+- **`flags.trg-prime.flatFootedReactions = { label }`** on a declaration carrier: the Flat-Footed block on Reactions is waived once the creature has started a turn in the running combat. The combat stamps each combatant **`flags.trg-prime.actedInCombat: true`** at the start of its first turn. Confused, Full Defence, a fumble and a declared no-Reactions effect still block. Helpers in `combat/reactions.mjs`: `declaredFlatFootedReactions`, `actorHasActedInCombat`, `flatFootedReactionsWaived`, `ACTED_IN_COMBAT_FLAG`. (D38: Regal Defence.)
+
 ## Added in 3.721.12
 
 No new registration function. Six openings, asked for by Graham on 4 December 2026 for Echoes of Steel's racial feats (R-0065):

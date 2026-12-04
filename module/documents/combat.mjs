@@ -64,6 +64,7 @@ import { reactionsAtTurnStart } from "../combat/opportunity-rules.mjs";
 import { applyElementalNexus } from "../magic/elemental-nexus-workflow.mjs";
 import { fireDirectedStrikes } from "../magic/directed-strike-workflow.mjs";
 import { abilityApPenalty } from "../creature-ability-rules.mjs";
+import { ACTED_IN_COMBAT_FLAG } from "../combat/reactions.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -726,6 +727,12 @@ export class TRGCombat extends Combat {
     // real turn. Placed before the dying check below, equally deliberately,
     // so a character who begins their turn Dying still sheds it.
     await TRGCombat.#clearInitialFlatFooted(actor);
+    // THE FIRST TURN STARTED (3.721.13, D38): "already acted in the combat",
+    // for a declared waiver of the Flat-Footed reaction block. Once per
+    // combatant; the stamp goes with the combat.
+    if (combatant.getFlag?.(SYSTEM_ID, ACTED_IN_COMBAT_FLAG) !== true) {
+      await combatant.setFlag(SYSTEM_ID, ACTED_IN_COMBAT_FLAG, true);
+    }
 
     // WHERE THIS CREATURE IS STANDING (3.580.0; page 201, R2). Settled at
     // the top of every turn as well as on every move, because a token

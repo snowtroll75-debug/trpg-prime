@@ -23,6 +23,7 @@
  */
 import { isInFullDefence } from "./basic-action-stances.mjs";
 import { hasTrait } from "../traits.mjs";
+import { declarationCarriers } from "../declaration-carriers.mjs";
 
 /**
  * Why a Reaction-cost action may not be used right now, or null if it may.
@@ -67,9 +68,9 @@ export const FUMBLE_REACTION_BLOCK =
   "A fumble left you off balance — no Reactions until the end of your next turn";
 
 export function reactionBlockReason({
-  flatFooted = false, confused = false, fullDefence = false, fumbled = false
+  flatFooted = false, confused = false, fullDefence = false, fumbled = false, flatFootedWaived = false
 } = {}) {
-  if (flatFooted) return FLAT_FOOTED_BLOCK;
+  if (flatFooted && !flatFootedWaived) return FLAT_FOOTED_BLOCK;
   if (confused) return "Confused creatures cannot use Reactions";
   if (fullDefence) return "Full Defence prevents all other actions, including Reactions, until your next turn";
   if (fumbled) return FUMBLE_REACTION_BLOCK;
@@ -95,6 +96,48 @@ export function declaredReactionBlock(actor) {
     (e) => !e.disabled && e.getFlag?.("trg-prime", "noReactions") === true
   );
   return effect ? `${effect.name}: no Reactions` : "";
+}
+
+/*
+ * REACTIONS WHILE FLAT-FOOTED, ONCE YOU HAVE ACTED (3.721.13; Echoes of
+ * Steel's Regal Defence, seam D38, approved by Graham on 4 December 2026).
+ *
+ * Regal Defence: "you may still use reactions if you are flat-footed as long
+ * as you have already acted in the combat." Declared on a carrier:
+ *
+ *   flags.trg-prime.flatFootedReactions = { label: "Regal Defence" }
+ *
+ * It waives the Flat-Footed block and nothing else (Confused, Full Defence, a
+ * fumble and a declared no-Reactions effect still hold), and only once the
+ * creature has started a turn in the running combat: the combat stamps its
+ * combatant (`ACTED_IN_COMBAT_FLAG`) at the start of its first turn. Outside
+ * a combat there is no "already acted", so it never applies.
+ */
+export const ACTED_IN_COMBAT_FLAG = "actedInCombat";
+
+/** The declared waiver's label, or "" when none is declared. */
+export function declaredFlatFootedReactions(carriers = []) {
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.flatFootedReactions;
+    if (raw && typeof raw === "object") return String(raw.label ?? "").trim() || "Reactions while flat-footed";
+    if (raw === true) return "Reactions while flat-footed";
+  }
+  return "";
+}
+
+/** Has this actor started a turn in the running combat? */
+export function actorHasActedInCombat(actor, combat = globalThis.game?.combat) {
+  if (!actor || !combat?.started) return false;
+  const mine = Array.from(combat.combatants ?? []).filter(
+    (c) => c?.actor === actor || (c?.actorId === actor.id && c?.token?.actorLink)
+  );
+  return mine.some((c) => c?.getFlag?.("trg-prime", ACTED_IN_COMBAT_FLAG) === true);
+}
+
+/** Is the Flat-Footed block waived for this actor right now? */
+export function flatFootedReactionsWaived(actor, combat) {
+  return Boolean(declaredFlatFootedReactions(declarationCarriers(actor))) && actorHasActedInCombat(actor, combat);
 }
 
 /**
@@ -124,7 +167,8 @@ export function actorReactionBlock(actor) {
     flatFooted: Boolean(actor?.hasCondition?.("flatFooted")),
     confused: Boolean(actor?.hasCondition?.("confused")),
     fullDefence: isInFullDefence(actor),
-    fumbled: fumbleBlocksReactions(actor)
+    fumbled: fumbleBlocksReactions(actor),
+    flatFootedWaived: Boolean(actor?.hasCondition?.("flatFooted")) && flatFootedReactionsWaived(actor)
   }) ?? (declaredReactionBlock(actor) || null);
 }
 

@@ -1743,3 +1743,18 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - The battery: 428 verify files pass. 35 mutation files on the changed code, all caught. Seventeen pinned anchors moved (listed in `release-notes-3.721.12.md`).
   - Not yet run in Foundry.
 - **Delivery:** 3.721.12, branch `fix/echoes-block6-seams` (local, on top of `fix/echoes-block5-seams-2`). Not pushed, not merged to `main`, not published.
+
+## R-0066 — Two more openings for Echoes of Steel's racial feats (3.721.13)
+
+- **Reported:** D36 and D38 of Echoes of Steel's Block 6 audit, held back from 3.721.12. Graham, 4 December 2026: "Core changes".
+- **Source state:** `fix/echoes-block6-seams` at 3.721.12 (built, never installed). Branch `fix/echoes-block6-seams-2`.
+- **What the system lacked:**
+  - A weapon one size larger than its wielder always took two hands, and two sizes larger could not be held at all. Titan's Grip lets a Mithgarim do both at −2.
+  - A Flat-Footed creature could never react. Regal Defence lets it, once it has acted in the combat. Nothing recorded whether a creature had yet started a turn.
+- **Change:**
+  - `held-items.mjs`: `requiredHands` takes `{ oversizedGrip, oneHanded }`; `itemRequiredHands` reads the item's actor's declaration and the weapon's `oversizedOneHand`; `twoHandedStrengthApplies` is false for a one-handed oversized grip; `declaredOversizedGrip`, `oversizedGripState`, `oversizedGripAttackRow` (new). `combat/attack-workflow.mjs`: the penalty row on the Strike and in `weaponManeuverModifiers`; the Strike's two grip questions see the weapon's flags and actor.
+  - `combat/reactions.mjs`: `reactionBlockReason`'s `flatFootedWaived`; `declaredFlatFootedReactions`, `actorHasActedInCombat`, `flatFootedReactionsWaived` (new); `actorReactionBlock` asks it. `documents/combat.mjs`: the combatant stamped `actedInCombat` at the start of its first turn.
+- **Unchanged:** with the core alone nothing at the table changes; nothing in the core declares either. No pack, no migration. The stamp is written once per combatant per combat.
+- **Limits:** a weapon two sizes larger held by the grip takes no ×1.5 (the book's ×1.5 is for one size larger). "Acted" is "its first turn has started": a surprised creature skipped in the surprise round has not; a creature that Delays has.
+- **Testing:** see `release-notes-3.721.13.md`.
+- **Delivery:** 3.721.13, branch `fix/echoes-block6-seams-2` (local). Not pushed, not merged to `main`, not published.

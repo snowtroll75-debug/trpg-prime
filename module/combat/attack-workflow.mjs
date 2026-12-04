@@ -99,7 +99,7 @@ import { criticalRowRiders, typeRecurringTags } from "./critical-riders.mjs";
 import { MINUTE_ROUNDS } from "./critical-durations.mjs";
 import { loseAirToEvent } from "../drowning-workflow.mjs";
 import { tokenIsUnderwater } from "./underwater-workflow.mjs";
-import { hasFreeHandAvailable, heldInTwoHandGrip, itemRequiredHands, twoHandedStrengthApplies } from "../held-items.mjs";
+import { hasFreeHandAvailable, heldInTwoHandGrip, itemRequiredHands, oversizedGripAttackRow, twoHandedStrengthApplies } from "../held-items.mjs";
 import { steppedCreatureDamage } from "../creature-attacks.mjs";
 import { applyConditionTags, applySelfDamage, formatAppliedTags } from "./effect-application-workflow.mjs";
 import { resolveEffectiveConditions, selectArmourClause, effectivePersistence, extractConditionTags, extractConditionalConditions, extractSelfDamage, extractTextDuration, applySerratedBonus, applySavageStrikes, criticalAmendmentApplies, extractPushDistance, applySkeweringStrikes } from "../effect-parser.mjs";
@@ -623,6 +623,9 @@ export function weaponManeuverModifiers(actor, weapon) {
   if (!proficiency.proficient) {
     rows.push({ label: `Non-proficient — ${proficiency.why}`, value: -4, type: "untyped" });
   }
+  // AN OVERSIZED GRIP'S PENALTY (3.721.13, D36): Titan's Grip's -2.
+  const oversized = oversizedGripAttackRow(weapon, system.identity?.size ?? "medium");
+  if (oversized) rows.push(oversized);
   return rows;
 }
 
@@ -2128,6 +2131,13 @@ export async function rollWeaponAttack(actor, weapon, {
     modifiers.push({ label: "Vanguard (two-handed)", value: 1, type: "class" });
   }
 
+  // AN OVERSIZED GRIP (3.721.13, D36): Titan's Grip's -2 when the grip is
+  // what lets the weapon be held as it is. See `oversizedGripState`.
+  {
+    const oversized = oversizedGripAttackRow(weapon, system.identity?.size ?? "medium");
+    if (oversized) modifiers.push(oversized);
+  }
+
   // Throw Anything (Chapter 5): "+1 circumstance bonus to attack with any
   // thrown weapon" (the no-improvised-penalty half is a note — improvised
   // weapons aren't modelled as a penalty here).
@@ -2817,7 +2827,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // existed. Melee only — the sentence is about the melee damage bonus.
   // See `twoHandedStrengthApplies`.
   const usedTwoHanded = !isRanged &&
-    twoHandedStrengthApplies({ type: "weapon", system: weaponData }, system.identity?.size ?? "medium");
+    twoHandedStrengthApplies({ type: "weapon", system: weaponData, flags: weapon?.flags, parent: weapon?.parent ?? actor }, system.identity?.size ?? "medium");
 
   // …AND THE CIRCUMSTANCE PENALTIES THIS SWING WOULD OTHERWISE CARRY
   // (3.609.0). Set aside here, said on the roll as a zero-value line.
@@ -2888,7 +2898,7 @@ export async function rollWeaponAttack(actor, weapon, {
     // one-handed weapon". Two-handed when the weapon takes two hands as held
     // — the Two-Handed trait, one size larger, a Hand & a Half grip.
     weaponUuid: String(weapon?.uuid ?? ""),
-    twoHanded: Boolean(usedTwoHanded || itemRequiredHands({ type: "weapon", system: weaponData }, system.identity?.size ?? "medium") >= 2),
+    twoHanded: Boolean(usedTwoHanded || itemRequiredHands({ type: "weapon", system: weaponData, flags: weapon?.flags, parent: weapon?.parent ?? actor }, system.identity?.size ?? "medium") >= 2),
     // HOW FAR IT REACHES (3.668.0): Stone Serpent's reach, Distant Honour's
     // first increment.
     rangeBand: rangeBandOf({ isRanged, distance: distanceToTarget, rangeIncrement }),

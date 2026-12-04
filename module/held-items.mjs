@@ -12,6 +12,7 @@
  */
 
 import { animatedFreesHands } from "./rune-actions.mjs";
+import { declarationCarriers } from "./declaration-carriers.mjs";
 import { isBuckler } from "./buckler.mjs";
 import { itemSizeStep } from "./items.mjs";
 
@@ -29,7 +30,7 @@ import { itemSizeStep } from "./items.mjs";
  * @returns {number|null} 1, 2, or null if the item can't be wielded
  *   at all by a creature this size.
  */
-export function requiredHands(itemSize, actorSize, hasTwoHanded) {
+export function requiredHands(itemSize, actorSize, hasTwoHanded, { oversizedGrip = false, oneHanded = false } = {}) {
   // ONE VOCABULARY AND ONE STEP CALCULATION (3.368.0). This kept its own
   // list of the eight sizes and matched full words only, so the schema's
   // own default of "M" — and any size a person typed as a letter —
@@ -50,9 +51,87 @@ export function requiredHands(itemSize, actorSize, hasTwoHanded) {
   // same conservative default used elsewhere in this system for
   // unrecognised inputs.
   const sizeDelta = (itemStep === null ? actorStep : itemStep) - actorStep;
-  if (sizeDelta >= 2) return null;
-  if (sizeDelta === 1) return 2;
+  // A DECLARED OVERSIZED GRIP (3.721.13, D36; see `declaredOversizedGrip`):
+  // two sizes larger in two hands; one size larger in one hand when the
+  // weapon is set to be held so. Never past two sizes.
+  if (sizeDelta >= 3) return null;
+  if (sizeDelta === 2) return oversizedGrip ? 2 : null;
+  if (sizeDelta === 1) return oversizedGrip && oneHanded && !hasTwoHanded ? 1 : 2;
   return hasTwoHanded ? 2 : 1;
+}
+
+/*
+ * A DECLARED OVERSIZED GRIP (3.721.13; Echoes of Steel's Titan's Grip, seam
+ * D36, approved by Graham on 4 December 2026).
+ *
+ * Titan's Grip: "You can wield weapons that a size bigger than usual by
+ * taking a -2-attack penalty. This means that you wield a large weapon
+ * 1-handed with a -2 penalty or a huge weapon 2-handed." Read relative to the
+ * wielder (the book's example is a Medium one): a weapon one size larger than
+ * you in ONE hand, or two sizes larger in two, each at the penalty. A weapon
+ * one size larger is still held in two hands, with no penalty, unless the
+ * weapon is set to be held in one (`flags.trg-prime.oversizedOneHand`).
+ *
+ *   flags.trg-prime.oversizedGrip = { penalty: 2, label: "Titan's Grip" }
+ *
+ * on a declaration carrier (applied effect or active ability) of the
+ * wielder. Read through the item's own actor (`item.parent`), so a bare item
+ * with no actor, as every pure caller passes, is held by the plain rule.
+ */
+export const OVERSIZED_ONE_HAND_FLAG = "oversizedOneHand";
+
+/** The wielder's declared oversized grip, or null. */
+export function declaredOversizedGrip(carriers = []) {
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.oversizedGrip;
+    if (!raw || typeof raw !== "object") continue;
+    const penalty = Math.max(0, Math.trunc(Math.abs(Number(raw.penalty) || 0)));
+    return { penalty, label: String(raw.label ?? "").trim() || "Oversized grip" };
+  }
+  return null;
+}
+
+/** The grip declared by the actor holding this item, or null. */
+function oversizedGripOf(item) {
+  const actor = item?.parent ?? item?.actor ?? null;
+  if (!actor || actor.documentName === "Item") return null;
+  return declaredOversizedGrip(declarationCarriers(actor));
+}
+
+/** Is this weapon set to be held one-handed by an oversized grip? */
+export function oversizedOneHandSet(item) {
+  return item?.flags?.["trg-prime"]?.[OVERSIZED_ONE_HAND_FLAG] === true;
+}
+
+/**
+ * How an oversized grip bears on this weapon as held: its size over the
+ * wielder's (`delta`), the declared grip, whether it is held one-handed, and
+ * the attack penalty that follows (only when the grip is what makes it
+ * wieldable: two sizes larger, or one size larger in one hand).
+ *
+ * @returns {{delta: number, grip: object|null, oneHanded: boolean, penalty: number, label: string}}
+ */
+export function oversizedGripState(item, actorSize) {
+  const none = { delta: 0, grip: null, oneHanded: false, penalty: 0, label: "" };
+  if (item?.type !== "weapon" || item?.system?.natural) return none;
+  const itemStep = itemSizeStep(item?.system?.size);
+  if (itemStep === null) return none;
+  const delta = itemStep - (itemSizeStep(actorSize) ?? 0);
+  const grip = oversizedGripOf(item);
+  if (!grip || delta < 1 || delta > 2) return { ...none, delta, grip };
+  const twoHandedTrait = /\btwo-handed\b|\b2-handed\b/i.test(String(item.system?.traits ?? ""));
+  const oneHanded = delta === 1 && oversizedOneHandSet(item) && !twoHandedTrait;
+  const applies = delta === 2 || oneHanded;
+  return { delta, grip, oneHanded, penalty: applies ? grip.penalty : 0, label: applies ? grip.label : "" };
+}
+
+/** The attack row an oversized grip costs this weapon, or null. */
+export function oversizedGripAttackRow(item, actorSize) {
+  const state = oversizedGripState(item, actorSize);
+  if (!state.penalty) return null;
+  const how = state.delta === 2 ? "two sizes larger" : "one size larger, one hand";
+  return { label: `${state.label} (${how})`, value: -state.penalty, type: "untyped" };
 }
 
 /** Does this weapon carry the Hand & a Half trait? */
@@ -95,7 +174,8 @@ export function twoHandedStrengthApplies(item, actorSize) {
   if (item?.type !== "weapon" || item?.system?.natural) return false;
   const itemStep = itemSizeStep(item?.system?.size);
   const actorStep = itemSizeStep(actorSize) ?? 0;
-  if (itemStep !== null && itemStep - actorStep === 1) return true;
+  // HELD IN ONE HAND BY AN OVERSIZED GRIP (3.721.13, D36): not two-handed.
+  if (itemStep !== null && itemStep - actorStep === 1) return !oversizedGripState(item, actorSize).oneHanded;
   return heldInTwoHandGrip(item);
 }
 
@@ -195,7 +275,10 @@ export function itemRequiredHands(item, actorSize) {
       return 0;
     }
     const hasTwoHanded = /\btwo-handed\b|\b2-handed\b/i.test(String(item.system?.traits ?? ""));
-    const hands = requiredHands(item.system?.size, actorSize, hasTwoHanded);
+    const hands = requiredHands(item.system?.size, actorSize, hasTwoHanded, {
+      oversizedGrip: item.type === "weapon" && Boolean(oversizedGripOf(item)),
+      oneHanded: oversizedOneHandSet(item)
+    });
     // HAND & A HALF, HELD TWO-HANDED, TAKES TWO HANDS (3.575.0). The grip
     // was stored on the weapon and read by the damage roll, and nothing
     // here ever looked at it — so a two-handed bastard sword and a heavy

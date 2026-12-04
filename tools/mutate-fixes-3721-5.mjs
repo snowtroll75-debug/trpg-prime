@@ -62,8 +62,8 @@ const MUTATIONS = [
   { file: AW, name: "a held card forgets the rung", from: "    timeOption: ctx.timeOption ?? null,\n", to: "", breaks: "E8" },
   { file: AW, name: "a resumed card does not restore the rung", from: "      timeOption: stored?.timeOption ?? null,\n", to: "", breaks: "E8" },
   { file: AW, name: "the result hook does not hand the rung on", from: "total: checkTotal, timeOption: chosenTimeOption });", to: "total: checkTotal });", breaks: "E9" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.12\"", to: "\"version\": \"3.721.4\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.12\"", to: "\"version\": \"3.721.4\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.13\"", to: "\"version\": \"3.721.4\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.13\"", to: "\"version\": \"3.721.4\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {
