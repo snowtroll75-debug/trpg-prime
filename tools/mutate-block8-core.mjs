@@ -84,7 +84,7 @@ const MUTATIONS = [
   { name: "the preview asks the tick-boxes", file: CK, from: "if (!check.previewOnly) await offerConditionalsOnRoll(", to: "await offerConditionalsOnRoll(", breaks: "C8" },
   { name: "the preview runs on into the dice", file: CK, from: "    if (check.previewOnly) return check;\n", to: "", breaks: "C8" },
   // C9
-  { name: "THE GAP: the terrain flag is not declarable", file: DE, from: "  \"ignoresDifficultTerrain\", \"firstMoveNoReactions\", \"creatureAbility\", \"foretell\", \"refocusExtra\"\n]);", to: "  \"firstMoveNoReactions\", \"creatureAbility\", \"foretell\", \"refocusExtra\"\n]);", breaks: "C9" },
+  { name: "THE GAP: the terrain flag is not declarable", file: DE, from: "  \"ignoresDifficultTerrain\", \"firstMoveNoReactions\", \"creatureAbility\", \"foretell\", \"refocusExtra\",\n", to: "  \"firstMoveNoReactions\", \"creatureAbility\", \"foretell\", \"refocusExtra\",\n", breaks: "C9" }, // re-anchored at 3.721.12: 3.721.11 added damageReduction after it
   { name: "any value passes for a true-only flag", file: DE, from: "    } else if (TRUE_ONLY_FLAGS.includes(key)) {\n      if (raw[key] !== true) return null;", to: "    } else if (TRUE_ONLY_FLAGS.includes(key)) {\n      if (!raw[key]) return null;", breaks: "C9" },
   { name: "any derive may be declared", file: DE, from: "names.some((n) => !DECLARABLE_DERIVES.includes(n) || derives[n] !== true)", to: "names.some((n) => derives[n] !== true)", breaks: "C9" },
   { name: "the card is silent about the flank", file: DE, from: "  if (spec.flags.creatureAbility?.derives?.cannotBeFlanked) parts.push(\"it cannot be flanked\");\n", to: "", breaks: "C9" },
