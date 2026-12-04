@@ -1649,7 +1649,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - 424 per-rule verify files passed, two after their pinned budget text was updated; `mutate-ea-block6d-core` (154) passes with one anchor updated.
   - Inner Tempest: 11 of its 12 verify tools pass against this core (the twelfth needs the book file, which this workspace does not have). Pillars of Faith's tools fail on their own version pins, as before this change. Eldritch Arts has no tools in its repository.
   - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files.
-- **Live verification:** not yet run for the innate rule itself. Graham installed 3.721.8 himself on 3 December (the files match this build) and Echoes of Steel's Block 4 was run on it on 4 December; Animal Shift has not been re-run.
+- **Live verification:** passed as GM in the Test world on 4 December 2026 (`live-testing-report-3.721.8.md`), on the copy Graham installed himself on 3 December (its files match this build).
 - **Delivery:** 3.721.8, branch `fix/innate-cast-at-level` (local, on top of `fix/summon-effective-level`). Not pushed, not merged to `main`, not published.
 
 ## R-0062 — Five seams for Echoes of Steel's Bravo (3.721.9)
