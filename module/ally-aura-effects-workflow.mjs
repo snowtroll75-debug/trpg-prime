@@ -10,12 +10,18 @@ import { ALLY_GRANT_FLAG, allyGrantDelta, allyGrantEffectData, doubledAllyGrantI
 
 const SYSTEM_ID = "trg-prime";
 let pending = null;
+/** The statuses D33's two conditions read. */
+const AURA_WATCHED_STATUSES = Object.freeze(["unconscious", "dying", "dead", "blinded", "invisible"]);
 
 async function syncNow() {
   const { auraEmitters, tokenCentreFeet, tokenWidthFeet } = await import("./creature-aura-workflow.mjs");
   const tokens = Array.from(canvas?.tokens?.placeables ?? []).filter((t) => t.actor);
-  const emitters = auraEmitters().filter((e) => (e.auras ?? []).some((a) => a.kind === "ally" && (a.allyEffect || a.enemyEffect)));
-  const subjects = tokens.map((t) => ({ id: t.id, centreFeet: tokenCentreFeet(t.document), widthFeet: tokenWidthFeet(t.document), disposition: t.document.disposition }));
+  // STATUSES RIDE ALONG (3.721.12, D33): an aura that holds only while its
+  // source is conscious, or only for those who can see it.
+  const statusesOf = (token) => Array.from(token?.actor?.statuses ?? []);
+  const emitters = auraEmitters().filter((e) => (e.auras ?? []).some((a) => a.kind === "ally" && (a.allyEffect || a.enemyEffect)))
+    .map((e) => ({ ...e, statuses: statusesOf(e.token) }));
+  const subjects = tokens.map((t) => ({ id: t.id, centreFeet: tokenCentreFeet(t.document), widthFeet: tokenWidthFeet(t.document), disposition: t.document.disposition, statuses: statusesOf(t) }));
   const wanted = wantedAllyGrants({ subjects, emitters });
   for (const token of tokens) {
     const actor = token.actor;
@@ -57,5 +63,14 @@ export function registerAllyAuraEffectHooks() {
   // arriving or leaving changes who is inside it.
   for (const hook of ["createActiveEffect", "deleteActiveEffect"]) {
     Hooks.on(hook, (effect) => { if (effect?.getFlag?.(SYSTEM_ID, "auraSwitch")) syncAllyAuraEffects(); });
+  }
+  // A SOURCE FALLING UNCONSCIOUS, OR A CREATURE BLINDED OR TURNED INVISIBLE
+  // (3.721.12, D33): only when the canvas holds an aura that asks.
+  for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(hook, (effect) => {
+      const statuses = Array.from(effect?.statuses ?? []);
+      if (!statuses.some((s) => AURA_WATCHED_STATUSES.includes(s))) return;
+      syncAllyAuraEffects();
+    });
   }
 }

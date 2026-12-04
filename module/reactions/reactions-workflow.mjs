@@ -11,6 +11,7 @@ import {
   registeredCastReactions, registeredCriticalReactions, registeredCriticalAfterReactions
 } from "../module-api.mjs";
 import { degreeVerdict, reactionCheckType, biasWithDisadvantage, withoutConvictionDie, diceExploded } from "./reactions.mjs";
+import { biasWithAdvantage } from "../rune-declarations.mjs";
 import { grantDefence, clearInstanceGrants, askOnceThisCast, currentCastScope } from "../combat/granted-defences.mjs";
 
 const said = (out) => (typeof out?.line === "string" && out.line.trim() ? out.line.trim() : "");
@@ -482,6 +483,12 @@ export async function criticalReactionsFor(ctx) {
     try {
       const out = await offer({ ...ctx, bias });
       if (out?.disadvantage) bias = biasWithDisadvantage(bias);
+      // AN EDGE FOR THE ONE WHO SCORED IT (3.721.12, D39; Echoes of Steel's
+      // Godly Bloodline: "advantage on critical injury roll", Graham, 4
+      // December 2026: "When you inflict a critical not receive"). The same
+      // advantage a Harmony Edge rune gives: a minor critical's disadvantage
+      // and it cancel; a deadly one has it already.
+      if (out?.advantage) bias = biasWithAdvantage(bias);
       if (said(out)) lines.push(said(out));
     } catch (error) {
       console.error("TRG Prime | a critical reaction failed", error);

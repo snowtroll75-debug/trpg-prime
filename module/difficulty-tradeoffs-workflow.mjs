@@ -25,8 +25,8 @@ import { optionMax, resolveTradeoffs, tradeoffOptions } from "./difficulty-trade
  * @param {string} actionName
  * @returns {Promise<{dcIncrease:number, chosen:Array}|null>} null if cancelled.
  */
-export async function promptDifficultyTradeoffs(actionKey, actionName = "This action", { waivers = {} } = {}) {
-  const options = tradeoffOptions(actionKey);
+export async function promptDifficultyTradeoffs(actionKey, actionName = "This action", { waivers = {}, extra = [] } = {}) {
+  const options = tradeoffOptions(actionKey, extra);
   if (!options.length) return { dcIncrease: 0, chosen: [] };
 
   const { DialogV2 } = foundry.applications.api;
@@ -98,7 +98,7 @@ export async function promptDifficultyTradeoffs(actionKey, actionName = "This ac
   });
 
   if (!result || result === "cancel") return null;
-  return resolveTradeoffs(actionKey, result, { waivers });
+  return resolveTradeoffs(actionKey, result, { waivers, extra });
 }
 
 /**

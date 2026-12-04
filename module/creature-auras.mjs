@@ -366,6 +366,12 @@ export function normaliseAura(raw, source = {}, index = 0, level = 0) {
     // concealed" includes the Yulussil). Off unless declared, as every
     // other ally aura is about the creatures around its source.
     includeSelf: kind === "ally" && raw.includeSelf === true,
+    // WHILE ITS SOURCE IS CONSCIOUS, AND TO THOSE WHO CAN SEE IT (3.721.12,
+    // D33; Echoes of Steel's Beacon of Hope, "while you remain conscious",
+    // and Harmonious Aura, "allies … that can see you"). See
+    // ally-aura-effects.mjs `wantedAllyGrants`.
+    whileConscious: kind === "ally" && raw.whileConscious === true,
+    mustSee: kind === "ally" && raw.mustSee === true,
     text: String(raw.text ?? ""),
     sourceId: String(source.id ?? ""),
     sourceName: String(source.name ?? "")

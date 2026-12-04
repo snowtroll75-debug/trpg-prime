@@ -1719,3 +1719,25 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - `verify-fixes-3721-11`: 22 checks. `mutate-fixes-3721-11`: 29 mutations, all caught. Battery 426 pass; 64 mutation files on the changed code, all caught.
 - **Live verification:** passed as GM and player with Echoes of Steel 0.7.2, D26 to D31 (`live-testing-report-3.721.11.md`).
 - **Delivery:** 3.721.11, branch `fix/echoes-block5-seams-2` (local, on top of `fix/echoes-block5-seams`). Not pushed, not merged to `main`, not published.
+
+## R-0065 — Six openings for Echoes of Steel's racial feats (3.721.12)
+
+- **Reported:** proposed by Claude in Echoes of Steel's Block 6 audit (its D32 to D39). Graham, 4 December 2026: "Yes" to the recommended D32, D33, D34, D35 and D37; R6-Q10 "When you inflict a critical not receive" (D39). D36 (Titan's Grip) and D38 (Regal Defence) are not built.
+- **Source state:** `fix/echoes-block5-seams-2` at 3.721.11, the version installed in the Test world. Branch `fix/echoes-block6-seams`.
+- **What the system lacked:**
+  - An armour check penalty reduction a module's feat could declare. Iron Walker and Armour Exemplar are read by name.
+  - An ally aura held only while its source is conscious, or only for those who can see it.
+  - A Strike that knows it is a Charge's (the Charge flag is cleared before its Strike is rolled), and a module's weapon rule that adds base dice, traits or a thrown range multiple.
+  - A trade-off price a declaration lowers rather than waives, and a trade-off option a character's own item adds.
+  - An edge on a critical's injury roll that a module offers (only a Harmony Edge rune could).
+- **Change:**
+  - `armour-check-reduction.mjs` (new): `declaredAcpReductions`, `acpReductionFor`. `documents/actor.mjs` `prepareArmourCheckPenalty`: read off the total after Armour Exemplar. `magic/class-casting.mjs`: `armourPieceTier` exported for it.
+  - `creature-auras.mjs` `normaliseAura`: `whileConscious`, `mustSee`. `ally-aura-effects.mjs` `wantedAllyGrants`: both read. `ally-aura-effects-workflow.mjs`: statuses carried; redrawn when Unconscious, Dying, Dead, Blinded or Invisible come or go.
+  - `weapon-enhancements.mjs`: `fn(weapon, actor, ctx)`; `baseDice`, `traits`, `rangeMultiplier`. `combat/attack-workflow.mjs` `rollWeaponAttack`: `charge` option; the rules asked once with it; traits granted; base dice on the hit; the thrown multiple on the range increment; `charge` on `trgPrimeStrikeResolved`. `combat/charge-workflow.mjs`: passes `charge: true`.
+  - `difficulty-tradeoffs.mjs`: a waiver's `dc`; `declaredTradeoffOptions`; `tradeoffOptions`, `hasTradeoffs` and `resolveTradeoffs` take the added options. `difficulty-tradeoffs-workflow.mjs`, `combat/action-workflow.mjs`: carry them.
+  - `reactions/reactions-workflow.mjs` `criticalReactionsFor`: an answer's `advantage`.
+- **Unchanged:** with the core alone nothing at the table changes; nothing in the core declares any of these. No pack, no migration.
+- **Limits:** "can see" is read from the board's plain facts (Blinded, Invisible); line of sight, darkness and concealment are the GM's. A weapon rule's traits are the Strike's, not the token's standing reach.
+- **Testing:**
+  - `verify-fixes-3721-12` and `mutate-fixes-3721-12` (counts in `release-notes-3.721.12.md`).
+- **Delivery:** 3.721.12, branch `fix/echoes-block6-seams` (local, on top of `fix/echoes-block5-seams-2`). Not pushed, not merged to `main`, not published.

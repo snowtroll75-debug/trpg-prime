@@ -81,7 +81,9 @@ import { PETRIFIED_HARDNESS, defenceRestriction, keepsMagicOrArmour } from "../c
 import { armourTraining, effectiveTiers } from "../feats.mjs";
 import { meetsSkillClassType, skillClassTypeRequirement } from "../skill-requirements.mjs";
 import { affordableRanks } from "../skill-points.mjs";
-import { isProficientWith, proficiencyProfile } from "../proficiency-rules.mjs";
+import { isProficientWith, proficiencyProfile, OTHER_ARMOUR_TIERS } from "../proficiency-rules.mjs";
+import { declaredAcpReductions, acpReductionFor } from "../armour-check-reduction.mjs";
+import { declarationCarriers } from "../declaration-carriers.mjs";
 import { PARTY_TYPE } from "../party.mjs";
 import { withheldIncludes } from "../elixirs.mjs";
 
@@ -747,6 +749,18 @@ function prepareArmourCheckPenalty(system, actor) {
   );
   if (exemplar.acpReduction > 0 && total > 0) {
     total = Math.max(0, total - exemplar.acpReduction);
+  }
+
+  // A DECLARED REDUCTION (3.721.12, D32; Echoes of Steel's Armoured Grace):
+  // `flags.trg-prime.acpReduction` on an applied effect or an ability, read
+  // off the same total after the two above. See armour-check-reduction.mjs.
+  const declaredAcp = declaredAcpReductions(declarationCarriers(actor));
+  if (declaredAcp.length && total > 0) {
+    const worn = Array.from(actor?.items ?? [])
+      .filter((i) => i.type === "armour" && i.system?.equipped)
+      .map((i) => ({ name: i.name, category: i.system?.category, penalty: i.system?.penalty }));
+    const reduction = acpReductionFor(declaredAcp, worn, OTHER_ARMOUR_TIERS);
+    if (reduction.amount > 0) total = Math.max(0, total - reduction.amount);
   }
 
   // FORTIFICATION's -1 is on the piece now (3.615.0, B5) — see

@@ -697,6 +697,10 @@ export async function rollWeaponAttack(actor, weapon, {
   // anything reads it, so reach, the reach penalty and the card all see
   // them. See attack.mjs `traitsWithGranted`.
   grantTraits = [],
+  // THIS IS A CHARGE'S STRIKE (3.721.12, D34; Echoes of Steel's Minoth
+  // Charge). Set by Charge (charge-workflow.mjs); asked by a module's weapon
+  // rule (weapon-enhancements.mjs) and carried on trgPrimeStrikeResolved.
+  charge = false,
   // THE REACH TRAIT'S -2 WAIVED FOR THIS STRIKE (3.704.0): a Lunge made in
   // Lunging Stance, whose "penalties … are completely negated" (3.705.1).
   waiveReachPenalty = false,
@@ -926,7 +930,11 @@ export async function rollWeaponAttack(actor, weapon, {
   });
   const grouped = groupTraits === ammoData.traits ? ammoData : { ...ammoData, traits: groupTraits };
   // A TRAIT GRANTED FOR THIS STRIKE ONLY (3.704.0; Lunge's Reach).
-  const grantedTraits = traitsWithGranted(grouped.traits, grantTraits);
+  // AND A MODULE'S WEAPON RULE (3.721.12, D35; Giant's Reach): its traits
+  // join the Strike's as Lunge's Reach does, and its extra base dice and
+  // thrown-range multiple are read below. Asked once, with the Charge known.
+  const strikeEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });
+  const grantedTraits = traitsWithGranted(grouped.traits, [...grantTraits, ...strikeEnhancement.traits]);
   const weaponData = grantedTraits === grouped.traits ? grouped : { ...grouped, traits: grantedTraits };
   const abilityData = abilityStrikeView(weaponData, abilityUnarmed);
 
@@ -1306,9 +1314,12 @@ export async function rollWeaponAttack(actor, weapon, {
     const farShot = ownsFeat("far shot") ? 2 : 1;
     // A PROJECTILE'S OWN MULTIPLE (3.672.0; Arrows Flight): the round's, or
     // the thrown weapon's — see `rangeIncrementMultiplierOf`.
+    // A THROWN WEAPON'S RANGE MULTIPLIED BY A MODULE'S RULE (3.721.12, D35;
+    // Mighty Throw: "The range of all thrown weapons is doubled for you").
+    const throwMultiple = thrownAttack ? Math.max(1, Number(strikeEnhancement.rangeMultiplier) || 1) : 1;
     rangeIncrement = (effectiveRangeIncrement(weaponData, ammoSystem, {
       multiplier: rangeIncrementMultiplierOf(weapon, ammo, Number(game.time?.worldTime ?? 0))
-    }) + archerRange) * farShot;
+    }) + archerRange) * farShot * throwMultiple;
     // "piercing ranged attacks made by an underwater creature or against
     // an underwater target have their range increments halved" (page 201).
     // Applied to the increment itself, after everything that lengthens it,
@@ -3756,7 +3767,7 @@ export async function rollWeaponAttack(actor, weapon, {
       // not land; there is nothing for the mark to add to.
       deathMarkBonus: mark.damageBonus,
       declaredBonus: declaredDamage.bonus,
-      declaredBonusLines: [...declaredDamage.lines, ...(runeBaseDice.dice ? [`${runeBaseDice.labels.join(", ")}: +${runeBaseDice.dice} die of the weapon's base damage`] : [])],
+      declaredBonusLines: [...declaredDamage.lines, ...(runeBaseDice.dice ? [`${runeBaseDice.labels.join(", ")}: +${runeBaseDice.dice} die of the weapon's base damage`] : []), ...strikeEnhancement.baseDiceLabels],
       compoundFlat: flatExtra,
       compoundFlatLines: flatLines,
       critical: boostedCritical,
@@ -3774,7 +3785,7 @@ export async function rollWeaponAttack(actor, weapon, {
       // weapon's own die, which for the Unarmed Strike is 1d4.
       // …AND A WEAPON RUNE'S EXTRA DIE (3.689.0, H21; Eldritch Arts' Leybound:
       // "deal an additional die of base damage" within 30 feet of a ley line).
-      damageOverride: stoneFist?.damage ?? extraBaseDiceOverride(weaponData.damage, extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice),
+      damageOverride: stoneFist?.damage ?? extraBaseDiceOverride(weaponData.damage, extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice + strikeEnhancement.baseDice),
       extraTypedDamage,
       sharedDamage,
       usedTwoHanded,
@@ -4112,6 +4123,8 @@ export async function rollWeaponAttack(actor, weapon, {
       hits: Boolean(outcome?.hits) && strikeLands, critical: outcome?.critical?.severity ?? null,
       melee: !isRanged, thrown: Boolean(thrownByDistance) || String(weaponData.attackMode ?? "").trim().toLowerCase() === "thrown",
       isReaction: Boolean(isReaction), mapFrozen: Boolean(mapFrozen), optionLabel: String(optionLabel ?? ""),
+      // A CHARGE'S STRIKE (3.721.12, D34).
+      charge: Boolean(charge),
       held: Boolean(held), damageTaken: Number(damageOutcome?.taken ?? 0) || 0,
       // THE ATTACK MISSED (3.670.0, found in review): resolved, and not a
       // hit. `hits` is false too for an attack never resolved and for a hit

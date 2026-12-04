@@ -30,8 +30,8 @@ const MUTATIONS = [
   { file: MJS, name: "the permission asked is Limited", from: "testUserPermission?.(game.user, \"OBSERVER\")", to: "testUserPermission?.(game.user, \"LIMITED\")", breaks: "C4" },
   { file: MJS, name: "a control the template disabled is enabled", from: "      if (!offAlready.has(el)) el.disabled = false;", to: "      el.disabled = false;", breaks: "C5" },
   { file: MJS, name: "every button is enabled", from: "    for (const el of marked) {\n      if (!offAlready.has(el)) el.disabled = false;", to: "    for (const el of this.element.querySelectorAll(\"button\")) {\n      if (!offAlready.has(el)) el.disabled = false;", breaks: "C4/C5/C6" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.11\"", to: "\"version\": \"3.721.2\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.11\"", to: "\"version\": \"3.721.2\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.12\"", to: "\"version\": \"3.721.2\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.12\"", to: "\"version\": \"3.721.2\"", breaks: "Z" }
 ];
 
 function run() {

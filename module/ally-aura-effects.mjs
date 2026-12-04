@@ -59,6 +59,23 @@ export function allyEffectOf(raw) {
   return { changes, conditionals, defenceDC, versusDamage, warpFreeSchool, statuses };
 }
 
+/** The statuses that make an aura's source not conscious (D33). */
+const NOT_CONSCIOUS = Object.freeze(["unconscious", "dying", "dead"]);
+const statusList = (v) => (Array.isArray(v) ? v : v instanceof Set ? Array.from(v) : []).map((s) => String(s ?? "").toLowerCase());
+
+/** Is the emitter conscious, by its statuses (D33)? */
+function emitterConscious(emitter) {
+  const statuses = statusList(emitter?.statuses);
+  return !NOT_CONSCIOUS.some((s) => statuses.includes(s));
+}
+
+/** Can the subject see the emitter, by the board's plain facts (D33)? */
+function canSeeEmitter(subject, emitter) {
+  if (subject?.id && subject.id === emitter?.id) return true;
+  if (statusList(subject?.statuses).includes("blinded")) return false;
+  return !statusList(emitter?.statuses).includes("invisible");
+}
+
 /** The grant key: one per emitter per aura, so two Dracorals are two grants. */
 function allyGrantKey(emitterId, auraId) {
   return `${emitterId}:${auraId}`;
@@ -86,6 +103,12 @@ export function wantedAllyGrants({ subjects = [], emitters = [] } = {}) {
         // Mist Veil, auras a Use raises for a while): the gate the save
         // auras already keep (creature-auras.mjs `aurasCatching`).
         if (aura.emitterState && !(emitter.states ?? []).includes(aura.emitterState)) continue;
+        // WHILE CONSCIOUS; SEEN (3.721.12, D33). `whileConscious`: not while
+        // the emitter is Unconscious, Dying or Dead. `mustSee`: not to a
+        // subject that is Blinded, nor while the emitter is Invisible (the
+        // board's plain facts; anything subtler is the GM's).
+        if (aura.whileConscious && !emitterConscious(emitter)) continue;
+        if (aura.mustSee && !canSeeEmitter(subject, emitter)) continue;
         const effect = opposed ? aura.enemyEffect : aura.allyEffect;
         if (!effect) continue;
         const reach = auraReachFeet(aura.radius, emitter.widthFeet) + Math.max(0, (Number(subject.widthFeet) || 5) - 5) / 2;

@@ -3796,7 +3796,10 @@ export async function resolveAction(actor, action, {
   // learn that five of it had been bought.
   let tradedDifficultyApplied = false;
   // A creature's own jump price (Ether Leap) leaves the 1 AP trade nothing to buy.
-  if (hasTradeoffs(action.key) && !ownJump && !skipDialog(event)) {
+  // OPTIONS THE CHARACTER'S OWN ITEMS ADD (3.721.12, D37; Noble Grace).
+  const { declaredTradeoffOptions } = await import("../difficulty-tradeoffs.mjs");
+  const tradeoffExtra = declaredTradeoffOptions([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])], action.key);
+  if (hasTradeoffs(action.key, tradeoffExtra) && !ownJump && !skipDialog(event)) {
     // TWO GENERAL FEATS BUY ONE OF THESE OUTRIGHT (3.360.0). Group Coercion
     // frees additional Coerce targets — the first, and one more per 5
     // Intimidate ranks — and Experienced Tracker frees tracking at full
@@ -3820,7 +3823,7 @@ export async function resolveAction(actor, action, {
       const { declaredTradeoffWaivers } = await import("../difficulty-tradeoffs.mjs");
       Object.assign(waivers, declaredTradeoffWaivers([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])], action.key));
     }
-    tradedDifficulty = await promptDifficultyTradeoffs(action.key, action.name, { waivers });
+    tradedDifficulty = await promptDifficultyTradeoffs(action.key, action.name, { waivers, extra: tradeoffExtra });
     if (tradedDifficulty === null) return null;
     if (tradedDifficulty.dcIncrease && finalDC !== null) {
       finalDC += tradedDifficulty.dcIncrease;

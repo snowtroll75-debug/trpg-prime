@@ -272,6 +272,8 @@ export async function resolveChargeStrike(actor, chargerToken, { endDistance = n
     // moved towards — asking for it again would be asking twice.
     skipTargetPrompt: true,
     extraModifiers: [chargeStrikeModifier(), ...(lunge?.extraModifiers ?? [])],
+    // THE STRIKE KNOWS IT IS A CHARGE'S (3.721.12, D34).
+    charge: true,
     ...(lunge ? { grantTraits: lunge.grantTraits ?? ["Reach"], waiveReachPenalty: Boolean(lunge.waiveReachPenalty) } : {})
   });
 }

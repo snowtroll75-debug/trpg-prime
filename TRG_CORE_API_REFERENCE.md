@@ -123,6 +123,17 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.12
+
+No new registration function. Six openings, asked for by Graham on 4 December 2026 for Echoes of Steel's racial feats (R-0065):
+
+- **`flags.trg-prime.acpReduction = { amount, categories: ["medium", "heavy"], perPiece, label }`** on an applied effect or an ability (a feat declares it on its transferred effect): the armour check penalty is reduced by `amount` while armour of a named tier is worn (any armour when `categories` is empty), once off the total, or `amount` × each such penalised piece with `perPiece: true`. Read after Iron Walker and Armour Exemplar; never below 0; one label counts once. See `armour-check-reduction.mjs`. (D32: Armoured Grace.)
+- **An ally aura may declare `whileConscious: true`** (nothing while its source is Unconscious, Dying or Dead) **and `mustSee: true`** (nothing to a Blinded creature, nor while the source is Invisible). The auras are redrawn when those statuses come and go. See `ally-aura-effects.mjs`. (D33: Beacon of Hope, Harmonious Aura.)
+- **`rollWeaponAttack(actor, weapon, { charge: true })`**: the Strike is a Charge's. Charge sets it; `trgPrimeStrikeResolved` carries `charge`. (D34.)
+- **`registerWeaponEnhancement`'s `fn(weapon, actor, ctx)`**: ctx is `{ charge }` where a Strike is rolled (`{}` elsewhere). An answer may add **`baseDice`** (extra dice of the weapon's own base damage, D34: Minoth Horns on a Charge), **`traits`** (the Strike gains them, as Lunge's Reach is granted; D35: Giant's Reach) and **`rangeMultiplier`** (a thrown attack's range increments; the largest answer holds; D35: Mighty Throw).
+- **`flags.trg-prime.tradeoffWaivers` rows may carry `dc`**: the option's new per-unit price (absent: 0, as before; the cheapest declaration holds). **`flags.trg-prime.tradeoffOptions = [{ actions, key, label, dc, repeatable, effect }]`** adds a "raise the difficulty" option to the named actions for the character carrying it. See `difficulty-tradeoffs.mjs`. (D37: Imperial Grace, Noble Grace.)
+- **A critical reaction's `before` answer may carry `advantage: true`**: an edge on the injury roll for the creature that scored the critical, as a Harmony Edge rune gives. (D39: Godly Bloodline.)
+
 ## Added in 3.721.11
 
 No registration function. Three declarations, asked for by Graham on 4 December 2026 for Echoes of Steel's Warmage spells (R-0064):
@@ -156,7 +167,7 @@ No registration function changed. Five openings, asked for by Graham on 4 Decemb
 
 | Function | Arguments | What it does |
 |---|---|---|
-| `registerWeaponEnhancement` | `key, fn, moduleId = null` | One weapon's temporary enhancement (Eldritch Arts 0.18.0, C-EA11-1): `fn(weapon, actor)` → `{ label, attack, attackType, damage, damageType, packets, reloadReduction }` or null. See `module/weapon-enhancements.mjs`. |
+| `registerWeaponEnhancement` | `key, fn, moduleId = null` | One weapon's temporary enhancement (Eldritch Arts 0.18.0, C-EA11-1): `fn(weapon, actor, ctx)` (ctx since 3.721.12) → `{ label, attack, attackType, damage, damageType, packets, reloadReduction }` or null. See `module/weapon-enhancements.mjs`. |
 | `registerCraftingWorkModifier` | `key, fn, moduleId = null` | A Create project's time (C-EA11-2): `fn({ actor, featNames, project, ranks })` → `{ label, ranks, valueFactor }` or null. Time only; never the check, the DC or the cost. |
 
 ## Added in 3.697.0

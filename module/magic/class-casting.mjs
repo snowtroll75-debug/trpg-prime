@@ -113,7 +113,7 @@ export function classCastingRules(declarations = [], { className = "", classSpel
  * @param {{name?: string, category?: string}} piece
  * @param {Record<string, string[]>} otherTiers proficiency-rules.mjs OTHER_ARMOUR_TIERS
  */
-function armourPieceTier(piece, otherTiers = {}) {
+export function armourPieceTier(piece, otherTiers = {}) {
   const category = lower(piece?.category);
   if (TIERS.includes(category)) return category;
   if (category === "other") {

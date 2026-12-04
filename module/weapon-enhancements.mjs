@@ -32,7 +32,19 @@
  *                                 its excess is added; untyped: always added)
  *     packets: [{ dice, type }],  secondary damage, resolved like a Flaming
  *                                 rune's packet against the target's defences
- *     reloadReduction: number }   AP off the weapon's Load cost (min 0)
+ *     reloadReduction: number,    AP off the weapon's Load cost (min 0)
+ *     baseDice: number,           extra dice of the weapon's own base damage
+ *                                 (3.721.12, D34; Minoth Horns on a Charge)
+ *     traits: ["Reach"],          traits the Strike gains (3.721.12, D35;
+ *                                 Giant's Reach), as Lunge's Reach is granted
+ *     rangeMultiplier: 2 }        a thrown weapon's range increments
+ *                                 multiplied (3.721.12, D35; Mighty Throw);
+ *                                 the largest answer holds, never below 1
+ *
+ * THE STRIKE'S OWN FACTS (3.721.12, D34). `fn(weapon, actor, ctx)`: ctx is
+ * `{ charge }` — true when the Strike is a Charge's (Minoth Charge: "When you
+ * use the Charge action to attack with your horns"). Read where a Strike is
+ * rolled; `{}` where no Strike is (the reload cost, the sheet).
  *
  * Read at four places: the attack's modifier rows, the damage formula, the
  * secondary-damage loop and the reload cost. A provider that throws costs its
@@ -57,13 +69,14 @@ const DICE = /^\d*d\d+([+-]\d+)?$/i;
  *   packets: Array<{label: string, dice: string, type: string, secondaryCritical: null}>,
  *   reloadReduction: number, labels: string[]}}
  */
-export function weaponEnhancementsFor(weapon, actor, providers = null) {
-  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [] };
+export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {}) {
+  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1 };
   if (!weapon) return out;
+  const facts = Object.freeze({ charge: ctx?.charge === true });
   for (const { key, fn } of providers ?? registeredWeaponEnhancements()) {
     let got;
     try {
-      got = fn(weapon, actor);
+      got = fn(weapon, actor, facts);
     } catch (err) {
       console.error(`TRG Prime | weapon enhancement "${key}" failed`, err);
       continue;
@@ -99,6 +112,23 @@ export function weaponEnhancementsFor(weapon, actor, providers = null) {
       const reload = int(e.reloadReduction);
       if (reload > 0) {
         out.reloadReduction += reload;
+        used = true;
+      }
+      const baseDice = int(e.baseDice);
+      if (baseDice > 0) {
+        out.baseDice += baseDice;
+        out.baseDiceLabels.push(`${label}: +${baseDice} ${baseDice === 1 ? "die" : "dice"} of the weapon's base damage`);
+        used = true;
+      }
+      for (const t of Array.isArray(e.traits) ? e.traits : []) {
+        const trait = String(t ?? "").trim();
+        if (!trait || out.traits.some((x) => x.toLowerCase() === trait.toLowerCase())) continue;
+        out.traits.push(trait);
+        used = true;
+      }
+      const mult = Number(e.rangeMultiplier);
+      if (Number.isFinite(mult) && mult > out.rangeMultiplier) {
+        out.rangeMultiplier = mult;
         used = true;
       }
       if (used) out.labels.push(label);

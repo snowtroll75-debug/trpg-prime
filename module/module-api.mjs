@@ -1855,6 +1855,10 @@ export function registeredCastReactions() {
  * critical's injury roll, with `{ attacker, target, weapon, bias, severity }`.
  * Answers `{ disadvantage: true, line }` or null. Disadvantage and the
  * roll's own advantage cancel.
+ * 3.721.12 (Echoes of Steel's Godly Bloodline, D39): an answer may instead
+ * carry `advantage: true`, an edge for the creature that scored the
+ * critical (ctx.attacker), as a Harmony Edge rune's is: a minor critical's
+ * disadvantage and it cancel, and a deadly one has advantage already.
  *
  * 3.685.0 (Eldritch Arts Block 7, H7; Arcane Bastion, Q151): the second
  * argument may instead be `{ before, after }`, either or both. `before` is the
@@ -2180,6 +2184,12 @@ export function registeredInvestRefusals() { return Array.from(registry.investRe
  * Gyroscopic Repeater and Impact Amplifier. Asked at the attack's rows, the
  * damage formula, the secondary-damage loop and the reload cost. See
  * weapon-enhancements.mjs.
+ *
+ * 3.721.12 (Echoes of Steel Block 6, D34 and D35): `fn(weapon, actor, ctx)`,
+ * ctx `{ charge }` (true for a Charge's Strike), and an answer may add
+ * `baseDice` (extra dice of the weapon's own base damage: Minoth Horns on a
+ * Charge), `traits` (the Strike gains them: Giant's Reach's Reach) and
+ * `rangeMultiplier` (a thrown weapon's range increments: Mighty Throw).
  */
 export function registerWeaponEnhancement(key, fn, moduleId = null) {
   const k = registryKey(key);

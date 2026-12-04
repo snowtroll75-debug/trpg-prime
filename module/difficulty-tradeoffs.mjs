@@ -46,7 +46,52 @@ export function declaredTradeoffWaivers(carriers = [], actionKey = "") {
     for (const row of Array.isArray(raw) ? raw : raw ? [raw] : []) {
       const actions = (Array.isArray(row?.actions) ? row.actions : []).map((a) => String(a ?? "").trim().toLowerCase());
       const option = String(row?.option ?? "").trim();
-      if (option && actions.includes(wanted)) out[option] = { dc: 0 };
+      if (!option || !actions.includes(wanted)) continue;
+      // A PRICE LOWERED, NOT WAIVED (3.721.12, D37; Echoes of Steel's
+      // Imperial Grace: "The penalty for commanding multiple targets is 1
+      // instead of 2 for you"). `dc` is the new per-unit price; absent, the
+      // waiver is whole (0). The cheapest declaration holds.
+      const dc = row?.dc === undefined ? 0 : Math.max(0, Math.trunc(Number(row.dc) || 0));
+      if (out[option] === undefined || dc < out[option].dc) out[option] = { dc };
+    }
+  }
+  return out;
+}
+
+/**
+ * AN OPTION AN ITEM OR EFFECT ADDS TO AN ACTION (3.721.12, D37; Echoes of
+ * Steel's Noble Grace: "When using the Make an Impression and Request
+ * (Diplomacy) actions, you may affect multiple targets. Each additional
+ * target applies a -1 penalty to your skill check"). A penalty on the check
+ * and the same increase in its DC are one trade, so it is offered as the
+ * printed trade-offs are:
+ *
+ *   flags.trg-prime.tradeoffOptions = [{ actions: ["makeAnImpression", "request"],
+ *     key: "nobleGraceTarget", label: "An additional target (Noble Grace)",
+ *     dc: 1, repeatable: true, effect: { kind: "extra", noun: "target" } }]
+ *
+ * An option whose key the action already prints is not added again.
+ *
+ * @param {Iterable<object>} carriers
+ * @param {string} actionKey
+ * @returns {TradeoffOption[]}
+ */
+export function declaredTradeoffOptions(carriers = [], actionKey = "") {
+  const out = [];
+  const wanted = String(actionKey ?? "").trim().toLowerCase();
+  const printed = new Set((TRADEOFFS[actionKey] ?? []).map((o) => o.key));
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.tradeoffOptions;
+    for (const row of Array.isArray(raw) ? raw : raw ? [raw] : []) {
+      const actions = (Array.isArray(row?.actions) ? row.actions : []).map((a) => String(a ?? "").trim().toLowerCase());
+      const key = String(row?.key ?? "").trim();
+      const label = String(row?.label ?? "").trim();
+      const dc = Math.trunc(Number(row?.dc) || 0);
+      if (!key || !label || dc <= 0 || !actions.includes(wanted)) continue;
+      if (printed.has(key) || out.some((o) => o.key === key)) continue;
+      const effect = row?.effect && typeof row.effect === "object" ? { ...row.effect } : { kind: "note" };
+      out.push(opt(key, label, dc, effect, row?.repeatable === true));
     }
   }
   return out;
@@ -123,13 +168,15 @@ export const TRADEOFFS = Object.freeze({
  * @param {string} actionKey
  * @returns {ReadonlyArray<TradeoffOption>}
  */
-export function tradeoffOptions(actionKey) {
-  return TRADEOFFS[actionKey] ?? [];
+export function tradeoffOptions(actionKey, extra = []) {
+  const printed = TRADEOFFS[actionKey] ?? [];
+  // AND WHAT THE CHARACTER'S OWN ITEMS ADD (3.721.12, D37).
+  return Array.isArray(extra) && extra.length ? [...printed, ...extra] : printed;
 }
 
-/** Whether an action prints any trade-off at all. */
-export function hasTradeoffs(actionKey) {
-  return tradeoffOptions(actionKey).length > 0;
+/** Whether an action prints any trade-off at all, or the character adds one. */
+export function hasTradeoffs(actionKey, extra = []) {
+  return tradeoffOptions(actionKey, extra).length > 0;
 }
 
 /**
@@ -177,8 +224,8 @@ export function clampCount(option, count) {
  * @param {Record<string, number>} counts
  * @returns {{dcIncrease:number, chosen:Array<{option:TradeoffOption, count:number, description:string}>}}
  */
-export function resolveTradeoffs(actionKey, counts = {}, { waivers = {} } = {}) {
-  const elected = tradeoffOptions(actionKey)
+export function resolveTradeoffs(actionKey, counts = {}, { waivers = {}, extra = [] } = {}) {
+  const elected = tradeoffOptions(actionKey, extra)
     .map((option) => ({ option, count: clampCount(option, counts?.[option.key]) }))
     .filter((entry) => entry.count > 0);
 
