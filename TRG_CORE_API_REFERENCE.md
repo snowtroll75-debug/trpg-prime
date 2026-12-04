@@ -123,6 +123,12 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.15
+
+No new registration function. One opening, asked for by Graham on 4 December 2026 ("Please do it") for Echoes of Steel's Flying Blade (R-0068):
+
+- **`flags.trg-prime.thrownAsMelee = { label, requiresConviction: true }`** on a declaration carrier of the attacker: on a **thrown** Strike, the attack roll's, the damage roll's and the declared rending's conditionals scoped to melee attacks (`when.attackModes: ["melee"]`) also apply; ranged-scoped ones still do. With `requiresConviction`, only while the attacker has at least 1 Conviction point. An exclusion (`when.not.attackModes`) is read against the Strike's own mode. The check config and conditional context carry **`alsoAttackModes`**; `trgPrimeStrikeResolved` carries **`meleeBenefits`** (a melee Strike, or a thrown one that declares this) and **`thrownAsMelee`** (the label), for a module's own melee rules; the card names the rule. The core's own feats that test "melee" in code are unchanged. `combat/thrown-as-melee.mjs`: `declaredThrownAsMelee`, `alsoAttackModesFor`. (D50: Flying Blade.)
+
 ## Added in 3.721.14
 
 No new registration function; two new helpers. Nine openings, asked for by Graham on 4 December 2026 ("All of them please") for Echoes of Steel's class feats (R-0067):

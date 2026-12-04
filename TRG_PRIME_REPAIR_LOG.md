@@ -1776,3 +1776,14 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** see `release-notes-3.721.14.md`.
 - **Delivery:** 3.721.14, branch `fix/echoes-block7-seams` (local). Not pushed, not merged to `main`, not published.
 
+## R-0068 — A thrown Strike that takes the bearer's melee benefits (3.721.15)
+
+- **Reported:** proposed while building Echoes of Steel 0.9.0 (its D50). Graham, 4 December 2026: "Please do it".
+- **Source state:** `fix/echoes-block7-seams` at 3.721.14 (built, not installed). Branch `fix/echoes-block7-d50`.
+- **What the system lacked:** a way for "any benefits that you gain for melee attacks" (Flying Blade) to reach a thrown Strike. A thrown Strike's conditionals are asked with the ranged mode, so every melee-scoped row missed it.
+- **Change:** `combat/thrown-as-melee.mjs` (new); `conditionals.mjs` `matchesCheck`: `alsoAttackModes` read for what a rule wants (never for an exclusion); `dice/check.mjs`: the config and the context carry it; `combat/attack-workflow.mjs`: asked on a thrown Strike, passed to the attack check, the damage roll and the declared rending, a card line, and `meleeBenefits` / `thrownAsMelee` on `trgPrimeStrikeResolved`.
+- **Unchanged:** with the core alone nothing at the table changes. No pack, no migration. The core's own feats that test "melee" in code keep their rules.
+- **Limits:** the attack ability (Strength or Dexterity) and the range penalty are the thrown Strike's own; only the declared melee benefits follow.
+- **Testing:** see `release-notes-3.721.15.md`.
+- **Delivery:** 3.721.15, branch `fix/echoes-block7-d50` (local). Not pushed, not merged to `main`, not published.
+

@@ -1100,6 +1100,14 @@ export async function rollWeaponAttack(actor, weapon, {
     !withinReachOverride(distanceToTarget, reachOverrideFeet);
   const thrownAttack = weaponData.attackMode === "thrown" || thrownByDistance;
   const isRanged = inherentRanged || thrownByDistance;
+  // A THROWN STRIKE WITH THE BEARER'S MELEE BENEFITS (3.721.15, D50; Flying
+  // Blade). Asked only of a thrown Strike; "" when nothing declares it.
+  let thrownAsMeleeLabel = "";
+  if (thrownAttack) {
+    const [{ declaredThrownAsMelee }, { declarationCarriers }] = await Promise.all([import("./thrown-as-melee.mjs"), import("../declaration-carriers.mjs")]);
+    thrownAsMeleeLabel = declaredThrownAsMelee(declarationCarriers(actor), { conviction: Number(actor.system?.resources?.conviction?.value ?? 0) });
+  }
+  const alsoAttackModes = thrownAsMeleeLabel ? ["melee"] : [];
 
   /*
    * ARROW CATCHING DRAWS THE MISSILE (3.616.0, Graham's R6 of block 36):
@@ -2894,6 +2902,8 @@ export async function rollWeaponAttack(actor, weapon, {
     // MELEE OR RANGED (3.650.0) — a conditional scoped to ranged attacks
     // (Irritating Glamour's penalty) asks this.
     attackMode: isRanged ? "ranged" : "melee",
+    // …AND, THROWN, MELEE TOO (3.721.15, D50).
+    alsoAttackModes,
     // WHAT IT IS STRUCK WITH (3.667.3): "unarmed" (the fists, a gauntlet, a
     // Monastic weapon), "natural" or "weapon". Inner Strike's +1 status to
     // unarmed attack rolls reads it; found live on Inner Tempest 0.4.1.
@@ -3158,6 +3168,7 @@ export async function rollWeaponAttack(actor, weapon, {
   });
   let outcome = outcomeOf(check);
   const reactionDetailLines = [...reactionBeforeLines];
+  if (thrownAsMeleeLabel) reactionDetailLines.push(`${thrownAsMeleeLabel}: your melee benefits apply to this thrown Strike.`);
   // A MODULE'S REACTION TO A HIT OR A MISS (3.681.0; Eldritch Arts Block 3b):
   // Missed Chance, "when an enemy … succeeds at an attack check … force them
   // to reroll", and Second Chance's ally who misses. Asked here because only
@@ -3718,6 +3729,7 @@ export async function rollWeaponAttack(actor, weapon, {
         targetTypes: attackCheckConfig.targetTypes,
         targetTraits: attackCheckConfig.targetTraits,
         attackMode: attackCheckConfig.attackMode,
+        alsoAttackModes: attackCheckConfig.alsoAttackModes ?? [],
         attackForm: attackCheckConfig.attackForm,
         attackGroup: attackCheckConfig.attackGroup,
         rangeBand: attackCheckConfig.rangeBand,
@@ -3775,6 +3787,7 @@ export async function rollWeaponAttack(actor, weapon, {
         targetTypes: attackCheckConfig.targetTypes,
         targetTraits: attackCheckConfig.targetTraits,
         attackMode: attackCheckConfig.attackMode,
+        alsoAttackModes: attackCheckConfig.alsoAttackModes ?? [],
         attackForm: attackCheckConfig.attackForm,
         attackGroup: attackCheckConfig.attackGroup,
         rangeBand: attackCheckConfig.rangeBand,
@@ -4152,6 +4165,8 @@ export async function rollWeaponAttack(actor, weapon, {
       attacker: actor, target: targetActor, weapon,
       hits: Boolean(outcome?.hits) && strikeLands, critical: outcome?.critical?.severity ?? null,
       melee: !isRanged, thrown: Boolean(thrownByDistance) || String(weaponData.attackMode ?? "").trim().toLowerCase() === "thrown",
+      // 3.721.15 (D50): a thrown Strike that takes the bearer's melee benefits.
+      meleeBenefits: !isRanged || Boolean(thrownAsMeleeLabel), thrownAsMelee: thrownAsMeleeLabel,
       isReaction: Boolean(isReaction), mapFrozen: Boolean(mapFrozen), optionLabel: String(optionLabel ?? ""),
       // A CHARGE'S STRIKE (3.721.12, D34).
       charge: Boolean(charge),

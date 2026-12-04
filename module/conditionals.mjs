@@ -752,6 +752,11 @@ export function matchesCheck(entry, context = {}) {
   // MELEE OR RANGED (3.650.0): "melee" or "ranged" on an attack check,
   // nothing on any other.
   const attackModes = [String(context.attackMode ?? "").trim().toLowerCase()].filter(Boolean);
+  // …AND THE MODES A THROWN STRIKE ALSO ANSWERS TO (3.721.15, D50; Flying
+  // Blade): a rule scoped to melee attacks reaches it. Read for what a rule
+  // wants, never for what it excludes, which stays with the Strike's own mode.
+  const wantedModesSeen = [...attackModes, ...(Array.isArray(context.alsoAttackModes) ? context.alsoAttackModes : [])
+    .map((m) => String(m ?? "").trim().toLowerCase()).filter(Boolean)];
   // WHAT IT IS STRUCK WITH (3.667.3): "unarmed", "natural" or "weapon" on a
   // weapon attack, nothing on any other roll.
   const attackForms = [String(context.attackForm ?? "").trim().toLowerCase()].filter(Boolean);
@@ -875,7 +880,7 @@ export function matchesCheck(entry, context = {}) {
   // applying it anyway would penalise the enemy's every swing at
   // everybody — the Stone Shield defect with the sign flipped.
   if (wantedTargetUuids && !wantedTargetUuids.some((t) => targetUuids.includes(t))) return false;
-  if (wantedAttackModes && !wantedAttackModes.some((t) => attackModes.includes(t))) return false;
+  if (wantedAttackModes && !wantedAttackModes.some((t) => wantedModesSeen.includes(t))) return false;
   if (wantedTargetTraits && !wantedTargetTraits.some((t) => targetTraits.includes(t))) return false;
   if (wantedAttackForms && !wantedAttackForms.some((t) => attackForms.includes(t))) return false;
   if (wantedAttackGroups && !wantedAttackGroups.some((t) => attackGroups.includes(t))) return false;
