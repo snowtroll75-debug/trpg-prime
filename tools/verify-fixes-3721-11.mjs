@@ -70,7 +70,7 @@ ok("C5 the PP is charged for every purchase, whatever the mods", sw.aggregateWar
 const api = read("TRG_CORE_API_REFERENCE.md");
 ok("D1 the API reference says all three", /## Added in 3\.721\.11/.test(api) && /damageReduction/.test(api) && /freezeMembership: true/.test(api) && /maxTimes/.test(api));
 const log = read("TRG_PRIME_REPAIR_LOG.md");
-ok("D2 the repair log records R-0064", /R-0064/.test(log) && /3\.721\.11/.test(log));
+ok("D2 the repair log records R-0064", /## R-0064/.test(log) && /3\.721\.11/.test(log));
 
 /* ---- Z ------------------------------------------------------------------ */
 const system = JSON.parse(read("system.json"));
