@@ -270,7 +270,7 @@ export function movementReactors(moverToken, movement, { exemptTokenIds = [] } =
  * `movementReactors`, never instead of it: `exclude` holds the tokens already
  * offered for leaving a reach, since one move draws one answer from each.
  */
-export function approachReactors(moverToken, movement, { exemptTokenIds = [], excludeTokenIds = [] } = {}) {
+function approachReactors(moverToken, movement, { exemptTokenIds = [], excludeTokenIds = [] } = {}) {
   const centres = pathSquareCentres(moverToken, movement);
   if (centres.length < 2) return { reactors: [], blocked: [] };
   const skip = new Set([...(exemptTokenIds ?? []), ...(excludeTokenIds ?? [])].map(String));

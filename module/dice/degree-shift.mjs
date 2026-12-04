@@ -31,9 +31,6 @@ const DEGREE_SHIFTS = Object.freeze({
   stepUp: Object.freeze({ blunder: "fumble", fumble: "failure", failure: "partial", partial: "success", success: "critical", critical: "heroic" })
 });
 
-/** The shifts a caller may name. */
-export const DEGREE_SHIFT_KEYS = Object.freeze(Object.keys(DEGREE_SHIFTS));
-
 /** A shift's key if it is one, "" otherwise: an unknown name moves nothing and is not carried. */
 export function knownDegreeShift(shift) {
   const key = String(shift ?? "").trim();
