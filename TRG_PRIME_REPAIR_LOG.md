@@ -1671,6 +1671,10 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Unchanged:** with the core alone nothing at the table changes; each seam does nothing until a module uses it. No pack, no migration.
 - **Not built:** D21 needed no seam (Perfect Parry and Blade Diversion fit the check reaction's `miss` answer). D24 (Strategic Mind's Aid with Diplomacy) needs a ruling on the DC first.
 - **Limits:** the approach offer is made only on a move that provokes (a Step draws none). It is not told to the GM when a declared reactor could not answer.
-- **Testing:** see the release notes.
+- **Testing:**
+  - `verify-fixes-3721-9`: 54 checks. `mutate-fixes-3721-9`: 65 mutations, all caught.
+  - 425 per-rule verify files passed, five after pinned text was brought up to date.
+  - Mutation files run, all caught: `mutate-fixes-3721-8` (27), `mutate-fixes-3669-1` (18), `mutate-block5-core` (58), `mutate-block6-core` (49), `mutate-double-slice-3668-2` (20), `mutate-ea-block3b-core` (103), `mutate-ea-block7-core` (82).
+  - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
 - **Live verification:** not yet run. 3.721.9 is not installed.
 - **Delivery:** 3.721.9, branch `fix/echoes-block4-seams` (local, on top of `fix/innate-cast-at-level`). Not pushed, not merged to `main`, not published.

@@ -2,6 +2,23 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.9 — 4 December 2026: five openings for Echoes of Steel's Bravo
+
+Full notes in `release-notes-3.721.9.md`. Asked for by Graham (R-0062).
+
+- **`resolveAction`** can read one check a step higher (`degreeShift: "stepUp"`); **`rollWeaponAttack`** can raise a Strike's result a step (`criticalRaise`).
+- **A check reaction** can add a bonus once the result is seen.
+- **Two declarations on an effect:** `flatFootedTargets` (flat-footed to one attacker) and `opportunityOnApproach` (an attack of opportunity on a creature that moves adjacent).
+- **Nothing changes with the core alone.** No migration. Not yet tested live.
+
+## 3.721.8 — 1 December 2026: an innate spell is cast at a PP equal to the level
+
+R-0061 in `TRG_PRIME_REPAIR_LOG.md`. Warping comes out of the level; a spell's own effects read the level as its PP. Shape Of The Animal's form prompt names no price. Migration re-gated.
+
+## 3.721.6 and 3.721.7 — 1 December 2026: conjuring by Effective Level
+
+R-0059 and R-0060. Conjure spells and Animate Dead read a creature's Effective Level, and control levels count it. Migration re-gated.
+
 ## 3.721.5 — 30 November 2026: a sourcebook can add basic actions
 
 Full notes in `release-notes-3.721.5.md`. Asked for by Graham, for Echoes of Steel.
