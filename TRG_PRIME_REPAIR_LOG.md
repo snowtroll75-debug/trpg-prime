@@ -1698,7 +1698,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - `verify-fixes-3721-10`: 45 checks. `mutate-fixes-3721-10`: 59 mutations, all caught.
   - The per-rule battery: 426 pass, none fails. Nineteen further mutation files on the changed code, all caught (listed in `release-notes-3.721.10.md`); `mutate-ea-block6a-core`'s anchor, stale since 3.721.8, brought up to date.
   - Echoes of Steel 0.7.0's harness against this core: verify-block1 to 5 and mutate-block1 to 5 pass.
-- **Live verification:** not yet run. Not installed.
+- **Live verification:** not installed on its own; run live inside 3.721.11 (R-0064), passed.
 - **Delivery:** 3.721.10, branch `fix/echoes-block5-seams` (local, on top of `fix/echoes-block4-seams`). Not pushed, not merged to `main`, not published.
 
 ## R-0064 — Three more seams for Echoes of Steel's Warmage spells (3.721.11)
@@ -1716,6 +1716,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Unchanged:** with the core alone nothing at the table changes; no core spell carries any of the three. No pack, no migration.
 - **Not changed (Graham: "Leave it"):** the chooser's count for a bonus warp whose maximum includes the spell's own bonus (22 core spells).
 - **Testing:**
-  - `verify-fixes-3721-11` and `mutate-fixes-3721-11`: see the release notes.
-- **Live verification:** see `live-testing-report-3.721.11.md`.
+  - `verify-fixes-3721-11`: 22 checks. `mutate-fixes-3721-11`: 29 mutations, all caught. Battery 426 pass; 64 mutation files on the changed code, all caught.
+- **Live verification:** passed as GM and player with Echoes of Steel 0.7.2, D26 to D31 (`live-testing-report-3.721.11.md`).
 - **Delivery:** 3.721.11, branch `fix/echoes-block5-seams-2` (local, on top of `fix/echoes-block5-seams`). Not pushed, not merged to `main`, not published.

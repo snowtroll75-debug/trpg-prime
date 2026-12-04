@@ -77,14 +77,14 @@ const MUTATIONS = [
     // THE INERT WARP, restored: 2 PP for what everyone had for free.
     file: RULE,
     name: "THE INERT WARP: freezing costs 2 PP and changes nothing",
-    from: "  if (warpMods?.freezeMembership) return true;\n",
-    to: "  return true;\n",
+    from: "  if (warpMods?.freezeMembership) return true;",
+    to: "  return true;",
     breaks: "D1/D2 — every emanation frozen, so the warp buys what you already had"
   },
   {
     file: RULE,
     name: "the frozen warp is never honoured",
-    from: "  if (warpMods?.freezeMembership) return true;\n",
+    from: "  if (warpMods?.freezeMembership) return true;",
     to: "",
     breaks: "D2 — a caster pays 2 PP and their targets still lose it on walking out"
   },

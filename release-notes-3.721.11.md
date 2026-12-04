@@ -3,6 +3,7 @@
 4 December 2026. Branch `fix/echoes-block5-seams-2`, on top of 3.721.10 (`fix/echoes-block5-seams`). R-0064.
 
 - **Install over 3.721.9 or 3.721.10.** No migration, no pack change. 3.721.10 was built and delivered but never installed; this release contains it.
+- **Installed in the Test world and run live, as GM and player.**
 - **Nothing changes at the table with the core alone.** No core spell carries any of the three declarations. Echoes of Steel 0.7.1 uses them.
 - **Companion modules:** none needs an update.
 
@@ -33,7 +34,7 @@ Asked for by Graham on 4 December 2026 ("Yes please" to each), for Echoes of Ste
 ## Testing
 
 - `verify-fixes-3721-11`: 22 checks. `mutate-fixes-3721-11`: 29 mutations, all caught.
-- BATTERY_LINE
-- MUTATE_LINE
+- The per-rule battery: 426 verify files pass after the pinned text below; none fails.
+- Mutation files run on the changed code, all caught: 64 files, among them `mutate-emanation` (52), `mutate-sacrificing-shield`, `mutate-delayed-respite`, `mutate-warp-repeats`, `mutate-warp-area`, `mutate-block35b` (26), `mutate-ea-block6d-core` (154) and `mutate-chapter7-critical-201-210` (120). `verify-mutation-anchors` passes.
 - Pinned text brought up to date: `verify-block35b` (A8, the stasis is read once), `verify-emanation` (F8) and `mutate-emanation` (the freeze's two mutations), `mutate-fixes-3721-10` (its version anchors). The version pin moved to 3.721.11.
-- LIVE_LINE
+- **Run live in the Test world as GM and player** with Echoes of Steel 0.7.2: see `live-testing-report-3.721.11.md`. All six openings of 3.721.10 and 3.721.11 passed.

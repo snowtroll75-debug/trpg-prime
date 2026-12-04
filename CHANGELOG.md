@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.11 — 4 December 2026: three more openings for Echoes of Steel's Warmage spells
+
+Full notes in `release-notes-3.721.11.md`. Asked for by Graham (R-0064). Contains 3.721.10.
+
+- **`flags.trg-prime.damageReduction`:** one blow's HP damage reduced after its defences and before temporary HP; declarable by a spell's row.
+- **A live emanation row with `freezeMembership: true`** keeps its members as cast.
+- **`maxTimes` on a warp:** how many times the chooser sells it.
+- **Nothing changes with the core alone.** No migration. Run live as GM and player (`live-testing-report-3.721.11.md`).
+
 ## 3.721.10 — 4 December 2026: three openings for Echoes of Steel's Warmage
 
 Full notes in `release-notes-3.721.10.md`. Asked for by Graham (R-0063).
