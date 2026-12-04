@@ -9,7 +9,7 @@ Full notes in `release-notes-3.721.9.md`. Asked for by Graham (R-0062).
 - **`resolveAction`** can read one check a step higher (`degreeShift: "stepUp"`); **`rollWeaponAttack`** can raise a Strike's result a step (`criticalRaise`).
 - **A check reaction** can add a bonus once the result is seen.
 - **Two declarations on an effect:** `flatFootedTargets` (flat-footed to one attacker) and `opportunityOnApproach` (an attack of opportunity on a creature that moves adjacent).
-- **Nothing changes with the core alone.** No migration. Not yet tested live.
+- **Nothing changes with the core alone.** No migration. Run live as GM and player.
 
 ## 3.721.8 — 1 December 2026: an innate spell is cast at a PP equal to the level
 

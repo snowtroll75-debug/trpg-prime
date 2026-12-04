@@ -5,7 +5,7 @@
 - **Install over 3.721.8.** No migration, no pack change.
 - **Nothing changes at the table with the core alone.** Each opening does nothing until a module uses it. Echoes of Steel 0.6.0 uses all five.
 - **Companion modules:** none needs an update.
-- **Not yet run in Foundry.**
+- **Run live in the Test world, as GM and player** (`live-testing-report-3.721.9.md`).
 
 ## New for sourcebooks
 
@@ -41,7 +41,7 @@ Asked for by Graham on 4 December 2026 ("Yes to all"), for Echoes of Steel's Blo
 ## Not built
 
 - **Perfect Parry and Blade Diversion needed nothing new.** A check reaction's `miss` answer (3.685.0) already makes a hit a miss before damage and critical.
-- **Strategic Mind's Aid with Diplomacy** waits on a ruling: which DC the Diplomacy check is read against when it replaces Aid's attack roll.
+- **Strategic Mind's Aid with Diplomacy** needed nothing either: Graham ruled it is made against the DC the aided ally faces, set by the GM. Echoes of Steel builds it.
 
 ## Testing
 
@@ -49,7 +49,7 @@ Asked for by Graham on 4 December 2026 ("Yes to all"), for Echoes of Steel's Blo
 - 425 per-rule verify files pass, five after their pinned text for `resolveAction`'s parameters and the attack workflow was brought up to date.
 - Mutation files run, all caught: `mutate-fixes-3721-8` (27), `mutate-fixes-3669-1` (18), `mutate-block5-core` (58), `mutate-block6-core` (49), `mutate-double-slice-3668-2` (20), `mutate-ea-block3b-core` (103), `mutate-ea-block7-core` (82).
 - **Not run:** `verify-checks-read-source`, `verify-checks-can-fail`, the other mutation files, the companion modules' suites.
-- **Live:** not run. 3.721.9 is not installed.
+- **Live:** passed as GM and player. See the report.
 
 ## Delivery
 
