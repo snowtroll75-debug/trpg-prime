@@ -17,6 +17,6 @@ Files: `module/module-api.mjs`, `reactions/reactions.mjs`, `reactions/reactions-
 ## Testing
 
 - `tools/verify-fixes-3721-21.mjs` (16), `tools/mutate-fixes-3721-21.mjs` (41, all caught).
-- Every verify file on disk passes (439). The 203 mutation files that name a changed source file were run and all caught; the other 233 were not run again.
+- Every verify file on disk passes (439). The 202 mutation files that name a changed source file were run and all caught; the other 233 were not run again.
 - Four pins moved to the changed lines, each with a note: `verify-drive-3622`, `verify-ea-block6d-core` (and its mutation), `verify-live-3612`, `verify-block7-core`.
 - Not installed and not run live.
