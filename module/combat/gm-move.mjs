@@ -18,7 +18,7 @@
 const SYSTEM_ID = "trg-prime";
 
 /** The methods by which the GM's own hand moves a token. */
-export const GM_HAND_METHODS = Object.freeze(["dragging", "keyboard"]);
+const GM_HAND_METHODS = Object.freeze(["dragging", "keyboard"]);
 
 /** Is this the GM's own hand moving a token, which the GM may then be asked to override? */
 export function gmMayBeAsked(user, method) {

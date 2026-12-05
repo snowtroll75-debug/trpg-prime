@@ -107,7 +107,8 @@ const row = (name, kind, i = 0) => (PLAN[name]?.effects ?? []).filter((e) => e.k
     && STASISF.includes('const outcome = stasisSaveOutcome(check?.outcome?.degree ?? null);'));
   ok("A11 targeting warns, moving is refused, and the clocks resume when it ends",
     STASISF.includes('globalThis.Hooks.on("targetToken"') && STASISF.includes("ui.notifications.warn(`${token.name} is in stasis and cannot be targeted by anything.`);")
-    && /Hooks\.on\("preUpdateToken"[\s\S]{0,300}return false;/.test(STASISF)
+    // RE-ANCHORED AT 3.721.18 (R-0071): the GM is asked first ("Move anyway"), so the refusal sits further down.
+    && /Hooks\.on\("preUpdateToken"[\s\S]{0,900}ui\.notifications\.warn\(`\$\{doc\.name\} is in stasis and cannot be moved\.`\);\n    return false;/.test(STASISF)
     && STASISF.includes("const elapsed = stasisElapsed(record, now());")
     && BOOT.includes("registerStasis();"));
   ok("A12 the engine applies the row", FX.includes('case "stasis": {') && HANDLED_EFFECT_KINDS.includes("stasis")

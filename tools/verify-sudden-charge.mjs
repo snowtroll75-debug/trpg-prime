@@ -64,7 +64,9 @@ function actor(ap, { feats = [], abilities = [] } = {}) {
 }
 const setCombat = (a) => {
   globalThis.game = { settings: { get: () => null }, combat: { started: true, round: 1, id: "c", turn: 0, combatant: { actor: a, id: "cb" }, combatants: [] },
-    user: { id: "u1", isGM: true, targets: new Set() }, users: [], scenes: { get: () => canvas.scene }, actors: [] };
+    // RE-ANCHORED AT 3.721.18 (R-0071): the mover is a player. A GM's own drag that a rule refuses now asks the GM
+    // "Move anyway?" instead of warning (verify-fixes-3721-18); the Charge's rules are the same for both.
+    user: { id: "u1", isGM: false, targets: new Set() }, users: [], scenes: { get: () => canvas.scene }, actors: [] };
 };
 
 // ── C1: the cost ─────────────────────────────────────────────────────────

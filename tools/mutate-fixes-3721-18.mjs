@@ -20,7 +20,7 @@ const CHECK = M("tools", "verify-fixes-3721-18.mjs");
 
 const MUTATIONS = [
   { file: GM, name: "a player is asked too", from: "  return Boolean(user?.isGM) && GM_HAND_METHODS.includes(String(method ?? \"\"));", to: "  return GM_HAND_METHODS.includes(String(method ?? \"\"));", breaks: "A1" },
-  { file: GM, name: "the system's own moves are asked about", from: "export const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\"]);", to: "export const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\", \"api\"]);", breaks: "A1" },
+  { file: GM, name: "the system's own moves are asked about", from: "const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\"]);", to: "const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\", \"api\"]);", breaks: "A1" },
   { file: GM, name: "the method read from the wrong place", from: "  return String(options?.movement?.[tokenId]?.method ?? \"\");", to: "  return String(options?.method ?? \"\");", breaks: "A2" },
   { file: GM, name: "the waypoint keeps the ruler's extras", from: "  for (const key of [\"elevation\", \"width\", \"height\", \"depth\", \"shape\", \"level\", \"action\"]) {", to: "  for (const key of Object.keys(destination).filter((k) => k !== \"x\" && k !== \"y\")) {", breaks: "A3" },
   { file: GM, name: "the GM is not told why", from: "  return `${why ? `${why}. ` : \"\"}As GM", to: "  return `As GM", breaks: "A4" },
