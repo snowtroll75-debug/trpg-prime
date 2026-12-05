@@ -123,6 +123,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.17
+
+No new opening. A repair to 3.721.16's D51 (R-0070): a declared mounted pool above a creature's own AP maximum now stands. At the turn start `syncSharedAP` records on each half `flags.trg-prime.mountedApAllowance = { combatId, round, value }` (how far the pool is above that half's maximum), and the actor's clamp allows it for that combat and round, as it allows Time Stop's `apOverflow`. Written by the core; a module need not set it.
+
 ## Added in 3.721.16
 
 No new registration function. Eleven openings, asked for by Graham on 4 December 2026 for Echoes of Steel's feats of the core's archetypes (R-0069: "Go ahead" for D51 to D58, "Core change" for D59, "Yes to both" for D60 and D61):

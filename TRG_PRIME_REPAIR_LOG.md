@@ -1797,3 +1797,13 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Limits:** a dragged move spends from a declared mounted pool without its share being asked first (D51). D61's moved hit is resolved with the attacker's original options; the reaction that moved it decides who and must move the token itself.
 - **Testing:** see `release-notes-3.721.16.md`: verify-fixes-3721-16 36 checks, mutate-fixes-3721-16 50 caught, the battery 432 pass. Not yet run in Foundry.
 - **Delivery:** 3.721.16, branch `fix/echoes-block7b-seams` (local). Not pushed, not merged to `main`, not published.
+
+## R-0070 — A declared mounted pool above a creature's own AP maximum (3.721.17)
+
+- **Reported:** found in the live test of 3.721.16 with Echoes of Steel 0.10.0 (5 December 2026, Test world, as GM). A rider with Ride Like the Wind (D51) and a mount of 3 AP each: the turn start announced "one shared pool of 4 AP", but both sheets read 3 and the rider's three points emptied the pool, so the fourth point was never there.
+- **Source state:** `fix/echoes-block7b-seams` at 3.721.16 (installed in the Test world). Branch `fix/echoes-3721-17-mounted-pool`.
+- **Cause:** `syncSharedAP` wrote 4 to each half, and each actor's preparation (`prepareResourcePercentages`) clamped the derived value to its maximum of 3. The stored value was 4; everything that reads AP reads the derived 3. The harness tested the pool's arithmetic, not the clamp.
+- **Change:** `combat/mounted-ap.mjs` gains `mountedApAllowanceRecord` and `mountedApAllowanceNow` (pure). `syncSharedAP` (`combat/mounted-workflow.mjs`) records on each half, in the same update as the value and only when a declared pool is applied at the turn start, how far the pool stands above that half's maximum (`flags.trg-prime.mountedApAllowance = { combatId, round, value }`). `documents/actor.mjs` adds it to the clamp's allowance beside Time Stop's `apOverflow` and the turn's `apGrant`. A record from another round or combat allows nothing.
+- **Unchanged:** without a declared pool nothing is recorded and nothing changes. No pack, no migration.
+- **Testing:** verify-fixes-3721-17 9 checks, mutate-fixes-3721-17 all caught, the battery. Live: see the 3.721.17 release notes.
+- **Delivery:** 3.721.17, branch `fix/echoes-3721-17-mounted-pool` (local). Not pushed, not merged to `main`, not published.

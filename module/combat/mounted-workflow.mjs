@@ -102,10 +102,19 @@ export async function syncSharedAP(actor, value = null, { turnStart = true } = {
       Number(actor.system?.resources?.ap?.value ?? 0),
       Number(partner.system?.resources?.ap?.value ?? 0)))
     : Math.max(0, Math.floor(Number(value) || 0));
+  // THE POOL ABOVE A HALF'S MAXIMUM (3.721.17; R-0070): recorded with the
+  // value, in the same update, or the clamp takes it back.
+  const { MOUNTED_AP_ALLOWANCE_FLAG, mountedApAllowanceRecord } = await import("./mounted-ap.mjs");
   for (const who of [actor, partner]) {
-    if (Number(who.system?.resources?.ap?.value ?? 0) !== shared) {
-      await who.update({ "system.resources.ap.value": shared });
+    const update = {};
+    if (rule) {
+      update[`flags.${SYSTEM_ID}.${MOUNTED_AP_ALLOWANCE_FLAG}`] = mountedApAllowanceRecord(
+        shared, who.system?.resources?.ap?.max, { combatId: game.combat?.id ?? null, round: game.combat?.round ?? null });
     }
+    if (Number(who.system?.resources?.ap?.value ?? 0) !== shared) {
+      update["system.resources.ap.value"] = shared;
+    }
+    if (Object.keys(update).length) await who.update(update);
   }
   return shared;
 }

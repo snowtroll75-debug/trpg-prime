@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.17 — 5 December 2026: a declared mounted pool above the AP maximum
+
+Full notes in `release-notes-3.721.17.md`. A repair found in the live test of 3.721.16 (R-0070). Contains 3.721.16.
+
+- **Ride Like the Wind's pool of 4 now stands** for a rider and a mount of 3 AP each: the turn start records `mountedApAllowance` on both, and the AP clamp allows it for that round. It was clamped back to 3.
+- **Nothing changes without a declared pool.** No migration.
+
 ## 3.721.16 — 4 December 2026: eleven openings for Echoes of Steel's archetype feats
 
 Full notes in `release-notes-3.721.16.md`. Asked for by Graham (R-0069). Contains 3.721.15.

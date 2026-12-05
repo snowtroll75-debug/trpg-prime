@@ -1,4 +1,5 @@
 import { declaredShieldBonus } from "../combat/shield-bonus.mjs";
+import { MOUNTED_AP_ALLOWANCE_FLAG, mountedApAllowanceNow } from "../combat/mounted-ap.mjs";
 import { DUAL_MINDS_AP, DUAL_MINDS_REACTIONS, hasDualMinds } from "../dual-minds.mjs";
 import { ageShiftOf, withoutAge } from "../age-modifiers.mjs";
 import { statSizeOf } from "../change-shape.mjs";
@@ -3214,7 +3215,10 @@ export class TRGActor extends Actor {
     // clamp below threw Quickened's away, so Haste granted nothing.
     prepareResourcePercentages(system, {
       apAllowance: (Number(this.flags?.["trg-prime"]?.apOverflow) || 0)
-        + (Number(this.flags?.["trg-prime"]?.apGrant?.bonus) || 0),
+        + (Number(this.flags?.["trg-prime"]?.apGrant?.bonus) || 0)
+        // A DECLARED MOUNTED POOL ABOVE THE MAXIMUM (3.721.17; R-0070).
+        + mountedApAllowanceNow(this.flags?.["trg-prime"]?.[MOUNTED_AP_ALLOWANCE_FLAG],
+          { combatId: globalThis.game?.combat?.id ?? null, round: globalThis.game?.combat?.round ?? null }),
       reactionAllowance: Number(this.flags?.["trg-prime"]?.reactionGrant?.bonus) || 0
     });
     // WHAT PART OF THE POOL IS RESTRICTED (3.648.0), for the sheet's AP box.

@@ -72,3 +72,29 @@ export function mountedApAvailable(poolValue, rule, usedThisRound = 0) {
   if (!rule) return pool;
   return Math.min(pool, Math.max(0, whole(rule.perCreature) - whole(usedThisRound)));
 }
+
+/**
+ * THE POOL ABOVE A HALF'S OWN MAXIMUM (3.721.17; R-0070, found in the 3.721.16
+ * live test). A declared pool of 4 written to two creatures of 3 AP was
+ * clamped back to 3 when each actor was prepared, so the fourth point was
+ * lost. The turn start's sync now records, on each half, how far the pool
+ * stands above that half's maximum, for this combat and round:
+ *
+ *   flags.trg-prime.mountedApAllowance = { combatId, round, value }
+ *
+ * and the clamp lets the AP stand that far above the maximum, as Time Stop's
+ * `apOverflow` does. A record from another round or combat allows nothing.
+ */
+export const MOUNTED_AP_ALLOWANCE_FLAG = "mountedApAllowance";
+
+/** The allowance record for a half whose maximum is `max`, holding `pool`. */
+export function mountedApAllowanceRecord(pool, max, { combatId = null, round = null } = {}) {
+  return { combatId: combatId ?? null, round: round ?? null, value: Math.max(0, whole(pool) - whole(max)) };
+}
+
+/** What a recorded allowance lets the AP stand above the maximum, in this combat and round. */
+export function mountedApAllowanceNow(record, { combatId = null, round = null } = {}) {
+  if (!record || typeof record !== "object") return 0;
+  if (String(record.combatId ?? "") !== String(combatId) || Number(record.round) !== Number(round)) return 0;
+  return whole(record.value);
+}
