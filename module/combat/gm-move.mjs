@@ -25,9 +25,15 @@ export function gmMayBeAsked(user, method) {
   return Boolean(user?.isGM) && GM_HAND_METHODS.includes(String(method ?? ""));
 }
 
-/** The method of this token's move in an update's options (Foundry V14: `options.movement[tokenId].method`). */
+/**
+ * The method of this token's move in an update's options. Foundry V14 resolves it into
+ * `options._movement[tokenId].method` (the same operation the move hook sees); the
+ * instruction's own `options.movement[tokenId].method` and a `move` call's
+ * `options.method` are read after it (3.721.19, R-0072; found live: a drag's method
+ * was not in `options.movement`).
+ */
 export function updateMoveMethod(options, tokenId) {
-  return String(options?.movement?.[tokenId]?.method ?? "");
+  return String(options?._movement?.[tokenId]?.method ?? options?.movement?.[tokenId]?.method ?? options?.method ?? "");
 }
 
 /** Where a refused move was going, as a waypoint `move` accepts (or null). */

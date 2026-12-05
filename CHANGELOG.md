@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.19 — 5 December 2026: stasis asked, and never charged
+
+Full notes in `release-notes-3.721.19.md` (R-0072). Contains 3.721.18.
+
+- **Stasis now asks the GM** like every other rule (the GM's drag was not recognised there), and **a refused move of a creature in stasis no longer costs AP** (it was charged before stasis refused it).
+
 ## 3.721.18 — 5 December 2026: the GM moves freely, asked
 
 Full notes in `release-notes-3.721.18.md` (R-0071). Contains 3.721.17.

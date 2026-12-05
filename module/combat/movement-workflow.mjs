@@ -12,6 +12,7 @@
  * or nudging someone else's token mid-round, costs nothing.
  */
 import { askGmToMoveAnyway, gmAskingGate, gmMayBeAsked, gmMoveOverridden } from "./gm-move.mjs";
+import { stasisEffectOf } from "../magic/stasis.mjs";
 import { declaredForbiddenActions, forbiddenActionReason } from "./forbidden-actions.mjs";
 import { apAvailable } from "./restricted-ap.mjs";
 import { allTerrainDifficult, movementRefusal } from "../conditions/condition-rules.mjs";
@@ -888,6 +889,14 @@ function onPreMoveToken(tokenDocument, movement) {
     } finally {
       GM_GATE.inside = false;
     }
+  }
+  // IN STASIS, IMMOVABLE (3.721.19, R-0072; found live): refused here, before
+  // anything is charged. Stasis's own preUpdateToken refusal came after this
+  // hook had charged the Stride, so a refused move cost AP. That refusal stays
+  // as a backstop. The GM is asked, as for any rule here.
+  if (stasisEffectOf(tokenDocument?.actor?.effects)) {
+    ui.notifications.warn(`${tokenDocument.name} is in stasis and cannot be moved.`);
+    return false;
   }
   // TAKE COVER ENDS WHEN YOU MOVE (Chapter 4; Graham, 18 Aug 2026).
   //

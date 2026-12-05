@@ -21,7 +21,8 @@ const CHECK = M("tools", "verify-fixes-3721-18.mjs");
 const MUTATIONS = [
   { file: GM, name: "a player is asked too", from: "  return Boolean(user?.isGM) && GM_HAND_METHODS.includes(String(method ?? \"\"));", to: "  return GM_HAND_METHODS.includes(String(method ?? \"\"));", breaks: "A1" },
   { file: GM, name: "the system's own moves are asked about", from: "const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\"]);", to: "const GM_HAND_METHODS = Object.freeze([\"dragging\", \"keyboard\", \"api\"]);", breaks: "A1" },
-  { file: GM, name: "the method read from the wrong place", from: "  return String(options?.movement?.[tokenId]?.method ?? \"\");", to: "  return String(options?.method ?? \"\");", breaks: "A2" },
+  // RE-ANCHORED AT 3.721.19 (R-0072): the method is read from `_movement` first.
+  { file: GM, name: "the method read from the wrong place", from: "  return String(options?._movement?.[tokenId]?.method ?? options?.movement?.[tokenId]?.method ?? options?.method ?? \"\");", to: "  return String(options?.method ?? \"\");", breaks: "A2" },
   { file: GM, name: "the waypoint keeps the ruler's extras", from: "  for (const key of [\"elevation\", \"width\", \"height\", \"depth\", \"shape\", \"level\", \"action\"]) {", to: "  for (const key of Object.keys(destination).filter((k) => k !== \"x\" && k !== \"y\")) {", breaks: "A3" },
   { file: GM, name: "the GM is not told why", from: "  return `${why ? `${why}. ` : \"\"}As GM", to: "  return `As GM", breaks: "A4" },
   { file: GM, name: "every move is a GM placement", from: "  return Boolean(tokenDocument?.id) && OVERRIDDEN.has(tokenDocument.id);", to: "  return Boolean(tokenDocument?.id);", breaks: "A5" },
@@ -38,8 +39,8 @@ const MUTATIONS = [
   { file: ST, name: "stasis never asks the GM", from: "    if (gmMayBeAsked(globalThis.game?.user, updateMoveMethod(options, doc.id))) {", to: "    if (false) {", breaks: "D1" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.18", to: "## Added in 3.721.x", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0071", to: "## R-XXXX", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.18\"", to: "\"version\": \"3.721.17\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.18\"", to: "\"version\": \"3.721.17\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.19\"", to: "\"version\": \"3.721.17\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.19\"", to: "\"version\": \"3.721.17\"", breaks: "Z" }
 ];
 
 function run() {

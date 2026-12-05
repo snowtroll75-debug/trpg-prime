@@ -286,7 +286,7 @@ const speedOf = (a) => Number(a.system?.combat?.movement?.land?.total ?? 0);
 {
   const sys = JSON.parse(read("system.json"));
   equal("Z1 the version is 3.713.0 (3.709.1 or later), the download names it, and package.json agrees",
-    [sys.version, sys.download.includes("/v3.721.18/"), JSON.parse(read("package.json")).version], ["3.721.18", true, "3.721.18"]);
+    [sys.version, sys.download.includes("/v3.721.19/"), JSON.parse(read("package.json")).version], ["3.721.19", true, "3.721.19"]);
 }
 
 if (failures.length) {

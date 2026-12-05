@@ -1818,3 +1818,12 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** verify-fixes-3721-18 16 checks, mutate-fixes-3721-18 21 caught, the battery 434 pass (verify-block35b A11 and verify-sudden-charge re-anchored with notes; `moveAnywayText` and `moveDestination` declared harness-only exports). Not yet run in Foundry.
 - **Delivery:** 3.721.18, branch `fix/gm-moves-asked` (local). Not pushed, not merged to `main`, not published.
 
+## R-0072 — The move method where Foundry puts it; stasis refused before anything is charged (3.721.19)
+
+- **Reported:** the live test of 3.721.18 (5 December 2026, Test world, as GM). A GM's drag of a creature in stasis warned instead of asking, and the refused move cost the creature 1 AP.
+- **Source state:** 3.721.18 on `fix/gm-moves-asked` (installed in the Test world).
+- **Cause:** (1) `updateMoveMethod` read `options.movement[id].method`; Foundry V14 resolves the method into `options._movement[id].method`, and a `move` call's own method is `options.method`. (2) Stasis refused in `preUpdateToken`, which runs after `preMoveToken` has charged the Stride; a refused move kept its charge. That ordering predates 3.721.18 and charged a player's refused drag the same way.
+- **Change:** `updateMoveMethod` reads `_movement`, then `movement`, then `method`. `onPreMoveToken` refuses a creature in stasis straight after the GM's question and before the space rules (so before anything is charged, and asked of the GM as any rule there is). Stasis's own `preUpdateToken` refusal stays as a backstop.
+- **Testing:** verify-fixes-3721-19, mutate-fixes-3721-19, the battery; mutate-fixes-3721-18's method mutation re-anchored. Live: see the 3.721.19 release notes.
+- **Delivery:** 3.721.19, branch `fix/gm-moves-asked` (local). Not pushed, not merged to `main`, not published.
+
