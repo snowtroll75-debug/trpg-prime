@@ -18,6 +18,9 @@ Files: `module/combat/surprise.mjs`, `documents/combat.mjs`, `combat/ranged.mjs`
 
 ## Testing
 
-- `tools/verify-fixes-3721-20.mjs` (34), `tools/mutate-fixes-3721-20.mjs` (45, all caught).
-- The battery: see the figure in the repair log's delivery note once run.
+- `tools/verify-fixes-3721-20.mjs` (34), `tools/mutate-fixes-3721-20.mjs` (46, all caught).
+- The battery: all 872 verify and mutate files on disk pass (438 verify, 434 mutate), run in parallel worktrees. The sweep's one standing gap is unchanged: `verify-ea11-seams` has no mutation file.
+- The version anchors of 94 tools were moved to 3.721.20. Anchors on the changed lines were moved, each with a note: `verify-chapter6-gear-181-190` (I2), `verify-ea11-seams` (A11), `verify-fixes-3721-9` (E8), `verify-skill-tumble` (W9, W9b), and mutations in `mutate-opportunity-doors`, `mutate-skill-tumble` and `mutate-fixes-3721-12`.
+- Found by the battery and repaired: `mutate-restricted-ap`'s "the sheet clamps the bonus away again" had had no anchor since 3.721.17 changed its line (R-0070). It applies again and is caught.
+- `verify-opportunity-doors` B6 (the reaction is refunded in exactly one place) held the new Shove or Trip answer to the same rule: both answers share one refund.
 - Not installed and not run live.

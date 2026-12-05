@@ -1841,5 +1841,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - S6 needed no change: `magic/class-magic.mjs` has read `classMagic.tradition` from a feat since 3.680.0. The harness checks it (F1, F2).
 - **Unchanged:** with the core alone nothing at the table changes: every opening is read only from a declaration. No pack, no migration.
 - **Limits:** S3 reaches the Improvised Attack action; the flask of oil's own throw keeps its -4 (Throw Anything's rule). S4's other answer is rolled as the core's Shove or Trip with the reach check waived (the provoke placed the target); it is offered only on the ordinary movement provoke, not on D41's or the entering-reach offer. A rule's `weaponTrait` takes the first ready weapon that carries it, without asking which.
-- **Testing:** see `release-notes-3.721.20.md`. Harness only so far; not installed, not run live.
+- **Testing:** verify-fixes-3721-20 34 checks, mutate-fixes-3721-20 46 caught; the battery: all 872 verify and mutate files pass (the one standing gap, `verify-ea11-seams` unpaired, unchanged). A stale anchor in `mutate-restricted-ap`, left by 3.721.17, was found and repaired. See `release-notes-3.721.20.md`. Harness only: not installed, not run live.
 - **Delivery:** 3.721.20, branch `fix/echoes-block8-seams` (local). Not pushed, not merged to `main`, not published.
