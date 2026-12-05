@@ -9,5 +9,6 @@ Files: `module/combat/gm-move.mjs`, `module/combat/movement-workflow.mjs`.
 
 ## Testing
 
-- `tools/verify-fixes-3721-19.mjs`, `tools/mutate-fixes-3721-19.mjs`.
-- The battery.
+- `tools/verify-fixes-3721-19.mjs` (8), `tools/mutate-fixes-3721-19.mjs` (8, all caught).
+- The battery passes (435).
+- Live, 5 December 2026: every GM case of 3.721.18 and stasis asked and answered as built; a player still refused, uncharged. See `live-testing-report-3.721.18.md`.

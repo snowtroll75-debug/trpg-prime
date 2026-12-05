@@ -21,4 +21,4 @@ Files: `module/combat/gm-move.mjs` (new), `module/combat/movement-workflow.mjs`,
 - `tools/mutate-fixes-3721-18.mjs`: 21 mutations, every one caught.
 - The battery passes (434). Two older pins re-anchored with notes: verify-block35b A11 (the stasis refusal now follows the GM's question) and verify-sudden-charge (its mover is now a player; a GM's refused Charge is asked about instead). Two pure helpers declared as exported for the harness.
 - mutate-block35b, mutate-sudden-charge, mutate-fixes-3669-1 and mutate-agile-display re-run: all caught.
-- Not yet run in Foundry.
+- Run live on 5 December 2026: see `live-testing-report-3.721.18.md`. Stasis's question and charge were repaired in 3.721.19.
