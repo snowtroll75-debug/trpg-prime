@@ -50,9 +50,10 @@ const MUTATIONS = [
   { file: AA, name: "every aura is gated", from: "        if (aura.whileConscious && !emitterConscious(emitter)) continue;", to: "        if (!emitterConscious(emitter)) continue;", breaks: "B5" },
   { file: AW, name: "the source's statuses are not carried", from: "    .map((e) => ({ ...e, statuses: statusesOf(e.token) }));", to: "    .map((e) => ({ ...e }));", breaks: "B6" },
   { file: AW, name: "the statuses are not watched", from: "const AURA_WATCHED_STATUSES = Object.freeze([\"unconscious\", \"dying\", \"dead\", \"blinded\", \"invisible\"]);", to: "const AURA_WATCHED_STATUSES = Object.freeze([]);", breaks: "B6" },
-  { file: WE, name: "the Charge is not passed", from: "  const facts = Object.freeze({ charge: ctx?.charge === true });", to: "  const facts = Object.freeze({ charge: false });", breaks: "C1" },
-  { file: WE, name: "the Charge is truthy", from: "  const facts = Object.freeze({ charge: ctx?.charge === true });", to: "  const facts = Object.freeze({ charge: Boolean(ctx?.charge) });", breaks: "C1" },
-  { file: WE, name: "the facts are not frozen", from: "  const facts = Object.freeze({ charge: ctx?.charge === true });", to: "  const facts = { charge: ctx?.charge === true };", breaks: "C1" },
+  // RE-ANCHORED AT 3.721.20 (R-0073, S2): the facts also say whether the Strike is thrown.
+  { file: WE, name: "the Charge is not passed", from: "  const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });", to: "  const facts = Object.freeze({ charge: false, thrown: ctx?.thrown === true });", breaks: "C1" },
+  { file: WE, name: "the Charge is truthy", from: "  const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });", to: "  const facts = Object.freeze({ charge: Boolean(ctx?.charge), thrown: ctx?.thrown === true });", breaks: "C1" },
+  { file: WE, name: "the facts are not frozen", from: "  const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });", to: "  const facts = { charge: ctx?.charge === true, thrown: ctx?.thrown === true };", breaks: "C1" },
   { file: WE, name: "base dice are dropped", from: "        out.baseDice += baseDice;", to: "", breaks: "C2" },
   { file: WE, name: "traits join twice", from: "        if (!trait || out.traits.some((x) => x.toLowerCase() === trait.toLowerCase())) continue;", to: "        if (!trait) continue;", breaks: "C3" },
   { file: WE, name: "the last multiple wins", from: "      if (Number.isFinite(mult) && mult > out.rangeMultiplier) {", to: "      if (Number.isFinite(mult) && mult > 0) {", breaks: "C3" },
