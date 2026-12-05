@@ -61,6 +61,12 @@ const aw = read("module", "combat", "attack-workflow.mjs");
 ok("B3 the Strike asks it where Precise Shot is asked, with whether this attack is thrown",
   /coverBonus = ownsFeat\("precise shot"\) \|\| intoMeleeCoverWaiver\(declarationCarriersOf\(actor\), \{ thrown: Boolean\(thrownAttack\) \}\)\.waived\n        \? 0 : COVER_TYPES\[FIRING_INTO_MELEE_COVER\]\.bonus;/.test(aw));
 
+const WE = await load("module", "weapon-enhancements.mjs");
+const hurl = [{ key: "t", fn: (w, a, facts) => (facts.thrown ? { label: "Hurling", attack: 1, attackType: "class", damage: 1, damageType: "untyped" } : null) }];
+ok("B4 a weapon enhancement is told whether the Strike is thrown: its rows and damage only then", WE.weaponEnhancementsFor({ id: "w", system: {} }, {}, hurl, { thrown: true }).attackRows.length === 1 && WE.weaponEnhancementsFor({ id: "w", system: {} }, {}, hurl, { thrown: true }).flatDamage === 1
+  && WE.weaponEnhancementsFor({ id: "w", system: {} }, {}, hurl, {}).attackRows.length === 0 && WE.weaponEnhancementsFor({ id: "w", system: {} }, {}, hurl, { charge: true }).flatDamage === 0);
+ok("B5 the attack roll and the damage roll both say so", /weaponEnhancementsFor\(weapon, actor, null, \{ thrown: Boolean\(thrownAttack\) \}\)\.attackRows/.test(aw) && /thrownStrike: Boolean\(thrownAttack\),/.test(aw) && /const enhancement = weaponEnhancementsFor\(weapon, actor, null, \{ thrown: thrownStrike === true \}\);/.test(aw));
+
 /* C — S3 */
 const G = await load("module", "goods.mjs");
 const bruiser = [carrier({ improvisedAsGroup: { group: "Brawling", label: "Bruiser" } })];

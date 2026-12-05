@@ -45,6 +45,8 @@
  * `{ charge }` — true when the Strike is a Charge's (Minoth Charge: "When you
  * use the Charge action to attack with your horns"). Read where a Strike is
  * rolled; `{}` where no Strike is (the reload cost, the sheet).
+ * `{ thrown }` (3.721.20, S2): true on the attack roll and the damage roll of
+ * a Strike that is thrown (Hurling Master: "with any kind of thrown weapon").
  *
  * Read at four places: the attack's modifier rows, the damage formula, the
  * secondary-damage loop and the reload cost. A provider that throws costs its
@@ -72,7 +74,7 @@ const DICE = /^\d*d\d+([+-]\d+)?$/i;
 export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {}) {
   const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" };
   if (!weapon) return out;
-  const facts = Object.freeze({ charge: ctx?.charge === true });
+  const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });
   for (const { key, fn } of providers ?? registeredWeaponEnhancements()) {
     let got;
     try {

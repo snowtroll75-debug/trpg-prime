@@ -1870,7 +1870,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // A WEAPON'S TEMPORARY ENHANCEMENTS (3.713.0; Eldritch Arts 0.18.0,
   // C-EA11-1): Modular Design's item bonus on THIS weapon. Typed item, so the
   // check's own stacking keeps the higher of it and the weapon's bonus above.
-  for (const row of weaponEnhancementsFor(weapon, actor).attackRows) modifiers.push(row);
+  // THROWN OR NOT IS ONE OF THE STRIKE'S FACTS (3.721.20, S2; Hurling Master's "+1 … with any kind of thrown weapon").
+  for (const row of weaponEnhancementsFor(weapon, actor, null, { thrown: Boolean(thrownAttack) }).attackRows) modifiers.push(row);
 
   // AND WHAT THE ROUND ITSELF ADDS (3.513.0). Pushed beside the weapon's
   // own bonus and carrying the same `item` type on purpose: a +1 Magic
@@ -3855,6 +3856,8 @@ export async function rollWeaponAttack(actor, weapon, {
       // DEXTERITY TO A THROWN STRIKE'S DAMAGE (3.721.14, D49; Finesse Thrower).
       thrownDamageAbility: thrownAttack ? strikeEnhancement.thrownDamageAbility : "",
       thrownDamageAbilityLabel: strikeEnhancement.thrownDamageAbilityLabel,
+      // THROWN OR NOT, FOR A WEAPON ENHANCEMENT'S DAMAGE (3.721.20, S2).
+      thrownStrike: Boolean(thrownAttack),
       extraTypedDamage,
       sharedDamage,
       usedTwoHanded,
@@ -5896,7 +5899,7 @@ async function resolveWeaponDamage(actor, weapon, options = {}) {
 async function resolveWeaponDamageInScope(
   actor,
   weapon,
-  { critical = null, glancing = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "" } = {}
+  { critical = null, glancing = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false } = {}
 ) {
   /*
    * WHETHER THIS BLOW TREATS ITS TARGET AS UNARMOURED (3.585.0).
@@ -6375,7 +6378,7 @@ async function resolveWeaponDamageInScope(
   // adds only what it beats every other item bonus on this strike by — the
   // weapon's quality and potency, the round's and the coat's — as R3 rules for
   // those. An untyped one (Impact Amplifier's "base damage +1") always adds.
-  const enhancement = weaponEnhancementsFor(weapon, actor);
+  const enhancement = weaponEnhancementsFor(weapon, actor, null, { thrown: thrownStrike === true });
   const enhancementItemDamage = itemDamageExcess(enhancement.itemDamage,
     Math.max(weaponItemDamage, Math.max(0, ammoDamageMod) + ammoPotencyDamage,
       riderDamageBonus(ammoCoat, coatNow), riderDamageBonus(oilCoatOf(weapon), coatNow)));
