@@ -100,7 +100,7 @@ ok("D7 the ordinary movement offer gains the other answers, for a Stride", /cons
   && /\.then\(\(m\) => m\.detectMovementAoO\(tokenDocument, movement, \{ exemptTokenIds, stride: !armedKey \|\| armedKey === "stride" \}\)\)/.test(read("module", "combat", "movement-workflow.mjs")));
 ok("D8 the other answer spends the reaction, costs no AP, and gives the reaction back when nothing is rolled",
   /await spendReaction\(reactor, `\$\{entry\.answers\.label\} \(\$\{action\.name\}\)`, \{ traits: "Attack" \}\);/.test(op) && /result = await resolveAction\(reactor, \{ \.\.\.action, apCost: "0", name: `\$\{action\.name\} \(\$\{entry\.answers\.label\}\)` \}, \{ reachExempt: true \}\);/.test(op)
-  && /if \(!result\) \{\n    const current = Number\(reactor\.system\?\.resources\?\.reactions\?\.value \?\? 0\);\n    const max = Number\(reactor\.system\?\.resources\?\.reactions\?\.max \?\? 1\);\n    await reactor\.update\(\{ "system\.resources\.reactions\.value": Math\.min\(max, current \+ 1\) \}\);\n    ui\.notifications\.info\(`\$\{reactor\.name\} kept their reaction — nothing was rolled\.`\);/.test(op)
+  && /if \(result === null \|\| result === undefined\) \{\n    await returnReaction\(reactor\);\n    ui\.notifications\.info\(`\$\{reactor\.name\} kept their reaction — nothing was rolled\.`\);/.test(op)
   && /if \(!entry \|\| !\(entry\.answers\?\.actions \?\? \[\]\)\.includes\(actionKey\)\) return null;/.test(op));
 const BA = await load("module", "data", "basic-actions.mjs");
 ok("D9 the answers are the core's own Shove and Trip", ["shoveAttack", "tripAttack"].every((k) => BA.BASIC_ACTIONS.some((a) => a.key === k)));

@@ -526,9 +526,7 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   // reaction and give nothing back, which is how the out-of-reach refusal
   // cost a reactor their reaction for no roll at all.
   if (!result) {
-    const current = Number(reactor.system?.resources?.reactions?.value ?? 0);
-    const max = Number(reactor.system?.resources?.reactions?.max ?? 1);
-    await reactor.update({ "system.resources.reactions.value": Math.min(max, current + 1) });
+    await returnReaction(reactor);
     // ...AND SO IS THE FLAT-FOOTED ALLOWANCE (3.378.0), for exactly the
     // same reason. It is once per round, so an attack that never happened
     // must not consume it — otherwise a cancelled target prompt would
@@ -553,6 +551,13 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   }
 
   return result;
+}
+
+/** A reaction spent on something that then did not happen is given back: the one place (3.721.20; both answers to a provoke share it). */
+async function returnReaction(reactor) {
+  const current = Number(reactor.system?.resources?.reactions?.value ?? 0);
+  const max = Number(reactor.system?.resources?.reactions?.max ?? 1);
+  await reactor.update({ "system.resources.reactions.value": Math.min(max, current + 1) });
 }
 
 /**
@@ -632,10 +637,8 @@ export async function executeOpportunityAnswer(message, reactorActorId, actionKe
   } catch (err) {
     console.error("TRG Prime | an opportunity's other answer failed", err);
   }
-  if (!result) {
-    const current = Number(reactor.system?.resources?.reactions?.value ?? 0);
-    const max = Number(reactor.system?.resources?.reactions?.max ?? 1);
-    await reactor.update({ "system.resources.reactions.value": Math.min(max, current + 1) });
+  if (result === null || result === undefined) {
+    await returnReaction(reactor);
     ui.notifications.info(`${reactor.name} kept their reaction — nothing was rolled.`);
     return null;
   }
