@@ -31,7 +31,7 @@ const MUTATIONS = [
   // M — the movement reactions
   { name: "the exemption is ignored", file: OP, from: "    if (exempt.has(String(enemy?.id))) continue;\n", to: "", breaks: "M1" },
   { name: "the exemption silences everyone", file: OP, from: "    if (exempt.has(String(enemy?.id))) continue;", to: "    if (exempt.size) continue;", breaks: "M1" },
-  { name: "the hook drops the exemption", file: MW, from: "m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds })", to: "m.detectMovementAoO(tokenDocument, movement)", breaks: "W9" },
+  { name: "the hook drops the exemption", file: MW, from: "m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds, stride: !armedKey || armedKey === \"stride\" })", to: "m.detectMovementAoO(tokenDocument, movement)", breaks: "W9" },
   // Re-anchored at 3.721.14: the line was split at 3.721.9 (D25), when the approach offer joined it.
   { name: "detection drops the exemption", file: OP, from: "const left = movementReactors(moverToken, movement, { exemptTokenIds });", to: "const left = movementReactors(moverToken, movement);", breaks: "W9/W10" },
   // F — the failure

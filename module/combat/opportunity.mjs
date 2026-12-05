@@ -830,9 +830,9 @@ export function registerOpportunityHooks() {
     html.querySelectorAll?.('[data-action="takeAoOAnswer"]').forEach((btn) => {
       const actorId = btn.dataset?.reactor;
       if (used.has(actorId)) { btn.disabled = true; return; }
-      const reactorActor = canvas?.tokens?.get?.((card.reactors ?? []).find((r) => r.actorId === actorId)?.tokenId)?.actor
+      const answerer = canvas?.tokens?.get?.((card.reactors ?? []).find((r) => r.actorId === actorId)?.tokenId)?.actor
         ?? game.actors?.get?.(actorId) ?? null;
-      if (!game.user.isGM && !reactorActor?.isOwner) { btn.style.display = "none"; return; }
+      if (!(game.user.isGM || answerer?.isOwner)) { btn.style.display = "none"; return; }
       if (btn[BOUND]) return;
       btn[BOUND] = true;
       btn.addEventListener("click", async (event) => {

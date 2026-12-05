@@ -201,9 +201,10 @@ ok("W7 the chosen enemy becomes the target", /token\.setTarget\?\.\(true, \{ use
 ok("W8 only enemies are offered", /keepByDisposition\(Number\(t\.document\?\.disposition \?\? 0\), myDisposition, "enemies"\)/.test(tw));
 ok("W9 the movement hook reads the leg's exemption before awaiting, and passes it on",
   /const exemptTokenIds = armedKey === COMPOUND_LEG_KEY\s*\? \(tokenDocument\.actor\?\.getFlag\?\.\(SYSTEM_ID, COMPOUND_LEG_KEY\)\?\.exemptReactorTokenIds \?\? \[\]\)/.test(mws)
-  && /m\.detectMovementAoO\(tokenDocument, movement, \{ exemptTokenIds \}\)/.test(mws));
+  // RE-ANCHORED AT 3.721.20 (R-0073, S4): the hook also says whether the move was a Stride.
+  && /m\.detectMovementAoO\(tokenDocument, movement, \{ exemptTokenIds, stride: !armedKey \|\| armedKey === "stride" \}\)/.test(mws));
 ok("W9b detection hands the exemption to the reactor search",
-  /export async function detectMovementAoO\(tokenDocument, movement, \{ exemptTokenIds = \[\] \} = \{\}\) \{[\s\S]{0,250}movementReactors\(moverToken, movement, \{ exemptTokenIds \}\)/.test(ops));
+  /export async function detectMovementAoO\(tokenDocument, movement, \{ exemptTokenIds = \[\], stride = false \} = \{\}\) \{[\s\S]{0,250}movementReactors\(moverToken, movement, \{ exemptTokenIds \}\)/.test(ops));
 ok("W10 the departure check is a movement provoke from the stationary reactors",
   /export async function detectDepartureAoO\(actor\) \{[\s\S]{0,200}offerAttacksOfOpportunity\(moverToken, stationaryReactors\(moverToken\), "movement"\)/.test(ops));
 ok("W11 the passage marker is still set for the movement hook (page 198)",
