@@ -241,7 +241,8 @@ const pf = read("module", "picker-filters.mjs");
     && ti.IMMUNITY_FLAG === "temporaryImmunity");
   ok("C11 an affliction's save now, without the interval's damage", /rollAfflictionSave: async \(actor, affliction\) => \(await import\("\.\/combat\/affliction-workflow\.mjs"\)\)\.rollAfflictionStageSave\(actor, affliction, \{ withDamage: false \}\),/.test(api));
   ok("C12 a spell cast as innate once: a temporary copy, innate, with no daily count, its ability and tradition, through castSpell",
-    /castInnateOnce: async \(actor, spellData, \{ ability = "", tradition = "", allowance = 0 \} = \{\}\) => \{/.test(api)
+    // MOVED AT 3.721.21 (R-0074): the helper takes `uninterrupted` too.
+    /castInnateOnce: async \(actor, spellData, \{ ability = "", tradition = "", allowance = 0, uninterrupted = false \} = \{\}\) => \{/.test(api)
     && /data\.system = \{ \.\.\.\(data\.system \?\? \{\}\), innate: true \};/.test(api)
     && /delete data\.system\.usesPerDay;/.test(api)
     && /setProperty\(data, `flags\.\$\{SYSTEM_ID\}\.castingAbilityOverride`, ability\);/.test(api)
