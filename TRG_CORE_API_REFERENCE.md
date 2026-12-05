@@ -123,6 +123,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.18
+
+No new opening. The GM moves freely, asked (R-0071): a drag or keyboard move by the GM that a rule refuses asks the GM "Move anyway?"; the answer moves the token as a GM placement. A module that refuses a move in its own `preMoveToken` or `preUpdateToken` hook may honour the same answer: `gmMoveOverridden(tokenDocument)` from `module/combat/gm-move.mjs` is true for the length of that move, and `gmMayBeAsked(user, method)` / `askGmToMoveAnyway(tokenDocument, destination, reason)` ask the GM the same way.
+
 ## Added in 3.721.17
 
 No new opening. A repair to 3.721.16's D51 (R-0070): a declared mounted pool above a creature's own AP maximum now stands. At the turn start `syncSharedAP` records on each half `flags.trg-prime.mountedApAllowance = { combatId, round, value }` (how far the pool is above that half's maximum), and the actor's clamp allows it for that combat and round, as it allows Time Stop's `apOverflow`. Written by the core; a module need not set it.

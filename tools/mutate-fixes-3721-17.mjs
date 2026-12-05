@@ -30,8 +30,8 @@ const MUTATIONS = [
   { file: ACT, name: "the clamp drops every allowance", from: "    const max = Number(resource.max ?? 0)\n      + (key === \"ap\" ? Math.max(0, Number(apAllowance) || 0) : 0)", to: "    const max = Number(resource.max ?? 0)\n      + 0", breaks: "C2" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.17", to: "## Added in 3.721.x", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0070", to: "## R-XXXX", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.17\"", to: "\"version\": \"3.721.16\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.17\"", to: "\"version\": \"3.721.16\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.18\"", to: "\"version\": \"3.721.16\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.18\"", to: "\"version\": \"3.721.16\"", breaks: "Z" }
 ];
 
 function run() {

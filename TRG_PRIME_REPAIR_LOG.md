@@ -1807,3 +1807,14 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Unchanged:** without a declared pool nothing is recorded and nothing changes. No pack, no migration.
 - **Testing:** verify-fixes-3721-17 9 checks, mutate-fixes-3721-17 13 caught, the battery 433 pass; mutate-chapter7-combat-191-200 (112) and mutate-map-combat-only (12) re-run. Live on 5 December 2026: pool 4 on both sheets, the rider refused a fourth, the mount spent it (`live-testing-report-3.721.16.md`).
 - **Delivery:** 3.721.17, branch `fix/echoes-3721-17-mounted-pool` (local). Not pushed, not merged to `main`, not published.
+
+## R-0071 — The GM moves freely, asked (3.721.18)
+
+- **Reported:** the live test of 3.721.16 (5 December 2026): a GM dragging a creature in Ironwall Stance on its own turn was refused, as the creature's own move. Graham: "The GM should always be able to freely move an icon." Asked whether such a move should be refused, charged or free, he chose "Ask each time".
+- **Source state:** 3.721.17 on `fix/echoes-3721-17-mounted-pool` (installed in the Test world). Branch `fix/gm-moves-asked`.
+- **Cause:** by design. The core treats a drag of a creature on its own turn as that creature's move (how the GM runs NPCs and charges their AP), so every rule of the move gate applies to the GM's drag as to a player's: space rules, a bind, conditions, auras, D54's forbidden actions, Speed, Full Defence, an armed action's limits, too little AP. Stasis refused any move by anyone.
+- **Change:** new `combat/gm-move.mjs`. In `onPreMoveToken`, straight after the paused check: a move by the GM's own hand (`dragging` or `keyboard`) runs the existing rules once with their warning caught (`gmAskingGate`); if a rule refuses, the move is refused as before and the GM is asked, with that rule's reason, whether to move it anyway. "Move anyway" moves the token again to the same place (`method: "api"`) marked as a GM placement for that move only, which the hook lets through untouched: no AP charged, no reaction offered. Stasis's `preUpdateToken` asks the same way (the method from `options.movement[id].method`). Every line of the gate is unchanged.
+- **Unchanged:** a player's move; a move the system writes (forced movement, teleportation, "api"); a GM move that no rule refuses (charged as before on that creature's turn).
+- **Testing:** verify-fixes-3721-18 16 checks, mutate-fixes-3721-18 all caught, the battery. Live: see the 3.721.18 release notes.
+- **Delivery:** 3.721.18, branch `fix/gm-moves-asked` (local). Not pushed, not merged to `main`, not published.
+

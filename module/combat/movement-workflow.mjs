@@ -11,6 +11,7 @@
  * person actually initiated — so a GM arranging tokens before initiative,
  * or nudging someone else's token mid-round, costs nothing.
  */
+import { askGmToMoveAnyway, gmAskingGate, gmMayBeAsked, gmMoveOverridden } from "./gm-move.mjs";
 import { declaredForbiddenActions, forbiddenActionReason } from "./forbidden-actions.mjs";
 import { apAvailable } from "./restricted-ap.mjs";
 import { allTerrainDifficult, movementRefusal } from "../conditions/condition-rules.mjs";
@@ -858,6 +859,9 @@ export async function asTokenResize(tokenDocument, write) {
   }
 }
 
+// Set while the GM's own move runs through the rules below once, so that run is not asked about again.
+const GM_GATE = { inside: false };
+
 /** Is this client a player while the game is paused? Foundry will refuse its move. */
 function movePausedForUser(gameLike) {
   return Boolean(gameLike?.paused) && !gameLike?.user?.isGM;
@@ -869,6 +873,22 @@ function onPreMoveToken(tokenDocument, movement) {
   // refuses it after this hook has run, so nothing here may be charged or
   // recorded for it. The GM may still move tokens while paused.
   if (movePausedForUser(globalThis.game)) return true;
+  // THE GM MOVES FREELY, ASKED (3.721.18, R-0071; Graham, 5 December 2026:
+  // "The GM should always be able to freely move an icon", asked each time).
+  // A move by the GM's own hand that a rule below refuses is refused as
+  // before, and the GM is asked whether to move it anyway; "Move anyway"
+  // moves it again as a GM placement, let through here untouched (no AP
+  // charged, no reaction offered). See combat/gm-move.mjs.
+  if (gmMoveOverridden(tokenDocument)) return true;
+  if (!GM_GATE.inside && gmMayBeAsked(globalThis.game?.user, movement?.method)) {
+    GM_GATE.inside = true;
+    try {
+      return gmAskingGate(() => onPreMoveToken(tokenDocument, movement),
+        (reason) => { void askGmToMoveAnyway(tokenDocument, movement?.destination, reason); });
+    } finally {
+      GM_GATE.inside = false;
+    }
+  }
   // TAKE COVER ENDS WHEN YOU MOVE (Chapter 4; Graham, 18 Aug 2026).
   //
   // Called at each point this hook ALLOWS a real displacement, and at

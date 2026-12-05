@@ -4,6 +4,7 @@
  */
 
 import { isActingClientFor } from "../acting-gm.mjs";
+import { askGmToMoveAnyway, gmMayBeAsked, gmMoveOverridden, updateMoveMethod } from "../combat/gm-move.mjs";
 import {
   STASIS_FLAG, normaliseStasis, stasisEffectOf, stasisSaveOutcome, stasisElapsed,
   resumedClockUpdates, shortenedStasisUpdates, stasisLine, stasisTurnLine
@@ -188,9 +189,17 @@ export function registerStasis() {
     }
   });
   // IMMOVABLE — a move is refused, by anyone. The GM ends the stasis to move it.
-  globalThis.Hooks.on("preUpdateToken", (doc, change) => {
+  globalThis.Hooks.on("preUpdateToken", (doc, change, options) => {
     if (!("x" in (change ?? {}) || "y" in (change ?? {}))) return true;
     if (!stasisOn(doc?.actor)) return true;
+    // THE GM MOVES FREELY, ASKED (3.721.18, R-0071): "Move anyway" goes through;
+    // the GM's own drag is refused and the GM asked. See combat/gm-move.mjs.
+    if (gmMoveOverridden(doc)) return true;
+    if (gmMayBeAsked(globalThis.game?.user, updateMoveMethod(options, doc.id))) {
+      void askGmToMoveAnyway(doc, { x: change.x ?? doc.x, y: change.y ?? doc.y, elevation: change.elevation ?? doc.elevation },
+        `${doc.name} is in stasis and cannot be moved`);
+      return false;
+    }
     ui.notifications.warn(`${doc.name} is in stasis and cannot be moved.`);
     return false;
   });

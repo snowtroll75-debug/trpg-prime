@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.18 — 5 December 2026: the GM moves freely, asked
+
+Full notes in `release-notes-3.721.18.md` (R-0071). Contains 3.721.17.
+
+- **A GM's drag that a rule would refuse now asks "Move anyway?"** (Graham: "The GM should always be able to freely move an icon", asked each time). "Move anyway" places the token: no AP charged, no reaction offered. Stasis asks the same way.
+- Players, and the system's own moves, are refused exactly as before.
+
 ## 3.721.17 — 5 December 2026: a declared mounted pool above the AP maximum
 
 Full notes in `release-notes-3.721.17.md`. A repair found in the live test of 3.721.16 (R-0070). Contains 3.721.16.
