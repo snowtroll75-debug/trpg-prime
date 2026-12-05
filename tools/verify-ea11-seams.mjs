@@ -42,7 +42,8 @@ const quiet = console.error; console.error = () => {};
 equal("A10 a provider that throws costs its own answer only", weaponEnhancementsFor({}, {}, [{ key: "bad", fn: () => { throw new Error("x"); } }, { key: "b", fn: () => ({ attack: 1 }) }]).attackRows.length, 1);
 console.error = quiet;
 const attack = src("module", "combat", "attack-workflow.mjs");
-equal("A11 the attack reads it at both row builders", (attack.match(/for \(const row of weaponEnhancementsFor\(weapon, actor\)\.attackRows\)/g) ?? []).length, 2);
+// RE-ANCHORED AT 3.721.20 (R-0073, S2): the Strike's own row builder now tells the provider whether the Strike is thrown.
+equal("A11 the attack reads it at both row builders", (attack.match(/for \(const row of weaponEnhancementsFor\(weapon, actor(?:, null, \{ thrown: Boolean\(thrownAttack\) \})?\)\.attackRows\)/g) ?? []).length, 2);
 ok("A12 the damage adds only an item bonus's excess, and an untyped one in full", /itemDamageExcess\(enhancement\.itemDamage,[\s\S]{0,260}if \(enhancementItemDamage\) formula \+= [\s\S]{0,80}if \(enhancement\.flatDamage\) formula \+=/.test(attack));
 ok("A13 the packets join the secondary-damage loop", /\.\.\.unguentPackets, \.\.\.enhancementPackets/.test(attack));
 ok("A14 the reload subtracts it after Quick Reload", /enhancedLoad\(Math\.max\(0, loadValue - quickReloadFeat\), enhancement\.reloadReduction\)/.test(src("module", "combat", "reload-workflow.mjs")));
