@@ -163,7 +163,7 @@ const MUTATIONS = [
   { name: "a held spell still blocks PP recovery", file: AS, from: "  return entries.some((e) => e?.sustained && !sustainerOf(e));", to: "  return entries.some((e) => e?.sustained);", breaks: "S3" },
   { name: "a fallen familiar keeps holding it", file: AS, from: "  if (Number.isFinite(hp) && hp <= 0) return true;\n", to: "", breaks: "S4" },
   { name: "a creature holds two spells at once", file: AS, from: "    for (const other of entries) if (other !== entry && sustainerOf(other)?.uuid === uuid) delete other.sustainedBy;\n", to: "", breaks: "S5" },
-  { name: "the caster's hurt interrupts a spell the familiar holds", file: SUS, from: "getActiveSpells(actor).filter((entry) => entry?.sustained && !sustainerOf(entry))", to: "getActiveSpells(actor).filter((entry) => entry?.sustained)", breaks: "S6" },
+  { name: "the caster's hurt interrupts a spell the familiar holds", file: SUS, from: "getActiveSpells(actor).filter((entry) => interruptedByDamage(entry) && !sustainerOf(entry))", to: "getActiveSpells(actor).filter((entry) => interruptedByDamage(entry))", breaks: "S6" },
   // H — G25
   { name: "the innate DC ignores the soul's +1", file: ISD, from: "  const bonus = at?.itemName ? 0 : await innateLevelBonusFor(actor, spell);", to: "  const bonus = 0;", breaks: "H1" },
   { name: "the reaction ctx is not told the weapon", file: RW, from: "    weaponUuid: String(check.weaponUuid ?? \"\"), twoHanded: check.twoHanded === true", to: "    weaponUuid: \"\", twoHanded: false", breaks: "H2" },

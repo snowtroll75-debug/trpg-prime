@@ -6518,6 +6518,8 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
         // sustained spell interrupted by damage rolls Spell
         // Concentration against it.
         castingDC: dc,
+        // DAMAGE DOES NOT INTERRUPT IT (3.721.21): said by the spell as cast.
+        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true,
         /*
          * A LOCKED OR SUSTAINED SPELL GETS NO STAMP, and both refusals
          * are older decisions than this one.

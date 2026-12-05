@@ -10,7 +10,7 @@ import {
   registeredCheckReactions, registeredDamageReactions,
   registeredCastReactions, registeredCriticalReactions, registeredCriticalAfterReactions
 } from "../module-api.mjs";
-import { degreeVerdict, reactionCheckType, biasWithDisadvantage, withoutConvictionDie, diceExploded } from "./reactions.mjs";
+import { degreeVerdict, reactionCheckType, biasWithDisadvantage, withoutConvictionDie, diceExploded, lateReactionContext } from "./reactions.mjs";
 import { biasWithAdvantage } from "../rune-declarations.mjs";
 import { grantDefence, clearInstanceGrants, askOnceThisCast, currentCastScope } from "../combat/granted-defences.mjs";
 
@@ -240,6 +240,35 @@ function lockCheck(check, by = "") {
  *   (a spell attack's dice are swapped, not rolled in place).
  * @returns {Promise<{check: TRGCheck, rerolled: boolean, lines: string[]}>}
  */
+/**
+ * THE GM SET THE DC AFTERWARDS (3.721.21; found in Echoes of Steel 0.11.0's
+ * live test, Graham's ruling of 5 December 2026). A check rolled with "Set by
+ * the GM" has no degree as it is rolled, so `checkReactionsAfter` asks nobody;
+ * this asks once the degree exists. Only reactions registered `lateDC: true`
+ * are asked, and only their `line` is read: the roll is already on its card,
+ * so a reroll, a bonus or a miss cannot be taken and is not looked for.
+ * @param {object} card the card's stored check (its `checkCard` flag)
+ * @param {object} outcome its outcome at the DC now set
+ * @param {Actor|null} actor the creature that rolled
+ * @returns {Promise<{asked: number, lines: string[]}>}
+ */
+export async function checkReactionsLate(card, outcome, actor) {
+  const specs = registeredCheckReactions().filter((s) => s.after && s.lateDC);
+  const base = actor ? lateReactionContext(card, outcome) : null;
+  const lines = [];
+  if (!base || !specs.length) return { asked: 0, lines };
+  const ctx = { ...base, check: null, actor, exploded: false, traits: "", target: null, critical: null, token: await tokenOf(actor) };
+  for (const spec of specs) {
+    try {
+      const out = await spec.after(ctx);
+      if (said(out)) lines.push(said(out));
+    } catch (error) {
+      console.error(`TRG Prime | check reaction "${spec.key}" (after, late DC)`, error);
+    }
+  }
+  return { asked: specs.length, lines };
+}
+
 export async function checkReactionsAfter(check, verdict = null) {
   const specs = registeredCheckReactions().filter((s) => s.after);
   const type = verdict?.type ?? reactionCheckType(check);

@@ -1754,7 +1754,8 @@ export function registerCheckReaction(key, spec = {}, moduleId = null) {
   const before = typeof spec?.before === "function" ? spec.before : null;
   const after = typeof spec?.after === "function" ? spec.after : null;
   if (!k || (!before && !after)) { problem(`registerCheckReaction: "${key}" needs a key and a before(ctx) or after(ctx) function`); return false; }
-  registry.checkReactions.set(k, Object.freeze({ key: k, before, after }));
+  // ASKED WHEN THE GM SETS THE DC AFTERWARDS TOO (3.721.21): `lateDC: true`.
+  registry.checkReactions.set(k, Object.freeze({ key: k, before, after, lateDC: Boolean(after) && spec?.lateDC === true }));
   noteContributor(moduleId);
   return true;
 }

@@ -456,7 +456,7 @@ export function buildModuleApi() {
        * B3-2's). The caller keeps the once-a-day count. Resolves what
        * castSpell resolves.
        */
-      castInnateOnce: async (actor, spellData, { ability = "", tradition = "", allowance = 0 } = {}) => {
+      castInnateOnce: async (actor, spellData, { ability = "", tradition = "", allowance = 0, uninterrupted = false } = {}) => {
         const data = foundry.utils.deepClone(spellData ?? {});
         delete data._id;
         data.type = "spell";
@@ -472,6 +472,8 @@ export function buildModuleApi() {
         if (ability) foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.castingAbilityOverride`, ability);
         if (Math.trunc(Number(allowance) || 0) > 0) foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.innatePPAllowance`, Math.trunc(Number(allowance)));
         foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.innateOnce`, true);
+        // DAMAGE DOES NOT INTERRUPT ITS SUSTAIN (3.721.21): Inspiring Tale.
+        if (uninterrupted === true) foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.sustainUninterrupted`, true);
         const spell = new Item.implementation(data, { parent: actor });
         const { castSpell } = await import("./magic/cast-workflow.mjs");
         return castSpell(actor, spell);

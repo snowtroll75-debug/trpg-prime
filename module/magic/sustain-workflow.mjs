@@ -14,7 +14,7 @@
  */
 
 import { SUSTAIN_AP_COST, SUSTAIN_TRAITS, resolveSustainTarget, sustainRefusal } from "./sustain.mjs";
-import { endActiveSpell, getActiveSpells, recordSustainDues, sustainActiveSpell, sustainerOf } from "./active-spells.mjs";
+import { endActiveSpell, getActiveSpells, interruptedByDamage, recordSustainDues, sustainActiveSpell, sustainerOf } from "./active-spells.mjs";
 import { duesLine, heldLabel, roundsHeld, sustainDues } from "./sustain-clock.mjs";
 import { hitPointsLost } from "./pending-cast.mjs";
 import { growthRefusal } from "./emanation-growth.mjs";
@@ -388,7 +388,7 @@ export function registerSustainInterruptHooks() {
     // A SPELL ANOTHER CREATURE SUSTAINS (3.684.0; Eldritch Arts Block 6, G24)
     // is not threatened by the caster's hurt, but by the sustainer's: Graham's
     // Q137, "damage to the familiar asks the check". See active-spells.mjs.
-    const threatened = getActiveSpells(actor).filter((entry) => entry?.sustained && !sustainerOf(entry));
+    const threatened = getActiveSpells(actor).filter((entry) => interruptedByDamage(entry) && !sustainerOf(entry));
     const held = heldForOthersBy(actor);
     if (!threatened.length && !held.length) return;
     // AFTER THE UPDATE LANDS, like R9's: this is a `preUpdate` hook, and
@@ -469,7 +469,7 @@ export function heldForOthersBy(sustainer) {
   const out = [];
   for (const caster of casters.values()) {
     if (caster === sustainer) continue;
-    const entries = getActiveSpells(caster).filter((e) => e?.sustained && sustainerOf(e)?.uuid === uuid);
+    const entries = getActiveSpells(caster).filter((e) => interruptedByDamage(e) && sustainerOf(e)?.uuid === uuid);
     if (entries.length) out.push({ caster, entries });
   }
   return out;

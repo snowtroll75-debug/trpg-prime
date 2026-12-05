@@ -1,0 +1,20 @@
+# TRG Prime 3.721.21 — 5 December 2026
+
+Two openings from Echoes of Steel 0.11.0's live test, ruled by Graham on 5 December 2026 (R-0074). Contains 3.721.20. With the core alone nothing at the table changes: each is read only from what a module declares.
+
+- **A check reaction asked when the GM sets the DC afterwards.** A check rolled with "Set by the GM" has no degree as it is rolled, so no module was asked about its result. `registerCheckReaction(key, { after, lateDC: true })`: the reaction's `after(ctx)` is also asked once the GM sets the DC on the card, with `ctx.late === true` and `ctx.check === null`.
+  - Asked once per card, after the card is redrawn; a corrected DC does not ask again. A card rolled with a DC is not asked again when its DC is changed.
+  - Only the answer's `line` is read (posted as a short card). A reroll, a bonus or a miss is not looked for: the roll is already on its card.
+  - A reaction without `lateDC` is asked exactly as before.
+- **A sustained spell that damage does not interrupt.** `helpers.castInnateOnce(actor, spellData, { uninterrupted: true })` marks the cast (`flags.trg-prime.sustainUninterrupted` on the spell as cast). Its entry among the active spells carries `uninterrupted: true`, and damage to its sustainer asks no Spell Concentration check for it. Everything else about sustaining it is unchanged.
+
+Files: `module/module-api.mjs`, `reactions/reactions.mjs`, `reactions/reactions-workflow.mjs`, `dice/check-card-interactions.mjs`, `magic/active-spells.mjs`, `magic/cast-workflow.mjs`, `magic/sustain-workflow.mjs`, `module-api-workflow.mjs`.
+
+## Not changed
+
+- The `trgPrimeCheckResolved` hook still fires only as a check is rolled with its degree known. A module that listens to it is not told of a DC set afterwards.
+
+## Testing
+
+- `tools/verify-fixes-3721-21.mjs`, `tools/mutate-fixes-3721-21.mjs`: see the repair log for the counts.
+- Not installed and not run live.

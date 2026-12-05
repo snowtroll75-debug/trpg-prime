@@ -406,6 +406,15 @@ export function sustainedLapses(entry, currentRound) {
 // ---------------------------------------------------------------------------
 
 /** The caster's active-spell entries (a copy). */
+/**
+ * Whether damage to its sustainer threatens this entry (page 207's "the
+ * spell immediately ends unless you make a Spell Concentration check"): a
+ * sustained spell, unless its casting said otherwise (3.721.21). Pure.
+ */
+export function interruptedByDamage(entry) {
+  return Boolean(entry?.sustained) && entry?.uninterrupted !== true;
+}
+
 export function getActiveSpells(actor) {
   return Array.from(actor?.getFlag?.(SYSTEM_ID, FLAG) ?? []);
 }
@@ -423,7 +432,7 @@ export async function setActiveSpells(actor, entries) {
  * Register a newly-cast spell that keeps running (sustained and/or PP-locked).
  * Returns the entry (its id is the castId stamped on the spell's effects).
  */
-export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null, sustained = false, sustainType = null, castRound = null, targets = [], dismissible = false, singleCasting = false, ends = null, castingDC = 0, sustainChoices = [], linger = null }) {
+export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null, sustained = false, sustainType = null, castRound = null, targets = [], dismissible = false, singleCasting = false, ends = null, castingDC = 0, sustainChoices = [], linger = null, uninterrupted = false }) {
   const entry = {
     id,
     name,
@@ -443,6 +452,10 @@ export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null
     // than asking the player to find a card that has scrolled away. The
     // same courtesy R9 added for an interrupted cast.
     castingDC: Number(castingDC) || 0,
+    // DAMAGE DOES NOT INTERRUPT IT (3.721.21; Echoes of Steel's Inspiring
+    // Tale, Graham's ruling of 5 December 2026: "not magical: your own
+    // inspiration", so no Spell Concentration check when the teller is hurt).
+    uninterrupted: Boolean(uninterrupted),
     /*
      * WHAT A SUSTAIN BUYS, ON THE ENTRY ITSELF (3.586.0).
      *

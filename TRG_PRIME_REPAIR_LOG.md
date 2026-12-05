@@ -1844,3 +1844,17 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** verify-fixes-3721-20 34 checks, mutate-fixes-3721-20 46 caught; the battery: all 872 verify and mutate files pass (the one standing gap, `verify-ea11-seams` unpaired, unchanged). A stale anchor in `mutate-restricted-ap`, left by 3.721.17, was found and repaired. See `release-notes-3.721.20.md`. Harness only: not installed, not run live.
 - **Live:** Live on 5 December 2026 (Test world, as GM and as the player, through Echoes of Steel 0.11.0 and 0.11.1): S1, a surprised Constable acted with 1 AP and a surprised Bruiser was skipped; S2, a thrown dagger into melee had no cover with Hurling Master and +4 DB without; S3, a Bruiser's Improvised Attack had no -4 and counted as Brawling; S4, entering a long spear's reach was offered, and an ordinary provoke carried Shove instead and Trip instead (Trip instead spent the reaction at 0 AP); S5, a Furious Rager's rage ended at Fatigued 2; a rage begun through `beginRage` by Reactive Rage and by Invoke Mindless Rage. No defect found in the core. Not run live: Shove instead; `rageRefusal` refusing a fatigued creature.
 - **Delivery:** 3.721.20, branch `fix/echoes-block8-seams` (local). Not pushed, not merged to `main`, not published.
+
+## R-0074 — A late DC asks a module; a sustain damage does not interrupt (3.721.21)
+
+- **Reported:** Echoes of Steel 0.11.0's live test (5 December 2026, Test world, as the player). Silent Flow was not asked when the player rolled with "Set by the GM" and the GM set the DC on the card; Inspiring Tale, "not magical", was asked for Spell Concentration when the Demagogue was hurt. Graham, 5 December 2026: "Yes" to a core change for the first, "Exempt it" for the second.
+- **Source state:** `fix/echoes-block8-seams` at 3.721.20 (0cddfb2, installed in the Test world). Branch `fix/check-reactions-late-dc`.
+- **What the system lacked:** a module's check reaction is asked in `TRGCheck`'s roll, where a check with no DC has no degree, and `onSetDC` resumed only the action's own outcome; every sustained entry was threatened by damage, with no way for a cast to say otherwise.
+- **Change:**
+  - `module-api.mjs`: a check reaction keeps `lateDC` (only with an `after`).
+  - `reactions/reactions.mjs`: `lateReactionContext(card, outcome)`, pure. `reactions/reactions-workflow.mjs`: `checkReactionsLate(card, outcome, actor)` asks the `lateDC` reactions and reads only their `line`.
+  - `dice/check-card-interactions.mjs`: `onSetDC` asks them once (`lateReactionsAsked` on the card), only for a card rolled without a DC, after the card is redrawn.
+  - `magic/active-spells.mjs`: an entry's `uninterrupted`; `interruptedByDamage(entry)`, pure. `magic/sustain-workflow.mjs`: both lists of threatened entries (the hurt creature's own, and those it sustains for others) read it. `magic/cast-workflow.mjs`: the entry takes it from the spell as cast. `module-api-workflow.mjs`: `castInnateOnce`'s `uninterrupted` option.
+- **Not changed:** `trgPrimeCheckResolved` is not fired for a DC set afterwards. A late reaction cannot reroll or add to the roll.
+- **Testing:** TESTING-RECORD
+- **Delivery:** 3.721.21, branch `fix/check-reactions-late-dc` (local). Not pushed, not merged to `main`, not published.

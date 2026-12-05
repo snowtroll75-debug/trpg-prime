@@ -21,6 +21,27 @@ export function degreeVerdict(degree) {
 }
 
 /**
+ * What a check reaction is told about a check whose DC the GM set after the
+ * roll (3.721.21), or null when nothing is asked: a save or a skill check, not
+ * flat, with a degree that succeeds or fails. The roll is on its card and is
+ * not made again, so no reroll and no bonus can be taken: `late: true` says so.
+ * Pure.
+ * @param {{type?: string, flat?: boolean, subject?: string, label?: string}} card the card's stored check
+ * @param {{degree?: {key?: string}, total?: number, dc?: number}} outcome its outcome at the DC now set
+ */
+export function lateReactionContext(card, outcome) {
+  const type = String(card?.type ?? "").trim().toLowerCase();
+  if (!["save", "skill"].includes(type) || card?.flat) return null;
+  const degree = String(outcome?.degree?.key ?? "").trim();
+  const { succeeded, failed } = degreeVerdict(degree);
+  if (!succeeded && !failed) return null;
+  return {
+    type, subject: String(card?.subject ?? ""), label: String(card?.label ?? ""), degree, succeeded, failed,
+    total: Number(outcome?.total ?? 0), dc: outcome?.dc ?? null, late: true
+  };
+}
+
+/**
  * Which of the three checks the printed reactions name ("an attack check,
  * saving throw or skill check") this roll is, or "". A spell attack's casting
  * check is its attack check, and says so with `reactionAs: "attack"`.

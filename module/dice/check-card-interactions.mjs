@@ -303,6 +303,8 @@ async function onSetDC(message, raw, dcValue) {
   // so that a corrected DC does not stack a second note.
   const { lateSetDC } = await import("../trait-rules.mjs");
   const late = lateSetDC(parsed, raw.pendingOutcome?.rarityRaise ?? null);
+  // WAS THERE A DC AS IT WAS ROLLED (3.721.21)? Then its reactions were asked then.
+  const rolledWithoutDC = computeDC(raw) === null;
   raw.baseDC = late.dc;
   if (late.note) {
     raw.subtitleBeforeDC = raw.subtitleBeforeDC ?? raw.subtitle ?? "";
@@ -347,7 +349,29 @@ async function onSetDC(message, raw, dcValue) {
     raw.pendingOutcome = { ...pending, applied: true };
   }
 
+  // A MODULE'S REACTION TO THE RESULT, NOW THERE IS ONE (3.721.21). Asked
+  // once, like the outcome above: a corrected DC does not ask again. After
+  // the card is redrawn, so the player sees the degree before the question.
+  const askLate = rolledWithoutDC && !raw.lateReactionsAsked;
+  raw.lateReactionsAsked = true;
   await recomputeAndUpdate(message, raw);
+  if (askLate) await askLateCheckReactions(raw);
+}
+
+/** The reactions registered `lateDC`, asked about a card whose DC has just been set. */
+async function askLateCheckReactions(raw) {
+  const actor = await cardActor(raw);
+  if (!actor) return;
+  const outcome = buildOutcome({ dieTotal: raw.dieTotal, modifiers: raw.modifiers, dc: computeDC(raw), chaos: raw.chaosArg, auto: raw.autoArg });
+  const { declaredAt } = await import("../magic/save-convert.mjs");
+  const read = raw.declaredDegree ? declaredAt(outcome, raw.declaredDegree) : outcome;
+  const { checkReactionsLate } = await import("../reactions/reactions-workflow.mjs");
+  const { lines } = await checkReactionsLate(raw, read, actor);
+  if (!lines.length) return;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="trg-prime trg-card"><p><strong>${foundry.utils.escapeHTML(String(raw.label ?? "Check"))}</strong>, once its DC was set:</p>${lines.map((l) => `<p>${l}</p>`).join("")}</div>`
+  });
 }
 
 /*

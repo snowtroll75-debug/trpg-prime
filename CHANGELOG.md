@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.21 — 5 December 2026: a late DC asks a module; a sustain damage does not interrupt
+
+Full notes in `release-notes-3.721.21.md` (R-0074). Contains 3.721.20.
+
+- **Declared, for a module to use:** a check reaction registered `lateDC: true` is also asked when the GM sets the DC after the roll; an innate cast marked `uninterrupted` is not asked for Spell Concentration when its sustainer is hurt.
+- With the core alone nothing at the table changes.
+
 ## 3.721.20 — 5 December 2026: five openings for Echoes of Steel's archetypes
 
 Full notes in `release-notes-3.721.20.md` (R-0073). Contains 3.721.19.

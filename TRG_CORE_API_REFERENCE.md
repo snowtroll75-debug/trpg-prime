@@ -123,6 +123,13 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.21
+
+No new registration function. Two openings from Echoes of Steel 0.11.0's live test, ruled by Graham on 5 December 2026 (R-0074).
+
+- **`registerCheckReaction(key, { after, lateDC: true })`.** The reaction is also asked when the GM sets a check's DC after the roll. `after(ctx)` then receives `ctx.late === true`, `ctx.check === null`, and `actor`, `type` ("save" or "skill"), `subject`, `label`, `degree`, `succeeded`, `failed`, `total`, `dc`, `token`. Only `{ line }` is read from the answer; `reroll`, `modifiers` and `miss` are not. Asked once per card.
+- **`helpers.castInnateOnce(actor, spellData, { uninterrupted: true })`.** Damage to the sustainer asks no Spell Concentration check for this cast. The spell as cast carries `flags.trg-prime.sustainUninterrupted`; its active-spell entry carries `uninterrupted: true`.
+
 ## Added in 3.721.20
 
 No new registration function. Five openings and two helpers, asked for by Graham on 5 December 2026 for Echoes of Steel's archetypes (R-0073: "approve all" of Block 8's S1 to S6). Each is read from a declaration carrier (an applied effect or an active ability):
