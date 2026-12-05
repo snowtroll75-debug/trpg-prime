@@ -19,13 +19,19 @@ import {
   rageExpiry,
   rageHasElapsed,
   castsWhileRagingFrom,
-  declaredRageRules
+  declaredRageRules,
+  rageFatigueOwed
 } from "./rage.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
 
 /** How long rage's fatigue lasts for this actor (3.721.14, D45): the book's hour unless a feat declares less. */
 export function rageFatigueSeconds(actor) {
   return declaredRageRules(declarationCarriers(actor)).fatigueSeconds;
+}
+
+/** The Fatigued value this actor's rage leaves (3.721.20, S5): a declared multiplier applied. */
+export function rageFatigueFor(actor, fatigue) {
+  return rageFatigueOwed(fatigue, declaredRageRules(declarationCarriers(actor)).fatigueMultiplier);
 }
 
 const SYSTEM_ID = "trg-prime";
@@ -368,6 +374,8 @@ export async function reclaimOrphanedRageTemporaryHP(actor) {
 }
 
 export async function endRage(actor, { fatigue = 1 } = {}) {
+  // A DECLARED MULTIPLIER (3.721.20, S5; Furious Rager): the one place a rage's fatigue is settled.
+  fatigue = rageFatigueFor(actor, fatigue);
   const effect = rageEffect(actor);
   // THE ACTOR'S RECORD FIRST, the effect's only as a fallback for a rage
   // begun before 3.433.0. See beginRage: the effect can be gone by paths
@@ -509,7 +517,7 @@ export async function endRageOnDisable(effect, { fatigue = null } = {}) {
 
   // `fatigue: 0` is the leftover path — see expireRage. A rage switched
   // off in an earlier session already ended; the cost is not charged now.
-  const owed = fatigue === null ? (state.mustRideOut ? 2 : 1) : Number(fatigue);
+  const owed = rageFatigueFor(actor, fatigue === null ? (state.mustRideOut ? 2 : 1) : Number(fatigue));
   if (owed <= 0) return { fatigue: 0, temporaryHPLost };
   const applied = await applyConditionTags(actor, [
     { key: "fatigued", label: "Fatigued", value: owed }

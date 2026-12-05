@@ -392,6 +392,12 @@ export function rageCastingActionAllowed(action = {}, blocked = {}, castsWhileRa
  *
  *   flags.trg-prime.rageRules = { revokeApReduction, fatigueSeconds, label }
  *
+ * A FATIGUE MULTIPLIER (3.721.20, S5; Echoes of Steel's Furious Rager, approved
+ * by Graham on 5 December 2026): "gain double the usual amount of fatigue upon
+ * exiting" → fatigueMultiplier: 2. The Fatigued value a rage's end lays is
+ * multiplied (a rage ridden out leaves 4, not 2); the largest declared holds,
+ * never below 1. A rage that ends owing none still owes none.
+ *
  * on a declaration carrier. Reductions add, one per label, and take Revoke
  * Rage's cost no lower than 0 when the rage ends (a failed Revoke still costs
  * what it costs: the rage did not end). The shortest fatigue duration holds;
@@ -401,6 +407,7 @@ export function rageCastingActionAllowed(action = {}, blocked = {}, castsWhileRa
 export function declaredRageRules(carriers = []) {
   let revokeApReduction = 0;
   let fatigueSeconds = null;
+  let fatigueMultiplier = 1;
   const labels = [];
   const seen = new Set();
   for (const carrier of carriers ?? []) {
@@ -416,8 +423,19 @@ export function declaredRageRules(carriers = []) {
       fatigueSeconds = secs;
       if (label && !labels.includes(label)) labels.push(label);
     }
+    const times = Math.trunc(Number(raw.fatigueMultiplier) || 0);
+    if (times > fatigueMultiplier) {
+      fatigueMultiplier = times;
+      if (label && !labels.includes(label)) labels.push(label);
+    }
   }
-  return { revokeApReduction, fatigueSeconds: fatigueSeconds ?? RAGE_FATIGUE_SECONDS, labels };
+  return { revokeApReduction, fatigueSeconds: fatigueSeconds ?? RAGE_FATIGUE_SECONDS, fatigueMultiplier, labels };
+}
+
+/** The Fatigued value a rage's end lays, with a declared multiplier (3.721.20, S5). */
+export function rageFatigueOwed(fatigue, multiplier = 1) {
+  const owed = Math.max(0, Math.trunc(Number(fatigue) || 0));
+  return owed * Math.max(1, Math.trunc(Number(multiplier) || 1));
 }
 
 /** Revoke Rage's AP with a declared reduction: lowered only when the rage ends, never below 0. */

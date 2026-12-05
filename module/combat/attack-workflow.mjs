@@ -139,6 +139,8 @@ import {
   resolveStrayShot,
   withinFirstRangeIncrement
 } from "./ranged.mjs";
+import { intoMeleeCoverWaiver } from "./ranged.mjs";
+import { declarationCarriers as declarationCarriersOf } from "../declaration-carriers.mjs";
 import { FLANKING_BONUS, allyThreatens, findFlankingAlly, occupiedSquares } from "./flanking.mjs";
 import { racialAttackBonuses } from "../feats.mjs";
 import { aspectsOf, favouredWeaponAttackModifiers } from "../divine-aspect.mjs";
@@ -2293,7 +2295,9 @@ export async function rollWeaponAttack(actor, weapon, {
       // cover bonus" for firing into melee (other cover still applies —
       // this is only the firing-into-melee grant). Stray-shot candidates
       // are unaffected; only the DB bonus is waived.
-      coverBonus = ownsFeat("precise shot") ? 0 : COVER_TYPES[FIRING_INTO_MELEE_COVER].bonus;
+      // OR A DECLARATION WAIVES IT FOR THIS KIND OF ATTACK (3.721.20, S2; Hurling Master's thrown weapons).
+      coverBonus = ownsFeat("precise shot") || intoMeleeCoverWaiver(declarationCarriersOf(actor), { thrown: Boolean(thrownAttack) }).waived
+        ? 0 : COVER_TYPES[FIRING_INTO_MELEE_COVER].bonus;
     }
   }
 

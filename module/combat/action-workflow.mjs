@@ -5417,7 +5417,7 @@ async function applyActionOutcome({
           await markRageRideOut(actor);
           lines.push(
             line(
-              `<strong>The rage cannot be mastered</strong> — it must run its full minute, and will leave you Fatigued ${result.fatigue}.`
+              `<strong>The rage cannot be mastered</strong> — it must run its full minute, and will leave you Fatigued ${(await import("./rage-workflow.mjs")).rageFatigueFor(actor, result.fatigue)}.`
             )
           );
         } else {

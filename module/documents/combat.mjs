@@ -55,10 +55,10 @@ import { resolveTurnEndFall } from "../combat/fly-workflow.mjs";
 import { deletionValue } from "../deletion.mjs";
 import {
   surpriseRoundApplies,
-  shouldSkipWithAmbushAwareness,
-  surpriseRoundInEffect,
-  apForTurn
+  shouldSkipSurprisedTurn, apForSurpriseTurn, declaredSurpriseRoundAP,
+  surpriseRoundInEffect
 } from "../combat/surprise.mjs";
+import { declarationCarriers } from "../declaration-carriers.mjs";
 
 import { reactionsAtTurnStart } from "../combat/opportunity-rules.mjs";
 import { applyElementalNexus } from "../magic/elemental-nexus-workflow.mjs";
@@ -495,7 +495,9 @@ export class TRGCombat extends Combat {
     // And if the first combatant is one of the surprised, step past
     // them — they do not act in this round at all.
     if (needsSurpriseRound && this.combatant?.getFlag(SYSTEM_ID, "surprised")
-      && !TRGCombat.#hasAmbushAwareness(this.combatant?.actor)) {
+      && !TRGCombat.#hasAmbushAwareness(this.combatant?.actor)
+      // AP DECLARED FOR A SURPRISE ROUND (3.721.20, S1): not stepped past.
+      && TRGCombat.#surpriseRoundAP(this.combatant?.actor) <= 0) {
       await this.nextTurn();
     }
 
@@ -556,7 +558,7 @@ export class TRGCombat extends Combat {
     let result = await super.nextTurn();
     while (
       this.round === startRound &&
-      shouldSkipWithAmbushAwareness(
+      shouldSkipSurprisedTurn(
         Boolean(this.combatant?.getFlag(SYSTEM_ID, "surprised")),
         // Not a literal `true`. The loop only runs inside the surprise
         // round, but saying so with a constant is how a condition stops
@@ -566,7 +568,8 @@ export class TRGCombat extends Combat {
         // AMBUSH AWARENESS (Chapter 5): "you can still act on your
         // initiative count in the surprise round, but only to take the
         // Full Defence action." Expressed by not skipping them.
-        TRGCombat.#hasAmbushAwareness(this.combatant?.actor)
+        // AND NOT ONE WITH AP DECLARED FOR THE ROUND (3.721.20, S1).
+        { ambushAwareness: TRGCombat.#hasAmbushAwareness(this.combatant?.actor), declaredAP: TRGCombat.#surpriseRoundAP(this.combatant?.actor) }
       )
     ) {
       result = await super.nextTurn();
@@ -594,6 +597,11 @@ export class TRGCombat extends Combat {
 
   /** The actor's live Flat-Footed effect, or null. */
   /** Does this actor hold Ambush Awareness? */
+  /** AP this actor declares for a surprise round it is surprised in (3.721.20, S1). */
+  static #surpriseRoundAP(actor) {
+    return declaredSurpriseRoundAP(declarationCarriers(actor)).value;
+  }
+
   static #hasAmbushAwareness(actor) {
     return Array.from(actor?.items ?? []).some(
       (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "ambush awareness"
@@ -679,6 +687,7 @@ export class TRGCombat extends Combat {
       surpriseRoundInEffect(this.getFlag(SYSTEM_ID, "surpriseRoundActive"), this.round)
       && combatant.getFlag(SYSTEM_ID, "surprised")
       && !TRGCombat.#hasAmbushAwareness(combatant.actor)
+      && TRGCombat.#surpriseRoundAP(combatant.actor) <= 0
     ) return;
 
     const actor = combatant.actor;
@@ -1144,7 +1153,11 @@ export class TRGCombat extends Combat {
     const flag = this.getFlag(SYSTEM_ID, "surpriseRoundActive");
     const surpriseRoundActive = surpriseRoundInEffect(flag, this.round);
     const finalAP = acting.canAct
-      ? apForTurn(regain.ap, surpriseRoundActive, TRGCombat.#hasAmbushAwareness(actor))
+      ? apForSurpriseTurn(regain.ap, surpriseRoundActive, {
+        surprised: Boolean(combatant.getFlag(SYSTEM_ID, "surprised")),
+        ambushAwareness: TRGCombat.#hasAmbushAwareness(actor),
+        declaredAP: TRGCombat.#surpriseRoundAP(actor)
+      })
       : 0;
 
     // IMPROVED COMBAT REFLEXES (3.378.0): "at the start of each of your

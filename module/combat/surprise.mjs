@@ -175,3 +175,51 @@ export function surpriseAttackDefenceBonus(dexToDefence, applies) {
   if (!applies) return 0;
   return Math.max(0, Number(dexToDefence) || 0);
 }
+
+/*
+ * AP IN A SURPRISE ROUND, DECLARED (3.721.20, S1; Echoes of Steel's Constable,
+ * approved by Graham on 5 December 2026: "approve all"). "You … always gain
+ * 1 AP in a surprise round."
+ *
+ *   flags.trg-prime.surpriseRoundAP = n      (or { value: n, label })
+ *
+ * on a declaration carrier. A SURPRISED creature that declares it is not
+ * skipped in the surprise round and starts its turn there with n AP (never
+ * more than its turn would give). A creature that is not surprised is
+ * untouched: the round's own 2 AP is already more. The largest declared holds.
+ */
+export function declaredSurpriseRoundAP(carriers = []) {
+  let best = 0;
+  let label = "";
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.surpriseRoundAP;
+    if (raw === undefined || raw === null) continue;
+    const n = Math.trunc(Number(typeof raw === "object" ? raw.value : raw) || 0);
+    if (n > best) {
+      best = n;
+      label = String((typeof raw === "object" ? raw.label : "") ?? "").trim() || String(carrier.name ?? "").trim();
+    }
+  }
+  return { value: best, label };
+}
+
+/** Is a surprised creature's turn skipped in the surprise round? Not with Ambush Awareness, nor with declared AP. */
+export function shouldSkipSurprisedTurn(isSurprised, surpriseRoundActive, { ambushAwareness = false, declaredAP = 0 } = {}) {
+  if (Math.trunc(Number(declaredAP) || 0) > 0) return false;
+  return shouldSkipWithAmbushAwareness(isSurprised, surpriseRoundActive, ambushAwareness);
+}
+
+/**
+ * The AP a creature starts a turn with, the surprise round counted.
+ * Not surprised: `apForTurn` as before. Surprised and acting: Ambush
+ * Awareness's Full Defence cost, or the declared AP, whichever is more.
+ */
+export function apForSurpriseTurn(normalAP, surpriseRoundActive, { surprised = false, ambushAwareness = false, declaredAP = 0 } = {}) {
+  const normal = Math.max(0, Number(normalAP) || 0);
+  if (!surpriseRoundActive) return normal;
+  if (!surprised) return apForTurn(normal, true, ambushAwareness);
+  const declared = Math.max(0, Math.trunc(Number(declaredAP) || 0));
+  const aware = ambushAwareness ? FULL_DEFENCE_AP : 0;
+  return Math.min(normal, Math.max(declared, aware));
+}

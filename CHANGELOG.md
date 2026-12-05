@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.20 — 5 December 2026: five openings for Echoes of Steel's archetypes
+
+Full notes in `release-notes-3.721.20.md` (R-0073). Contains 3.721.19.
+
+- **Declared, for a module to use:** AP in a surprise round for a surprised creature; firing-into-melee cover waived for thrown attacks; improvised weapons counted in a weapon group, without their -4; an attack of opportunity on a foe entering your reach, and a Shove or Trip as the answer to a provoking Stride; rage's fatigue multiplied. Two helpers begin a rage for a module.
+- With the core alone nothing at the table changes.
+
 ## 3.721.19 — 5 December 2026: stasis asked, and never charged
 
 Full notes in `release-notes-3.721.19.md` (R-0072). Contains 3.721.18.

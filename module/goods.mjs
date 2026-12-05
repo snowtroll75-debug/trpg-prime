@@ -196,6 +196,41 @@ export function improvisedWeaponProfile(item, choice = {}) {
   };
 }
 
+/*
+ * IMPROVISED WEAPONS COUNTED IN A WEAPON GROUP (3.721.20, S3; Echoes of
+ * Steel's Bruiser, approved by Graham on 5 December 2026): "you add all
+ * improvised weapons to this weapon group (losing the -4 penalty to attack)".
+ *
+ *   flags.trg-prime.improvisedAsGroup = { group: "Brawling", label }
+ *
+ * on a declaration carrier of the attacker. The stand-in weapon takes the
+ * group, so everything that reads a weapon's group (a weapon enhancement,
+ * Weapon Focus) reaches it, and the standard -4 is lifted. An item's own
+ * heavier penalty (the 10-foot pole) keeps what it has beyond the -4.
+ */
+export function declaredImprovisedGroup(carriers = []) {
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.improvisedAsGroup;
+    const group = String((raw && typeof raw === "object" ? raw.group : raw) ?? "").trim();
+    if (!group) continue;
+    return { group, label: String((raw && typeof raw === "object" ? raw.label : "") ?? "").trim() || String(carrier.name ?? "").trim() };
+  }
+  return null;
+}
+
+/** An improvised profile as a weapon of a declared group: the group set, the standard -4 lifted. */
+export function improvisedProfileInGroup(profile, declared) {
+  if (!profile?.improvised || !declared?.group) return profile;
+  const penalty = Number(profile.improvisedPenalty);
+  return {
+    ...profile,
+    group: declared.group,
+    improvisedPenalty: Number.isFinite(penalty) ? Math.min(0, penalty - IMPROVISED_PENALTY) : 0,
+    improvisedGroupLabel: declared.label
+  };
+}
+
 /**
  * The attack-roll row an improvised attack carries.
  *

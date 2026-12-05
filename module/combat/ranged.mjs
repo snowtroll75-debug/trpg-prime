@@ -135,3 +135,31 @@ export function resolveStrayShot({ missBy, candidateIds, rolls = [], tiebreak = 
 
   return { struck: true, targetId: candidateIds[pick], tie };
 }
+
+/*
+ * FIRING-INTO-MELEE COVER WAIVED BY DECLARATION (3.721.20, S2; Echoes of
+ * Steel's Hurling Master, approved by Graham on 5 December 2026): "when
+ * throwing a weapon into melee, you ignore the +4 standard cover bonus that
+ * each target gains". Precise Shot waives it for every ranged attack, by name;
+ * a declaration waives it for the kinds it lists:
+ *
+ *   flags.trg-prime.intoMeleeCoverWaived = { kinds: ["thrown"], label }
+ *
+ * kinds: "thrown" (a thrown weapon), "missile" (a ranged attack that is not
+ * thrown), "ranged" (either). Only this cover: other cover, the stray shot and
+ * the range penalty are untouched.
+ */
+const INTO_MELEE_KINDS = Object.freeze(["thrown", "missile", "ranged"]);
+export function intoMeleeCoverWaiver(carriers = [], { thrown = false } = {}) {
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.intoMeleeCoverWaived;
+    if (!raw || typeof raw !== "object") continue;
+    const kinds = (Array.isArray(raw.kinds) ? raw.kinds : []).map((k) => String(k ?? "").trim().toLowerCase()).filter((k) => INTO_MELEE_KINDS.includes(k));
+    if (!kinds.length) continue;
+    if (kinds.includes("ranged") || kinds.includes(thrown ? "thrown" : "missile")) {
+      return { waived: true, label: String(raw.label ?? carrier.name ?? "").trim() || "a special rule" };
+    }
+  }
+  return { waived: false, label: "" };
+}

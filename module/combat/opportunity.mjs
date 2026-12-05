@@ -19,6 +19,7 @@ import { actorReactionBlock, FLAT_FOOTED_BLOCK } from "./reactions.mjs";
 import { chooseMeleeAttack, usableAttacks, getOrCreateUnarmedStrike } from "./strike.mjs";
 import { weaponReachExtension } from "./attack.mjs";
 import { spendReaction } from "./action-points-workflow.mjs";
+import { declarationCarriers } from "../declaration-carriers.mjs";
 import { lungeWeapons, lungingStanceActive, lungingStanceThreatExtension } from "./action-feats.mjs";
 import {
   effectiveReach,
@@ -29,6 +30,7 @@ import {
   disruptsOnCritical,
   flatFootedOpportunityAllowed,
   declaredMovementOpportunity,
+  declaredReachEntryOpportunity, declaredOpportunityAnswers, entersReach, traitLineHas,
   movementEndsFarther,
   movementStartsInReach
 } from "./opportunity-rules.mjs";
@@ -41,8 +43,17 @@ const TRIGGER_LABEL = {
   approach: "moving into a square adjacent to you",
   manipulate: "using a manipulate action in your reach",
   ranged: "making a ranged attack in your reach",
-  movementRule: "moving within your reach"
+  movementRule: "moving within your reach",
+  enterReach: "entering your reach"
 };
+
+/** The reactor's ready melee weapons that carry a trait (3.721.20, S4): every one when no trait is named. */
+function meleeWeaponsWithTrait(actor, trait) {
+  return usableAttacks(Array.from(actor?.items ?? []))
+    .filter((w) => w.system?.attackMode !== "missile" && traitLineHas(w.system?.traits, trait));
+}
+
+const OPPORTUNITY_ANSWER_LABEL = Object.freeze({ shoveAttack: "Shove", tripAttack: "Trip" });
 
 function line(text) {
   return `<p style="margin:2px 0">${text}</p>`;
@@ -352,7 +363,11 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
   const buttons = reactors
     .map(
       ({ token, actor }) =>
-        `<div style="margin:3px 0"><button type="button" class="trg-aoo-button" data-action="takeAoO" data-reactor="${actor.id}">${actor.name} — ${found?.rules?.[actor.id]?.label ? `${found.rules[actor.id].label} (Attack of Opportunity)` : "Attack of Opportunity"}</button></div>`
+        `<div style="margin:3px 0"><button type="button" class="trg-aoo-button" data-action="takeAoO" data-reactor="${actor.id}">${actor.name} — ${found?.rules?.[actor.id]?.label ? `${found.rules[actor.id].label} (Attack of Opportunity)` : "Attack of Opportunity"}</button>`
+        // ANOTHER ANSWER (3.721.20, S4): a Shove or a Trip with the same reaction.
+        + (found?.answers?.[actor.id]?.actions ?? []).map((key) =>
+          ` <button type="button" class="trg-aoo-button" data-action="takeAoOAnswer" data-reactor="${actor.id}" data-answer="${key}">${OPPORTUNITY_ANSWER_LABEL[key] ?? key} instead (${found.answers[actor.id].label})</button>`).join("")
+        + `</div>`
     )
     .join("");
 
@@ -379,7 +394,7 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
           provokerTokenId: provokerToken?.id ?? null,
           provokerSceneId: provokerToken?.scene?.id ?? canvas?.scene?.id ?? null,
           triggerKind,
-          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name, ...(found?.rules?.[actor.id] ? { rule: found.rules[actor.id] } : {}) })),
+          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name, ...(found?.rules?.[actor.id] ? { rule: found.rules[actor.id] } : {}), ...(found?.answers?.[actor.id] ? { answers: found.answers[actor.id] } : {}) })),
           used: []
         }
       }
@@ -446,9 +461,21 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   }
 
   // WHICH WEAPON, ASKED when more than one is ready (3.645.0, F6).
-  const picked = await chooseMeleeAttack(reactor, "Attack of Opportunity");
-  if (picked === null) return null;
-  const weapon = picked ?? bestMeleeWeapon(reactor) ?? (await getOrCreateUnarmedStrike(reactor));
+  // A RULE THAT NAMES A WEAPON TRAIT (3.721.20, S4; "Reactions using Reach
+  // weapons"): the Strike is made with a ready weapon that carries it.
+  let weapon;
+  if (opportunityRule?.weaponTrait) {
+    const fitting = meleeWeaponsWithTrait(reactor, opportunityRule.weaponTrait);
+    if (!fitting.length) {
+      ui.notifications.warn(`${reactor.name} has no ${opportunityRule.weaponTrait} weapon ready for ${opportunityRule.label ?? "that reaction"}.`);
+      return null;
+    }
+    weapon = fitting[0];
+  } else {
+    const picked = await chooseMeleeAttack(reactor, "Attack of Opportunity");
+    if (picked === null) return null;
+    weapon = picked ?? bestMeleeWeapon(reactor) ?? (await getOrCreateUnarmedStrike(reactor));
+  }
 
   // Attack trait: an AoO always qualifies for the Battle Readiness
   // reaction, which is rather the point of the ability.
@@ -476,7 +503,7 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   try {
     result = await rollWeaponAttack(reactor, weapon, {
       isReaction: true,
-      provokedByMovement: triggerKind === "movement" || triggerKind === "movementRule",
+      provokedByMovement: triggerKind === "movement" || triggerKind === "movementRule" || triggerKind === "enterReach",
       opportunityRule: opportunityRule && typeof opportunityRule === "object" ? opportunityRule : null,
       // The offer was only made because this reactor threatened the
       // provoker, and `movementReactors`/`stationaryReactors` measured that
@@ -572,6 +599,53 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
 }
 
 /**
+ * ANOTHER ANSWER TO THE PROVOKE (3.721.20, S4; Longarm Disciple): the
+ * reactor's reaction spent on a Shove or a Trip against the provoker, at no
+ * AP, instead of the Strike. The reaction is given back if nothing is rolled.
+ */
+export async function executeOpportunityAnswer(message, reactorActorId, actionKey) {
+  const card = message?.getFlag?.(SYSTEM_ID, AOO_FLAG);
+  if (!card || new Set(card.used ?? []).has(reactorActorId)) return null;
+  const entry = (card.reactors ?? []).find((r) => r.actorId === reactorActorId);
+  if (!entry || !(entry.answers?.actions ?? []).includes(actionKey)) return null;
+  const reactorToken = canvas?.tokens?.get?.(entry.tokenId) ?? null;
+  const reactor = reactorToken?.actor ?? game.actors.get(reactorActorId) ?? null;
+  if (!reactor) return null;
+  if (!eligibleReactor(reactorToken ?? { actor: reactor })) {
+    ui.notifications.warn(`${reactor.name} can no longer take that reaction (${actorReactionBlock(reactor) ?? "no reaction available"}).`);
+    return null;
+  }
+  if (entry.answers.weaponTrait && !meleeWeaponsWithTrait(reactor, entry.answers.weaponTrait).length) {
+    ui.notifications.warn(`${reactor.name} has no ${entry.answers.weaponTrait} weapon ready for ${entry.answers.label}.`);
+    return null;
+  }
+  const { BASIC_ACTIONS } = await import("../data/basic-actions.mjs");
+  const action = BASIC_ACTIONS.find((a) => a.key === actionKey);
+  if (!action) return null;
+  const provokerToken = canvas?.tokens?.get?.(card.provokerTokenId) ?? null;
+  try { provokerToken?.setTarget?.(true, { user: game.user, releaseOthers: true }); } catch (_e) { /* best-effort */ }
+  await spendReaction(reactor, `${entry.answers.label} (${action.name})`, { traits: "Attack" });
+  let result = null;
+  try {
+    const { resolveAction } = await import("./action-workflow.mjs");
+    result = await resolveAction(reactor, { ...action, apCost: "0", name: `${action.name} (${entry.answers.label})` }, { reachExempt: true });
+  } catch (err) {
+    console.error("TRG Prime | an opportunity's other answer failed", err);
+  }
+  if (!result) {
+    const current = Number(reactor.system?.resources?.reactions?.value ?? 0);
+    const max = Number(reactor.system?.resources?.reactions?.max ?? 1);
+    await reactor.update({ "system.resources.reactions.value": Math.min(max, current + 1) });
+    ui.notifications.info(`${reactor.name} kept their reaction — nothing was rolled.`);
+    return null;
+  }
+  if (message.canUserModify?.(game.user, "update") ?? game.user.isGM) {
+    await message.setFlag(SYSTEM_ID, AOO_FLAG, { ...card, used: Array.from(new Set([...(card.used ?? []), reactorActorId])) });
+  }
+  return result;
+}
+
+/**
  * Door two: the Attack of Opportunity action on the character sheet.
  *
  * ─────────────────────────────────────────────────────────────────────
@@ -620,6 +694,29 @@ function movementRuleReactors(moverToken, movement) {
   return { reactors, blocked: [], rules };
 }
 
+/**
+ * Enemies whose reach the mover ENTERS during this move, who have declared
+ * that they answer it (3.721.20, S4; Longarm Disciple). The mover began
+ * outside the reach; a named weapon trait must be on a weapon held ready.
+ */
+function reachEntryReactors(moverToken, movement, { excludeTokenIds = [] } = {}) {
+  const centres = pathSquareCentres(moverToken, movement);
+  if (centres.length < 2) return { reactors: [], blocked: [], rules: {} };
+  const skip = new Set((excludeTokenIds ?? []).map(String));
+  const reactors = [];
+  const rules = {};
+  for (const enemy of hostileTokens(moverToken)) {
+    if (skip.has(String(enemy?.id))) continue;
+    const rule = declaredReachEntryOpportunity(declarationCarriers(enemy.actor));
+    if (!rule) continue;
+    if (rule.weaponTrait && !meleeWeaponsWithTrait(enemy.actor, rule.weaponTrait).length) continue;
+    if (!entersReach(centres.map((p) => feetFromPointToToken(p, enemy)), opportunityReachOf(enemy))) continue;
+    const elig = eligibleReactor(enemy);
+    if (elig) { reactors.push(elig); rules[String(enemy.actor?.id ?? "")] = rule; }
+  }
+  return { reactors, blocked: [], rules };
+}
+
 /** Any movement action (3.721.14, D41): the declared movement rule's offers. */
 export async function detectMovementRuleAoO(tokenDocument, movement) {
   try {
@@ -627,17 +724,26 @@ export async function detectMovementRuleAoO(tokenDocument, movement) {
     if (!moverToken) return;
     const found = movementRuleReactors(moverToken, movement);
     if (found.reactors.length) await offerAttacksOfOpportunity(moverToken, found, "movementRule");
+    // AND THOSE WHOSE REACH IT ENTERED, WHO ANSWER THAT (3.721.20, S4).
+    const entered = reachEntryReactors(moverToken, movement, { excludeTokenIds: found.reactors.map((r) => r.token?.id) });
+    if (entered.reactors.length) await offerAttacksOfOpportunity(moverToken, entered, "enterReach");
   } catch (_e) {
     /* detection is best-effort */
   }
 }
 
 /** Movement provoke: called from the movement hook for a provoking move. */
-export async function detectMovementAoO(tokenDocument, movement, { exemptTokenIds = [] } = {}) {
+export async function detectMovementAoO(tokenDocument, movement, { exemptTokenIds = [], stride = false } = {}) {
   try {
     const moverToken = tokenDocument?.object ?? activeToken(tokenDocument?.actor);
     if (!moverToken) return;
     const left = movementReactors(moverToken, movement, { exemptTokenIds });
+    // ANOTHER ANSWER SOME MAY GIVE (3.721.20, S4): a Shove or a Trip, declared.
+    left.answers = {};
+    for (const { actor } of left.reactors) {
+      const answers = declaredOpportunityAnswers(declarationCarriers(actor), { stride });
+      if (answers && (!answers.weaponTrait || meleeWeaponsWithTrait(actor, answers.weaponTrait).length)) left.answers[String(actor.id)] = answers;
+    }
     await offerAttacksOfOpportunity(moverToken, left, "movement");
     // AND THOSE IT CAME ADJACENT TO, WHO ANSWER THAT (3.721.9, D25).
     const near = approachReactors(moverToken, movement, { exemptTokenIds, excludeTokenIds: left.reactors.map((r) => r.token?.id) });
@@ -712,6 +818,25 @@ export function registerOpportunityHooks() {
         btn.disabled = true;
         try {
           await executeAttackOfOpportunity(message, actorId);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+    // THE OTHER ANSWERS (3.721.20, S4): shown, hidden and spent as the Strike's button is.
+    html.querySelectorAll?.('[data-action="takeAoOAnswer"]').forEach((btn) => {
+      const actorId = btn.dataset?.reactor;
+      if (used.has(actorId)) { btn.disabled = true; return; }
+      const reactorActor = canvas?.tokens?.get?.((card.reactors ?? []).find((r) => r.actorId === actorId)?.tokenId)?.actor
+        ?? game.actors?.get?.(actorId) ?? null;
+      if (!game.user.isGM && !reactorActor?.isOwner) { btn.style.display = "none"; return; }
+      if (btn[BOUND]) return;
+      btn[BOUND] = true;
+      btn.addEventListener("click", async (event) => {
+        event.preventDefault();
+        btn.disabled = true;
+        try {
+          await executeOpportunityAnswer(message, actorId, btn.dataset?.answer);
         } finally {
           btn.disabled = false;
         }

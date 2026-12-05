@@ -1827,3 +1827,19 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** verify-fixes-3721-19 8 checks, mutate-fixes-3721-19 8 caught, the battery 435 pass; mutate-fixes-3721-18's method mutation re-anchored (21 caught). Live on 5 December 2026: stasis asked, Cancel and Move anyway cost nothing; a player's drag in stasis or Immobilised refused with no question and no charge (`live-testing-report-3.721.18.md`).
 - **Delivery:** 3.721.19, branch `fix/gm-moves-asked` (local). Not pushed, not merged to `main`, not published.
 
+## R-0073 — Five openings for Echoes of Steel's archetypes (3.721.20)
+
+- **Reported:** proposed in Echoes of Steel's Block 8 audit (its S1 to S6). Graham, 5 December 2026: "approve all".
+- **Source state:** `fix/gm-moves-asked` at 3.721.19 (d146b41, installed in the Test world). Branch `fix/echoes-block8-seams`.
+- **What the system lacked:** a way for a surprised creature to act in the surprise round on fewer AP than Ambush Awareness's Full Defence (S1); the firing-into-melee cover waived for anything but Precise Shot by name (S2); an improvised weapon that belongs to a weapon group (S3); an attack of opportunity on a foe ENTERING a reach, and any answer to a provoke other than a Strike (S4); a rage whose fatigue is more than the book's (S5), and a way for a module to begin a rage without Invoke Rage's roll.
+- **Change:**
+  - S1 `combat/surprise.mjs`: `declaredSurpriseRoundAP`, `shouldSkipSurprisedTurn`, `apForSurpriseTurn`. `documents/combat.mjs`: asked where a surprised turn is stepped past (start of combat, next turn, turn start) and where AP is granted.
+  - S2 `combat/ranged.mjs`: `intoMeleeCoverWaiver`. `combat/attack-workflow.mjs`: asked beside Precise Shot.
+  - S3 `goods.mjs`: `declaredImprovisedGroup`, `improvisedProfileInGroup`. `goods-workflow.mjs`: the improvised attack's stand-in weapon is built through them.
+  - S4 `combat/opportunity-rules.mjs`: `entersReach`, `declaredReachEntryOpportunity`, `declaredOpportunityAnswers`, `traitLineHas`. `combat/opportunity.mjs`: `reachEntryReactors` (asked with D41's, of every permitted move), the offer card's extra buttons, `executeOpportunityAnswer`, and a rule's `weaponTrait` choosing the Strike's weapon. `combat/movement-workflow.mjs`: tells the offer whether the move was a Stride.
+  - S5 `combat/rage.mjs`: `fatigueMultiplier` in `declaredRageRules`, `rageFatigueOwed`. `combat/rage-workflow.mjs`: `rageFatigueFor`, applied in `endRage` and `endRageOnDisable`. `combat/action-workflow.mjs`: the ride-out line states the multiplied figure. `module-api-workflow.mjs`: helpers `rageRefusal`, `beginRage`.
+  - S6 needed no change: `magic/class-magic.mjs` has read `classMagic.tradition` from a feat since 3.680.0. The harness checks it (F1, F2).
+- **Unchanged:** with the core alone nothing at the table changes: every opening is read only from a declaration. No pack, no migration.
+- **Limits:** S3 reaches the Improvised Attack action; the flask of oil's own throw keeps its -4 (Throw Anything's rule). S4's other answer is rolled as the core's Shove or Trip with the reach check waived (the provoke placed the target); it is offered only on the ordinary movement provoke, not on D41's or the entering-reach offer. A rule's `weaponTrait` takes the first ready weapon that carries it, without asking which.
+- **Testing:** see `release-notes-3.721.20.md`. Harness only so far; not installed, not run live.
+- **Delivery:** 3.721.20, branch `fix/echoes-block8-seams` (local). Not pushed, not merged to `main`, not published.

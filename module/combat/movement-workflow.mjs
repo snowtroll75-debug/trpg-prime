@@ -520,7 +520,8 @@ async function maybeOfferMovementAoO(tokenDocument, movement, armedKey) {
     }
     if (!provokes) return;
     import("./opportunity.mjs")
-      .then((m) => m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds }))
+      // A STRIDE, for those with another answer to one (3.721.20, S4): the unarmed default move, or Stride armed.
+      .then((m) => m.detectMovementAoO(tokenDocument, movement, { exemptTokenIds, stride: !armedKey || armedKey === "stride" }))
       .catch(() => {});
   } catch (_e) {
     /* detection is best-effort */

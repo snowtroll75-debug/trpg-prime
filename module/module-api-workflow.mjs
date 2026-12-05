@@ -663,6 +663,13 @@ export function buildModuleApi() {
       // RAGE (3.721.14, D45; Raging Will's "end your rage immediately"):
       // `isRaging(actor)`; `endRage(actor)` ends it as Revoke Rage does, with
       // its fatigue (`{ fatigue }` to change the amount).
+      // BEGINNING ONE (3.721.20, S5; Echoes of Steel's Reactive Rage and Invoke
+      // Mindless Rage): `rageRefusal(actor)` is why Invoke Rage would refuse
+      // (no Frenzy, fatigued, raging), or ""; `beginRage(actor, { degree,
+      // confused })` starts the rage as a successful Invoke Rage does,
+      // resolving `{ temporaryHP, confused }`. Nothing is rolled or spent.
+      rageRefusal: async (actor) => { const r = (await import("./combat/rage-workflow.mjs")).canInvokeRage(actor); return r.allowed ? "" : String(r.reason ?? "cannot rage"); },
+      beginRage: async (actor, opts = {}) => (await import("./combat/rage-workflow.mjs")).beginRage(actor, { degree: String(opts?.degree ?? "success"), confused: opts?.confused === true }),
       isRaging: async (actor) => (await import("./combat/rage-workflow.mjs")).isRaging(actor),
       endRage: async (actor, opts = {}) => (await import("./combat/rage-workflow.mjs")).endRage(actor, opts ?? {}),
       convictionState: async (actor) => (await import("./conviction.mjs")).getConvictionState(actor),

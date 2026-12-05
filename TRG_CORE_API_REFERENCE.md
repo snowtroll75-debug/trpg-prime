@@ -123,6 +123,20 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.20
+
+No new registration function. Five openings and two helpers, asked for by Graham on 5 December 2026 for Echoes of Steel's archetypes (R-0073: "approve all" of Block 8's S1 to S6). Each is read from a declaration carrier (an applied effect or an active ability):
+
+- **`flags.trg-prime.surpriseRoundAP = n`** (or `{ value, label }`): a creature SURPRISED in a surprise round is not skipped and starts its turn there with `n` AP (never more than the turn gives). The largest declared holds; a creature that is not surprised is untouched. `combat/surprise.mjs`. (S1: Constable.)
+- **`flags.trg-prime.intoMeleeCoverWaived = { kinds: ["thrown"], label }`**: the Standard cover a target gains from being fired at in melee is waived for the kinds listed: `"thrown"`, `"missile"` (ranged and not thrown) or `"ranged"` (both). Other cover, the stray shot and the range penalty are untouched. `combat/ranged.mjs`. (S2: Hurling Master.)
+- **`flags.trg-prime.improvisedAsGroup = { group: "Brawling", label }`**: the bearer's improvised attacks are made as weapons of that group (so a weapon enhancement and anything else that reads a weapon's group reaches them) and lose the standard -4; an item's own heavier penalty keeps what it has beyond the -4. `goods.mjs`. (S3: Bruiser.)
+- **`flags.trg-prime.opportunityOnEnteringReach = { label, weaponTrait: "reach" }`**: its bearer is offered an attack of opportunity when an enemy that began its move outside their reach enters it, whether or not the move provokes (a creature immune to movement's reactions is immune). With `weaponTrait`, only while a ready melee weapon carries the trait, and the Strike is made with it. Beside the ordinary provoke; one reaction either way. (S4: Longarm Disciple.)
+- **`flags.trg-prime.opportunityAnswers = { actions: ["shoveAttack", "tripAttack"], strideOnly: true, weaponTrait: "reach", label }`**: the ordinary movement offer gains a button for each action: the reaction is spent on that basic action against the provoker, at no AP, instead of the Strike. Only the core's Shove and Trip may be named. `strideOnly`: only when the move was a Stride. (S4.)
+- **`flags.trg-prime.rageRules.fatigueMultiplier = 2`**: the Fatigued value a rage's end lays is multiplied (Revoke Rage, the minute running out, the effect switched off); the largest declared holds. `combat/rage.mjs`. (S5: Furious Rager.)
+- **Helpers `rageRefusal(actor)` and `beginRage(actor, { degree, confused })`**: why Invoke Rage would refuse (or ""), and a rage begun as a successful Invoke Rage begins it (the effect, the temporary HP, Confused when asked). Nothing is rolled or spent. (S5: Reactive Rage, Invoke Mindless Rage.)
+
+Not needed (S6, Dervish): a feat carrying **`flags.trg-prime.classMagic = { tradition: "divinity" }`** already changes its class's home tradition and keeps the casting ability (3.680.0).
+
 ## Added in 3.721.18
 
 No new opening. The GM moves freely, asked (R-0071): a drag or keyboard move by the GM that a rule refuses asks the GM "Move anyway?"; the answer moves the token as a GM placement. A module that refuses a move in its own `preMoveToken` or `preUpdateToken` hook may honour the same answer: `gmMoveOverridden(tokenDocument)` from `module/combat/gm-move.mjs` is true for the length of that move, and `gmMayBeAsked(user, method)` / `askGmToMoveAnyway(tokenDocument, destination, reason)` ask the GM the same way.

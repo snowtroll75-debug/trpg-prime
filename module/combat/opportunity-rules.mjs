@@ -133,6 +133,81 @@ export function declaredMovementOpportunity(effects = [], { moverUuid = null, mo
   return best;
 }
 
+/*
+ * A FOE ENTERING YOUR REACH, AND ANOTHER ANSWER TO A STRIDE (3.721.20, S4;
+ * Echoes of Steel's Longarm Disciple, approved by Graham on 5 December 2026).
+ *
+ * "You may make Reactions using Reach weapons against enemies who enter your
+ * reach, even if the triggering action would not normally provoke."
+ *
+ *   flags.trg-prime.opportunityOnEnteringReach = { label, weaponTrait: "reach" }
+ *
+ * The mover began its move outside the reactor's reach and some square it
+ * then entered is within it. `weaponTrait` (optional) names a trait a melee
+ * weapon the reactor has ready must carry; the Strike is made with such a
+ * weapon. Offered beside the ordinary provoke, one reaction either way.
+ *
+ * "If an enemy within your reach provokes with a Stride action, you may use
+ * your Reaction to make a Shove or Trip attempt instead of a normal attack."
+ *
+ *   flags.trg-prime.opportunityAnswers =
+ *     { actions: ["shoveAttack", "tripAttack"], strideOnly: true, weaponTrait: "reach", label }
+ *
+ * The ordinary movement offer gains a button for each action: the reaction is
+ * spent on that basic action against the provoker, at no AP. Only the core's
+ * Shove and Trip may be named.
+ */
+const ANSWER_ACTIONS = Object.freeze(["shoveAttack", "tripAttack"]);
+const carrierFlag = (carrier, key) => (carrier && !carrier.disabled ? carrier.flags?.["trg-prime"]?.[key] : null);
+const traitKey = (v) => String(v ?? "").trim().toLowerCase();
+
+/** A weapon trait line carries this trait ("Reach", "Reach 15")? */
+export function traitLineHas(traits, trait) {
+  const want = traitKey(trait);
+  if (!want) return true;
+  return String(traits ?? "").split(",").some((t) => traitKey(t).split(/\s+/)[0] === want);
+}
+
+/** Did the mover begin outside this reach and then enter it? */
+export function entersReach(pathFeet, reachFeet) {
+  if (!Array.isArray(pathFeet) || pathFeet.length < 2) return false;
+  const reach = Number(reachFeet) || 5;
+  const known = (d) => d !== null && d !== undefined && Number.isFinite(Number(d));
+  if (!known(pathFeet[0]) || Number(pathFeet[0]) <= reach) return false;
+  return pathFeet.slice(1).some((d) => known(d) && Number(d) <= reach);
+}
+
+/** The reactor's declared entering-reach opportunity, or null. */
+export function declaredReachEntryOpportunity(carriers = []) {
+  for (const carrier of carriers ?? []) {
+    const raw = carrierFlag(carrier, "opportunityOnEnteringReach");
+    if (!raw || typeof raw !== "object") continue;
+    return {
+      label: String(raw.label ?? carrier.name ?? "").trim() || "Attack of Opportunity",
+      weaponTrait: traitKey(raw.weaponTrait),
+      damageMode: "normal"
+    };
+  }
+  return null;
+}
+
+/** The other answers a reactor may give an ordinary movement provoke, or null. */
+export function declaredOpportunityAnswers(carriers = [], { stride = false } = {}) {
+  for (const carrier of carriers ?? []) {
+    const raw = carrierFlag(carrier, "opportunityAnswers");
+    if (!raw || typeof raw !== "object") continue;
+    if (raw.strideOnly === true && !stride) continue;
+    const actions = (Array.isArray(raw.actions) ? raw.actions : []).map((a) => String(a ?? "").trim()).filter((a) => ANSWER_ACTIONS.includes(a));
+    if (!actions.length) continue;
+    return {
+      actions: [...new Set(actions)],
+      label: String(raw.label ?? carrier.name ?? "").trim() || "Attack of Opportunity",
+      weaponTrait: traitKey(raw.weaponTrait)
+    };
+  }
+  return null;
+}
+
 /** Does a declared rule's Strike withhold this hit's damage? */
 export function opportunityRuleWithholds(rule, critical = false) {
   if (!rule || typeof rule !== "object") return false;

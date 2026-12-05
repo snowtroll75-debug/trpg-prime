@@ -1,0 +1,23 @@
+# TRG Prime 3.721.20 — 5 December 2026
+
+Five openings for Echoes of Steel's archetypes (R-0073; the Block 8 audit's S1 to S6, Graham: "approve all"). Contains 3.721.19. With the core alone nothing at the table changes: each is read only from a declaration a module makes.
+
+- **AP in a surprise round (S1, Constable).** `flags.trg-prime.surpriseRoundAP = n`: a surprised creature is not skipped in the surprise round and starts its turn there with `n` AP. A creature that is not surprised keeps the round's 2 AP. Ambush Awareness is unchanged.
+- **Firing-into-melee cover waived (S2, Hurling Master).** `intoMeleeCoverWaived = { kinds: ["thrown"] }`: the +4 Standard cover is waived for the kinds of attack listed, as Precise Shot waives it by name.
+- **Improvised weapons in a weapon group (S3, Bruiser).** `improvisedAsGroup = { group: "Brawling" }`: an Improvised Attack is made as a weapon of the group, without the standard -4.
+- **Entering reach, and another answer to a Stride (S4, Longarm Disciple).** `opportunityOnEnteringReach = { weaponTrait: "reach" }`: an attack of opportunity when an enemy enters the bearer's reach, with a weapon that has the trait. `opportunityAnswers = { actions: ["shoveAttack", "tripAttack"], strideOnly: true }`: the movement offer card gains "Shove instead" and "Trip instead" buttons, the reaction spent on that action at no AP.
+- **Rage's fatigue multiplied (S5, Furious Rager).** `rageRules.fatigueMultiplier = 2`. Two helpers, `rageRefusal` and `beginRage`, let a module begin a rage (Reactive Rage, Invoke Mindless Rage).
+- **S6 (Dervish) needed no change.** A feat that carries `classMagic.tradition` has changed its class's tradition, keeping the casting ability, since 3.680.0. The harness now checks it.
+
+Files: `module/combat/surprise.mjs`, `documents/combat.mjs`, `combat/ranged.mjs`, `combat/attack-workflow.mjs`, `goods.mjs`, `goods-workflow.mjs`, `combat/opportunity-rules.mjs`, `combat/opportunity.mjs`, `combat/movement-workflow.mjs`, `combat/rage.mjs`, `combat/rage-workflow.mjs`, `combat/action-workflow.mjs`, `module-api-workflow.mjs`.
+
+## Limits
+
+- S3 reaches the Improvised Attack action only; the flask of oil's throw keeps its own -4.
+- S4's Shove or Trip is offered on the ordinary movement provoke only. A rule that names a weapon trait strikes with the first ready weapon that carries it.
+
+## Testing
+
+- `tools/verify-fixes-3721-20.mjs` (32), `tools/mutate-fixes-3721-20.mjs` (42, all caught).
+- The battery: see the figure in the repair log's delivery note once run.
+- Not installed and not run live.

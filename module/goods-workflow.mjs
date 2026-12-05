@@ -12,8 +12,9 @@
 import {
   CALTROPS, OIL, OIL_PREPARED_FLAG, GOODS_USE_FLAG, GRAPPLING_HOOK,
   canImproviseWith, caltropsAfterEntry, grapplingHookOutcome, improvisedWeaponProfile,
-  improvisesAsNamedWeapon, oilPrepared
+  improvisesAsNamedWeapon, oilPrepared, declaredImprovisedGroup, improvisedProfileInGroup
 } from "./goods.mjs";
+import { declarationCarriers } from "./declaration-carriers.mjs";
 import { BLIND_ROLL_MODE } from "./traits.mjs";
 import { basicSavingThrow } from "./dice/resolution.mjs";
 import { actorHandle, resolveActorHandle } from "./actor-handle.mjs";
@@ -114,7 +115,11 @@ export async function improvisedAttack(actor, { event = null, item = null } = {}
     : await chooseImprovised(candidates);
   if (!chosen) return null;
 
-  const profile = improvisedWeaponProfile(chosen.item, { damageType: chosen.damageType });
+  // IN A WEAPON GROUP, BY DECLARATION (3.721.20, S3; Bruiser): the group set and the -4 lifted.
+  const profile = improvisedProfileInGroup(
+    improvisedWeaponProfile(chosen.item, { damageType: chosen.damageType }),
+    declaredImprovisedGroup(declarationCarriers(actor))
+  );
   const standIn = {
     id: chosen.item.id,
     uuid: chosen.item.uuid,
