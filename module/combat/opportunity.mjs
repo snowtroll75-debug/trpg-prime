@@ -608,7 +608,7 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
  * reactor's reaction spent on a Shove or a Trip against the provoker, at no
  * AP, instead of the Strike. The reaction is given back if nothing is rolled.
  */
-export async function executeOpportunityAnswer(message, reactorActorId, actionKey) {
+async function executeOpportunityAnswer(message, reactorActorId, actionKey) {
   const card = message?.getFlag?.(SYSTEM_ID, AOO_FLAG);
   if (!card || new Set(card.used ?? []).has(reactorActorId)) return null;
   const entry = (card.reactors ?? []).find((r) => r.actorId === reactorActorId);
