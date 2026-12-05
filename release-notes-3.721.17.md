@@ -13,7 +13,8 @@ Files: `module/combat/mounted-ap.mjs`, `module/combat/mounted-workflow.mjs`, `mo
 ## Testing
 
 - `tools/verify-fixes-3721-17.mjs`: 9 checks, including the clamp itself (a 4 over a maximum of 3 stands with the allowance and is clamped to 3 without it).
-- `tools/mutate-fixes-3721-17.mjs`: every mutation caught.
-- The battery passes.
+- `tools/mutate-fixes-3721-17.mjs`: 13 mutations, every one caught.
+- The battery passes (433).
+- Live, 5 December 2026, with Echoes of Steel 0.10.1: the pool of 4 on both sheets; the rider refused a fourth point naming Ride Like the Wind; the mount spent it; then refused. See `live-testing-report-3.721.16.md`.
 
 Nothing changes without a declared pool. No migration.
