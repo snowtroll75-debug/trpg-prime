@@ -18,5 +18,7 @@ Files: `module/combat/gm-move.mjs` (new), `module/combat/movement-workflow.mjs`,
 ## Testing
 
 - `tools/verify-fixes-3721-18.mjs`: 16 checks, the catching gate run against a stand-in for Foundry's notifications.
-- `tools/mutate-fixes-3721-18.mjs`: every mutation caught.
-- The battery passes.
+- `tools/mutate-fixes-3721-18.mjs`: 21 mutations, every one caught.
+- The battery passes (434). Two older pins re-anchored with notes: verify-block35b A11 (the stasis refusal now follows the GM's question) and verify-sudden-charge (its mover is now a player; a GM's refused Charge is asked about instead). Two pure helpers declared as exported for the harness.
+- mutate-block35b, mutate-sudden-charge, mutate-fixes-3669-1 and mutate-agile-display re-run: all caught.
+- Not yet run in Foundry.
