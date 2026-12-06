@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.24 — 6 December 2026: three openings for Echoes of Steel's Grimoire spells
+
+Full notes in `release-notes-3.721.24.md` (R-0077). Contains 3.721.23.
+
+- **Declared, for a module to use:** a warp that makes difficult terrain formidable (G2); an ally who protects the attacked creature before the roll without stepping in (G3); a condition relief once a minute (G4).
+- **Each ally's defence offer is held to its own reach**, and is told whether the attack is ranged.
+- With the core alone nothing at the table changes.
+
 ## 3.721.23 — 6 December 2026: Flourish is once a turn, whoever's turn it is
 
 Full notes in `release-notes-3.721.23.md` (R-0076). Contains 3.721.22.

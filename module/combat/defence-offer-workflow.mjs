@@ -18,9 +18,11 @@ import { reactionRefusal } from "./action-points-workflow.mjs";
 import {
   defenceAnswerKeys,
   defenceAnswerer,
+  defenceOfferReaches,
   defenceOffersFor,
   interceptorCandidates,
-  registeredDefenceOffers
+  registeredDefenceOffers,
+  takenStepsIn
 } from "./defence-offer.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -52,7 +54,8 @@ function alreadyUp(actor, spec) {
 
 /** What this defender could take against this attack, read off the world. */
 function defenceOffersAgainst(defender, event, { forAlly = false } = {}) {
-  const specs = registeredDefenceOffers().filter((s) => Boolean(s.forAlly) === Boolean(forAlly));
+  // EACH OFFER TO ITS OWN REACH, AND ITS OWN KIND OF ATTACK (3.721.24, G3).
+  const specs = registeredDefenceOffers().filter((s) => Boolean(s.forAlly) === Boolean(forAlly) && defenceOfferReaches(s, event));
   const candidates = specs.map((spec) => {
     const item = grantingItem(defender, spec);
     let requiresReason = null;
@@ -97,7 +100,14 @@ function answererFor(defender) {
 async function askHere({ defenderName, attackerName, what, offered, protectedName = "" }) {
   const DialogV2 = foundry.applications?.api?.DialogV2;
   if (!DialogV2 || !offered.length) return [];
-  const content = protectedName
+  // PROTECTING IS NOT STEPPING IN (3.721.24, G3): the question says which.
+  const byKey = new Map(registeredDefenceOffers().map((s) => [s.key, s]));
+  const protecting = Boolean(protectedName) && offered.every((o) => byKey.get(norm(o.key))?.protects);
+  const content = protecting
+    ? `<p><strong>${esc(attackerName)}</strong> is attacking <strong>${esc(protectedName)}</strong>`
+      + `${what ? ` with ${esc(what)}` : ""}.</p><p>React to protect ${esc(protectedName)} before the attack is rolled?</p>`
+      + offered.map((o) => `<p style="margin:2px 0"><strong>${esc(o.label)}</strong> — ${esc(o.summary)}</p>`).join("")
+    : protectedName
     ? `<p><strong>${esc(attackerName)}</strong> is attacking <strong>${esc(protectedName)}</strong>, beside <strong>${esc(defenderName)}</strong>`
       + `${what ? `, with ${esc(what)}` : ""}.</p><p>Step in and take the attack yourself?</p>`
       + offered.map((o) => `<p style="margin:2px 0"><strong>${esc(o.label)}</strong> — ${esc(o.summary)}</p>`).join("")
@@ -159,7 +169,11 @@ async function takeHere(defender, keys, attack) {
  */
 export async function offerDefences(attacker, defender, attack = {}) {
   if (!defender || defender === attacker) return [];
-  const event = { kind: String(attack.kind ?? "weapon"), attackerUuid: attacker?.uuid ?? "" };
+  // 3.721.24 (G3): whether the attack is ranged, whom an ally would protect, and how far off the ally stands.
+  const event = {
+    kind: String(attack.kind ?? "weapon"), attackerUuid: attacker?.uuid ?? "", ranged: attack.ranged === true,
+    protectedUuid: String(attack.protectedUuid ?? ""), allyDistance: attack.allyDistance ?? null
+  };
   const { offered } = defenceOffersAgainst(defender, event, { forAlly: Boolean(attack.forAlly) });
   if (!offered.length) return [];
   const answerer = answererFor(defender);
@@ -167,7 +181,8 @@ export async function offerDefences(attacker, defender, attack = {}) {
   const ask = {
     defenderName: defender.name, attackerName: attacker?.name ?? "A creature",
     what: String(attack.what ?? ""), offered,
-    protectedName: String(attack.protectedName ?? ""), forAlly: Boolean(attack.forAlly)
+    protectedName: String(attack.protectedName ?? ""), forAlly: Boolean(attack.forAlly),
+    ranged: event.ranged, allyDistance: event.allyDistance
   };
 
   if (answerer === game.user?.id) {
@@ -225,9 +240,11 @@ export async function offerIntercepts(attacker, targetToken, attackerToken, atta
   });
   for (const c of candidates) {
     const taken = await offerDefences(attacker, c.token.actor, {
-      ...attack, forAlly: true, protectedName: defender.name, protectedUuid: defender.uuid
+      ...attack, forAlly: true, protectedName: defender.name, protectedUuid: defender.uuid, allyDistance: c.distance
     });
-    if (taken.length) return c.token;
+    // THE FIRST WHO ANSWERS ENDS THE ASKING; only one who steps in becomes
+    // the target (3.721.24, G3: an ally who protects stays where it is).
+    if (taken.length) return takenStepsIn(taken, specs) ? c.token : null;
   }
   return null;
 }
@@ -251,7 +268,10 @@ export function registerDefenceOffers() {
       // client saw may be a moment stale, and only an offer still open now
       // is taken.
       const { offered } = defender
-        ? defenceOffersAgainst(defender, { kind: String(data.kind ?? "weapon"), attackerUuid: String(data.attackerUuid ?? "") }, { forAlly: Boolean(data.forAlly) })
+        ? defenceOffersAgainst(defender, {
+          kind: String(data.kind ?? "weapon"), attackerUuid: String(data.attackerUuid ?? ""), ranged: data.ranged === true,
+          protectedUuid: String(data.protectedUuid ?? ""), allyDistance: data.allyDistance ?? null
+        }, { forAlly: Boolean(data.forAlly) })
         : { offered: [] };
       const asked = defenceAnswerKeys((data.offered ?? []).map((o) => o?.key), offered);
       const stillOpen = offered.filter((o) => asked.includes(o.key));

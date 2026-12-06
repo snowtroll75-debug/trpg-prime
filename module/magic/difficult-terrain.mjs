@@ -133,7 +133,10 @@ const AIR_MOVEMENTS = Object.freeze(["fly"]);
 export function normaliseDifficultTerrain(raw, warpMods = {}) {
   if (!raw || typeof raw !== "object") return null;
   if (raw.kind !== undefined && text(raw.kind) !== "difficultTerrain") return null;
-  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER));
+  // A WARP MAY MAKE IT THE HARDER KIND (3.721.24, G2; Echoes of Steel's Riven
+  // Ground: "the affected ground becomes greater difficult terrain instead").
+  // `terrainMultiplier` is a declared warp mod; it never eases the row's own.
+  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER), int(warpMods?.terrainMultiplier ?? 0));
   return {
     label: text(raw.label) || "Difficult terrain",
     multiplier,

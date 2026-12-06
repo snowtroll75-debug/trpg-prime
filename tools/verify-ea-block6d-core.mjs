@@ -546,7 +546,7 @@ ok("S2 the range test and the area's aim measure from that token", /const caster
   equal("S5b and null hands it back", store.map((e) => e.sustainedBy?.uuid ?? ""), ["", ""]);
 }
 ok("S6 the interruption watches the sustainer's hit points for the spells it holds, and not the caster's for those",
-  /getActiveSpells\(actor\)\.filter\(\(entry\) => interruptedByDamage\(entry\) && !sustainerOf\(entry\)\)/.test(src.sustain) /* 3.721.23 (R-0074): a sustained entry, unless its cast said damage does not interrupt it */ && /for \(const \{ caster, entries \} of held\) interruptSustained\(caster, entries\);/.test(src.sustain)
+  /getActiveSpells\(actor\)\.filter\(\(entry\) => interruptedByDamage\(entry\) && !sustainerOf\(entry\)\)/.test(src.sustain) /* 3.721.24 (R-0074): a sustained entry, unless its cast said damage does not interrupt it */ && /for \(const \{ caster, entries \} of held\) interruptSustained\(caster, entries\);/.test(src.sustain)
   && /setSpellSustainer: async \(caster, entryId, sustainer = null\)/.test(src.apiw));
 
 {

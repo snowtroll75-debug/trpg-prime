@@ -139,6 +139,7 @@ import {
 } from "./bleed-relief.mjs";
 import {
   alreadyRelievedLine, alreadyRelievedToday, casterGainsLine, markRelievedToday, normaliseConditionRelief,
+  markRelievedAt, relievedThisMinuteLine, relievedWithinMinute,
   reliefAmountFormula, reliefChoiceAmount, reliefReaches,
   reliefChoices, reliefLine, reliefNeedsPrompt, reliefNothingLine, reliefPlan
 } from "./condition-relief.mjs";
@@ -2640,6 +2641,11 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
             lines.push(line(alreadyRelievedLine(target.name, spell.name)));
             break;
           }
+          // ONCE A MINUTE (3.721.24, G4).
+          if (relievedWithinMinute(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0))) {
+            lines.push(line(relievedThisMinuteLine(target.name, spell.name)));
+            break;
+          }
 
           // WHICH CONDITION, asked only when a warp bought a choice —
           // Resistance's prompt, reworded rather than rebuilt.
@@ -2743,6 +2749,12 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
             const { setTargetFlag } = await import("../combat/relayed-writes.mjs");
             await setTargetFlag(target, RELIEF_FLAG,
               markRelievedToday(reliefRecord, reliefSpec.oncePerDay));
+          }
+          // 3.721.24 (G4): only a reduction that happened is timed.
+          if (reliefSpec.oncePerMinute && target.setFlag) {
+            const { setTargetFlag } = await import("../combat/relayed-writes.mjs");
+            await setTargetFlag(target, RELIEF_FLAG,
+              markRelievedAt(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0)));
           }
           lines.push(line(reliefLine(target.name, relief.label, had, left) + (relief.rolled ? ` <em>(${relief.rolled})</em>` : "")));
           // SHARE BURDEN'S OTHER HALF (3.625.1): the caster takes the

@@ -56,6 +56,12 @@ const REGISTRY = new Map();
  *   (3.669.0; Inner Tempest's Guardian's Intercession: "an adjacent ally is
  *   targeted by a physical attack … You become the target of the triggering
  *   attack instead"). `attack.protectedUuid` names the ally.
+ * @param {boolean} [spec.protects] with `forAlly`: the taker does NOT become
+ *   the target; its Use protects the ally where it stands (3.721.24)
+ * @param {boolean} [spec.rangedOnly] offered against a ranged attack only
+ *   (3.721.24); `event.ranged` says which
+ * @param {number} [spec.reachFeet] how far from the attacked creature a
+ *   `forAlly` taker may stand (5 by default); each offer is held to its own
  * @param {string} [moduleId]
  * @returns {boolean} whether it was registered
  */
@@ -74,6 +80,12 @@ export function registerDefenceOffer(name, spec = {}, moduleId = "trg-prime") {
     requires: typeof spec.requires === "function" ? spec.requires : null,
     use: typeof spec.use === "function" ? spec.use : null,
     forAlly: spec.forAlly === true,
+    // AN ALLY WHO PROTECTS WITHOUT STEPPING IN (3.721.24, G3; Echoes of
+    // Steel's Interposing Veil): a `forAlly` offer whose taker does not become
+    // the target. Its own Use does what it does (a spell cast on the ally).
+    protects: spec.forAlly === true && spec.protects === true,
+    // RANGED WEAPON ATTACKS ONLY (3.721.24, G3): "hit by a ranged weapon attack".
+    rangedOnly: spec.rangedOnly === true,
     reachFeet: Math.max(5, Math.trunc(Number(spec.reachFeet) || 5)),
     moduleId: String(moduleId ?? "trg-prime")
   }));
@@ -113,6 +125,32 @@ export function interceptorCandidates(tokens = [], { targetId = "", attackerId =
  * @param {"attack"|"weapon"|"spell"} against
  * @param {{kind: string}} event
  */
+/**
+ * WHETHER AN ALLY'S OFFER REACHES (3.721.24, G3). Each `forAlly` offer is held
+ * to its own reach: with one at 60 feet registered beside one at 5, the ally
+ * 40 feet away is asked about the first and not the second. An unknown
+ * distance refuses nothing. And a `rangedOnly` offer is for a ranged attack.
+ *
+ * @param {{forAlly: boolean, reachFeet: number, rangedOnly: boolean}} spec
+ * @param {{allyDistance?: number|null, ranged?: boolean}} event
+ */
+export function defenceOfferReaches(spec, event = {}) {
+  if (spec?.rangedOnly && event?.ranged !== true) return false;
+  if (!spec?.forAlly) return true;
+  const d = event?.allyDistance;
+  if (d === null || d === undefined || !Number.isFinite(Number(d))) return true;
+  return Number(d) <= Number(spec.reachFeet ?? 5);
+}
+
+/**
+ * Whether the allies who answered stepped in (3.721.24, G3): true when any
+ * offer taken is not a protecting one.
+ */
+export function takenStepsIn(takenKeys = [], specs = []) {
+  const byKey = new Map((specs ?? []).map((s) => [s.key, s]));
+  return (takenKeys ?? []).some((k) => byKey.has(k) && !byKey.get(k).protects);
+}
+
 export function defenceAnswersAttack(against, event) {
   return oneAttackUsedBy(oneAttackSpec(against === "weapon" || against === "spell" ? { against } : true), {
     kind: String(event?.kind ?? "")

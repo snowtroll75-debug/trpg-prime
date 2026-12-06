@@ -1498,7 +1498,8 @@ export async function rollWeaponAttack(actor, weapon, {
    */
   if (targetToken && targetActor && !isReaction && !skipTargetPrompt) {
     const { offerIntercepts } = await import("./defence-offer-workflow.mjs");
-    const interceptor = await offerIntercepts(actor, targetToken, attackerToken ?? null, { kind: "weapon", what: weapon.name });
+    // 3.721.24 (G3): told whether the Strike is ranged, for an offer that answers ranged attacks only.
+    const interceptor = await offerIntercepts(actor, targetToken, attackerToken ?? null, { kind: "weapon", what: weapon.name, ranged: isRanged });
     if (interceptor?.actor) {
       interceptNote = `<em>${interceptor.actor.name} steps in: the attack meant for ${targetActor.name} targets ${interceptor.actor.name} instead.</em>`;
       targetToken = interceptor;
@@ -1509,7 +1510,7 @@ export async function rollWeaponAttack(actor, weapon, {
 
   if (targetActor && !noReactions) {
     const { offerDefences } = await import("./defence-offer-workflow.mjs");
-    await offerDefences(actor, targetActor, { kind: "weapon", what: weapon.name });
+    await offerDefences(actor, targetActor, { kind: "weapon", what: weapon.name, ranged: isRanged });
   }
 
   // Hidden/Concealed miss chance (Appendix 2): checked before anything

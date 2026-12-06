@@ -110,6 +110,8 @@ export function normaliseConditionRelief(raw) {
      * Restoration block some future relief spell on the same creature.
      */
     oncePerDay: text(raw.oncePerDay) || null,
+    // ONCE A MINUTE FOR A CREATURE (3.721.24, G4; Echoes of Steel's Steadfast Heart).
+    oncePerMinute: text(raw.oncePerMinute) || null,
     /*
      * A CHOICE THE ROW ITSELF OFFERS (3.591.0).
      *
@@ -308,6 +310,31 @@ export function alreadyRelievedToday(record, key) {
 }
 
 /** That record with this casting written into it. */
+/**
+ * ONCE A MINUTE FOR A CREATURE (3.721.24, G4; Echoes of Steel's Steadfast
+ * Heart: "A creature may benefit from this reduction only once per minute").
+ * Kept in the same record as the daily keys, under `minute:<key>`, as the
+ * world time of the last reduction. A time in the future (the clock was set
+ * back) holds nothing.
+ */
+const RELIEF_MINUTE_SECONDS = 60;
+
+export function relievedWithinMinute(record, key, now) {
+  if (!record || !key) return false;
+  const at = Number(record[`minute:${key}`]);
+  const t = Number(now);
+  return Number.isFinite(at) && Number.isFinite(t) && t >= at && t - at < RELIEF_MINUTE_SECONDS;
+}
+
+export function markRelievedAt(record, key, now) {
+  if (!key) return { ...(record ?? {}) };
+  return { ...(record ?? {}), [`minute:${key}`]: Number(now) || 0 };
+}
+
+export function relievedThisMinuteLine(targetName, spellName) {
+  return `<em>${targetName} has already been steadied by ${spellName} within the last minute — its condition is not reduced again.</em>`;
+}
+
 export function markRelievedToday(record, key) {
   if (!key) return { ...(record ?? {}) };
   return { ...(record ?? {}), [key]: true };

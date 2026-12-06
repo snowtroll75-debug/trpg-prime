@@ -1882,3 +1882,16 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:** `combat/turn-records.mjs`: `clearFlourishRecords(combat)`; `documents/combat.mjs` calls it as any turn starts, on the acting GM. Only the Flourish count is cleared.
 - **Testing:** `verify-fixes-3721-23` (11) and `mutate-fixes-3721-23` (11, all caught). All 441 verify files pass with no pin re-anchored. 122 mutation files naming a changed file run in worktrees, all caught. Installed in the Test world and run live on 6 December 2026 in the Test world with Echoes of Steel 0.12.1, as GM: Piercing Step on the Longarm's own turn, and a second refused that turn ("you may only use one Flourish action per turn"); as the next creature's turn began the Flourish count was 0 with the attack count and the rest unchanged; Drunken Footwork was then allowed on that creature's turn, a second refused within it, and the count cleared again at the turn after. No defect found.
 - **Delivery:** 3.721.23, branch `fix/flourish-each-turn` (local). Not pushed, not merged to `main`, not published.
+
+## R-0077 — Three openings for Echoes of Steel's Grimoire spells (3.721.24)
+
+- **Reported:** the Block 9 audit (`ECHOES_OF_STEEL_BLOCK9_AUDIT.md`, 6 December 2026) listed five openings, G1 to G5. Graham, 6 December 2026: "Approve all"; on Interposing Veil, "follow the same process that is used for nimble dodge and stone shield. If the caster has the spell and is in range, the option to cast the spell is offered before the attack is completely resolved."
+- **Source state:** `fix/flourish-each-turn` at 3.721.23 (3a6f375, installed in the Test world). Branch `fix/echoes-block9-seams`.
+- **Change:**
+  - G2, `magic/difficult-terrain.mjs`: `normaliseDifficultTerrain` reads a warp's `terrainMultiplier`.
+  - G3, `combat/defence-offer.mjs`: `protects` and `rangedOnly` on an offer; `defenceOfferReaches`, `takenStepsIn` (pure). `combat/defence-offer-workflow.mjs`: the event carries `ranged`, `protectedUuid` and `allyDistance`; each offer is filtered by its own reach; a protecting answer ends the asking without changing the target; the question's wording. `combat/attack-workflow.mjs`: the Strike says whether it is ranged.
+  - G4, `magic/condition-relief.mjs`: `oncePerMinute`, `relievedWithinMinute`, `markRelievedAt`, `relievedThisMinuteLine`. `magic/spell-effects.mjs` asks and marks.
+- **A defect met on the way (G3):** allies were gathered within the largest reach of any `forAlly` offer and then asked about every such offer they held. Only one existed (5 feet), so nothing showed. Repaired with the opening.
+- **Approved and not needed:** G1 (Graham chose a tick box for Bulwark Line's cover), G5 (the module's cast refusal reads the caster's own targets).
+- **Testing:** TESTING-RECORD
+- **Delivery:** 3.721.24, branch `fix/echoes-block9-seams` (local). Not pushed, not merged to `main`, not published.

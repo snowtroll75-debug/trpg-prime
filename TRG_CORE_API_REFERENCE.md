@@ -123,6 +123,14 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.24
+
+Three openings for Echoes of Steel Block 9, approved by Graham on 6 December 2026 (R-0077).
+
+- **`registerDefenceOffer(name, { forAlly: true, protects: true, reachFeet, rangedOnly })`.** A `forAlly` offer with `protects` is put to allies within `reachFeet` of the attacked creature before the attack is rolled; the ally who takes it does not become the target. `use(actor, item, attack)` receives `attack.protectedUuid`, `attack.ranged` and `attack.allyDistance`. `requires(actor, item, event)` receives the same three on `event`. `rangedOnly` offers are put only against ranged attacks. Each `forAlly` offer is now held to its own `reachFeet`.
+- **A warp's `mods.terrainMultiplier`** raises a `difficultTerrain` row's multiplier (3 is the core's formidable terrain). It never lowers it.
+- **A `conditionRelief` row's `oncePerMinute: "<key>"`**: the reduction is refused for a creature reduced under that key within the last 60 seconds of world time, and a card line says so. Only a reduction that happened is timed.
+
 ## Added in 3.721.22
 
 No new registration function. Four openings for Echoes of Steel Block 8b, approved by Graham on 6 December 2026 (R-0075).
