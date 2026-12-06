@@ -17,4 +17,4 @@ Files: `module-api.mjs`, `module-api-workflow.mjs`, `magic/cast-hooks.mjs` (`cas
 - `verify-fixes-3721-25` 18 checks; `mutate-fixes-3721-25` 24 mutations, all caught.
 - All 443 verify files pass, none re-seated.
 - The 214 mutation files that name a changed file were run in worktrees, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`: all caught.
-- Not installed and not run live.
+- **Run live on 6 December 2026** in the Test world with Echoes of Steel 0.13.2, as GM: Armour Lock begun at an armoured creature and changed to an unarmoured one in the cast's own target picker was refused after the picker ("Armour Lock: B9 Bare is not wearing medium or heavy armour."), with no warp dialog and no PP spent; begun at the unarmoured creature it was refused before the picker, as before; begun and kept at the armoured one it was cast (Slowed 2 on a fumbled save).
