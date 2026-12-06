@@ -1893,5 +1893,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - G4, `magic/condition-relief.mjs`: `oncePerMinute`, `relievedWithinMinute`, `markRelievedAt`, `relievedThisMinuteLine`. `magic/spell-effects.mjs` asks and marks.
 - **A defect met on the way (G3):** allies were gathered within the largest reach of any `forAlly` offer and then asked about every such offer they held. Only one existed (5 feet), so nothing showed. Repaired with the opening.
 - **Approved and not needed:** G1 (Graham chose a tick box for Bulwark Line's cover), G5 (the module's cast refusal reads the caster's own targets).
-- **Testing:** TESTING-RECORD
+- **Testing:** `verify-fixes-3721-24` (21) and `mutate-fixes-3721-24` (33, all caught). All 442 verify files pass at the final code commit; six pins re-seated with notes (`verify-automation-pass` D6, `verify-block5-core` E3 and E5, `verify-stone-shield` G6, `verify-session-fixes-1022` D10 and D13). 265 mutation files naming a changed file run in worktrees, all caught; four anchors moved to the changed lines and one new line reworded to keep an older anchor single. Not installed and not run live.
 - **Delivery:** 3.721.24, branch `fix/echoes-block9-seams` (local). Not pushed, not merged to `main`, not published.

@@ -25,5 +25,8 @@ Files: `combat/defence-offer.mjs`, `combat/defence-offer-workflow.mjs`, `combat/
 
 ## Testing
 
-- TESTING-RECORD
+- `verify-fixes-3721-24` 21 checks; `mutate-fixes-3721-24` 33 mutations, all caught.
+- All 442 verify files pass at the final code commit. Six pins were re-seated with a note beside each, because G3 and G4 changed the lines they name: `verify-automation-pass` D6, `verify-block5-core` E3 and E5, `verify-stone-shield` G6, `verify-session-fixes-1022` D10 and D13.
+- The 265 mutation files that name a changed file were run in worktrees: all caught. Four anchors were moved to the changed lines (`mutate-block5-core`, `mutate-difficult-terrain` N2, `mutate-stone-shield`, `mutate-session-fixes-1022`), and one new line was reworded so `mutate-fixes-3719-0`'s anchor stays single.
+- **A defect in the first build, found before release:** the terrain row read `terrainMultiplier` and the warp aggregation dropped it, so the warp did nothing. Echoes of Steel's own harness found it (verify-block9 2.16). Repaired in `magic/spell-warp.mjs`, with check G2c and two mutations.
 - Not installed and not run live.
