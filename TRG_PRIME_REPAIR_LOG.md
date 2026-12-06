@@ -1880,5 +1880,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Cause:** the trait record (`flags.trg-prime.traitUsage`) was cleared only in `_onStartTurn` for the creature whose turn began.
 - **Source state:** `fix/echoes-block8b-seams` at 3.721.22 (228097a, installed in the Test world). Branch `fix/flourish-each-turn`.
 - **Change:** `combat/turn-records.mjs`: `clearFlourishRecords(combat)`; `documents/combat.mjs` calls it as any turn starts, on the acting GM. Only the Flourish count is cleared.
-- **Testing:** TESTING-RECORD
+- **Testing:** `verify-fixes-3721-23` (11) and `mutate-fixes-3721-23` (11, all caught). All 441 verify files pass with no pin re-anchored. 122 mutation files naming a changed file run in worktrees, all caught. Not installed, not run live.
 - **Delivery:** 3.721.23, branch `fix/flourish-each-turn` (local). Not pushed, not merged to `main`, not published.

@@ -16,5 +16,7 @@ Files: `combat/turn-records.mjs` (`clearFlourishRecords`), `documents/combat.mjs
 
 ## Testing
 
-- TESTING-RECORD
+- `verify-fixes-3721-23` 11 checks; `mutate-fixes-3721-23` 11 mutations, all caught.
+- All 441 verify files pass, none re-anchored.
+- The 122 mutation files that name a changed file were run in worktrees: all caught.
 - Not installed and not run live.
