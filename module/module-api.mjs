@@ -168,6 +168,7 @@ function emptyRegistry() {
      * spell or magical ability functions inside"). See magic/cast-hooks.mjs.
      */
     castRefusals: new Map(),
+    castTargetRefusals: new Map(),
     /**
      * Key → (ctx) => boolean (3.685.1; Eldritch Arts 0.10.0's live test): a
      * Teleportation spell whose teleport happens LATER than its cast — Panic
@@ -1284,6 +1285,30 @@ export function registerCastRefusal(key, refuse, moduleId = null) {
 
 export function registeredCastRefusals() {
   return Array.from(registry.castRefusals.values());
+}
+
+/**
+ * A CASTING REFUSED FOR ITS TARGETS (3.721.25; Echoes of Steel's Armour Lock,
+ * "1 creature wearing medium or heavy armour"; Graham, 6 December 2026).
+ * `registerCastRefusal` is asked before the cast's own target picker, so it
+ * cannot see a target chosen there. `refuse(ctx)` here is awaited once the
+ * target set is final and before anything is spent or rolled, with
+ * `{ actor, spell, spellData, targets, innate, itemCast, ritual }` — `targets`
+ * the Actors targeted, in order — and returns a reason (a string) or null.
+ * The first reason given stops the casting and is shown to the player. Not
+ * asked of an area spell (its targets are what the template catches), nor of
+ * a spell being stored.
+ */
+export function registerCastTargetRefusal(key, refuse, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof refuse !== "function") { problem(`registerCastTargetRefusal: "${key}" needs a key and a refuse(ctx) function`); return false; }
+  registry.castTargetRefusals.set(k, refuse);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredCastTargetRefusals() {
+  return Array.from(registry.castTargetRefusals.values());
 }
 
 /**

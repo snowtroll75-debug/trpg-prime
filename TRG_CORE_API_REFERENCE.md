@@ -37,6 +37,7 @@
 | `registerCastSurcharge` | `key, surcharge, moduleId = null` | EXTRA PP A CASTING MUST PAY (3.675.0; Eldritch Arts Block 1, C3). |
 | `registerReleasePath` | `key, path, moduleId = null` | ANOTHER WAY TO READ A SCROLL (3.675.0, C6). |
 | `registerCastRefusal` | `key, refuse, moduleId = null` | A CASTING REFUSED (3.678.0; Eldritch Arts Block 2, D7). |
+| `registerCastTargetRefusal` | `key, refuse, moduleId = null` | A CASTING REFUSED FOR ITS TARGETS (3.721.25; Echoes of Steel's Armour Lock). |
 | `registerDeferredTeleport` | `key, defers, moduleId = null` | A TELEPORT THAT HAPPENS LATER THAN THE CAST (3.685.1; Eldritch Arts 0.10.0's live test, finding 1). |
 | `registerCastDegreeRemap` | `key, remap, moduleId = null` | THE CASTING'S DEGREE READ DIFFERENTLY (3.678.0, D7). |
 | `registerResonanceSuppressor` | `key, suppress, moduleId = null` | NO RESONANCE EVENT HERE (3.678.0, D6). |
@@ -122,6 +123,12 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Added in 3.721.25
+
+One opening for Echoes of Steel's Armour Lock, approved by Graham on 6 December 2026 (R-0078).
+
+- **`registerCastTargetRefusal(key, refuse, moduleId)`**: `refuse(ctx)` is awaited once a cast's target set is final (after its own target picker) and before the warp chooser, the check and the PP, with `{ actor, spell, spellData, targets, innate, itemCast, ritual }`; `targets` is the Actors targeted. A reason (a string) stops the casting and is shown to the player. Not asked of an area spell, a spell being stored, or a drunk potion. `registerCastRefusal` is unchanged: it is still asked first, before the picker.
 
 ## Added in 3.721.24
 

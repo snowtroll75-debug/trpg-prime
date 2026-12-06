@@ -1444,6 +1444,23 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     }
   }
 
+  // A MODULE'S REFUSAL FOR THE TARGETS CHOSEN (3.721.25; Echoes of Steel's
+  // Armour Lock, "1 creature wearing medium or heavy armour"). The module's
+  // other refusal is asked before the picker above and cannot see a target
+  // changed there; this one is asked of the final set, still before the warp
+  // chooser, the check and the PP. An area spell's targets do not exist yet.
+  if (!storingNow && !drunkPotion && !isAreaSpell(castShape)) {
+    const { castTargetRefusalFrom } = await import("./cast-hooks.mjs");
+    const refusedAtTargets = await castTargetRefusalFrom({
+      actor, spell, spellData, targets: Array.from(game.user?.targets ?? []).map((t) => t?.actor).filter(Boolean),
+      innate: Boolean(spell?.system?.innate), itemCast: Boolean(spell?.getFlag?.(SYSTEM_ID, "itemCast")), ritual: Boolean(ritual)
+    });
+    if (refusedAtTargets) {
+      ui.notifications.warn(refusedAtTargets);
+      return null;
+    }
+  }
+
   // KIND (Chapter 5). "Spells such as charm kind and hold kind will only affect
   // creatures of your type", and Charm Animal reaches "a creature of the animal
   // type" — which, per Graham's definition of a creature trait, includes anyone

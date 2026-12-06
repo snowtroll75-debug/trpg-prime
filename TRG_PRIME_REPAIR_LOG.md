@@ -1895,3 +1895,12 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Approved and not needed:** G1 (Graham chose a tick box for Bulwark Line's cover), G5 (the module's cast refusal reads the caster's own targets).
 - **Testing:** `verify-fixes-3721-24` (21) and `mutate-fixes-3721-24` (33, all caught). All 442 verify files pass at the final code commit; six pins re-seated with notes (`verify-automation-pass` D6, `verify-block5-core` E3 and E5, `verify-stone-shield` G6, `verify-session-fixes-1022` D10 and D13). 265 mutation files naming a changed file run in worktrees, all caught; four anchors moved to the changed lines and one new line reworded to keep an older anchor single. Installed in the Test world. **Run live on 6 December 2026** in the Test world with Echoes of Steel 0.13.0, as GM and (the offer) as a player: G2, Riven Ground's +4 PP warp laid "Riven Ground (formidable terrain)" with movement ×3; G3, Interposing Veil was offered to an ally-caster before a short bow and a dart Strike were rolled, not for a melee or a spell attack, raised the ally's DB for that one attack (12 to 15 with a warp; 14 from the player's screen for an ally the player does not own), and at 40 feet was reached by the 45-foot warp; G4, Steadfast Heart reduced Frightened 3 to 2, refused a second reduction within the minute, and reduced 2 to 1 after 60 seconds. No defect in the core.
 - **Delivery:** 3.721.24, branch `fix/echoes-block9-seams` (local). Not pushed, not merged to `main`, not published.
+
+## R-0078 — A cast refused for the targets chosen (3.721.25)
+
+- **Reported:** the live test of Echoes of Steel 0.13.0 (6 December 2026): Armour Lock's refusal is asked before the cast's own target picker, so a target changed there is not checked. Put to Graham as a core opening; Graham, 6 December 2026: "Yes please".
+- **Source state:** `fix/echoes-block9-seams` at 3.721.24 (7517041, installed in the Test world). Branch `fix/cast-target-refusal`.
+- **Change:** `registerCastTargetRefusal(key, refuse, moduleId)` in `module-api.mjs` and the workflow API; `castTargetRefusalFrom` in `magic/cast-hooks.mjs`; asked in `magic/cast-workflow.mjs` after the ward's foe count and before the kind gate, with the Actors targeted. Not for an area spell, a spell being stored, or a drunk potion. `registerCastRefusal` is unchanged.
+- **Testing:** TESTING-RECORD
+- **Delivery:** 3.721.25, branch `fix/cast-target-refusal` (local). Not pushed, not merged to `main`, not published.
+

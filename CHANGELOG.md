@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.25 — 6 December 2026: a cast refused for the targets chosen
+
+Full notes in `release-notes-3.721.25.md` (R-0078). Contains 3.721.24.
+
+- **Declared, for a module to use:** `registerCastTargetRefusal`, a refusal asked once a cast's targets are final, after its own target picker and before anything is spent.
+- With the core alone nothing at the table changes.
+
 ## 3.721.24 — 6 December 2026: three openings for Echoes of Steel's Grimoire spells
 
 Full notes in `release-notes-3.721.24.md` (R-0077). Contains 3.721.23.

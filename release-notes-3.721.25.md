@@ -1,0 +1,18 @@
+# TRG Prime 3.721.25 — 6 December 2026
+
+One opening for a module, approved by Graham on 6 December 2026 (R-0078). Contains 3.721.24. With the core alone nothing at the table changes.
+
+## A cast refused for the targets chosen
+
+The live test of Echoes of Steel 0.13.0 found that a module's cast refusal is asked before the cast's own target picker. Armour Lock ("1 creature wearing medium or heavy armour") could check the targets marked when the cast began, but not a target changed in the picker. Asked whether the check should be made again once the targets are settled, Graham: "Yes please".
+
+`registerCastTargetRefusal(key, refuse, moduleId)`: `refuse(ctx)` is awaited once the target set is final and before the warp chooser, the casting check and the PP, with `{ actor, spell, spellData, targets, innate, itemCast, ritual }`. `targets` is the Actors targeted. A reason stops the casting and is shown to the player; nothing is spent.
+
+It is not asked of an area spell (its targets are whatever the template catches), of a spell being stored, or of a drunk potion. `registerCastRefusal` is unchanged and is still asked first.
+
+Files: `module-api.mjs`, `module-api-workflow.mjs`, `magic/cast-hooks.mjs` (`castTargetRefusalFrom`), `magic/cast-workflow.mjs`.
+
+## Testing
+
+- TESTING-RECORD
+- Not installed and not run live.

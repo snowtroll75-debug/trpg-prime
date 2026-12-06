@@ -19,7 +19,7 @@
  * the casting — logged, and said on the card where there is one.
  */
 import {
-  registeredCastRefusals, registeredCastDegreeRemaps,
+  registeredCastRefusals, registeredCastTargetRefusals, registeredCastDegreeRemaps,
   registeredResonanceSuppressors, registeredEffectSuppressors, registeredCastPreludes
 } from "../module-api.mjs";
 
@@ -38,6 +38,25 @@ export async function castRefusalFrom(ctx) {
       if (typeof reason === "string" && reason.trim()) return reason.trim();
     } catch (err) {
       console.error("TRG Prime | a module's cast refusal failed", err);
+    }
+  }
+  return "";
+}
+
+/**
+ * The first reason any module gives for refusing this casting AT THESE
+ * TARGETS, or "" (3.721.25). Pure of Foundry but for the registry.
+ * @param {{actor: object, spell: object, spellData: object, targets: object[], innate: boolean, itemCast: boolean, ritual: boolean}} ctx
+ * @returns {Promise<string>}
+ */
+export async function castTargetRefusalFrom(ctx) {
+  const settled = { ...ctx, targets: Array.from(ctx?.targets ?? []).filter(Boolean) };
+  for (const refuse of registeredCastTargetRefusals()) {
+    try {
+      const reason = await refuse(settled);
+      if (typeof reason === "string" && reason.trim()) return reason.trim();
+    } catch (err) {
+      console.error("TRG Prime | a module's cast target refusal failed", err);
     }
   }
   return "";
