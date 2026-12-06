@@ -3259,15 +3259,15 @@ export async function rollWeaponAttack(actor, weapon, {
     const answers = await criticalKnownAnswers({
       attacker: actor, target: targetActor, weapon: weapon ?? null, severity: String(outcome.critical.severity ?? ""),
       melee: !isRanged, thrown: Boolean(thrownAttack), attackGroup: String(weaponData.group ?? "").trim().toLowerCase(),
-      attackForm: attackFormOf(abilityData), isReaction: Boolean(isReaction || asReaction)
+      isReaction: Boolean(isReaction || asReaction), attackForm: attackFormOf(abilityData)
     });
     if (answers.some(Boolean)) {
       const { raisedStrikeOutcome, criticalKnownVerdict } = await import("./critical-raise.mjs");
       const verdict = criticalKnownVerdict(answers, outcome.critical.severity);
       if (verdict.steps > 0) {
-        const raised = raisedStrikeOutcome(outcome, { steps: verdict.steps, label: verdict.label }, { criticalImmune: Boolean(critImmunity) });
-        outcome = raised.outcome;
-        if (raised.line) reactionDetailLines.push(raised.line);
+        const lifted = raisedStrikeOutcome(outcome, { steps: verdict.steps, label: verdict.label }, { criticalImmune: Boolean(critImmunity) });
+        outcome = lifted.outcome;
+        if (lifted.line) reactionDetailLines.push(lifted.line);
       }
       reactionDetailLines.push(...verdict.lines);
       damageVoided = verdict.voidDamage;

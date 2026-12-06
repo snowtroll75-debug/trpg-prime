@@ -49,7 +49,7 @@ const MUTATIONS = [
   { file: OPP, name: "the rule is not carried to the Strike", from: "    opportunityRule: entry.rule ?? null", to: "    opportunityRule: null", breaks: "B5" },
   { file: OPP, name: "no rule needed", from: "    if (!rule) continue;\n    if (!movementStartsInReach(", to: "    if (!movementStartsInReach(", breaks: "B5" },
   { file: ATK, name: "the injury is rolled anyway", from: "  if (!held && !damageWithheld) {", to: "  if (!held) {", breaks: "B6" },
-  { file: ATK, name: "the damage is dealt anyway", from: "  if (outcome.hits && strikeLands && !held && !damageWithheld) {", to: "  if (outcome.hits && strikeLands && !held) {", breaks: "B6" },
+  { file: ATK, name: "the damage is dealt anyway", from: "  if (outcome.hits && strikeLands && !held && !damageWithheld && !damageVoided) {", to: "  if (outcome.hits && strikeLands && !held && !damageVoided) {", breaks: "B6" }, // re-anchored at 3.721.22 (R-0075)
   { file: IRB, name: "calm rages", from: "      if (requires.includes(\"raging\") && !raging) continue;", to: "", breaks: "C1" },
   { file: IRB, name: "BAB not asked", from: "      if (Number(row.minBab) > 0 && !(Number(bab) >= Number(row.minBab))) continue;", to: "", breaks: "C1" },
   { file: IRB, name: "one label adds", from: "      if (!best.has(label) || best.get(label) < value) best.set(label, value);", to: "      best.set(label + Math.random(), value);", breaks: "C1" },

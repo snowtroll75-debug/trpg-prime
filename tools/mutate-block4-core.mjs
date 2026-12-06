@@ -57,7 +57,7 @@ const MUTATIONS = [
   { name: "treated as flat-footed does not count for Sneak Attack", file: AW, from: " || Boolean(conditionTerms?.flatFootedBy) || Boolean(treatAsFlatFooted),", to: " || Boolean(conditionTerms?.flatFootedBy),", breaks: "F7" },
   // H
   { name: "a blow is due on anyone's turn", file: m("combat", "held-strike.mjs"), from: "  return record.targetUuid === actorUuid;", to: "  return true;", breaks: "H2" },
-  { name: "THE HELD BLOW LANDS AT ONCE", file: AW, from: "  if (outcome.hits && strikeLands && !held && !damageWithheld) {", to: "  if (outcome.hits && strikeLands && !damageWithheld) {", breaks: "H3" },
+  { name: "THE HELD BLOW LANDS AT ONCE", file: AW, from: "  if (outcome.hits && strikeLands && !held && !damageWithheld && !damageVoided) {", to: "  if (outcome.hits && strikeLands && !damageWithheld && !damageVoided) {", breaks: "H3" }, // re-anchored at 3.721.22 (R-0075)
   { name: "the held critical rolls now", file: AW, from: "  if (!held && !damageWithheld) {\n    if (strikeLands && outcome.critical && !outcome.critical.injuryImmune && targetActor && !noReactions) {", to: "  if (!damageWithheld) {\n    if (strikeLands && outcome.critical && !outcome.critical.injuryImmune && targetActor && !noReactions) {", breaks: "H3" },
   { name: "landing forgets the critical", file: m("combat", "held-strike.mjs"), from: "  if (record.critical) {\n    const injury", to: "  if (false) {\n    const injury", breaks: "H4" },
   { name: "landing asks the damage dialog", file: AW, from: "  const result = preset ? {", to: "  const result = false ? {", breaks: "H4" },

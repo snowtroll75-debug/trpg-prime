@@ -89,9 +89,9 @@ ok("T6f asked only of a resolved hit that is a critical on another creature, aft
   knownAt > attack.indexOf("const raised = raisedStrikeOutcome(outcome, criticalRaise,") && knownAt < attack.indexOf("injuryReplaced = await offerCriticalReplacement(")
   && /let damageVoided = false;\n  if \(outcome\.resolved && outcome\.hits && outcome\.critical && targetActor && targetActor !== actor\) \{/.test(known));
 ok("T6g the offer is told the Strike: severity, melee, thrown, group, form, reaction",
-  /attacker: actor, target: targetActor, weapon: weapon \?\? null, severity: String\(outcome\.critical\.severity \?\? ""\),\n\s+melee: !isRanged, thrown: Boolean\(thrownAttack\), attackGroup: String\(weaponData\.group \?\? ""\)\.trim\(\)\.toLowerCase\(\),\n\s+attackForm: attackFormOf\(abilityData\), isReaction: Boolean\(isReaction \|\| asReaction\)/.test(known));
+  /attacker: actor, target: targetActor, weapon: weapon \?\? null, severity: String\(outcome\.critical\.severity \?\? ""\),\n\s+melee: !isRanged, thrown: Boolean\(thrownAttack\), attackGroup: String\(weaponData\.group \?\? ""\)\.trim\(\)\.toLowerCase\(\),\n\s+isReaction: Boolean\(isReaction \|\| asReaction\), attackForm: attackFormOf\(abilityData\)\n/.test(known));
 ok("T6h the verdict raises the outcome and may void the damage, each said on the card",
-  /if \(verdict\.steps > 0\) \{\n\s+const raised = raisedStrikeOutcome\(outcome, \{ steps: verdict\.steps, label: verdict\.label \}, \{ criticalImmune: Boolean\(critImmunity\) \}\);\n\s+outcome = raised\.outcome;/.test(known)
+  /if \(verdict\.steps > 0\) \{\n\s+const lifted = raisedStrikeOutcome\(outcome, \{ steps: verdict\.steps, label: verdict\.label \}, \{ criticalImmune: Boolean\(critImmunity\) \}\);\n\s+outcome = lifted\.outcome;\n\s+if \(lifted\.line\) reactionDetailLines\.push\(lifted\.line\);/.test(known)
   && /reactionDetailLines\.push\(\.\.\.verdict\.lines\);\n\s+damageVoided = verdict\.voidDamage;/.test(known));
 ok("T6i voided damage skips the damage step, says so, and is told to the hook; the injury is still rolled",
   /if \(outcome\.hits && strikeLands && !held && !damageWithheld && !damageVoided\) \{\n    \/\/ Precision Hunter's window/.test(attack)
