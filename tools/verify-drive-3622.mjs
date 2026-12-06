@@ -89,7 +89,7 @@ const CHECK = strip(read("module", "dice", "check.mjs"));
     /const lateRarityRaise = targetActor && \(finalDC === null \|\| finalDC === undefined\)\s*\? rarityRaiseForAction\(action\.key, creatureTraits\(targetActor\.system \?\? \{\}\)\)/.test(ACTION)
     && /if \(lateRarityRaise\) pendingOutcome\.rarityRaise = \{ value: lateRarityRaise, name: targetActor\.name \};/.test(ACTION));
   ok("B4 Set DC adds it, and the subtitle does not stack on a corrected DC",
-    // MOVED AT 3.721.22 (R-0074): whether the card was rolled without a DC is read between the two lines.
+    // MOVED AT 3.721.23 (R-0074): whether the card was rolled without a DC is read between the two lines.
     /const late = lateSetDC\(parsed, raw\.pendingOutcome\?\.rarityRaise \?\? null\);\s*(?:\/\/[^\n]*\n\s*)?const rolledWithoutDC = computeDC\(raw\) === null;\s*raw\.baseDC = late\.dc;/.test(CARD)
     && /raw\.subtitleBeforeDC = raw\.subtitleBeforeDC \?\? raw\.subtitle \?\? "";/.test(CARD)
     && CARD.indexOf("raw.baseDC = late.dc;") < CARD.indexOf("const pending = raw.pendingOutcome;"));

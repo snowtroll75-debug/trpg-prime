@@ -40,7 +40,7 @@ const read = (...p) => fs.readFileSync(path.join(SYSTEM_ROOT, ...p), "utf8");
   // EIGHT SINCE 3.624.0: the natural-20 luck award (block 40's R15) resolves
   // its roller the same way. NINE SINCE 3.669.0: the declared conviction
   // refund on a late DC (Inner Tempest's Adaptive Mind) does too.
-  // TEN SINCE 3.721.22 (R-0074): the check reactions asked on a late DC do too.
+  // TEN SINCE 3.721.23 (R-0074): the check reactions asked on a late DC do too.
   ok("A4 every button that used the id now uses it — Conviction, Scoundrel's Luck, Unbreakable Resolve, Devotion, Natural Defence, the held bonuses, the luck award, the declared refund, the late reactions",
     uses === 10, `${uses} uses`);
   const knife = read("module", "combat", "action-feat-detection.mjs");

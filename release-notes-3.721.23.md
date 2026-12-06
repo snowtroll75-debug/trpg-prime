@@ -1,0 +1,20 @@
+# TRG Prime 3.721.23 — 6 December 2026
+
+One repair, as ruled by Graham on 6 December 2026 (R-0076). Contains 3.721.22.
+
+## Flourish is once a turn, whoever's turn it is
+
+Graham: "An action with the flourish trait can only be used once per turn. Therefore if it is used at any point during a turn, it should always be available again for the following turn."
+
+A creature's Flourish record was cleared only as its own turn began. A Flourish used on your own turn therefore refused a Flourish reaction on every other creature's turn for the rest of the round. Found live with Echoes of Steel 0.12.0: Drunken Footwork refused after Pitfighter's Precision; Leverage the Blade refused after Warding Tip.
+
+Now, as any turn of an encounter starts, every creature in it has its Flourish count cleared. Nothing else in the record changes: Open, Defence, Teleportation, Word and the multiple attack penalty remain the creature's own turn's.
+
+A surprised creature's skipped turn in a surprise round counts as a turn for this.
+
+Files: `combat/turn-records.mjs` (`clearFlourishRecords`), `documents/combat.mjs`.
+
+## Testing
+
+- TESTING-RECORD
+- Not installed and not run live.

@@ -658,6 +658,13 @@ export class TRGCombat extends Combat {
     await super._onStartTurn(combatant);
     if (!TRGCombat.automates) return;
 
+    // FLOURISH IS ONCE A TURN, ANYBODY'S (3.721.23, R-0076): every creature's
+    // Flourish is free again as each new turn starts. See turn-records.mjs.
+    {
+      const { clearFlourishRecords } = await import("../combat/turn-records.mjs");
+      await clearFlourishRecords(this);
+    }
+
     // Delay (Chapter 4): "your next turn occurs at your original
     // position" — a stale Delayed flag (never returned) is cleared
     // the moment this combatant's own turn naturally comes back

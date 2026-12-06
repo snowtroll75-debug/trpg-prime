@@ -55,6 +55,36 @@ export async function clearTraitUsageRecord(actor) {
   await clearFlag(actor, TRAIT_USAGE_FLAG, traitUsageIsClear, emptyTraitUsage());
 }
 
+/** Whether a trait record holds no Flourish. */
+function flourishIsClear(record) {
+  return !(Number(record?.flourish) > 0);
+}
+
+/** A trait record with its Flourish cleared and everything else as it was. */
+function withoutFlourish(record) {
+  return { ...(record && typeof record === "object" ? record : {}), flourish: 0 };
+}
+
+/**
+ * FLOURISH IS ONCE A TURN, WHOEVER'S TURN IT IS (3.721.23, R-0076). Graham,
+ * 6 December 2026: "An action with the flourish trait can only be used once
+ * per turn. Therefore if it is used at any point during a turn, it should
+ * always be available again for the following turn." The record was cleared
+ * only as its owner's turn began, so a Flourish used on your own turn refused
+ * a Flourish reaction on every other creature's turn that round (found live
+ * with Echoes of Steel 0.12.0: Drunken Footwork after Pitfighter's Precision).
+ * Called as ANY turn of the combat starts, for every creature in it. Only the
+ * Flourish count is cleared: Open, Defence, Teleportation, Word and the
+ * attack count are the creature's own turn's, and stay until it comes round.
+ */
+export async function clearFlourishRecords(combat) {
+  for (const actor of combatActors(combat)) {
+    const record = actor.getFlag?.(SYSTEM_ID, TRAIT_USAGE_FLAG);
+    if (flourishIsClear(record)) continue;
+    await actor.setFlag(SYSTEM_ID, TRAIT_USAGE_FLAG, withoutFlourish(record));
+  }
+}
+
 /** The multiple attack penalty's counter. */
 export async function clearAttackCount(actor) {
   await clearFlag(actor, ATTACK_COUNT_FLAG, attackCountIsClear, 0);

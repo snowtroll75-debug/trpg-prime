@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.23 — 6 December 2026: Flourish is once a turn, whoever's turn it is
+
+Full notes in `release-notes-3.721.23.md` (R-0076). Contains 3.721.22.
+
+- **Flourish** is cleared for every creature in the encounter as each turn starts (Graham, 6 December 2026). It was cleared only at the creature's own turn, so a Flourish on your turn refused a Flourish reaction on anyone else's.
+
 ## 3.721.22 — 6 December 2026: four openings for Echoes of Steel's archetype feats
 
 Full notes in `release-notes-3.721.22.md` (R-0075). Contains 3.721.21.

@@ -1872,3 +1872,13 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Approved and not needed:** T3 (a held thrown weapon already makes the attack of opportunity), T4 (`helpers.runStrikeSeries` already serves a module's own two-Strike action), T5 (Feint's range is not measured).
 - **Testing:** `verify-fixes-3721-22` (24) and `mutate-fixes-3721-22` (40, all caught). All 440 verify files pass; five pins re-anchored with notes (the damage step's `!damageVoided`). 212 mutation files naming a changed file run in worktrees, all caught; five anchors re-anchored with notes, two kept by rewording the new block. Details in `release-notes-3.721.22.md`. Installed in the Test world and run live on 6 December 2026 with Echoes of Steel 0.12.0 and 0.12.1: T1, T2, T6 and T7 passed; no defect found in the core.
 - **Delivery:** 3.721.22, branch `fix/echoes-block8b-seams` (local). Not pushed, not merged to `main`, not published.
+
+## R-0076 — Flourish is once a turn, whoever's turn it is (3.721.23)
+
+- **Reported:** the live test of Echoes of Steel 0.12.0 (6 December 2026): after Pitfighter's Precision on its own turn, a Bruiser was refused Drunken Footwork on the enemy's turn ("you may only use one Flourish action per turn"); after Warding Tip, a Longarm was refused Leverage the Blade.
+- **Ruling:** Graham, 6 December 2026: "An action with the flourish trait can only be used once per turn. Therefore if it is used at any point during a turn, it should always be available again for the following turn."
+- **Cause:** the trait record (`flags.trg-prime.traitUsage`) was cleared only in `_onStartTurn` for the creature whose turn began.
+- **Source state:** `fix/echoes-block8b-seams` at 3.721.22 (228097a, installed in the Test world). Branch `fix/flourish-each-turn`.
+- **Change:** `combat/turn-records.mjs`: `clearFlourishRecords(combat)`; `documents/combat.mjs` calls it as any turn starts, on the acting GM. Only the Flourish count is cleared.
+- **Testing:** TESTING-RECORD
+- **Delivery:** 3.721.23, branch `fix/flourish-each-turn` (local). Not pushed, not merged to `main`, not published.
