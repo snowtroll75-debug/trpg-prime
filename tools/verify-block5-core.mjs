@@ -110,9 +110,9 @@ const mod = (...p) => import(new URL(`../module/${p.join("/")}`, import.meta.url
   equal("E2 who may step in: beside the attacked one, on its side, not it, not the attacker, not a token without a creature",
     dof.interceptorCandidates(tokens, { targetId: "T", attackerId: "A", disposition: 1, reachFeet: 5 }).map((t) => t.id), ["M"]);
   const dow = read("module", "combat", "defence-offer-workflow.mjs");
-  ok("E3 a creature's own reactions and those for an ally are asked apart", /function defenceOffersAgainst\(defender, event, \{ forAlly = false \} = \{\}\)/.test(dow) && /const specs = registeredDefenceOffers\(\)\.filter\(\(s\) => Boolean\(s\.forAlly\) === Boolean\(forAlly\)\);/.test(dow));
+  ok("E3 a creature's own reactions and those for an ally are asked apart", /function defenceOffersAgainst\(defender, event, \{ forAlly = false \} = \{\}\)/.test(dow) && /const specs = registeredDefenceOffers\(\)\.filter\(\(s\) => Boolean\(s\.forAlly\) === Boolean\(forAlly\) && defenceOfferReaches\(s, event\)\);/.test(dow)); // 3.721.24 (G3): and held to its own reach
   const aw = read("module", "combat", "attack-workflow.mjs");
-  const ask = aw.indexOf("    const interceptor = await offerIntercepts(actor, targetToken, attackerToken ?? null, { kind: \"weapon\", what: weapon.name });");
+  const ask = aw.indexOf("    const interceptor = await offerIntercepts(actor, targetToken, attackerToken ?? null, { kind: \"weapon\", what: weapon.name, ranged: isRanged });"); // 3.721.24 (G3): the attack says whether it is ranged
   ok("E4 an attack the player aims is offered to the allies, and retargets on a yes, the one who steps in taking the target's place",
     /if \(targetToken && targetActor && !isReaction && !skipTargetPrompt\) \{\n\s*const \{ offerIntercepts \} = await import\("\.\/defence-offer-workflow\.mjs"\);/.test(aw)
     && /targetToken = interceptor;\n\s*targetActor = interceptor\.actor;\n\s*try \{ targetToken\.setTarget\?\.\(true, \{ user: game\.user, releaseOthers: true \}\); \} catch \{ \/\* the attack goes on regardless \*\/ \}\n\s*\}/.test(aw));
@@ -120,7 +120,7 @@ const mod = (...p) => import(new URL(`../module/${p.join("/")}`, import.meta.url
     aw.indexOf("    await spendActionPoints(actor, \"1\", `${weapon.name} — Strike`, { use: \"strike\", deferNextAction: true });") > 0 && aw.indexOf("  if (sanctuary.blocked) return null;") > 0
     && ask > aw.indexOf("    await spendActionPoints(actor, \"1\", `${weapon.name} — Strike`, { use: \"strike\", deferNextAction: true });")
     && ask > aw.indexOf("  if (sanctuary.blocked) return null;")
-    && ask < aw.indexOf("    await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name });"));
+    && ask < aw.indexOf("    await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name, ranged: isRanged });")); // 3.721.24 (G3)
 }
 
 /* F — C6 */

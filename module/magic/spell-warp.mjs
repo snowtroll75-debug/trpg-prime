@@ -403,6 +403,10 @@ function emptyWarpMods() {
     // same illusion. It changes WHICH movements the Region charges, not
     // how much — see magic/difficult-terrain.mjs.
     terrainInAir: false,
+    // FORMIDABLE TERRAIN BY A WARP (3.721.24, G2; Echoes of Steel's Riven Ground,
+    // "greater difficult terrain instead"). A STATE, as `sizeSteps` is: the
+    // highest multiplier bought, never a product.
+    terrainMultiplier: 0,
     // RESISTANCE'S +2 PP (3.507.0). "Affect all saving throws" — a FLAG,
     // because taking it twice does not buy a fourth save. It changes
     // WHICH slots the bonus lands on, not how big it is; the +4 PP option
@@ -787,6 +791,7 @@ export function aggregateWarpSelection(warps, form) {
     if (m.absorbConditions) mods.absorbConditions = true;
     if (m.reduceBleed) mods.reduceBleed = true;
     if (m.terrainInAir) mods.terrainInAir = true;
+    if (m.terrainMultiplier) mods.terrainMultiplier = Math.max(int0(mods.terrainMultiplier), Number(m.terrainMultiplier) || 0);
     if (m.allSlots) mods.allSlots = true;
     // A COUNT, so a caster who buys it three times stops three more
     // points; and a FLAG beside it, because "both" is a state.

@@ -15,6 +15,7 @@ const WF = M("module", "combat", "defence-offer-workflow.mjs");
 const AW = M("module", "combat", "attack-workflow.mjs");
 const CR = M("module", "magic", "condition-relief.mjs");
 const FX = M("module", "magic", "spell-effects.mjs");
+const SW = M("module", "magic", "spell-warp.mjs");
 const REF = M("TRG_CORE_API_REFERENCE.md");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const SJ = M("system.json");
@@ -22,6 +23,8 @@ const PJ = M("package.json");
 const CHECK = M("tools", "verify-fixes-3721-24.mjs");
 
 const MUTATIONS = [
+  { file: SW, name: "the warp's aggregation drops the multiplier", from: "    if (m.terrainMultiplier) mods.terrainMultiplier = Math.max(int0(mods.terrainMultiplier), Number(m.terrainMultiplier) || 0);\n", to: "", breaks: "G2c" },
+  { file: SW, name: "the multiplier is multiplied by the purchases", from: "    if (m.terrainMultiplier) mods.terrainMultiplier = Math.max(int0(mods.terrainMultiplier), Number(m.terrainMultiplier) || 0);\n", to: "    if (m.terrainMultiplier) mods.terrainMultiplier += Number(m.terrainMultiplier) * times;\n", breaks: "G2c" },
   { file: DT, name: "the warp is not read", from: "  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER), int(warpMods?.terrainMultiplier ?? 0));", to: "  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER));", breaks: "G2a" },
   { file: DT, name: "the warp eases a formidable row", from: "  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER), int(warpMods?.terrainMultiplier ?? 0));", to: "  const multiplier = Math.max(2, int(warpMods?.terrainMultiplier ?? raw.multiplier ?? DIFFICULT_MULTIPLIER));", breaks: "G2b" },
   { file: DO, name: "every ally offer protects", from: "    protects: spec.forAlly === true && spec.protects === true,", to: "    protects: spec.forAlly === true,", breaks: "G3a" },
@@ -48,7 +51,7 @@ const MUTATIONS = [
   { file: CR, name: "the mark is the daily one", from: "  return { ...(record ?? {}), [`minute:${key}`]: Number(now) || 0 };", to: "  return { ...(record ?? {}), [key]: true };", breaks: "G4c" },
   { file: CR, name: "the row drops the key", from: "    oncePerMinute: text(raw.oncePerMinute) || null,", to: "    oncePerMinute: null,", breaks: "G4d" },
   { file: FX, name: "the cast does not ask", from: "          if (relievedWithinMinute(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0))) {", to: "          if (false) {", breaks: "G4e" },
-  { file: FX, name: "the cast does not mark", from: "              markRelievedAt(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0)));", to: "              reliefRecord);", breaks: "G4e" },
+  { file: FX, name: "the cast does not mark", from: "            await setTargetFlag(target, RELIEF_FLAG, stamped);", to: "            await setTargetFlag(target, RELIEF_FLAG, reliefRecord);", breaks: "G4e" },
   { file: LOG, name: "the repair is not logged", from: "## R-0077", to: "## R-00xx", breaks: "R1" },
   { file: REF, name: "the API reference omits the protecting offer", from: "{ forAlly: true, protects: true, reachFeet, rangedOnly })`.**", to: "{ forAlly: true })`.**", breaks: "R2" },
   { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.24\"", to: "\"version\": \"3.721.23\"", breaks: "Z" },

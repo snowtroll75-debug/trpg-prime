@@ -2753,8 +2753,8 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
           // 3.721.24 (G4): only a reduction that happened is timed.
           if (reliefSpec.oncePerMinute && target.setFlag) {
             const { setTargetFlag } = await import("../combat/relayed-writes.mjs");
-            await setTargetFlag(target, RELIEF_FLAG,
-              markRelievedAt(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0)));
+            const stamped = markRelievedAt(reliefRecord, reliefSpec.oncePerMinute, Number(game.time?.worldTime ?? 0));
+            await setTargetFlag(target, RELIEF_FLAG, stamped);
           }
           lines.push(line(reliefLine(target.name, relief.label, had, left) + (relief.rolled ? ` <em>(${relief.rolled})</em>` : "")));
           // SHARE BURDEN'S OTHER HALF (3.625.1): the caster takes the

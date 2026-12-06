@@ -28,6 +28,12 @@ ok("G2a a warp's terrainMultiplier makes the patch formidable; without it, diffi
 ok("G2b it never eases a row's own multiplier, and never goes below double",
   DT.normaliseDifficultTerrain({ ...row, multiplier: 3 }, { terrainMultiplier: 2 }).multiplier === 3 && DT.normaliseDifficultTerrain(row, { terrainMultiplier: 1 }).multiplier === 2
   && DT.normaliseDifficultTerrain(row, { terrainMultiplier: "x" }).multiplier === 2);
+const SW = await load("module", "magic", "spell-warp.mjs");
+const riven = [{ ppCost: 4, text: "greater difficult terrain instead (select once)", mods: { terrainMultiplier: 3, once: true }, maxTimes: 1 }];
+ok("G2c the warp's own aggregation carries it to the row (found by Echoes of Steel's harness: it was dropped there), as a state and not a product",
+  SW.aggregateWarpSelection(riven, { "warp-0": 1 }).mods.terrainMultiplier === 3 && SW.aggregateWarpSelection(riven, {}).mods.terrainMultiplier === 0
+  && SW.aggregateWarpSelection([{ ...riven[0], maxTimes: 2, mods: { terrainMultiplier: 3 } }], { "warp-0": 2 }).mods.terrainMultiplier === 3
+  && DT.normaliseDifficultTerrain(row, SW.aggregateWarpSelection(riven, { "warp-0": 1 }).mods).multiplier === 3 && SW.emptyWarp().mods.terrainMultiplier === 0);
 
 /* G3 */
 const DO = await load("module", "combat", "defence-offer.mjs");
@@ -86,7 +92,7 @@ ok("G4d the row keeps the key; a row without it has none",
 const fx = read("module", "magic", "spell-effects.mjs");
 ok("G4e the cast asks before it reduces, says so, and times only a reduction that happened",
   /if \(relievedWithinMinute\(reliefRecord, reliefSpec\.oncePerMinute, Number\(game\.time\?\.worldTime \?\? 0\)\)\) \{\n\s+lines\.push\(line\(relievedThisMinuteLine\(target\.name, spell\.name\)\)\);\n\s+break;/.test(fx)
-  && /if \(reliefSpec\.oncePerMinute && target\.setFlag\) \{[\s\S]{0,260}markRelievedAt\(reliefRecord, reliefSpec\.oncePerMinute, Number\(game\.time\?\.worldTime \?\? 0\)\)\);/.test(fx)
+  && /if \(reliefSpec\.oncePerMinute && target\.setFlag\) \{[\s\S]{0,260}const stamped = markRelievedAt\(reliefRecord, reliefSpec\.oncePerMinute, Number\(game\.time\?\.worldTime \?\? 0\)\);\n\s+await setTargetFlag\(target, RELIEF_FLAG, stamped\);/.test(fx)
   && fx.indexOf("if (relievedWithinMinute(reliefRecord") < fx.indexOf("const left = Math.max(0, had - relief.amount);") && fx.indexOf("const left = Math.max(0, had - relief.amount);") < fx.indexOf("markRelievedAt(reliefRecord"));
 ok("G4f the line names the creature and the spell", /Steadfast Heart/.test(CR.relievedThisMinuteLine("Aldo", "Steadfast Heart")) && /Aldo/.test(CR.relievedThisMinuteLine("Aldo", "Steadfast Heart")));
 

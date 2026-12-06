@@ -48,8 +48,9 @@ const MUTATIONS = [
   {
     file: P,
     name: "N2 a multiplier below double is accepted",
-    from: "  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER));",
-    to: "  const multiplier = int(raw.multiplier ?? DIFFICULT_MULTIPLIER);",
+    // 3.721.24 (G2): the line gained the warp's own multiplier.
+    from: "  const multiplier = Math.max(2, int(raw.multiplier ?? DIFFICULT_MULTIPLIER), int(warpMods?.terrainMultiplier ?? 0));",
+    to: "  const multiplier = Math.max(int(raw.multiplier ?? DIFFICULT_MULTIPLIER), int(warpMods?.terrainMultiplier ?? 0));",
     breaks: "N4 — terrain that costs normal movement is not terrain"
   },
   {

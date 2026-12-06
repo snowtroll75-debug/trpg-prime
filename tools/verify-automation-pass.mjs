@@ -112,7 +112,7 @@ const CR = await imp("magic/condition-relief.mjs");
 const soul = CR.normaliseConditionRelief({ kind: "conditionRelief", condition: "dying", amount: 1 });
 const nine = CR.normaliseConditionRelief({ kind: "conditionRelief", condition: "fatigued", amount: "1d6", choices: ["fatigued", "injured"], choiceAmounts: { injured: "1d4", nonsense: "1d4" } });
 equal("D5 Dying is relieved; a dice amount is a formula; a per-choice formula for Injured", [soul?.condition, nine.amountFormula, nine.choiceAmounts, CR.reliefAmountFormula(nine, "injured"), CR.reliefAmountFormula(nine, "fatigued")], ["dying", "1d6", { injured: "1d4" }, "1d4", "1d6"]);
-equal("D6 an older relief row normalises exactly as it did", Object.keys(CR.normaliseConditionRelief({ kind: "conditionRelief", condition: "fatigued", amount: 2 })), ["condition", "amount", "oncePerDay", "choices", "casterGains"]);
+equal("D6 an older relief row normalises exactly as it did", Object.keys(CR.normaliseConditionRelief({ kind: "conditionRelief", condition: "fatigued", amount: 2 })), ["condition", "amount", "oncePerDay", "oncePerMinute", "choices", "casterGains"]); // 3.721.24 (G4): `oncePerMinute` joins it, null on an older row
 const resin = CR.normaliseConditionRelief({ kind: "conditionRelief", condition: "bleeding", amount: "1d4", targetItems: ["Unliving Zombie"] });
 equal("D7 Embalmer's Black Resin reaches only the creatures it names", [CR.reliefReaches(resin, ["Unliving Zombie"]), CR.reliefReaches(resin, ["Unliving Vampire"]), CR.reliefReaches(soul, [])], [true, false, true]);
 const SE = read("module", "magic", "spell-effects.mjs");
