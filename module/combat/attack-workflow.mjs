@@ -86,7 +86,7 @@ import {
 import { improvisedAttackModifier, improvisedDamagePackets } from "../goods.mjs";
 import { splashNeighboursLine } from "../magic/splash.mjs";
 import { consumeAmmunition, selectAmmunition } from "./ammunition-workflow.mjs";
-import { consumeThrownWeapon } from "./thrown-weapons.mjs";
+import { consumeThrownWeapon, declaredThrownReturn } from "./thrown-weapons.mjs";
 import { damageCardSummary } from "./damage-summary.mjs";
 import { skipDialog } from "../apps/check-dialog.mjs";
 import { spendActionPoints } from "./action-points-workflow.mjs";
@@ -139,7 +139,7 @@ import {
   resolveStrayShot,
   withinFirstRangeIncrement
 } from "./ranged.mjs";
-import { intoMeleeCoverWaiver } from "./ranged.mjs";
+import { intoMeleeCoverWaiver, rangedStrikeProvokes } from "./ranged.mjs";
 import { declarationCarriers as declarationCarriersOf } from "../declaration-carriers.mjs";
 import { FLANKING_BONUS, allyThreatens, findFlankingAlly, occupiedSquares } from "./flanking.mjs";
 import { racialAttackBonuses } from "../feats.mjs";
@@ -2919,6 +2919,9 @@ export async function rollWeaponAttack(actor, weapon, {
     attackMode: isRanged ? "ranged" : "melee",
     // …AND, THROWN, MELEE TOO (3.721.15, D50).
     alsoAttackModes,
+    // A REACTION'S STRIKE (3.721.22, T7): an attack of opportunity, or a
+    // reaction feat's Strike. Read by a conditional's `when.reaction`.
+    reaction: Boolean(isReaction || asReaction),
     // WHAT IT IS STRUCK WITH (3.667.3): "unarmed" (the fists, a gauntlet, a
     // Monastic weapon), "natural" or "weapon". Inner Strike's +1 status to
     // unarmed attack rolls reads it; found live on Inner Tempest 0.4.1.
@@ -3068,7 +3071,11 @@ export async function rollWeaponAttack(actor, weapon, {
   //
   // `thrownAttack` rather than the weapon's mode, because a dagger with the
   // Thrown trait is only gone on the throws — in melee it stays in the hand.
-  const thrownSpend = await consumeThrownWeapon(actor, weapon, thrownAttack);
+  // 3.721.22 (T1): a declared return, read at the increment the target stands in.
+  const thrownIncrement = distanceToTarget !== null && Number(rangeIncrement) > 0 ? Math.max(1, Math.ceil(distanceToTarget / Number(rangeIncrement))) : 1;
+  const thrownSpend = await consumeThrownWeapon(actor, weapon, thrownAttack, {
+    declaredReturn: thrownAttack ? declaredThrownReturn(declarationCarriersOf(actor), { increment: thrownIncrement }) : null
+  });
 
   // Load (Chapter 6): firing spends the loaded round, so the weapon is now empty
   // and must be reloaded before it can fire again (Reload spends the Load AP,
@@ -3242,6 +3249,31 @@ export async function rollWeaponAttack(actor, weapon, {
   const criticalDowngraded = Boolean(noCritical) && Boolean(outcome.critical);
   if (criticalDowngraded) outcome.critical = null;
 
+  // A CRITICAL IS KNOWN (3.721.22; Echoes of Steel Block 8b, T6 — Pressure
+  // Point Mastery, Ambush Predator). Before the injury and the damage, a
+  // module may raise it and may void the Strike's damage. See
+  // `registerCriticalReaction`'s `known` and critical-raise.mjs.
+  let damageVoided = false;
+  if (outcome.resolved && outcome.hits && outcome.critical && targetActor && targetActor !== actor) {
+    const { criticalKnownAnswers } = await import("../reactions/reactions-workflow.mjs");
+    const answers = await criticalKnownAnswers({
+      attacker: actor, target: targetActor, weapon: weapon ?? null, severity: String(outcome.critical.severity ?? ""),
+      melee: !isRanged, thrown: Boolean(thrownAttack), attackGroup: String(weaponData.group ?? "").trim().toLowerCase(),
+      attackForm: attackFormOf(abilityData), isReaction: Boolean(isReaction || asReaction)
+    });
+    if (answers.some(Boolean)) {
+      const { raisedStrikeOutcome, criticalKnownVerdict } = await import("./critical-raise.mjs");
+      const verdict = criticalKnownVerdict(answers, outcome.critical.severity);
+      if (verdict.steps > 0) {
+        const raised = raisedStrikeOutcome(outcome, { steps: verdict.steps, label: verdict.label }, { criticalImmune: Boolean(critImmunity) });
+        outcome = raised.outcome;
+        if (raised.line) reactionDetailLines.push(raised.line);
+      }
+      reactionDetailLines.push(...verdict.lines);
+      damageVoided = verdict.voidDamage;
+    }
+  }
+
   // Focused Strike (Class, Chapter 5): a strike "only counts towards
   // your multiple attack penalty if it hits your target" — the counter
   // was advanced before the roll (as always), so a miss rolls it back.
@@ -3371,7 +3403,9 @@ export async function rollWeaponAttack(actor, weapon, {
         : "";
     lines.push(
       line(
-        thrownSpend.returned
+        thrownSpend.returned && thrownSpend.returnedBy
+          ? `<em><strong>${weapon.name}</strong> returns to your hand after the Strike (${thrownSpend.returnedBy}), if it is free to.</em>`
+          : thrownSpend.returned
           ? `<em><strong>${weapon.name}</strong> is Returning — it flies back to your hand after the Strike. If your hands are full, it falls in your space.</em>`
           : thrownSpend.removed
           ? `<em>Threw <strong>${weapon.name}</strong> — that was the last one.${where}</em>`
@@ -3730,7 +3764,13 @@ export async function rollWeaponAttack(actor, weapon, {
       if (hurt && hurt.uuid === targetActor.uuid) hitDealt += Math.max(0, Number(amount) || 0);
     })
     : null;
-  if (outcome.hits && strikeLands && !held && !damageWithheld) {
+  if (outcome.hits && strikeLands && !held && !damageWithheld && damageVoided) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="trg-prime trg-check-card">${line(`<em><strong>${weapon.name}</strong>: this Strike deals no damage — its critical is read higher instead.</em>`)}</div>`
+    });
+  }
+  if (outcome.hits && strikeLands && !held && !damageWithheld && !damageVoided) {
     // Precision Hunter's window is "the first time you DAMAGE your
     // hunted prey" — the marker burns here, on a hit that rolls
     // damage, not on the attempt.
@@ -4124,7 +4164,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // an enemy's reach provokes. Detection only, fired after the attack
   // resolves; an AoO strike (isReaction) never provokes further. Detached
   // and defensive so it can never disturb the attack itself.
-  if (isRanged && !isReaction && game.combat?.started) {
+  // 3.721.22 (T2): unless a carrier declares that this kind of Strike provokes nothing.
+  if (isRanged && !isReaction && game.combat?.started && rangedStrikeProvokes(declarationCarriersOf(actor), { thrown: Boolean(thrownAttack) }).provokes) {
     import("./opportunity.mjs")
       .then((m) => m.detectStationaryAoO(actor, "ranged"))
       .catch(() => {});
@@ -4202,6 +4243,8 @@ export async function rollWeaponAttack(actor, weapon, {
       // A DECLARED OPPORTUNITY RULE'S STRIKE (3.721.14, D41): its label, and
       // whether its damage was withheld.
       opportunityRule: String(opportunityRule?.label ?? ""), damageWithheld: Boolean(damageWithheld),
+      // 3.721.22 (T6): a known critical's answer voided the damage.
+      damageVoided: Boolean(damageVoided),
       held: Boolean(held), damageTaken: Number(damageOutcome?.taken ?? 0) || 0,
       // THE ATTACK MISSED (3.670.0, found in review): resolved, and not a
       // hit. `hits` is false too for an attack never resolved and for a hit

@@ -73,8 +73,8 @@ const MUTATIONS = [
   { file: CM, name: "a feat's classMagic is not read", from: "    (item?.type === \"ability\" || item?.type === \"feat\") &&", to: "    (item?.type === \"ability\") &&", breaks: "F1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0073", to: "## R-XXXX", breaks: "R1" },
   { file: API, name: "the API reference omits an opening", from: "**`flags.trg-prime.improvisedAsGroup", to: "**`flags.trg-prime.improvisedGroup", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.21\"", to: "\"version\": \"3.721.19\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.21\"", to: "\"version\": \"3.721.19\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.22\"", to: "\"version\": \"3.721.19\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.22\"", to: "\"version\": \"3.721.19\"", breaks: "Z" }
 ];
 
 function run() {

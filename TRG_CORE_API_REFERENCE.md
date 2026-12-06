@@ -123,6 +123,15 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.22
+
+No new registration function. Four openings for Echoes of Steel Block 8b, approved by Graham on 6 December 2026 (R-0075).
+
+- **`flags.trg-prime.thrownReturns = { firstIncrementOnly, label }`** on a carrier: a thrown weapon returns after the Strike and is not spent. With `firstIncrementOnly: true`, only when the target stands in the first range increment.
+- **`flags.trg-prime.strikesProvokeNothing = { kinds, label }`** on a carrier: a ranged Strike of that kind ("thrown", "missile", or "ranged" for both) made within an enemy's reach offers no attack of opportunity.
+- **`registerCriticalReaction(key, { known })`**: `known(ctx)` is awaited on the attacking client once a Strike's critical is known, before its injury and damage, with `{ attacker, target, weapon, severity, melee, thrown, attackGroup, attackForm, isReaction }`. It answers `{ raise: n, voidDamage: true, line, label }` or null. Raises add, to Deadly at most; a Deadly is not raised. With `voidDamage` the Strike deals no damage and its injury is still rolled. `trgPrimeStrikeResolved` then carries `damageVoided: true`.
+- **A conditional's `when.reaction`** (a boolean): true for a reaction's check only, false for any other. An attack's context carries `reaction: true` for an attack of opportunity and for a reaction feat's Strike.
+
 ## Added in 3.721.21
 
 No new registration function. Two openings from Echoes of Steel 0.11.0's live test, ruled by Graham on 5 December 2026 (R-0074).

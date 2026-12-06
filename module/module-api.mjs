@@ -1875,10 +1875,23 @@ export function registerCriticalReaction(key, offer, moduleId = null) {
   const k = registryKey(key);
   const before = typeof offer === "function" ? offer : (typeof offer?.before === "function" ? offer.before : null);
   const after = typeof offer === "object" && typeof offer?.after === "function" ? offer.after : null;
-  if (!k || (!before && !after)) { problem(`registerCriticalReaction: "${key}" needs a key and an offer(ctx) function (or { before, after })`); return false; }
-  registry.criticalReactions.set(k, Object.freeze({ before, after }));
+  // 3.721.22 (Echoes of Steel Block 8b, T6): `known(ctx)` is awaited on the
+  // attacking client once a Strike's critical is known, before its injury and
+  // its damage, with `{ attacker, target, weapon, severity, melee, thrown,
+  // attackGroup, attackForm, isReaction }`. It answers `{ raise: n, voidDamage:
+  // true, line }` or null: the critical is read n severities higher (Deadly at
+  // most; a Deadly is not raised), and with `voidDamage` the Strike deals no
+  // damage at all while its injury is still rolled. Raises add; any void holds.
+  const known = typeof offer === "object" && typeof offer?.known === "function" ? offer.known : null;
+  if (!k || (!before && !after && !known)) { problem(`registerCriticalReaction: "${key}" needs a key and an offer(ctx) function (or { before, after, known })`); return false; }
+  registry.criticalReactions.set(k, Object.freeze({ before, after, known }));
   noteContributor(moduleId);
   return true;
+}
+
+/** The `known` offers (3.721.22, T6). */
+export function registeredCriticalKnownOffers() {
+  return Array.from(registry.criticalReactions.values()).map((r) => r.known).filter(Boolean);
 }
 
 /** The `before` offers (the shape every caller before 3.685.0 read). */

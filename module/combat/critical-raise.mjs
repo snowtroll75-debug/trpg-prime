@@ -47,3 +47,33 @@ export function raisedStrikeOutcome(outcome, raise, { criticalImmune = false } =
   // A glancing blow is a hit that barely landed; a critical is not one.
   return { outcome: { ...outcome, critical, glancing: false, raisedFrom: from || "hit" }, injuryModifier: 0, from, to, line: `${label}: ${name(from)} is treated as ${name(to)}.` };
 }
+
+/**
+ * WHAT THE ANSWERS TO A KNOWN CRITICAL COME TO (3.721.22, T6). Each answer is
+ * `{ raise, voidDamage, line, label }` or null. Raises add; a Deadly critical
+ * is not raised, and nothing is raised past Deadly; any `voidDamage` holds.
+ * Pure.
+ * @param {Array<object|null>} answers
+ * @param {string} severity the critical as rolled: "minor" | "serious" | "deadly"
+ * @returns {{steps: number, to: string, voidDamage: boolean, label: string, lines: string[]}}
+ */
+export function criticalKnownVerdict(answers = [], severity = "") {
+  const from = String(severity ?? "").trim().toLowerCase();
+  const at = LADDER.indexOf(from);
+  let asked = 0;
+  let voidDamage = false;
+  const labels = [];
+  const lines = [];
+  for (const answer of answers ?? []) {
+    if (!answer || typeof answer !== "object") continue;
+    const n = Math.max(0, Math.trunc(Number(answer.raise) || 0));
+    if (n > 0) { asked += n; labels.push(String(answer.label ?? "").trim()); }
+    if (answer.voidDamage === true) voidDamage = true;
+    const said = String(answer.line ?? "").trim();
+    if (said) lines.push(said);
+  }
+  const room = at < 1 ? 0 : (LADDER.length - 1) - at;
+  const steps = Math.min(asked, room);
+  return { steps, to: steps > 0 ? LADDER[at + steps] : from, voidDamage, label: labels.filter(Boolean).join(", ") || "A special rule", lines };
+}
+

@@ -1859,3 +1859,16 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** verify-fixes-3721-21 16 checks, mutate-fixes-3721-21 41 caught. Every verify file on disk passes (439). Mutation files run: the 202 that name a changed source file, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`; all caught. The other 233 mutation files, which name none of the changed files, were not run again. Pins moved to the changed lines, each with a note: `verify-drive-3622` (B4), `verify-ea-block6d-core` (S6) and its mutation's anchor, `verify-live-3612` (A4: ten uses of the card's resolver), `verify-block7-core` (C12). Echoes of Steel 0.11.2 against this release: Blocks 1 to 8 verified and mutated, all pass.
 - **Live:** Live on 5 December 2026 (Test world, as GM and as the player, with Echoes of Steel 0.11.2): a player's check rolled with "Set by the GM" asked Silent Flow on the player's client once the GM set the DC, and a check rolled with its DC known asked as before; a Demagogue sustaining Inspiring Tale took damage with no Spell Concentration check, while an ordinary innate sustained cast on another character was asked. No defect found. Not run live: a reaction's `line` posted after a late DC (Silent Flow returns none); a spell sustained for another creature and marked uninterrupted.
 - **Delivery:** 3.721.21, branch `fix/check-reactions-late-dc` (local). Not pushed, not merged to `main`, not published.
+
+## R-0075 — Four openings for Echoes of Steel's archetype feats (3.721.22)
+
+- **Reported:** the Block 8b audit (`ECHOES_OF_STEEL_BLOCK8B_AUDIT.md`, 5 December 2026) listed seven openings, T1 to T7. Graham, 6 December 2026: "Approve all".
+- **Source state:** `fix/check-reactions-late-dc` at 3.721.21 (4c1a977, installed in the Test world). Branch `fix/echoes-block8b-seams`.
+- **Change:**
+  - T1, `combat/thrown-weapons.mjs`: `declaredThrownReturn(carriers, { increment })`, pure; `consumeThrownWeapon` takes `declaredReturn`. `combat/attack-workflow.mjs` reads it at the increment the target stands in; the card names the rule.
+  - T2, `combat/ranged.mjs`: `rangedStrikeProvokes(carriers, { thrown })`, pure; the ranged Strike's provoke asks it.
+  - T6, `module-api.mjs`: a critical reaction's `known`; `registeredCriticalKnownOffers`. `reactions/reactions-workflow.mjs`: `criticalKnownAnswers`. `combat/critical-raise.mjs`: `criticalKnownVerdict`, pure. `combat/attack-workflow.mjs`: asked after the pre-roll raise and before the injury; `damageVoided` skips the damage step, says so on a card, and is told to `trgPrimeStrikeResolved`.
+  - T7, `conditionals.mjs`: `when.reaction` kept by `normaliseConditional` and tested by `matchesCheck`. `combat/attack-workflow.mjs`: `reaction` in the attack's check; `dice/check.mjs` keeps it and tells the conditionals' context.
+- **Approved and not needed:** T3 (a held thrown weapon already makes the attack of opportunity), T4 (`helpers.runStrikeSeries` already serves a module's own two-Strike action), T5 (Feint's range is not measured).
+- **Testing:** TESTING-RECORD
+- **Delivery:** 3.721.22, branch `fix/echoes-block8b-seams` (local). Not pushed, not merged to `main`, not published.

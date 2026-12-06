@@ -271,6 +271,8 @@ export class TRGCheck {
     this.attackMode = config.attackMode ?? "";
     // 3.721.15 (D50): the modes a thrown Strike's conditionals also answer to.
     this.alsoAttackModes = Array.isArray(config.alsoAttackModes) ? [...config.alsoAttackModes] : [];
+    // A REACTION'S CHECK (3.721.22, T7): for a conditional's `when.reaction`.
+    this.reaction = config.reaction === true;
     // THE TARGET'S CREATURE TRAITS (3.664.0) — Spirit Stance's "against
     // spirits and incorporeal creatures". Filled beside `targetTypes`.
     this.targetTraits = config.targetTraits ?? "";
@@ -1079,6 +1081,7 @@ export class TRGCheck {
           targetUuid: check.targetUuid,
           attackMode: check.attackMode,
           alsoAttackModes: check.alsoAttackModes ?? [],
+          reaction: check.reaction === true,
           targetTraits: check.targetTraits,
           attackForm: check.attackForm,
           attackGroup: check.attackGroup,

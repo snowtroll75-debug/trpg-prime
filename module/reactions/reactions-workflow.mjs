@@ -518,6 +518,24 @@ export async function criticalAfterReactionsFor(ctx) {
  * BEFORE A CRITICAL'S ROLL, FROM THE CREATURE STRUCK (Eternity Resilience).
  * @returns {Promise<{bias: string, lines: string[]}>}
  */
+/**
+ * A CRITICAL IS KNOWN (3.721.22, T6): the `known` offers, asked on the
+ * attacking client before the injury roll and the damage. Returns their
+ * answers; `criticalKnownVerdict` reads them.
+ */
+export async function criticalKnownAnswers(ctx) {
+  const { registeredCriticalKnownOffers } = await import("../module-api.mjs");
+  const answers = [];
+  for (const offer of registeredCriticalKnownOffers()) {
+    try {
+      answers.push(await offer({ ...ctx }));
+    } catch (error) {
+      console.error("TRG Prime | a critical reaction (known) failed", error);
+    }
+  }
+  return answers;
+}
+
 export async function criticalReactionsFor(ctx) {
   const specs = registeredCriticalReactions();
   let bias = String(ctx?.bias ?? "normal");

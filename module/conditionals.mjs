@@ -469,6 +469,9 @@ export function normaliseConditional(raw, source = {}, index = 0, scaling = {}) 
   // (pre-ticked), and a judgement call on a bare Athletics roll
   // (offered, unticked) — but the bare-Athletics row must not also
   // appear alongside the exact one, or the penalty could be taken twice.
+  // A REACTION'S CHECK (3.721.22, T7): a boolean axis, kept as written.
+  if (typeof when.reaction === "boolean") scope.reaction = when.reaction;
+
   const notWhen = when.not && typeof when.not === "object" ? when.not : {};
   const exclude = {};
   for (const axis of SCOPE_AXES) {
@@ -891,6 +894,10 @@ export function matchesCheck(entry, context = {}) {
   // NO LIGHT KNOWN, NO MATCH: a roll with no token on a scene is not "in Dim
   // Light", and Veil of Silence's +2 is not handed to it.
   if (wantedLightLevels && !wantedLightLevels.some((t) => lightLevels.includes(t))) return false;
+  // A REACTION'S CHECK, OR NOT ONE (3.721.22; Echoes of Steel Block 8b, T7 —
+  // Longarm Disciple's "+1 on attacks of opportunity"). `when.reaction` is a
+  // boolean, not a list: true asks for a reaction, false for anything else.
+  if (typeof entry.when?.reaction === "boolean" && entry.when.reaction !== Boolean(context.reaction)) return false;
 
   return true;
 }

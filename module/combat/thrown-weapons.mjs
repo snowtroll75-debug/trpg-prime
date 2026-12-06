@@ -163,7 +163,28 @@ export function returnsToHand(weapon) {
   return carries && runeUsageAllows("returning", weaponUsage(weapon.system)).ok;
 }
 
-export async function consumeThrownWeapon(actor, weapon, thrownAttack) {
+/**
+ * A THROWN WEAPON THAT RETURNS BY DECLARATION (3.721.22; Echoes of Steel
+ * Block 8b, T1 — Returning Strike: "it returns to your hand immediately after
+ * the attack", "within its first range increment"). A carrier may declare
+ * `flags.trg-prime.thrownReturns = { firstIncrementOnly: true, label }`.
+ * `increment` is the range increment the target stands in (1 for the first);
+ * unknown (no tokens) counts as the first. Pure.
+ * @returns {{returns: boolean, label: string}}
+ */
+export function declaredThrownReturn(carriers = [], { increment = 1 } = {}) {
+  const at = Math.max(1, Math.trunc(Number(increment) || 1));
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.thrownReturns;
+    if (!raw || typeof raw !== "object") continue;
+    if (raw.firstIncrementOnly === true && at > 1) continue;
+    return { returns: true, label: String(raw.label ?? carrier.name ?? "").trim() || "a special rule" };
+  }
+  return { returns: false, label: "" };
+}
+
+export async function consumeThrownWeapon(actor, weapon, thrownAttack, { declaredReturn = null } = {}) {
   const idle = { thrown: false, remaining: 0, removed: false, recovered: null };
   if (!weapon?.system) return idle;
   // Before anything is read, written, dropped or deleted. The early return
@@ -180,6 +201,10 @@ export async function consumeThrownWeapon(actor, weapon, thrownAttack) {
    */
   if (returnsToHand(weapon)) {
     return { thrown: true, returned: true, remaining: Number(weapon.system.quantity ?? 1) || 1, removed: false, recovered: null };
+  }
+  // …OR BY DECLARATION (3.721.22, T1): the caller read it from the thrower's carriers.
+  if (declaredReturn?.returns === true) {
+    return { thrown: true, returned: true, returnedBy: String(declaredReturn.label ?? ""), remaining: Number(weapon.system.quantity ?? 1) || 1, removed: false, recovered: null };
   }
 
   const { remaining, removeItem } = afterThrow(weapon.system.quantity);

@@ -40,8 +40,8 @@ const MUTATIONS = [
   { file: AW, name: "the damage button's abilities read the bare fists", from: "const standaloneAbilityData = abilityStrikeView(standaloneTypeData, ", to: "const standaloneAbilityData = abilityStrikeView(weaponData, ", breaks: "C3" },
   { file: AW, name: "a held blow falls back to subdual", from: "result.damageType || (standaloneTypeData.versatileDefault ? standaloneTypeChoices[0].type : null)\n", to: "result.damageType || null\n", breaks: "C4" },
   { file: AW, name: "every unchosen type is forced to the first choice", from: "result.damageType || (standaloneTypeData.versatileDefault ? standaloneTypeChoices[0].type : null)\n", to: "result.damageType || standaloneTypeChoices[0].type\n", breaks: "C4" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.21\"", to: "\"version\": \"3.720.1\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.21\"", to: "\"version\": \"3.720.1\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.22\"", to: "\"version\": \"3.720.1\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.22\"", to: "\"version\": \"3.720.1\"", breaks: "Z" }
 ];
 
 function run() {

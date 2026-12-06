@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.22 — 6 December 2026: four openings for Echoes of Steel's archetype feats
+
+Full notes in `release-notes-3.721.22.md` (R-0075). Contains 3.721.21.
+
+- **Declared, for a module to use:** a thrown weapon that returns (T1); thrown Strikes that provoke nothing (T2); a critical read higher and its damage voided once it is known (T6); `when.reaction` on a conditional (T7).
+- T3, T4 and T5 were approved and needed no change.
+- With the core alone nothing at the table changes.
+
 ## 3.721.21 — 5 December 2026: a late DC asks a module; a sustain damage does not interrupt
 
 Full notes in `release-notes-3.721.21.md` (R-0074). Contains 3.721.20.

@@ -163,3 +163,27 @@ export function intoMeleeCoverWaiver(carriers = [], { thrown = false } = {}) {
   }
   return { waived: false, label: "" };
 }
+
+/**
+ * A STRIKE THAT PROVOKES NOTHING (3.721.22; Echoes of Steel Block 8b, T2 —
+ * Mobile Thrower: "your thrown Strikes no longer provoke Attacks of
+ * Opportunity"). Chapter 4: a ranged attack made within an enemy's reach
+ * provokes. A carrier (an effect, an active ability) may declare
+ * `flags.trg-prime.strikesProvokeNothing = { kinds: ["thrown"], label }`, with
+ * the kinds of `intoMeleeCoverWaiver`: "thrown", "missile", or "ranged" for
+ * both. Pure.
+ * @returns {{provokes: boolean, label: string}}
+ */
+export function rangedStrikeProvokes(carriers = [], { thrown = false } = {}) {
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.strikesProvokeNothing;
+    if (!raw || typeof raw !== "object") continue;
+    const kinds = (Array.isArray(raw.kinds) ? raw.kinds : []).map((k) => String(k ?? "").trim().toLowerCase()).filter((k) => INTO_MELEE_KINDS.includes(k));
+    if (!kinds.length) continue;
+    if (kinds.includes("ranged") || kinds.includes(thrown ? "thrown" : "missile")) {
+      return { provokes: false, label: String(raw.label ?? carrier.name ?? "").trim() || "a special rule" };
+    }
+  }
+  return { provokes: true, label: "" };
+}
