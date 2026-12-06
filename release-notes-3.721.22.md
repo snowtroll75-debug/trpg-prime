@@ -21,5 +21,7 @@ Files: `dice/check.mjs`, `combat/thrown-weapons.mjs`, `combat/ranged.mjs`, `comb
 
 ## Testing
 
-- TESTING-RECORD
+- `verify-fixes-3721-22` 24 checks; `mutate-fixes-3721-22` 40 mutations, all caught.
+- All 440 verify files pass. Six pins were met by the change: five re-anchored, each with a note (`verify-block4-core` H3, `verify-double-slice-3668-2` A4, `verify-ff30-block19` S1, `verify-ff30-block22` S3, `verify-fixes-3721-14` B6: the damage step now also stands aside for `damageVoided`); the sixth (`verify-fixes-3721-15` C2) stands unchanged, the new line having been moved below the one it pins.
+- The 212 mutation files that name a changed file were run, in worktrees. Seven anchors were met: five re-anchored with notes (`mutate-block4-core`, `mutate-ff30-block19`, `mutate-fixes-3721-14`, `mutate-ea-block3b-core`, two in `mutate-fixes-3721-20`), and two (`mutate-block7-core`, `mutate-fixes-3721-9`) kept as they were by rewording the new block so that it no longer repeats their lines. After that change the 176 verify files that read the attack workflow or the check, and the 128 mutation files that name the attack workflow (with `mutate-fixes-3685-3b`), were run again: all pass.
 - Not installed and not run live.
