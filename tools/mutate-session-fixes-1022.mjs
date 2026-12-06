@@ -43,7 +43,7 @@ const MUTATIONS = [
   { name: "owned copies keep the bare 1d6", file: PR, from: "    field: \"damage\", since: \"3.666.1\",", to: "    field: \"damage\", since: \"3.666.0\",", breaks: "C7" },
   { name: "the migration gate stays where it was", file: MG, from: "runIf(\"3.721.8\", \"stale owned copies of repaired pack items\"", to: "runIf(\"3.648.0\", \"stale owned copies of repaired pack items\"", breaks: "C8" },
   // D
-  { name: "THE NIMBLE DODGE COMPLAINT: a Strike asks nobody", file: AW, from: "    await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name });\n", to: "", breaks: "D10" },
+  { name: "THE NIMBLE DODGE COMPLAINT: a Strike asks nobody", file: AW, from: "    await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name, ranged: isRanged });\n", to: "", breaks: "D10" },
   { name: "a spell attack asks nobody", file: CW, from: "      await offerDefences(actor, defender, { kind: \"spell\", what: spell.name });\n", to: "", breaks: "D11" },
   { name: "a bomb asks nobody", file: AL, from: "    await offerDefences(actor, targetActor, { kind: \"bomb\", what: item.name });\n", to: "", breaks: "D12" },
   { name: "a defender with no reaction left is still offered one", file: DO, from: "      : inCombat && !(Number(reactions) > 0)\n      ? \"no reaction left this round\"", to: "      : false\n      ? \"no reaction left this round\"", breaks: "D2" },

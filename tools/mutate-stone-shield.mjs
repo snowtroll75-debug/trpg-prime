@@ -39,7 +39,7 @@ const MUTATIONS = [
   { name: "F the question never asked", file: BW, from: "  if (!questions.length || answered) return true;", to: "  return true;" },
   { name: "F a No is not refused", file: BW, from: "    if (!yes) {\n      ui.notifications?.warn?.(castQuestionRefusal(spellName, question));\n      return false;", to: "    if (!yes) {\n      ui.notifications?.warn?.(castQuestionRefusal(spellName, question));\n      continue;" },
   { name: "G offered again against the warded foe", file: BW, from: "      alreadyAgainst: Boolean(event?.attackerUuid", to: "      alreadyAgainst: false && Boolean(event?.attackerUuid" },
-  { name: "G the attacker never reaches the requirement", file: DOW, from: "  const event = { kind: String(attack.kind ?? \"weapon\"), attackerUuid: attacker?.uuid ?? \"\" };", to: "  const event = { kind: String(attack.kind ?? \"weapon\") };" },
+  { name: "G the attacker never reaches the requirement", file: DOW, from: "    kind: String(attack.kind ?? \"weapon\"), attackerUuid: attacker?.uuid ?? \"\", ranged: attack.ranged === true,", to: "    kind: String(attack.kind ?? \"weapon\"), ranged: attack.ranged === true," },
   { name: "B an owned copy keeps the old row", file: PR, from: "    field: \"effects\", since: \"3.707.1\",", to: "    field: \"effectz\", since: \"3.707.1\"," }
 ];
 

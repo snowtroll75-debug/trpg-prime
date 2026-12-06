@@ -199,7 +199,7 @@ equal("D9 a module may register one; nonsense is refused",
   [dof.registerDefenceOffer("Test Evade", { summary: "x", against: "weapon" }, "trg-inner-tempest"), dof.registerDefenceOffer("", {}), dof.registeredDefenceOffers().find((r) => r.key === "test evade")?.against],
   [true, false, "weapon"]);
 const awSrc = read("module", "combat", "attack-workflow.mjs");
-const iOffer = awSrc.indexOf("await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name });");
+const iOffer = awSrc.indexOf("await offerDefences(actor, targetActor, { kind: \"weapon\", what: weapon.name, ranged: isRanged });"); // 3.721.24 (G3)
 const iSpend = awSrc.indexOf("await spendActionPoints(actor, \"1\", `${weapon.name} — Strike`, { use: \"strike\", deferNextAction: true });");
 const iDB = awSrc.indexOf("const typedDefence = targetActor");
 // Re-anchored at 3.667.0: the check is rolled from its config (and again if
@@ -219,7 +219,7 @@ ok("D12 a bomb and a spiritual weapon ask before their DB is read",
   && swSrc.indexOf("kind: \"spiritualWeapon\", what: record.label") < swSrc.indexOf("const sheetDB = Number(targetActor.system?.combat?.defence?.total ?? NaN);")); // re-anchored at 3.707.0: the DB now adds the defender's rows
 const dowSrc = read("module", "combat", "defence-offer-workflow.mjs");
 ok("D13 the answering client re-asks what is still open before it acts, and runs the feat's own Use",
-  /const \{ offered \} = defender\s*\? defenceOffersAgainst\(defender, \{ kind: String\(data\.kind \?\? "weapon"\), attackerUuid: String\(data\.attackerUuid \?\? ""\) \}, \{ forAlly: Boolean\(data\.forAlly\) \}\)/.test(dowSrc)
+  /const \{ offered \} = defender\s*\? defenceOffersAgainst\(defender, \{\s*kind: String\(data\.kind \?\? "weapon"\), attackerUuid: String\(data\.attackerUuid \?\? ""\), ranged: data\.ranged === true,\s*protectedUuid: String\(data\.protectedUuid \?\? ""\), allyDistance: data\.allyDistance \?\? null\s*\}, \{ forAlly: Boolean\(data\.forAlly\) \}\)/.test(dowSrc) /* 3.721.24 (G3) */
   && /const stillOpen = offered\.filter\(\(o\) => asked\.includes\(o\.key\)\);[\s\S]{0,200}offered: stillOpen \}\);/.test(dowSrc)
   && /if \(spec\.use\) await spec\.use\(defender, item, attack\);\s*else \{\s*const \{ useFeat \} = await import\("\.\.\/feats-workflow\.mjs"\);\s*await useFeat\(defender, item\);/.test(dowSrc));
 ok("D14 a defender's player who never answers cannot hold the attack: it times out as a no",

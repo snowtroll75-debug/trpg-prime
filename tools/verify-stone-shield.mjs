@@ -265,8 +265,9 @@ const WANT = [{
   const DOW = read("module", "combat", "defence-offer-workflow.mjs");
   ok("G6 the attacker reaches the requirement, on both clients",
     /requiresReason = spec\.requires\(defender, item, event\)/.test(DOW)
-    && /const event = \{ kind: String\(attack\.kind \?\? "weapon"\), attackerUuid: attacker\?\.uuid \?\? "" \};/.test(DOW)
-    && /\{ kind: String\(data\.kind \?\? "weapon"\), attackerUuid: String\(data\.attackerUuid \?\? ""\) \}/.test(DOW));
+    // 3.721.24 (G3): the event also says whether the attack is ranged, whom an ally protects and how far off they stand.
+    && /const event = \{\n\s*kind: String\(attack\.kind \?\? "weapon"\), attackerUuid: attacker\?\.uuid \?\? "", ranged: attack\.ranged === true,/.test(DOW)
+    && /kind: String\(data\.kind \?\? "weapon"\), attackerUuid: String\(data\.attackerUuid \?\? ""\), ranged: data\.ranged === true,/.test(DOW));
   const BW = read("module", "magic", "barrier-workflow.mjs");
   ok("G7 taking it casts the spell at the attacker's token, the question answered",
     /castAsReaction\(caster, spell, \[token\.id\], \{ castQuestionsAnswered: true \}\)/.test(BW));
