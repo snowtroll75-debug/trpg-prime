@@ -14,5 +14,7 @@ Files: `module-api.mjs`, `module-api-workflow.mjs`, `magic/cast-hooks.mjs` (`cas
 
 ## Testing
 
-- TESTING-RECORD
+- `verify-fixes-3721-25` 18 checks; `mutate-fixes-3721-25` 24 mutations, all caught.
+- All 443 verify files pass, none re-seated.
+- The 214 mutation files that name a changed file were run in worktrees, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`: all caught.
 - Not installed and not run live.

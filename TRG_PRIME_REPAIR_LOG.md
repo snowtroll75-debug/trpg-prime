@@ -1901,6 +1901,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Reported:** the live test of Echoes of Steel 0.13.0 (6 December 2026): Armour Lock's refusal is asked before the cast's own target picker, so a target changed there is not checked. Put to Graham as a core opening; Graham, 6 December 2026: "Yes please".
 - **Source state:** `fix/echoes-block9-seams` at 3.721.24 (7517041, installed in the Test world). Branch `fix/cast-target-refusal`.
 - **Change:** `registerCastTargetRefusal(key, refuse, moduleId)` in `module-api.mjs` and the workflow API; `castTargetRefusalFrom` in `magic/cast-hooks.mjs`; asked in `magic/cast-workflow.mjs` after the ward's foe count and before the kind gate, with the Actors targeted. Not for an area spell, a spell being stored, or a drunk potion. `registerCastRefusal` is unchanged.
-- **Testing:** TESTING-RECORD
+- **Testing:** `verify-fixes-3721-25` (18) and `mutate-fixes-3721-25` (24, all caught). All 443 verify files pass with no pin re-seated. 214 mutation files naming a changed file run in worktrees, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`, all caught. Not installed and not run live.
 - **Delivery:** 3.721.25, branch `fix/cast-target-refusal` (local). Not pushed, not merged to `main`, not published.
 
