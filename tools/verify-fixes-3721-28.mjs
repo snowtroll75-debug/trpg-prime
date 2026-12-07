@@ -96,8 +96,8 @@ ok("A2 a declared stack that is gone gives nothing, and is still declared", same
 ok("A3 a weapon that declares none is asked as before", same(AM.loadedAmmunitionOf({}, stacks), { declared: false, ammo: null }) && same(AM.loadedAmmunitionOf(null, stacks), { declared: false, ammo: null }) && same(AM.loadedAmmunitionOf({ loadedAmmunition: "  " }, stacks), { declared: false, ammo: null }));
 ok("A4 rounds are found again unless the stack says not", AM.isRecoverable({}) === true && AM.isRecoverable(null) === true && AM.isRecoverable({ noRecovery: false }) === true && AM.isRecoverable({ noRecovery: true }) === false && AM.isRecoverable({ noRecovery: "true" }) === true);
 const aw = read("module", "combat", "ammunition-workflow.mjs");
-ok("A5 the choice of ammunition reads the loaded stack before anything is asked, and blocks when it is gone",
-  /const loaded = loadedAmmunitionOf\(weapon\.flags\?\.\[SYSTEM_ID\], options\);\s*if \(loaded\.declared\) return loaded\.ammo \? \{ \.\.\.none, ammo: loaded\.ammo \} : \{ \.\.\.none, blocked: true \};/.test(aw)
+ok("A5 the choice of ammunition reads the loaded stack before anything is asked, among every stack carried with rounds left, and blocks when it is gone",
+  /const carried = Array\.from\(actor\.items \?\? \[\]\)\.filter\(\(item\) => item\?\.type === "ammunition" && roundsRemaining\(item\.system\) > 0\);\s*const loaded = loadedAmmunitionOf\(weapon\.flags\?\.\[SYSTEM_ID\], carried\);\s*if \(loaded\.declared\) return loaded\.ammo \? \{ \.\.\.none, ammo: loaded\.ammo \} : \{ \.\.\.none, blocked: true \};/.test(aw)
   && aw.indexOf("const loaded = loadedAmmunitionOf(") < aw.indexOf("if (!options.length) {") && aw.indexOf("const loaded = loadedAmmunitionOf(") > aw.indexOf("const options = usableAmmunition("));
 ok("A6 a round that is not found again is not counted for recovery", /export async function recordAmmunitionSpent\(actor, item, \{ source = null \} = \{\}\) \{\s*try \{\s*\/\/[^\n]*\n\s*if \(!isRecoverable\(item\?\.flags\?\.\[SYSTEM_ID\]\)\) return;/.test(aw));
 

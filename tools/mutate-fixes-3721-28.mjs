@@ -53,6 +53,8 @@ const MUTATIONS = [
   { file: AM, name: "every round is found again", from: "  return ammoFlags?.noRecovery !== true;", to: "  return true;", breaks: "A4" },
   { file: AMW, name: "THE DEFECT: the loaded stack is not read at the shot", from: "  if (loaded.declared) return loaded.ammo ? { ...none, ammo: loaded.ammo } : { ...none, blocked: true };", to: "", breaks: "A5" },
   { file: AMW, name: "a loaded stack that is gone falls to another", from: "  if (loaded.declared) return loaded.ammo ? { ...none, ammo: loaded.ammo } : { ...none, blocked: true };", to: "  if (loaded.declared && loaded.ammo) return { ...none, ammo: loaded.ammo };", breaks: "A5" },
+  { file: AMW, name: "the loaded stack is looked for only among rounds that fit", from: "  const loaded = loadedAmmunitionOf(weapon.flags?.[SYSTEM_ID], carried);", to: "  const loaded = loadedAmmunitionOf(weapon.flags?.[SYSTEM_ID], options);", breaks: "A5" },
+  { file: AMW, name: "an empty stack still counts as carried", from: "item?.type === \"ammunition\" && roundsRemaining(item.system) > 0);\n  const loaded", to: "item?.type === \"ammunition\");\n  const loaded", breaks: "A5" },
   { file: AMW, name: "a round not found again is counted for recovery", from: "    if (!isRecoverable(item?.flags?.[SYSTEM_ID])) return;", to: "", breaks: "A6" },
   { file: API, name: "a table with a gap is filed", from: "  if (!k || typeof spec?.applies !== \"function\" || !whole) {", to: "  if (!k || typeof spec?.applies !== \"function\") {", breaks: "T2" },
   { file: API, name: "a table with no test is filed", from: "  if (!k || typeof spec?.applies !== \"function\" || !whole) {", to: "  if (!k || !whole) {", breaks: "T2" },

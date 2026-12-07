@@ -46,7 +46,11 @@ export async function selectAmmunition(actor, weapon, { skipPrompt = false, pres
   const found = rockPenalty === null ? null : { penalty: rockPenalty };
   // LOADED BEFOREHAND (3.721.28): the stack is already decided, and a stack
   // that is gone or empty blocks the shot rather than falling to another.
-  const loaded = loadedAmmunitionOf(weapon.flags?.[SYSTEM_ID], options);
+  // Looked for among everything carried, not only what fits: what was put
+  // in the weapon is what it fires, the wrong rounds included ("Using
+  // incorrect or improvised ammunition imposes a -2 penalty").
+  const carried = Array.from(actor.items ?? []).filter((item) => item?.type === "ammunition" && roundsRemaining(item.system) > 0);
+  const loaded = loadedAmmunitionOf(weapon.flags?.[SYSTEM_ID], carried);
   if (loaded.declared) return loaded.ammo ? { ...none, ammo: loaded.ammo } : { ...none, blocked: true };
   if (!options.length) {
     return found ? { ...none, found } : { ...none, blocked: true };

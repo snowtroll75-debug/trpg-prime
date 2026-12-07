@@ -18,7 +18,7 @@ A firearm prints both a Load and a Capacity: "the Load rating reflects the time 
 
 ## The stack a weapon was loaded from
 
-A weapon whose `flags.trg-prime.loadedAmmunition` holds the id of an ammunition stack its wielder carries fires from that stack and asks nothing. If the stack is gone or empty the weapon cannot fire. A bow, which declares none, is asked as before.
+A weapon whose `flags.trg-prime.loadedAmmunition` holds the id of an ammunition stack its wielder carries fires from that stack and asks nothing. The stack need not be one that fits the weapon: what was put in is what it fires. If the stack is gone or empty the weapon cannot fire. A bow, which declares none, is asked as before.
 
 An ammunition stack whose `flags.trg-prime.noRecovery` is true is not counted towards the rounds offered back at the end of a combat.
 
