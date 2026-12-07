@@ -26,4 +26,10 @@ Files: `weapon-groups.mjs` (new), `conditionals.mjs`, `proficiency-rules.mjs`, `
 
 ## Testing
 
-TESTING_PLACEHOLDER
+`verify-fixes-3721-27` (35 checks) and `mutate-fixes-3721-27` (43 mutations, all caught). All 445 verify files pass. The 168 mutation files that name a changed file pass, the two longest (`mutate-checks-read-source`, `mutate-fixes-3685-3b`) on a second run: the first was lost when the workspace restarted under it.
+
+One verify pin (`verify-chapter8-221-230` L1) and seven mutation anchors compared `system.group` for equality in the old words; they were re-seated on the new ones in a follow-up commit, each with a note.
+
+**Run in Foundry as GM (7 December 2026, Test world, with Echoes of Steel 0.14.2):** an Iron Fang, group "Polearm/Spear", took Weapon Focus's +1 class bonus on its attack card when the focus was recorded for Spear, and again when recorded for Polearm, and not for Sword; a Hornstone Talion weighed 3.75 lbs in the customise dialog (3 before); a Mithril Sabre 1 lb (2 before).
+
+**Not run live:** proficiency by group from a class that grants only one of the two; Weapon Specialisation, Weapon Exemplar and Improved Critical on a two-group weapon; anything as a player.
