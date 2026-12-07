@@ -157,7 +157,7 @@ ok("W2 only a weapon that loads each shot must be loaded to fire, and only it is
   && !/needsReloading\(weapon\.system\.traits\) && !weapon\.system\.loaded/.test(strike));
 ok("W3 a shot already paid for is the round handed in: nothing is checked, chosen or spent again",
   /presetAmmunition = null,/.test(strike) && /const shotPaid = Boolean\(presetAmmunition\);/.test(strike) && /const ammoChoice = await selectAmmunition\(actor, weapon, \{ skipPrompt: skipDialog\(event\), preset: presetAmmunition \}\);/.test(strike) && /if \(!weaponUsesAmmunition\(weapon\?\.system\)\) return none;\s*(?:\/\/[^\n]*\n\s*)*if \(preset\) return \{ \.\.\.none, ammo: preset \};/.test(aw) && aw.indexOf("if (preset) return {") < aw.indexOf("const options = usableAmmunition(")
-  && /if \(ammo && !shotPaid\) \{\s*ammoRemaining = await consumeAmmunition\(ammo\);/.test(strike) && /if \(magazineCapacity > 0 && !shotPaid\) \{/.test(strike) && /if \(!shotPaid && magazineCapacity > 0 && Number\(weapon\.system\.magazine \?\? 0\) <= 0\) \{/.test(strike));
+  && /if \(ammo && !shotPaid\) \{\s*ammoRemaining = await consumeAmmunition\(ammo\);\s*(?:\/\/[^\n]*\n\s*)*Hooks\.callAll\("trgPrimeAmmunitionSpent", \{ actor, weapon, ammunition: ammo, remaining: ammoRemaining \}\);\s*\}/.test(strike) && /if \(magazineCapacity > 0 && !shotPaid\) \{/.test(strike) && /if \(!shotPaid && magazineCapacity > 0 && Number\(weapon\.system\.magazine \?\? 0\) <= 0\) \{/.test(strike));
 ok("W4 a firearm fired while engaged starts at disadvantage, and advantage cancels it",
   /if \(attackerEngaged && strikeEnhancement\.engagedDisadvantage\) firedEngagedLabel = strikeEnhancement\.engagedDisadvantage;/.test(strike) && /bias: startingBias\(Boolean\(conditionTerms\?\.advantage\), Boolean\(firedEngagedLabel\)\)/.test(strike)
   && strike.indexOf("value: ENGAGED_RANGED_PENALTY,") < strike.indexOf("firedEngagedLabel = strikeEnhancement.engagedDisadvantage"));
@@ -198,7 +198,7 @@ ok("W16 a module reaches the three registers through the API",
 
 /* D — the record */
 const ref = read("TRG_CORE_API_REFERENCE.md");
-ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
+ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
 ok("D2 the repair log has the entry", /R-0082/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /3\.721\.28/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("D3 the release notes and the changelog say so", /registerFumbleTable/.test(read("release-notes-3.721.28.md")) && /R-0082/.test(read("release-notes-3.721.28.md")) && /## 3\.721\.28 \u2014 7 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));

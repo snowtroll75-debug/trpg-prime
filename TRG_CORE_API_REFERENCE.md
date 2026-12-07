@@ -130,6 +130,7 @@ For firearms (R-0082; Echoes of Steel Block 10b).
 
 - **`registerWeaponRefusal(key, refuse)`**: `refuse({ actor, weapon, use })` — `use` is `"strike"` or `"reload"` — returns a reason (a string) or null. Called, not awaited, before anything is spent; it must not open a dialog. The first reason stops the Strike or the reload.
 - **`registerReloadStep(key, step)`**: `step({ actor, weapon, rounds, capacity, held })` is awaited as a reload completes, its AP already spent. Answers null or `{ rounds, lines }`: `rounds` may only lower what goes in. A Load weapon is asked with `rounds: 1`; answering 0 leaves it unloaded.
+- **Hook `trgPrimeAmmunitionSpent`**: `{ actor, weapon, ammunition, remaining }`, for every shot that spends a round, hit or miss, targeted or not. Not fired for a Strike made with `presetAmmunition`.
 - **Hook `trgPrimeWeaponReloaded`**: `{ actor, weapon, rounds, capacity }`, after a reload that put at least one round in.
 - **`registerFumbleTable(key, { label, applies, rows, rollTwice })`**: `applies(weaponSystem, { thrown, weapon, actor })`; `rows` are `{ min, max, effect, name, key, manual }` and must cover 1 to 100; `manual: true` rows are printed and not read; `rollTwice({ actor, weapon })` keeps the higher of two rolls. The row reaches the module through `trgPrimeWeaponFumble`.
 - **A magazine with a Load:** a weapon with both `Magazine N` and `Load M` fires from its magazine and refills it for M AP. `flags.trg-prime.partialReload = true` on the weapon offers half a reload.

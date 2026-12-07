@@ -22,6 +22,8 @@ A weapon whose `flags.trg-prime.loadedAmmunition` holds the id of an ammunition 
 
 An ammunition stack whose `flags.trg-prime.noRecovery` is true is not counted towards the rounds offered back at the end of a combat.
 
+Every shot that spends a round fires the hook `trgPrimeAmmunitionSpent` with `{ actor, weapon, ammunition, remaining }`.
+
 `rollWeaponAttack(actor, weapon, { presetAmmunition })` makes a Strike with a round already spent: the ammunition item is used for what it does to the attack, and nothing is checked, chosen or spent again. For one discharge met by several creatures (Spread).
 
 ## A weapon's own fumble table

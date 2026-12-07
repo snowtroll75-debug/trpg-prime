@@ -3089,6 +3089,11 @@ export async function rollWeaponAttack(actor, weapon, {
   let ammoRemaining = null;
   if (ammo && !shotPaid) {
     ammoRemaining = await consumeAmmunition(ammo);
+    // A ROUND SPENT (3.721.28; Echoes of Steel: "Each shot consumes a round
+    // of ammunition and the propellant to fire it"): announced for every
+    // shot that spends one, hit or miss, with or without a target. Not for
+    // a shot already paid for.
+    Hooks.callAll("trgPrimeAmmunitionSpent", { actor, weapon, ammunition: ammo, remaining: ammoRemaining });
   }
 
   // THROWN WEAPONS LEAVE THE HAND (Chapter 6). Spent in the same place, and
