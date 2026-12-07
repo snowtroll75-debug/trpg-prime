@@ -329,7 +329,7 @@ const MUTATIONS = [
     from: "import { distanceBetween } from \"./geometry.mjs\";",
     to: "const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / 20;", breaks: "N2" },
   { file: RIDERSWF, name: "N: the range stops coming from the attack that fumbled",
-    from: "    const rangeFeet = attackRangeFeet(actor, weapon);", to: "    const rangeFeet = 500;", breaks: "N3" },
+    from: "    const rangeFeet = allyRangeFeet(attackRangeFeet(actor, weapon), weapon?.system, row);", to: "    const rangeFeet = 500;", breaks: "N3" },
   { file: RIDERSWF, name: "N: a missile weapon reaches one increment, not six",
     from: "    return increment > 0 ? increment * SIX_INCREMENTS : ADJACENT_FEET;",
     to: "    return increment > 0 ? increment : ADJACENT_FEET;", breaks: "N4" },

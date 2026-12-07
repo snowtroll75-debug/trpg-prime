@@ -734,7 +734,8 @@ ok("K7 allies are read from the canvas",
     && /import \{ weaponReachExtension \} from "\.\/attack\.mjs";/.test(wf),
     "a second distance function is a second thing that can disagree");
   ok("N3 and the range comes from the attack that fumbled",
-    /const rangeFeet = attackRangeFeet\(actor, weapon\);/.test(wf)
+    // 3.721.28 (R-0082): a module's row may say how many increments.
+    /const rangeFeet = allyRangeFeet\(attackRangeFeet\(actor, weapon\), weapon\?\.system, row\);/.test(wf)
     && /alliesOf\(actor, rangeFeet\)/.test(wf));
   // A ranged weapon reaches six increments; melee reaches its reach.
   ok("N4 a missile weapon reaches six increments",

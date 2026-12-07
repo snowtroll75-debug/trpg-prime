@@ -60,6 +60,26 @@ export function fumbleSaveDC(level) {
 }
 
 /**
+ * HOW FAR A REDIRECTED ATTACK LOOKS FOR AN ALLY, WHERE THE ROW SAYS
+ * (3.721.28; Echoes of Steel's Friendly Fire and Errant Shot — Graham, 7
+ * December 2026: "First range"). A module's row may carry
+ * `allyRangeIncrements`; a fired or thrown weapon with a range increment then
+ * reaches that many of them. Anything else keeps the reach it was given.
+ *
+ * @param {number} feet what the attack reaches by the core's own rule
+ * @param {object} weaponSystem
+ * @param {object} row the fumble row
+ * @returns {number} feet
+ */
+export function allyRangeFeet(feet, weaponSystem, row) {
+  const n = Math.floor(Number(row?.allyRangeIncrements));
+  const mode = String(weaponSystem?.attackMode ?? "melee").trim().toLowerCase();
+  const increment = Number(weaponSystem?.rangeIncrement) || 0;
+  if (!Number.isFinite(n) || n < 1 || increment <= 0 || (mode !== "missile" && mode !== "thrown")) return feet;
+  return increment * n;
+}
+
+/**
  * "You have somehow managed to attack one of your allies, reroll this
  * attack against a randomly selected ally within range. If no allies are
  * within range you inflict a Critical Injury to yourself."

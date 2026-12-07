@@ -5885,18 +5885,22 @@ async function fumbleTableAfterConfirmation(actor, weapon, category) {
     rolled = Math.max(roll.total, second.total);
     twiceNote = ` (rolled twice: ${roll.total} and ${second.total}, the higher kept)`;
   }
-  const row = (moduleTable ? moduleFumbleRow(moduleTable, rolled) : null) ?? lookupTableRow(FUMBLE_TABLES[category], rolled);
+  const printed = (moduleTable ? moduleFumbleRow(moduleTable, rolled) : null) ?? lookupTableRow(FUMBLE_TABLES[category], rolled);
 
   const lines = [
     line(`Rolled <strong>${rolled}</strong> on the ${moduleTable ? moduleTable.label : category} fumble table${twiceNote}.`),
-    line(`<em>${row.name ? `<strong>${row.name}.</strong> ` : ""}${row.effect}</em>`)
+    line(`<em>${printed.name ? `<strong>${printed.name}.</strong> ` : ""}${printed.effect}</em>`)
   ];
   // A ROW THE MODULE SETTLES ITSELF: printed, and handed over by
   // `trgPrimeWeaponFumble`. Nothing in it is read here.
-  if (row.manual === true) {
+  if (printed.manual === true) {
     await postCard(actor, "Fumble!", lines, rolls);
-    return row;
+    return printed;
   }
+  // WHAT IS READ, WHERE IT IS NOT WHAT IS PRINTED (3.721.28): a module's row
+  // may carry `reads`, the wording the core's readers know for the same
+  // rule. The printed effect is what the card shows and what is returned.
+  const row = typeof printed.reads === "string" && printed.reads.trim() ? { ...printed, effect: printed.reads.trim() } : printed;
 
   const hasSerrated = /\bserrated\b/i.test(String(weapon.system.traits ?? ""));
 
@@ -5953,13 +5957,13 @@ async function fumbleTableAfterConfirmation(actor, weapon, category) {
     });
     if (fumbleFlags && Object.keys(fumbleFlags).length) {
       await postCard(actor, "Fumble!", lines, rolls, { flags: { [SYSTEM_ID]: fumbleFlags } });
-      return row;
+      return printed;
     }
   }
 
   await postCard(actor, "Fumble!", lines, rolls);
 
-  return row;
+  return printed;
 }
 
 /**

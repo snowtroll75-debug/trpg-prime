@@ -119,6 +119,27 @@ ok("T5 it rolls twice only where the table says so", O.fumbleRollsTwice(table, {
 ok("T6 a test that throws is no table, and the next is asked", (await quiet(() => O.moduleFumbleTableFor({}, {}, [{ key: "a", applies: () => { throw new Error("x"); } }, { key: "b", applies: () => true }])))?.key === "b"
   && O.moduleFumbleTableFor({}, {}, [{ key: "a", applies: () => "yes" }]) === null);
 ok("T7 the table handed out cannot be changed by the one who reads it", Object.isFrozen(table) && Object.isFrozen(table.rows) && Object.isFrozen(table.rows[0]));
+ok("T9 a row keeps the wording the core reads and its own ally range", (() => {
+  api.registerFumbleTable("t-reads", { applies: () => true, rows: [{ min: 1, max: 100, effect: "Printed.", reads: "You are Stunned 2.", allyRangeIncrements: 1 }] }, "t");
+  const row = O.moduleFumbleRow(api.registeredFumbleTables().find((t) => t.key === "t-reads"), 50);
+  return row.effect === "Printed." && row.reads === "You are Stunned 2." && row.allyRangeIncrements === 1;
+})());
+{
+  const fn = read("module", "combat", "attack-workflow.mjs"); const from = fn.indexOf("async function fumbleTableAfterConfirmation(");
+  const tableFn = fn.slice(from, fn.indexOf("\n}\n", fn.indexOf("const row = typeof printed.reads", from)) + 3);
+  const after = tableFn.slice(tableFn.indexOf("const row = typeof printed.reads"));
+  ok("T10 what is read is the row's `reads` where it has one; the printed row is what is shown and returned",
+    /const row = typeof printed\.reads === "string" && printed\.reads\.trim\(\) \? \{ \.\.\.printed, effect: printed\.reads\.trim\(\) \} : printed;/.test(tableFn) && /extractTextDuration\(row\.effect\)/.test(after) && /extractConditionTags\(row\.effect\)/.test(after)
+    && /extractSelfDamage\(row\.effect\)/.test(after) && /applyFumbleRiders\(actor, row, \{/.test(after) && !/return row;/.test(tableFn) && (after.match(/return printed;/g) ?? []).length === 2 && /\n  return printed;\n\}\n$/.test(after)
+    && /\$\{printed\.effect\}<\/em>`\)/.test(tableFn) && tableFn.indexOf("${printed.effect}</em>") < tableFn.indexOf("const row = typeof printed.reads"));
+  const fr = read("module", "combat", "fumble-riders-workflow.mjs");
+const FRR = await load("module", "combat", "fumble-riders.mjs");
+  ok("T11 the ally is looked for within the row's own increments of a fired or thrown weapon; anything else keeps its reach",
+    FRR.allyRangeFeet(300, { attackMode: "missile", rangeIncrement: 50 }, { allyRangeIncrements: 1 }) === 50 && FRR.allyRangeFeet(300, { attackMode: "thrown", rangeIncrement: 20 }, { allyRangeIncrements: 2 }) === 40
+    && FRR.allyRangeFeet(300, { attackMode: "missile", rangeIncrement: 50 }, {}) === 300 && FRR.allyRangeFeet(300, { attackMode: "missile", rangeIncrement: 50 }, { allyRangeIncrements: 0 }) === 300
+    && FRR.allyRangeFeet(5, { attackMode: "melee", rangeIncrement: 50 }, { allyRangeIncrements: 1 }) === 5 && FRR.allyRangeFeet(5, { attackMode: "missile", rangeIncrement: 0 }, { allyRangeIncrements: 1 }) === 5 && FRR.allyRangeFeet(30, null, null) === 30
+    && /const rangeFeet = allyRangeFeet\(attackRangeFeet\(actor, weapon\), weapon\?\.system, row\);/.test(fr));
+}
 api.resetModuleRegistry();
 ok("T8 a reset clears them", api.registeredFumbleTables().length === 0 && O.moduleFumbleTableFor({ firearm: true }) === null);
 
@@ -167,12 +188,12 @@ ok("W5 the fumble check adds the module's raise to the printed DC and its cut to
 ok("W6 a confirmed fumble is rolled on the module's table where one applies, twice where it says so, the higher kept",
   /async function fumbleTableAfterConfirmation\(actor, weapon, category\) \{\s*(?:\/\/[^\n]*\n\s*)*const moduleTable = moduleFumbleTableFor\(weapon\?\.system \?\? null, \{ thrown: category === "thrown", weapon, actor \}\);/.test(atk)
   && /if \(moduleTable && fumbleRollsTwice\(moduleTable, \{ actor, weapon \}\)\) \{\s*const second = await new Roll\("1d100"\)\.evaluate\(\);\s*rolls\.push\(second\);\s*rolled = Math\.max\(roll\.total, second\.total\);/.test(atk)
-  && /const row = \(moduleTable \? moduleFumbleRow\(moduleTable, rolled\) : null\) \?\? lookupTableRow\(FUMBLE_TABLES\[category\], rolled\);/.test(atk));
+  && /const printed = \(moduleTable \? moduleFumbleRow\(moduleTable, rolled\) : null\) \?\? lookupTableRow\(FUMBLE_TABLES\[category\], rolled\);/.test(atk));
 ok("W7 a row the module settles is printed and nothing in it is read", (() => {
   const fn = atk.slice(atk.indexOf("async function fumbleTableAfterConfirmation("));
-  const manual = fn.indexOf("if (row.manual === true) {");
+  const manual = fn.indexOf("if (printed.manual === true) {");
   return manual > 0 && manual < fn.indexOf("extractTextDuration(row.effect)") && manual < fn.indexOf("extractSelfDamage(row.effect)") && manual < fn.indexOf("applyFumbleRiders(")
-    && /if \(row\.manual === true\) \{\s*await postCard\(actor, "Fumble!", lines, rolls\);\s*return row;\s*\}/.test(fn);
+    && /if \(printed\.manual === true\) \{\s*await postCard\(actor, "Fumble!", lines, rolls\);\s*return printed;\s*\}/.test(fn);
 })());
 ok("W8 Chaos's fumble roll reads the weapon's own table too", /const moduleTable = moduleFumbleTableFor\(weapon\?\.system \?\? null, \{ thrown: false, weapon, actor \}\);\s*const row = \(moduleTable \? moduleFumbleRow\(moduleTable, roll\.total\) : null\) \?\? lookupTableRow\(FUMBLE_TABLES\[category\], roll\.total\);/.test(atk));
 ok("W9 the damage step multiplies the Armour Rending against the worn pool only, and says so",
@@ -198,7 +219,7 @@ ok("W16 a module reaches the three registers through the API",
 
 /* D — the record */
 const ref = read("TRG_CORE_API_REFERENCE.md");
-ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
+ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "`reads`", "allyRangeIncrements", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
 ok("D2 the repair log has the entry", /R-0082/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /3\.721\.28/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("D3 the release notes and the changelog say so", /registerFumbleTable/.test(read("release-notes-3.721.28.md")) && /R-0082/.test(read("release-notes-3.721.28.md")) && /## 3\.721\.28 \u2014 7 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));

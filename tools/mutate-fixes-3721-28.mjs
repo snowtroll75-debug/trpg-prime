@@ -19,6 +19,8 @@ const HL = M("module", "combat", "hit-location.mjs");
 const WE = M("module", "weapon-enhancements.mjs");
 const API = M("module", "module-api.mjs");
 const WF = M("module", "module-api-workflow.mjs");
+const FRW = M("module", "combat", "fumble-riders-workflow.mjs");
+const FRR = M("module", "combat", "fumble-riders.mjs");
 const REF = M("TRG_CORE_API_REFERENCE.md");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const RN = M("release-notes-3.721.28.md");
@@ -93,7 +95,13 @@ const MUTATIONS = [
   { file: AW, name: "the cut does not reach the fumble check", from: "    floored: masteryReduction + balancedReduction + enhancedFumble.fumbleDcCut", to: "    floored: masteryReduction + balancedReduction", breaks: "W5" },
   { file: AW, name: "THE DEFECT: a fumble is rolled on the core table", from: "  const moduleTable = moduleFumbleTableFor(weapon?.system ?? null, { thrown: category === \"thrown\", weapon, actor });", to: "  const moduleTable = null;", breaks: "W6" },
   { file: AW, name: "the lower of two rolls is kept", from: "    rolled = Math.max(roll.total, second.total);", to: "    rolled = Math.min(roll.total, second.total);", breaks: "W6" },
-  { file: AW, name: "a manual row is read", from: "  if (row.manual === true) {\n    await postCard(actor, \"Fumble!\", lines, rolls);\n    return row;\n  }", to: "  if (row.manual === true) {\n    await postCard(actor, \"Fumble!\", lines, rolls);\n  }", breaks: "W7" },
+  { file: AW, name: "a manual row is read", from: "  if (printed.manual === true) {\n    await postCard(actor, \"Fumble!\", lines, rolls);\n    return printed;\n  }", to: "  if (printed.manual === true) {\n    await postCard(actor, \"Fumble!\", lines, rolls);\n  }", breaks: "W7" },
+  { file: AW, name: "the wording to read is ignored", from: "  const row = typeof printed.reads === \"string\" && printed.reads.trim() ? { ...printed, effect: printed.reads.trim() } : printed;", to: "  const row = printed;", breaks: "T10" },
+  { file: AW, name: "the card shows the wording read", from: "${printed.name}.</strong> ` : \"\"}${printed.effect}</em>`)", to: "${printed.name}.</strong> ` : \"\"}${(printed.reads ?? printed.effect)}</em>`)", breaks: "T10" },
+  { file: FRW, name: "THE DEFECT: the ally is always looked for within six increments", from: "    const rangeFeet = allyRangeFeet(attackRangeFeet(actor, weapon), weapon?.system, row);", to: "    const rangeFeet = attackRangeFeet(actor, weapon);", breaks: "T11" },
+  { file: FRR, name: "a row with no range of its own is cut to one increment", from: "  if (!Number.isFinite(n) || n < 1 || increment <= 0 ||", to: "  if (increment <= 0 ||", breaks: "T11" },
+  { file: FRR, name: "a melee weapon is given a range increment's reach", from: " || (mode !== \"missile\" && mode !== \"thrown\")) return feet;", to: ") return feet;", breaks: "T11" },
+  { file: FRR, name: "the increments are not used", from: "  return increment * n;", to: "  return increment;", breaks: "T11" },
   { file: AW, name: "Chaos reads the core table", from: "  const row = (moduleTable ? moduleFumbleRow(moduleTable, roll.total) : null) ?? lookupTableRow(FUMBLE_TABLES[category], roll.total);", to: "  const row = lookupTableRow(FUMBLE_TABLES[category], roll.total);", breaks: "W8" },
   { file: AW, name: "the worn pool keeps the plain value", from: "    const rendedDr = drAfterRendingAndPenetrating(dr, armourAr, penetrating);", to: "    const rendedDr = drAfterRendingAndPenetrating(dr, arValue, penetrating);", breaks: "W9" },
   { file: RW, name: "THE DEFECT: a reload does not ask the refusals", from: "  if (refused) {\n    ui.notifications.warn(refused);\n    return null;\n  }", to: "  if (refused) {\n    ui.notifications.warn(refused);\n  }", breaks: "W10" },

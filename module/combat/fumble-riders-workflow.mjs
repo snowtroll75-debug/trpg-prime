@@ -30,7 +30,7 @@
  */
 import { weaponGroupsOf } from "../weapon-groups.mjs";
 import {
-  allyRerollRider, breakWeaponRider, dropWeaponRider, fumbleSaveDC,
+  allyRangeFeet, allyRerollRider, breakWeaponRider, dropWeaponRider, fumbleSaveDC,
   ignoresDR, levelDCSaveRider, randomMovementRider, reactionRider,
   typeSplitDamageRider, untilHealedConditions
 } from "./fumble-riders.mjs";
@@ -296,7 +296,10 @@ export async function applyFumbleRiders(actor, row, { weapon = null, category = 
   /* ── the attack that lands on a friend (R3: auto) ──────────────── */
   const reroll = allyRerollRider(effect);
   if (reroll) {
-    const rangeFeet = attackRangeFeet(actor, weapon);
+    // A ROW THAT SAYS HOW FAR (3.721.28; Echoes of Steel's Friendly Fire,
+    // Graham, 7 December 2026: "First range"): a module's row may carry
+    // `allyRangeIncrements`; without it, the six a missile reaches.
+    const rangeFeet = allyRangeFeet(attackRangeFeet(actor, weapon), weapon?.system, row);
     const allies = reroll.target === "self" ? [] : alliesOf(actor, rangeFeet);
     const pick = allies.length
       ? allies[Math.floor((await new globalThis.Roll(`1d${allies.length}`).evaluate()).total) - 1]
