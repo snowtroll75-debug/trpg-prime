@@ -26,4 +26,8 @@ Files: `item-quality.mjs` (`typedDR`, `materialArmourRending`, `computeArmourMod
 
 ## Testing
 
-TESTING_PLACEHOLDER
+`verify-fixes-3721-26` (35 checks) and `mutate-fixes-3721-26` (38 mutations, all caught). All 444 verify files pass. `verify-block4-core` D4 pins the declared-rending line as it stood; the first form of the Armour Rending change broke it, so the material's figure was moved onto the weapon's own and that line left untouched. `verify-checks-read-source` then found one of the new checks vacuous (D10 passed against an empty `item-quality.mjs`); it now finds the function it reads first. 196 mutation files naming a changed file were run in worktrees, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`: all pass.
+
+**Run in Foundry as GM (7 December 2026, Test world, with Echoes of Steel 0.14.1):** a Giantbone Targe's HP went from 10 to 20 in the customise dialog; a Giantbone Kragblade (AR 2) rent 3 on its Strike's card; Forgeplate's own DR read 7 against bludgeoning and 5 against slashing; Glacierguard and Wyrmscale added 1 against electricity and fire; the Targe's Shield Bash offered "bludgeoning or slashing" and named the Targe. World restored afterwards.
+
+**Not run live:** a Hornstone armour's typed DR in a Strike (read from the core's functions only); a shield with both Spikes and a Versatile bash.
