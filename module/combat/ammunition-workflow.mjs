@@ -8,7 +8,7 @@
  * genuinely something to choose, and never at all when there isn't.
  */
 import {
-  AMMUNITION_SPENT_FLAG, foundAmmunitionPenalty, recoveryPlan, roundsRemaining,
+  AMMUNITION_SPENT_FLAG, foundAmmunitionPenalty, isRecoverable, loadedAmmunitionOf, recoveryPlan, roundsRemaining,
   usableAmmunition, weaponUsesAmmunition, withShotRecorded
 } from "./ammunition.mjs";
 import { isActingGM } from "../acting-gm.mjs";
@@ -31,9 +31,12 @@ const FOUND = "__found";
  *   `blocked` when the weapon needs ammunition and the actor has none;
  *   `found` when the shot is a found rock (a sling, 3.576.0).
  */
-export async function selectAmmunition(actor, weapon, { skipPrompt = false } = {}) {
+export async function selectAmmunition(actor, weapon, { skipPrompt = false, preset = null } = {}) {
   const none = { ammo: null, cancelled: false, blocked: false, found: null };
   if (!weaponUsesAmmunition(weapon?.system)) return none;
+  // THE ROUND ALREADY SPENT (3.721.28): a shared shot's later creatures
+  // meet the round the first one fired. Nothing is asked.
+  if (preset) return { ...none, ammo: preset };
 
   const options = usableAmmunition(Array.from(actor.items ?? []), weapon.system);
   // A FOUND ROCK (3.576.0): "A sling can be used to throw found rocks at a
@@ -41,6 +44,10 @@ export async function selectAmmunition(actor, weapon, { skipPrompt = false } = {
   // prompt when there are none — an empty pouch is exactly when it matters.
   const rockPenalty = foundAmmunitionPenalty(weapon.system);
   const found = rockPenalty === null ? null : { penalty: rockPenalty };
+  // LOADED BEFOREHAND (3.721.28): the stack is already decided, and a stack
+  // that is gone or empty blocks the shot rather than falling to another.
+  const loaded = loadedAmmunitionOf(weapon.flags?.[SYSTEM_ID], options);
+  if (loaded.declared) return loaded.ammo ? { ...none, ammo: loaded.ammo } : { ...none, blocked: true };
   if (!options.length) {
     return found ? { ...none, found } : { ...none, blocked: true };
   }
@@ -137,6 +144,8 @@ export async function consumeAmmunition(ammo) {
  */
 export async function recordAmmunitionSpent(actor, item, { source = null } = {}) {
   try {
+    // NOT FOUND AGAIN (3.721.28): see `isRecoverable`.
+    if (!isRecoverable(item?.flags?.[SYSTEM_ID])) return;
     const combatId = game.combat?.started ? game.combat.id : null;
     if (!actor?.setFlag || !combatId || !item?.id) return;
     const record = actor.getFlag(SYSTEM_ID, AMMUNITION_SPENT_FLAG) ?? null;

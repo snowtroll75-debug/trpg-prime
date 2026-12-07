@@ -33,6 +33,13 @@
  *     packets: [{ dice, type }],  secondary damage, resolved like a Flaming
  *                                 rune's packet against the target's defences
  *     reloadReduction: number,    AP off the weapon's Load cost (min 0)
+ *     fumbleDc: number,           added to the weapon's Fumble DC; a cut
+ *                                 stops at 4 (3.721.28)
+ *     engagedDisadvantage: true,  the Strike is at disadvantage while the
+ *                                 wielder is engaged (3.721.28)
+ *     rendingVersusNonRigid: 2,   multiplies the combined Armour Rending
+ *                                 against worn armour that is not rigid
+ *                                 (3.721.28)
  *     baseDice: number,           extra dice of the weapon's own base damage
  *                                 (3.721.12, D34; Minoth Horns on a Charge)
  *     traits: ["Reach"],          traits the Strike gains (3.721.12, D35;
@@ -72,7 +79,7 @@ const DICE = /^\d*d\d+([+-]\d+)?$/i;
  *   reloadReduction: number, labels: string[]}}
  */
 export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {}) {
-  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" };
+  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], fumbleDcRaise: 0, fumbleDcCut: 0, fumbleDcLabels: [], engagedDisadvantage: "", rendingVersusNonRigid: 1, rendingVersusNonRigidLabel: "", baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" };
   if (!weapon) return out;
   const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });
   for (const { key, fn } of providers ?? registeredWeaponEnhancements()) {
@@ -150,6 +157,32 @@ export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {})
       if (String(e.thrownDamageAbility ?? "").trim().toLowerCase() === "dexterity" && !out.thrownDamageAbility) {
         out.thrownDamageAbility = "dexterity";
         out.thrownDamageAbilityLabel = label;
+        used = true;
+      }
+      // FIREARMS (3.721.28; Echoes of Steel Block 10b).
+      //
+      // THE FUMBLE DC: a whole number added to the weapon's own. A raise
+      // (Crystalline Rounds, "+2") is added to the printed DC; a cut (Refined
+      // Propellant, "reduced by 2 (minimum 4)") is floored at 4 as Weapon
+      // Mastery's and Balanced's are.
+      const fumbleDc = int(e.fumbleDc);
+      if (fumbleDc > 0) { out.fumbleDcRaise += fumbleDc; out.fumbleDcLabels.push(`${label} +${fumbleDc}`); used = true; }
+      if (fumbleDc < 0) { out.fumbleDcCut += -fumbleDc; out.fumbleDcLabels.push(`${label} ${fumbleDc}`); used = true; }
+      // FIRED WHILE ENGAGED: "Firearms can be fired in melee at
+      // disadvantage". The Strike is made at disadvantage while its wielder
+      // is engaged, beside the core's own penalty for firing engaged.
+      if (e.engagedDisadvantage === true && !out.engagedDisadvantage) {
+        out.engagedDisadvantage = label;
+        used = true;
+      }
+      // ARMOUR RENDING AGAINST NON-RIGID ARMOUR (Ballistic: "if the target's
+      // worn armour is non-rigid, double the combined AR for the purpose of
+      // bypassing that armour's DR"): a multiplier of 2 or more, the
+      // greatest answer holding.
+      const versus = Math.floor(Number(e.rendingVersusNonRigid));
+      if (Number.isFinite(versus) && versus >= 2 && versus > out.rendingVersusNonRigid) {
+        out.rendingVersusNonRigid = versus;
+        out.rendingVersusNonRigidLabel = label;
         used = true;
       }
       if (used) out.labels.push(label);

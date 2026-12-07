@@ -1933,3 +1933,12 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** with R-0080.
 - **Delivery:** with R-0080.
 
+## R-0082 — Openings for firearms (3.721.28)
+
+- **Asked for:** Echoes of Steel Block 10b (firearms). The audit of 7 December 2026 listed what the core could not carry; Graham approved the openings the same day.
+- **What the core could not do:** a weapon with a Magazine and a Load was refused unless a round was chambered before every shot, and its magazine took a flat full round; nothing could stop a weapon being fired or reloaded; a weapon's ammunition was always asked at the shot; a fumble was always rolled on one of the four core tables; nothing a module said could change a weapon's Fumble DC, make a shot fired engaged worse, or change Armour Rending by the armour it met.
+- **Change:** `magazineReloadAp`, `loadsEachShot`, `halfReload` (`combat/reload.mjs`); `registerWeaponRefusal`, `registerReloadStep`, `registerFumbleTable` and the hook `trgPrimeWeaponReloaded`; `flags.trg-prime.loadedAmmunition`, `noRecovery`, `partialReload`; the `presetAmmunition` option of a Strike; `fumbleDc`, `engagedDisadvantage`, `rendingVersusNonRigid` on a weapon enhancement's answer; `wornArmourRigidity` and `rendingVersusArmour` (`combat/hit-location.mjs`).
+- **Not changed:** every core weapon. The Repeater's magazine still takes a full round. Reloading a magazine outside combat is still refused.
+- **Readings built on, for Graham to confirm:** a firearm fired engaged takes disadvantage beside the core's −4 for firing engaged, not instead of it; half a reload costs half the Load rounded up and restores half the capacity rounded down; worn armour is rigid or not by the pieces covering the torso.
+- **Testing:** TESTING_PLACEHOLDER_82
+- **Delivery:** branch `feat/firearm-openings`, on top of `fix/weapon-groups-and-weight`. Not pushed, not merged, not published.

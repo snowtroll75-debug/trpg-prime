@@ -28,7 +28,7 @@ const { weaponEnhancementsFor, enhancedLoad } = await import("../module/weapon-e
 const { craftingTimeModifiers, timeValueFor } = await import("../module/crafting-feats.mjs");
 
 /* A */
-equal("A1 nothing registered: no rows, no damage, no packets, no reload change", weaponEnhancementsFor({ id: "w" }, {}), { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" }); // 3.721.12: base dice, traits and a range multiple (D34, D35); 3.721.14: a thrown penalty and ability (D48, D49)
+equal("A1 nothing registered: no rows, no damage, no packets, no reload change", weaponEnhancementsFor({ id: "w" }, {}), { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], fumbleDcRaise: 0, fumbleDcCut: 0, fumbleDcLabels: [], engagedDisadvantage: "", rendingVersusNonRigid: 1, rendingVersusNonRigidLabel: "", baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" }); // 3.721.28: a Fumble DC change, fired engaged, rending against non-rigid armour (R-0082); 3.721.12: base dice, traits and a range multiple (D34, D35); 3.721.14: a thrown penalty and ability (D48, D49)
 ok("A2 registerWeaponEnhancement refuses a non-function", api.registerWeaponEnhancement("x", 3) === false);
 ok("A3 ...and takes a function", api.registerWeaponEnhancement("test", (w) => (w.id === "w" ? [{ label: "Up", attack: 1 }, { label: "Oc", damage: 1, damageType: "untyped", packets: [{ dice: "1d4", type: "fire" }, { dice: "bad", type: "fire" }], reloadReduction: 1 }] : null), "test") === true);
 const got = weaponEnhancementsFor({ id: "w" }, {});
@@ -64,7 +64,7 @@ equal("B9 both completion tests read the time value", (create.match(/completionO
 ok("B10 the project's value — what the materials cost — is never rewritten", !/project\.itemValue\s*=/.test(create));
 
 /* C */
-equal("C1 the system is 3.716.0", JSON.parse(src("system.json")).version, "3.721.27");
+equal("C1 the system is 3.716.0", JSON.parse(src("system.json")).version, "3.721.28");
 
 /* D — 3.713.1: a spell of several traditions is cast in its caster's (Graham's ruling, Eldritch Arts A11-16) */
 {

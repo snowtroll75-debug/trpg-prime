@@ -124,6 +124,20 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.28
+
+For firearms (R-0082; Echoes of Steel Block 10b).
+
+- **`registerWeaponRefusal(key, refuse)`**: `refuse({ actor, weapon, use })` — `use` is `"strike"` or `"reload"` — returns a reason (a string) or null. Called, not awaited, before anything is spent; it must not open a dialog. The first reason stops the Strike or the reload.
+- **`registerReloadStep(key, step)`**: `step({ actor, weapon, rounds, capacity, held })` is awaited as a reload completes, its AP already spent. Answers null or `{ rounds, lines }`: `rounds` may only lower what goes in. A Load weapon is asked with `rounds: 1`; answering 0 leaves it unloaded.
+- **Hook `trgPrimeWeaponReloaded`**: `{ actor, weapon, rounds, capacity }`, after a reload that put at least one round in.
+- **`registerFumbleTable(key, { label, applies, rows, rollTwice })`**: `applies(weaponSystem, { thrown, weapon, actor })`; `rows` are `{ min, max, effect, name, key, manual }` and must cover 1 to 100; `manual: true` rows are printed and not read; `rollTwice({ actor, weapon })` keeps the higher of two rolls. The row reaches the module through `trgPrimeWeaponFumble`.
+- **A magazine with a Load:** a weapon with both `Magazine N` and `Load M` fires from its magazine and refills it for M AP. `flags.trg-prime.partialReload = true` on the weapon offers half a reload.
+- **`flags.trg-prime.loadedAmmunition`** on a weapon: the id of the ammunition stack it was loaded from. It fires from that stack unasked, and cannot fire if the stack is gone or empty.
+- **`flags.trg-prime.noRecovery = true`** on an ammunition stack: its rounds are not offered back after a combat.
+- **`rollWeaponAttack(actor, weapon, { presetAmmunition })`**: a Strike with a round already spent; the item given is the ammunition, and nothing is checked, chosen or spent again.
+- **`registerWeaponEnhancement` answers** may carry `fumbleDc` (a raise is added to the printed DC, a cut stops at 4), `engagedDisadvantage: true` (the Strike is at disadvantage while the wielder is engaged) and `rendingVersusNonRigid` (2 or more: multiplies the combined Armour Rending against worn armour that is not rigid).
+
 ## Added in 3.721.27
 
 - **A weapon's `system.group` may name several groups**, separated by "/" (Echoes of Steel's Iron Fang: "Polearm/Spear"). The weapon is in each, for every rule that asks. A module that asks the question itself should ask `weaponGroupsOf(group)`, `inWeaponGroup(group, wanted)` or `inAnyWeaponGroup(group, wanted)` from `module/weapon-groups.mjs` rather than compare the string.

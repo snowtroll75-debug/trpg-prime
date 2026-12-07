@@ -117,6 +117,39 @@ export function armourAtLocation(items, location) {
 }
 
 /**
+ * IS WHAT THE TARGET WEARS RIGID? (3.721.28; Echoes of Steel's Ballistic: "if
+ * the target's worn armour is non-rigid".) Asked of the armour as a whole,
+ * for an ordinary hit that has no struck location: worn when any armour is
+ * equipped, and judged by the body armour — the pieces that cover the torso —
+ * so a steel cap over a leather jerkin does not make the jerkin rigid. With
+ * nothing on the torso, every equipped piece is read. A spell's armour is
+ * not worn armour and is not counted.
+ *
+ * @param {Array} items the target's items
+ * @returns {{worn: boolean, rigid: boolean}}
+ */
+export function wornArmourRigidity(items) {
+  const worn = Array.from(items ?? []).filter((item) => item?.type === "armour" && Boolean(item.system?.equipped));
+  const body = worn.filter((item) => Boolean(item.system?.coversTorso));
+  const judged = body.length ? body : worn;
+  return {
+    worn: worn.length > 0,
+    rigid: judged.some((item) => String(item.system?.traits ?? "").toLowerCase().includes("rigid"))
+  };
+}
+
+/**
+ * Armour Rending after a multiplier that holds only against worn armour that
+ * is not rigid. 1 or less, or rigid or no worn armour, leaves it alone.
+ */
+export function rendingVersusArmour(arValue, multiplier, rigidity) {
+  const ar = Math.max(0, Number(arValue) || 0);
+  const times = Math.floor(Number(multiplier) || 1);
+  if (times < 2 || !rigidity?.worn || rigidity.rigid) return ar;
+  return ar * times;
+}
+
+/**
  * ARMOUR THAT COVERS EVERY LOCATION (3.617.4).
  *
  * Mage Armour "grants you Armour DR 1" and names no location; Bracers of

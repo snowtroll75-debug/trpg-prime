@@ -50,7 +50,7 @@ import {
   registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare,
   registerSpellCheckGate,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
-  registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
+  registerWeaponRefusal, registerReloadStep, registerFumbleTable, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
   registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
@@ -182,6 +182,11 @@ export function buildModuleApi() {
     // differently (D7), no Resonance here (D6), an effect switched off (D14),
     // and whose High Magic rules are in force (D1b).
     registerCastRefusal: (key, refuse, moduleId) => registerCastRefusal(key, refuse, moduleId),
+    // FIREARMS (3.721.28; Echoes of Steel Block 10b): a weapon that may not be
+    // fired or reloaded, what a reload put in it, and a fumble table of its own.
+    registerWeaponRefusal: (key, refuse, moduleId) => registerWeaponRefusal(key, refuse, moduleId),
+    registerReloadStep: (key, step, moduleId) => registerReloadStep(key, step, moduleId),
+    registerFumbleTable: (key, spec, moduleId) => registerFumbleTable(key, spec, moduleId),
     // …AND ONCE THE TARGETS ARE FINAL (3.721.25): asked after the cast's own target picker.
     registerCastTargetRefusal: (key, refuse, moduleId) => registerCastTargetRefusal(key, refuse, moduleId),
     // A TELEPORT LATER THAN ITS CAST (3.685.1): no Spatial Awareness card at

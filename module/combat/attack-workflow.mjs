@@ -93,8 +93,9 @@ import { skipDialog } from "../apps/check-dialog.mjs";
 import { spendActionPoints } from "./action-points-workflow.mjs";
 import { recordInflictedBy } from "./basic-action-conditions.mjs";
 import { clearAimIfOtherAction } from "./aim.mjs";
-import { needsReloading, extractLoadValue, extractMagazine } from "./reload.mjs";
-import { hitLocationFromUnitDie, locationCoveredByArmour, armourAtLocation, armourPieceCoversLocation, armourContributesToHit, wholeBodyArmour, withWholeBodyArmour, HIT_LOCATION_LABELS } from "./hit-location.mjs";
+import { needsReloading, extractLoadValue, extractMagazine, loadsEachShot } from "./reload.mjs";
+import { fumbleRollsTwice, moduleFumbleRow, moduleFumbleTableFor, startingBias, weaponRefusalFor } from "./weapon-openings.mjs";
+import { rendingVersusArmour, wornArmourRigidity, hitLocationFromUnitDie, locationCoveredByArmour, armourAtLocation, armourPieceCoversLocation, armourContributesToHit, wholeBodyArmour, withWholeBodyArmour, HIT_LOCATION_LABELS } from "./hit-location.mjs";
 import { underwaterMeleePenalty, underwaterRangedOutcome, underwaterFireFails, underwaterStrikeExemption, UNDERWATER_MARAUDER } from "./underwater.mjs";
 import { criticalRowRiders, typeRecurringTags } from "./critical-riders.mjs";
 import { MINUTE_ROUNDS } from "./critical-durations.mjs";
@@ -694,6 +695,9 @@ export async function rollWeaponAttack(actor, weapon, {
   // offered a strike at all — so re-measuring here is two places deciding
   // one question, and the second one holds stale geometry.
   reachAlreadyEstablished = false,
+  // THE ROUND A SHARED SHOT ALREADY SPENT (3.721.28): the ammunition item the
+  // first creature's Strike fired. See `shotPaid`.
+  presetAmmunition = null,
   // A MELEE STRIKE AT A SPELL'S RANGE (3.682.0; Eldritch Arts' Shooting Star:
   // "If it's a melee weapon, the attack can target a creature within 30
   // feet"). Feet; a target within it is in reach.
@@ -850,7 +854,21 @@ export async function rollWeaponAttack(actor, weapon, {
   // Load (Chapter 6): a weapon that isn't loaded can't be fired at
   // all — checked before AP is spent, so a blocked attack doesn't
   // waste the actor's Strike AP on nothing.
-  if (needsReloading(weapon.system.traits) && !weapon.system.loaded) {
+  //
+  // A WEAPON A SOURCEBOOK SAYS MAY NOT BE FIRED NOW (3.721.28; Echoes of
+  // Steel: "A jammed firearm cannot be fired or reloaded") is refused first.
+  const refusedUse = weaponRefusalFor({ actor, weapon, use: "strike" });
+  if (refusedUse) {
+    ui.notifications.warn(refusedUse);
+    return null;
+  }
+  // A SHOT ALREADY PAID FOR (3.721.28): `presetAmmunition` is the round a
+  // shared shot's first creature spent — a Spread weapon's one discharge met
+  // by everyone in its cone. Nothing is checked or spent a second time.
+  const shotPaid = Boolean(presetAmmunition);
+  // A magazine weapon with a Load fires from its magazine: its Load is what
+  // the magazine costs to refill, not a round chambered before each shot.
+  if (!shotPaid && loadsEachShot(weapon.system.traits) && !weapon.system.loaded) {
     ui.notifications.warn(`${weapon.name} isn't loaded — reload it first.`);
     return null;
   }
@@ -858,8 +876,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // Magazine (Repeater): auto-loads each shot from a magazine, firing until it
   // runs dry — then the whole magazine is reloaded as a full-round action.
   const magazineCapacity = extractMagazine(weapon.system.traits);
-  if (magazineCapacity > 0 && Number(weapon.system.magazine ?? 0) <= 0) {
-    ui.notifications.warn(`${weapon.name}'s magazine is empty — reload it (a full round).`);
+  if (!shotPaid && magazineCapacity > 0 && Number(weapon.system.magazine ?? 0) <= 0) {
+    ui.notifications.warn(`${weapon.name}'s magazine is empty — reload it (${extractLoadValue(weapon.system.traits) > 0 ? `${extractLoadValue(weapon.system.traits)} AP` : "a full round"}).`);
     return null;
   }
 
@@ -867,7 +885,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // it fires changes the attack — Armour Rending, damage type, range
   // increment and any extra damage all come from the round, not the bow.
   // Chosen before AP is spent, so an empty quiver costs nothing.
-  const ammoChoice = await selectAmmunition(actor, weapon, { skipPrompt: skipDialog(event) });
+  const ammoChoice = await selectAmmunition(actor, weapon, { skipPrompt: skipDialog(event), preset: presetAmmunition });
   if (ammoChoice.cancelled) return null;
   if (ammoChoice.blocked) {
     ui.notifications.warn(
@@ -944,6 +962,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // AND A MODULE'S WEAPON RULE (3.721.12, D35; Giant's Reach): its traits
   // join the Strike's as Lunge's Reach does, and its extra base dice and
   // thrown-range multiple are read below. Asked once, with the Charge known.
+  // Set where the range rules are read, when a firearm is fired engaged.
+  let firedEngagedLabel = "";
   const strikeEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });
   const grantedTraits = traitsWithGranted(grouped.traits, [...grantTraits, ...strikeEnhancement.traits]);
   const weaponData = grantedTraits === grouped.traits ? grouped : { ...grouped, traits: grantedTraits };
@@ -2276,6 +2296,10 @@ export async function rollWeaponAttack(actor, weapon, {
         type: "untyped"
       });
     }
+    // FIRED WHILE ENGAGED, AT DISADVANTAGE (3.721.28; Echoes of Steel:
+    // "Firearms can be fired in melee at disadvantage"), where a module says
+    // so of this weapon. Beside the penalty above, not instead of it.
+    if (attackerEngaged && strikeEnhancement.engagedDisadvantage) firedEngagedLabel = strikeEnhancement.engagedDisadvantage;
 
     // LINE OF SIGHT (page 199): "To be able to make a ranged attack you
     // must have a clear line of sight to your target."
@@ -2947,7 +2971,9 @@ export async function rollWeaponAttack(actor, weapon, {
     // "All attacks against you gain advantage if you cannot move" (3.621.0).
     // Handed in as the starting bias, so a disadvantage from anywhere else
     // cancels against it through `resolveBias` as the Advantage trait says.
-    ...(conditionTerms?.advantage ? { bias: "advantage" } : {}),
+    // …and a firearm fired while engaged starts at disadvantage (3.721.28);
+    // the two together cancel, as the Advantage trait says.
+    ...(startingBias(Boolean(conditionTerms?.advantage), Boolean(firedEngagedLabel)) ? { bias: startingBias(Boolean(conditionTerms?.advantage), Boolean(firedEngagedLabel)) } : {}),
     // THE SAME DIE, NOT A NEW ONE (3.649.0): a shared strike's later
     // creatures. Conviction was offered on the first; this is that roll.
     ...(presetDice ? { presetDice, allowConviction: false } : {}),
@@ -3061,7 +3087,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // after the roll, alongside the attack count, so an attack abandoned
   // at one of the prompts above costs no arrows.
   let ammoRemaining = null;
-  if (ammo) {
+  if (ammo && !shotPaid) {
     ammoRemaining = await consumeAmmunition(ammo);
   }
 
@@ -3084,12 +3110,12 @@ export async function rollWeaponAttack(actor, weapon, {
   // carried over rounds; Quick Load makes the first reload each round free). Only
   // Load weapons track this; thrown and melee weapons are unaffected. Without
   // this the weapon stayed permanently "loaded" and reload never engaged.
-  if (needsReloading(weaponData.traits) && weaponData.loaded) {
+  if (!shotPaid && loadsEachShot(weaponData.traits) && weaponData.loaded) {
     await weapon.update({ "system.loaded": false, "system.reloadProgress": 0 });
   }
   // Magazine (Repeater): each shot spends one bolt from the magazine; when it
   // hits zero the block above stops further fire until it's reloaded.
-  if (magazineCapacity > 0) {
+  if (magazineCapacity > 0 && !shotPaid) {
     await weapon.update({
       "system.magazine": Math.max(0, Number(weaponData.magazine ?? 0) - 1)
     });
@@ -5534,7 +5560,9 @@ export async function rollCriticalInjury(
 async function rollChaosFumble(actor, weapon) {
   const category = fumbleTableFor(weapon?.system ?? null);
   const roll = await new Roll("1d100").evaluate();
-  const row = lookupTableRow(FUMBLE_TABLES[category], roll.total);
+  // The weapon's own table (3.721.28), where a module has one for it.
+  const moduleTable = moduleFumbleTableFor(weapon?.system ?? null, { thrown: false, weapon, actor });
+  const row = (moduleTable ? moduleFumbleRow(moduleTable, roll.total) : null) ?? lookupTableRow(FUMBLE_TABLES[category], roll.total);
   return { roll: roll.total, row, category, backfires: roll.total === 1, rollObject: roll };
 }
 
@@ -5749,9 +5777,13 @@ async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData
     swung.quality || "standard", swung.material || "",
     parseGrantList(swung.superiorTraits || "")
   ).fumbleDCDelta ?? 0);
-  const baseFumbleDC = effectiveFumbleDC(swung.fumbleDC ?? 5, {
+  // WHAT A MODULE SAYS OF THIS WEAPON'S FUMBLE DC (3.721.28; Echoes of
+  // Steel's ammunition and propellant): a raise is added to the printed DC,
+  // a cut is floored at 4 with the other two.
+  const enhancedFumble = weaponEnhancementsFor(weapon, actor);
+  const baseFumbleDC = effectiveFumbleDC(Math.floor(Number(swung.fumbleDC ?? 5)) + enhancedFumble.fumbleDcRaise, {
     flat: archerBowBonus,
-    floored: masteryReduction + balancedReduction
+    floored: masteryReduction + balancedReduction + enhancedFumble.fumbleDcCut
   });
   // Clumsy (Chapter 6): "the DC being half of the listed value" —
   // the rulebook doesn't specify a rounding direction, so this
@@ -5801,6 +5833,9 @@ async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData
  * one.
  */
 async function fumbleTableAfterConfirmation(actor, weapon, category) {
+  // A TABLE OF THE WEAPON'S OWN (3.721.28; Echoes of Steel: "this is instead
+  // rolled on the Firearm Fumble/Misfire table"), where a module has one.
+  const moduleTable = moduleFumbleTableFor(weapon?.system ?? null, { thrown: category === "thrown", weapon, actor });
 
   // Devotion (Crusader, 1st): "Trigger: You fumble a check with either
   // a class skill or favoured weapon attack. ...expend 2 PP treat the
@@ -5833,13 +5868,30 @@ async function fumbleTableAfterConfirmation(actor, weapon, category) {
   }
 
   const roll = await new Roll("1d100").evaluate();
-  const row = lookupTableRow(FUMBLE_TABLES[category], roll.total);
   const rolls = [roll];
+  // TWICE, THE HIGHER KEPT (3.721.28), where the module's table says so:
+  // "If you are using incorrect or improvised ammunition, roll twice and
+  // apply the higher result".
+  let rolled = roll.total;
+  let twiceNote = "";
+  if (moduleTable && fumbleRollsTwice(moduleTable, { actor, weapon })) {
+    const second = await new Roll("1d100").evaluate();
+    rolls.push(second);
+    rolled = Math.max(roll.total, second.total);
+    twiceNote = ` (rolled twice: ${roll.total} and ${second.total}, the higher kept)`;
+  }
+  const row = (moduleTable ? moduleFumbleRow(moduleTable, rolled) : null) ?? lookupTableRow(FUMBLE_TABLES[category], rolled);
 
   const lines = [
-    line(`Rolled <strong>${roll.total}</strong> on the ${category} fumble table.`),
-    line(`<em>${row.effect}</em>`)
+    line(`Rolled <strong>${rolled}</strong> on the ${moduleTable ? moduleTable.label : category} fumble table${twiceNote}.`),
+    line(`<em>${row.name ? `<strong>${row.name}.</strong> ` : ""}${row.effect}</em>`)
   ];
+  // A ROW THE MODULE SETTLES ITSELF: printed, and handed over by
+  // `trgPrimeWeaponFumble`. Nothing in it is read here.
+  if (row.manual === true) {
+    await postCard(actor, "Fumble!", lines, rolls);
+    return row;
+  }
 
   const hasSerrated = /\bserrated\b/i.test(String(weapon.system.traits ?? ""));
 
@@ -6700,7 +6752,12 @@ async function resolveWeaponDamageInScope(
       distance,
       effectiveRangeIncrement(weaponData, ammo, { multiplier: rangeIncrementMultiplierOf(weapon, ammo?.parent ?? null, Number(game.time?.worldTime ?? 0)) })
     ) || Boolean(damagePierce.unarmoured);
-    const rendedDr = drAfterRendingAndPenetrating(dr, arValue, penetrating);
+    // AGAINST WORN ARMOUR THAT IS NOT RIGID (3.721.28; Echoes of Steel's
+    // Ballistic: "double the combined AR for the purpose of bypassing that
+    // armour's DR"), where a module says so of this weapon. The worn pool
+    // only: natural armour is not worn, and keeps the plain value.
+    const armourAr = rendingVersusArmour(arValue, enhancement.rendingVersusNonRigid, wornArmourRigidity(Array.from(targetActor?.items ?? [])));
+    const rendedDr = drAfterRendingAndPenetrating(dr, armourAr, penetrating);
     const rendedNaturalArmourDr = drAfterRendingAndPenetrating(
       naturalArmourDrValue,
       arValue,
@@ -6895,6 +6952,7 @@ async function resolveWeaponDamageInScope(
       lines.push(line("<em>Penetrating:</em> all armour (including Natural Armour) treated as none (within first range increment)."));
     } else if (arValue) {
       lines.push(line(`<em>Armour Rending:</em> target's DR (including Natural Armour) reduced by ${arValue}.`));
+      if (armourAr !== arValue) lines.push(line(`<em>${enhancement.rendingVersusNonRigidLabel || "Armour Rending"}:</em> the armour worn is not rigid — its DR is reduced by ${armourAr} instead.`));
     }
 
     // Subdual (Chapter 7): the packet already knows whether this damage

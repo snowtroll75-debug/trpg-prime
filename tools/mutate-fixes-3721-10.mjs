@@ -82,8 +82,8 @@ const MUTATIONS = [
   { file: AT, name: "the line is dropped", from: "            if (answer?.line) lines.push(line(String(answer.line)));\n", to: "", breaks: "C7" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.10", to: "## Added later", breaks: "F1" },
   { file: LOG, name: "the repair is not logged", from: "## R-0063 — Three seams", to: "## Three seams", breaks: "F2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.27\"", to: "\"version\": \"3.721.9\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.27\"", to: "\"version\": \"3.721.9\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.9\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.9\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

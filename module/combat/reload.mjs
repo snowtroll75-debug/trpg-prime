@@ -75,6 +75,55 @@ export function extractMagazine(traits) {
 }
 
 /**
+ * A MAGAZINE WITH A LOAD OF ITS OWN (3.721.28; Echoes of Steel Block 10b).
+ *
+ * The Repeater is "Magazine 10" and nothing else: its magazine is refilled in
+ * a full round, MAGAZINE_RELOAD_AP. A firearm prints both a Load and a
+ * Capacity — "the Load rating reflects the time required to replenish all
+ * available chambers or the full magazine" — so a weapon carrying both traits
+ * refills its magazine for its Load, and that Load is not a round to be
+ * chambered before every shot.
+ *
+ * @param {string} traits
+ * @returns {number} AP to refill the whole magazine; 0 when it has none
+ */
+export function magazineReloadAp(traits) {
+  if (extractMagazine(traits) <= 0) return 0;
+  const load = extractLoadValue(traits);
+  return load > 0 ? load : MAGAZINE_RELOAD_AP;
+}
+
+/**
+ * Does each shot have to be loaded on its own? A Load or Quick Load weapon
+ * with no magazine. One with a magazine fires from it until it is empty.
+ */
+export function loadsEachShot(traits) {
+  return needsReloading(traits) && extractMagazine(traits) <= 0;
+}
+
+/**
+ * HALF A RELOAD (3.721.28): "GMs may allow partial reloads, for instance,
+ * spending half the Load value to restore half the ammunition". Offered only
+ * on a weapon that declares it. Half the cost rounded up, half the capacity
+ * rounded down and never less than one round; never offered when it would
+ * put in no fewer rounds than a full reload, or cost no less.
+ *
+ * @param {number} cost the full reload's AP
+ * @param {number} capacity
+ * @param {number} held rounds in the magazine now
+ * @returns {{ap: number, rounds: number}|null}
+ */
+export function halfReload(cost, capacity, held = 0) {
+  const full = Math.max(0, Math.floor(Number(cost) || 0));
+  const cap = Math.max(0, Math.floor(Number(capacity) || 0));
+  const have = Math.max(0, Math.floor(Number(held) || 0));
+  const ap = Math.ceil(full / 2);
+  const rounds = Math.max(1, Math.floor(cap / 2));
+  if (ap >= full || have + rounds >= cap) return null;
+  return { ap, rounds };
+}
+
+/**
  * Load (Chapter 6): "indicates how many AP (Interact) it takes to
  * reload the weapon. This may be carried over rounds if necessary."
  * Quick Load (Chapter 6): "reload this weapon as a free action once

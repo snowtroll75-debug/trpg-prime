@@ -1,0 +1,48 @@
+# TRG Prime 3.721.28 — 7 December 2026
+
+Openings for firearms (R-0082; Echoes of Steel Block 10b), approved by Graham on 7 December 2026. Contains 3.721.27. Nothing a core weapon does is changed: the Repeater, every bow, crossbow and sling behave as they did.
+
+## A magazine with a Load of its own
+
+A firearm prints both a Load and a Capacity: "the Load rating reflects the time required to replenish all available chambers or the full magazine". A weapon with the traits `Magazine N` and `Load M` now fires from its magazine and refills it for M AP. Until now the two traits fought: the Load asked for a round to be chambered before every shot, and the magazine took a flat full round to refill. The Repeater, `Magazine 10` with no Load, still takes the full round.
+
+**Half a reload** ("GMs may allow partial reloads, for instance, spending half the Load value to restore half the ammunition") is offered when a reload begins, on a weapon whose `flags.trg-prime.partialReload` is true: half the cost rounded up, for half the capacity rounded down and never less than one round. It is not offered where it would fill the magazine anyway or cost no less.
+
+## A weapon that may not be fired or reloaded
+
+`registerWeaponRefusal(key, refuse)`: `refuse({ actor, weapon, use })`, with `use` "strike" or "reload", returns a reason or null. Asked before anything is spent. The first reason stops the Strike or the reload and is shown. For "A jammed firearm cannot be fired or reloaded".
+
+## What a reload put in the weapon
+
+`registerReloadStep(key, step)`: `step({ actor, weapon, rounds, capacity, held })` is awaited as a reload completes and may answer `{ rounds, lines }` — fewer rounds than there was room for, and lines for the card. A completed reload also fires the hook `trgPrimeWeaponReloaded` with `{ actor, weapon, rounds, capacity }`.
+
+## The stack a weapon was loaded from
+
+A weapon whose `flags.trg-prime.loadedAmmunition` holds the id of an ammunition stack its wielder carries fires from that stack and asks nothing. If the stack is gone or empty the weapon cannot fire. A bow, which declares none, is asked as before.
+
+An ammunition stack whose `flags.trg-prime.noRecovery` is true is not counted towards the rounds offered back at the end of a combat.
+
+`rollWeaponAttack(actor, weapon, { presetAmmunition })` makes a Strike with a round already spent: the ammunition item is used for what it does to the attack, and nothing is checked, chosen or spent again. For one discharge met by several creatures (Spread).
+
+## A weapon's own fumble table
+
+`registerFumbleTable(key, { label, applies, rows, rollTwice })`. A confirmed fumble with a weapon the table applies to is rolled on it in place of the core's. Rows cover 1 to 100; each `effect` is read as a core row's is unless the row is `manual: true`, which is printed and left to the module. `rollTwice({ actor, weapon })` rolls twice and keeps the higher. `trgPrimeWeaponFumble` hands the row over as before. Chaos's fumble roll reads the same table.
+
+## What a module may say of a weapon
+
+`registerWeaponEnhancement` answers may carry three more properties:
+
+- `fumbleDc`: added to the weapon's Fumble DC. A raise is added to the printed DC; a cut stops at 4, as Weapon Mastery's and Balanced's do.
+- `engagedDisadvantage: true`: the Strike is made at disadvantage while the wielder is engaged, beside the core's −4 for firing engaged. Advantage from the target's state cancels it.
+- `rendingVersusNonRigid: 2`: multiplies the combined Armour Rending against the target's worn armour when that armour is not rigid. The natural-armour pool keeps the plain value. Worn armour is judged by the pieces that cover the torso, or by every piece when none does.
+
+Files: `combat/reload.mjs`, `combat/reload-workflow.mjs`, `combat/weapon-openings.mjs` (new), `combat/ammunition.mjs`, `combat/ammunition-workflow.mjs`, `combat/attack-workflow.mjs`, `combat/hit-location.mjs`, `weapon-enhancements.mjs`, `module-api.mjs`, `module-api-workflow.mjs`.
+
+## Not changed
+
+- A magazine is still reloaded only in combat, where Action Points exist. Outside combat the rounds are set on the weapon's sheet.
+- A weapon with `Magazine` and `Load` in a world made before this release now fires from its magazine. The core ships none.
+
+## Testing
+
+TESTING_PLACEHOLDER_28

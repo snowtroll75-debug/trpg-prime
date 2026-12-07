@@ -1,9 +1,11 @@
-import { MAGAZINE_RELOAD_AP, SPIN_MAX_BONUS, applyReloadProgress, extractLoadValue, extractMagazine, hasQuickLoadTrait, hasSpinTrait, needsReloading, reloadApCost, spinDamageBonus, spinHeadroom } from "./reload.mjs";
+import { MAGAZINE_RELOAD_AP, SPIN_MAX_BONUS, applyReloadProgress, extractLoadValue, extractMagazine, halfReload, hasQuickLoadTrait, hasSpinTrait, magazineReloadAp, needsReloading, reloadApCost, spinDamageBonus, spinHeadroom } from "./reload.mjs";
+import { runReloadSteps, weaponRefusalFor } from "./weapon-openings.mjs";
 
 import { generalAP } from "./restricted-ap.mjs";
 import { reloadHandsCheck } from "../held-items.mjs";
 
 const { DialogV2 } = foundry.applications.api;
+const SYSTEM_ID = "trg-prime";
 
 function line(text) {
   return `<p style="margin:2px 0">${text}</p>`;
@@ -38,6 +40,13 @@ export async function reloadWeapon(actor, weapon) {
     ui.notifications.warn(
       `${weapon.name} needs ${hands.needed} hands to reload, and only ${hands.free} ${hands.free === 1 ? "is" : "are"} free — put something down first.`
     );
+    return null;
+  }
+  // A WEAPON A SOURCEBOOK SAYS MAY NOT BE RELOADED NOW (3.721.28; Echoes of
+  // Steel: "A jammed firearm cannot be fired or reloaded"). Before any AP.
+  const refused = weaponRefusalFor({ actor, weapon, use: "reload" });
+  if (refused) {
+    ui.notifications.warn(refused);
     return null;
   }
   const magazineCap = extractMagazine(weaponData.traits);
@@ -120,7 +129,13 @@ export async function reloadWeapon(actor, weapon) {
 
   const result = applyReloadProgress(weaponData.reloadProgress ?? 0, apSpent, effectiveLoad);
 
-  const updates = { "system.reloadProgress": result.progress, "system.loaded": result.complete };
+  // WHAT WENT IN (3.721.28): a module is asked as the reload completes, and
+  // may say there was nothing to put in it.
+  const put = result.complete
+    ? await runReloadSteps({ actor, weapon, rounds: 1, capacity: 1, held: 0 })
+    : { rounds: 0, lines: [] };
+  const nowLoaded = result.complete && put.rounds > 0;
+  const updates = { "system.reloadProgress": result.progress, "system.loaded": nowLoaded };
   if (hasQuickLoad) {
     updates["system.usedQuickLoadThisRound"] = true;
   }
@@ -136,12 +151,14 @@ export async function reloadWeapon(actor, weapon) {
   } else {
     lines.push(line(`<strong>${weapon.name}</strong> spent ${apSpent} AP to reload.`));
   }
-  if (result.complete) {
+  if (nowLoaded) {
     lines.push(line(`<strong>${weapon.name} is now loaded.</strong>`));
   }
+  for (const text of put.lines) lines.push(line(text));
 
   await postCard(actor, "Reload", lines);
-  return { loaded: result.complete };
+  if (nowLoaded) Hooks.callAll("trgPrimeWeaponReloaded", { actor, weapon, rounds: 1, capacity: 1 });
+  return { loaded: nowLoaded };
 }
 
 /**
@@ -157,7 +174,8 @@ export async function reloadWeapon(actor, weapon) {
  */
 async function reloadMagazine(actor, weapon, capacity) {
   const weaponData = weapon.system;
-  if (Number(weaponData.magazine ?? 0) >= capacity) {
+  const held = Math.max(0, Math.floor(Number(weaponData.magazine ?? 0)));
+  if (held >= capacity) {
     ui.notifications.info(`${weapon.name}'s magazine is already full (${capacity}).`);
     return { loaded: true };
   }
@@ -166,30 +184,68 @@ async function reloadMagazine(actor, weapon, capacity) {
     return null;
   }
 
+  // A MAGAZINE WITH A LOAD OF ITS OWN REFILLS FOR ITS LOAD (3.721.28); the
+  // Repeater, with none, still takes a full round. See `magazineReloadAp`.
+  const fullCost = magazineReloadAp(weaponData.traits) || MAGAZINE_RELOAD_AP;
+  const ownLoad = extractLoadValue(weaponData.traits) > 0;
+  // HALF A RELOAD, where the weapon declares it and it is worth offering.
+  // Asked as the reload begins and remembered while its AP carry over.
+  const progress = Number(weaponData.reloadProgress ?? 0);
+  let half = weapon.getFlag?.(SYSTEM_ID, "reloadHalf") === true;
+  const halfOption = weapon.getFlag?.(SYSTEM_ID, "partialReload") === true ? halfReload(fullCost, capacity, held) : null;
+  if (!halfOption) half = false;
+  if (halfOption && progress <= 0) {
+    const choice = await DialogV2.wait({
+      window: { title: `${weapon.name} — Reload`, icon: "fa-solid fa-rotate" },
+      classes: ["trg-prime"],
+      content: `<p>Reload fully for ${fullCost} AP (${capacity} rounds), or put in ${halfOption.rounds} ${halfOption.rounds === 1 ? "round" : "rounds"} for ${halfOption.ap} AP?</p>`,
+      buttons: [
+        { action: "full", label: `Full (${fullCost} AP)`, icon: "fa-solid fa-rotate", default: true },
+        { action: "half", label: `Half (${halfOption.ap} AP)`, icon: "fa-solid fa-circle-half-stroke" },
+        { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+      ],
+      rejectClose: false
+    });
+    if (!choice || choice === "cancel") return null;
+    half = choice === "half";
+    await weapon.setFlag(SYSTEM_ID, "reloadHalf", half);
+  }
+  const cost = half ? halfOption.ap : fullCost;
+  const target = half ? Math.min(capacity, held + halfOption.rounds) : capacity;
+
   const currentAP = Number(actor.system?.resources?.ap?.value ?? 0);
-  const remainingNeeded = Math.max(0, MAGAZINE_RELOAD_AP - Number(weaponData.reloadProgress ?? 0));
+  const remainingNeeded = Math.max(0, cost - progress);
   const apSpent = Math.min(remainingNeeded, generalAP(actor));
   if (apSpent > 0) {
     await actor.update({ "system.resources.ap.value": currentAP - apSpent });
   }
 
-  const result = applyReloadProgress(weaponData.reloadProgress ?? 0, apSpent, MAGAZINE_RELOAD_AP);
+  const result = applyReloadProgress(progress, apSpent, cost);
   const updates = { "system.reloadProgress": result.progress };
-  if (result.complete) updates["system.magazine"] = capacity;
+  // WHAT WENT IN (3.721.28): asked as the reload completes; a module may
+  // say there were fewer rounds to put in than the magazine has room for.
+  const put = result.complete
+    ? await runReloadSteps({ actor, weapon, rounds: target - held, capacity, held })
+    : { rounds: 0, lines: [] };
+  const now = held + put.rounds;
+  if (result.complete) updates["system.magazine"] = now;
   await weapon.update(updates);
+  if (result.complete && weapon.getFlag?.(SYSTEM_ID, "reloadHalf") !== undefined) await weapon.unsetFlag(SYSTEM_ID, "reloadHalf");
 
   const lines = [];
   if (!result.complete) {
     lines.push(
       line(
-        `<strong>${weapon.name}</strong> — magazine reload in progress: ${apSpent} AP spent, ${remainingNeeded - apSpent} of ${MAGAZINE_RELOAD_AP} AP (a full round) still needed. Progress carries over.`
+        `<strong>${weapon.name}</strong> — magazine reload in progress: ${apSpent} AP spent, ${remainingNeeded - apSpent} of ${cost} AP${ownLoad ? "" : " (a full round)"} still needed. Progress carries over.`
       )
     );
   } else {
-    lines.push(line(`<strong>${weapon.name}</strong>'s magazine is reloaded — <strong>${capacity}</strong> bolts ready.`));
+    lines.push(line(`<strong>${weapon.name}</strong>'s magazine is reloaded — <strong>${now}</strong> ${ownLoad ? (now === 1 ? "round" : "rounds") : "bolts"} ready.`));
+    for (const text of put.lines) lines.push(line(text));
   }
   await postCard(actor, "Reload Magazine", lines);
-  return { loaded: result.complete };
+  if (result.complete && put.rounds > 0) Hooks.callAll("trgPrimeWeaponReloaded", { actor, weapon, rounds: put.rounds, capacity });
+  return { loaded: result.complete && now > 0 };
 }
 
 /**

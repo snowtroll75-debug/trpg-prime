@@ -323,6 +323,18 @@ function emptyRegistry() {
      *                       Retribution). See magic/pending-cast-steps.mjs.
      */
     fumbleModifiers: new Map(),
+    /**
+     * ECHOES OF STEEL BLOCK 10b (3.721.28): firearms.
+     *   weaponRefusals      key → ctx => string | null: a weapon that may not
+     *                       be fired or reloaded now (a jammed firearm).
+     *   reloadSteps         key → ctx => {rounds, lines} | null: awaited as
+     *                       a reload completes (what was put in it).
+     *   fumbleTables        key → {label, applies, rows, rollTwice}: a
+     *                       weapon's own fumble table (the Misfire table).
+     */
+    weaponRefusals: new Map(),
+    reloadSteps: new Map(),
+    fumbleTables: new Map(),
     resonanceModifiers: new Map(),
     chargedItemRules: new Map(),
     pendingCastSteps: new Map(),
@@ -2024,6 +2036,97 @@ export function registerFumbleModifier(key, modify, moduleId = null) {
 
 export function registeredFumbleModifiers() {
   return Array.from(registry.fumbleModifiers?.entries?.() ?? []).map(([key, modify]) => ({ key, modify }));
+}
+
+/**
+ * A WEAPON THAT MAY NOT BE USED NOW (3.721.28; Echoes of Steel Block 10b: "A
+ * jammed firearm cannot be fired or reloaded"). `refuse(ctx)` is called with
+ * `{ actor, weapon, use }` — `use` is "strike" or "reload" — before anything
+ * is spent or rolled, and returns a reason (a string) or null. The first
+ * reason given stops the Strike or the reload and is shown to the player.
+ * Not awaited: it is asked on the way into a Strike, and must not open a
+ * dialog.
+ */
+export function registerWeaponRefusal(key, refuse, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof refuse !== "function") { problem(`registerWeaponRefusal: "${key}" needs a key and a refuse(ctx) function`); return false; }
+  registry.weaponRefusals.set(k, refuse);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredWeaponRefusals() {
+  return Array.from(registry.weaponRefusals?.entries?.() ?? []).map(([key, refuse]) => ({ key, refuse }));
+}
+
+/**
+ * WHAT WENT INTO THE WEAPON (3.721.28; Echoes of Steel Block 10b: a firearm
+ * is loaded with one kind of round and one propellant, "selected when
+ * loaded"). `step(ctx)` is awaited as a reload completes — its AP already
+ * spent — with `{ actor, weapon, rounds, capacity, held }`: `rounds` is how
+ * many the reload is about to put in, `held` what the weapon held before.
+ * Answers null, or `{ rounds, lines }`: a lower `rounds` when there is not
+ * enough to fill it (never raised, never below 0), and card lines. A weapon
+ * that should not be reloaded at all is a refusal's to stop, before the AP.
+ */
+export function registerReloadStep(key, step, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof step !== "function") { problem(`registerReloadStep: "${key}" needs a key and a step(ctx) function`); return false; }
+  registry.reloadSteps.set(k, step);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredReloadSteps() {
+  return Array.from(registry.reloadSteps?.entries?.() ?? []).map(([key, step]) => ({ key, step }));
+}
+
+/**
+ * A WEAPON'S OWN FUMBLE TABLE (3.721.28; Echoes of Steel Block 10b: "when a
+ * fumble occurs, this is instead rolled on the Firearm Fumble/Misfire
+ * table"). `{ label, applies, rows, rollTwice }`:
+ *   label       what the card calls the table ("firearm misfire")
+ *   applies     (weaponSystem, { thrown, weapon, actor }) => boolean
+ *   rows        [{ min, max, effect, name, key, manual }] covering 1-100.
+ *               `effect` is read as a core row's is — its conditions, its
+ *               damage to the wielder, its riders — unless the row is
+ *               `manual: true`, which is printed and left to the module
+ *               (`trgPrimeWeaponFumble` hands the row over either way).
+ *   rollTwice   ({ actor, weapon }) => boolean: roll twice and take the
+ *               higher ("incorrect or improvised ammunition"). Optional.
+ * The first table registered that applies is the one rolled on.
+ */
+export function registerFumbleTable(key, spec, moduleId = null) {
+  const k = registryKey(key);
+  const rows = (Array.isArray(spec?.rows) ? spec.rows : [])
+    .map((row) => ({
+      ...row,
+      min: Math.floor(Number(row?.min)), max: Math.floor(Number(row?.max)),
+      effect: String(row?.effect ?? "").trim(), name: String(row?.name ?? "").trim(),
+      key: String(row?.key ?? "").trim(), manual: row?.manual === true
+    }))
+    .filter((row) => Number.isFinite(row.min) && Number.isFinite(row.max) && row.min >= 1 && row.max >= row.min && row.effect);
+  const covered = new Set();
+  for (const row of rows) for (let n = row.min; n <= row.max; n += 1) covered.add(n);
+  let whole = covered.size === 100;
+  for (let n = 1; whole && n <= 100; n += 1) whole = covered.has(n);
+  if (!k || typeof spec?.applies !== "function" || !whole) {
+    problem(`registerFumbleTable: "${key}" needs a key, an applies(weaponSystem) function and rows covering 1 to 100`);
+    return false;
+  }
+  registry.fumbleTables.set(k, Object.freeze({
+    key: k,
+    label: String(spec.label ?? key).trim() || k,
+    applies: spec.applies,
+    rows: Object.freeze(rows.map((row) => Object.freeze(row))),
+    rollTwice: typeof spec.rollTwice === "function" ? spec.rollTwice : null
+  }));
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredFumbleTables() {
+  return Array.from(registry.fumbleTables?.values?.() ?? []);
 }
 
 /**

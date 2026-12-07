@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.28 — 7 December 2026: openings for firearms
+
+Full notes in `release-notes-3.721.28.md` (R-0082). Contains 3.721.27.
+
+- **A magazine with a Load of its own** refills for its Load and fires from the magazine; half a reload where a weapon declares it.
+- **Three registers:** `registerWeaponRefusal` (a weapon that may not be fired or reloaded), `registerReloadStep` (what a reload put in), `registerFumbleTable` (a weapon's own fumble table).
+- **A weapon loaded beforehand** fires from the stack it names; rounds a stack says are not found again are not offered back; a Strike may be made with a round already spent.
+- **A weapon enhancement may answer** a Fumble DC change, disadvantage when fired engaged, and a multiplier to Armour Rending against non-rigid worn armour.
+
 ## 3.721.27 — 7 December 2026: a weapon in two groups; a material's weight on a weapon
 
 Full notes in `release-notes-3.721.27.md` (R-0080, R-0081). Contains 3.721.26.

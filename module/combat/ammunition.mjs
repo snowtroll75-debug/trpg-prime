@@ -436,6 +436,34 @@ export function recoveryPlan(record, combatId) {
     .filter((row) => row.recover > 0);
 }
 
+/**
+ * THE STACK A WEAPON WAS LOADED FROM (3.721.28; Echoes of Steel Block 10b).
+ *
+ * A bow is handed an arrow as it is drawn, so what it fires is asked at the
+ * shot. A firearm is loaded beforehand with one kind of round, and what it
+ * fires was settled then. A weapon that carries `loadedAmmunition` (the id of
+ * a stack its wielder holds) fires from that stack and is asked nothing; if
+ * the stack is gone or empty it cannot fire until it is loaded again.
+ *
+ * @param {object|null} weaponFlags the weapon's `flags["trg-prime"]`
+ * @param {Array} options `usableAmmunition` for the weapon
+ * @returns {{declared: boolean, ammo: object|null}}
+ */
+export function loadedAmmunitionOf(weaponFlags, options) {
+  const id = String(weaponFlags?.loadedAmmunition ?? "").trim();
+  if (!id) return { declared: false, ammo: null };
+  return { declared: true, ammo: Array.from(options ?? []).find((item) => item?.id === id) ?? null };
+}
+
+/**
+ * ROUNDS THAT ARE NOT FOUND AGAIN (3.721.28): a fired bullet is not an arrow
+ * in the grass. A stack that declares `noRecovery` is not counted towards
+ * what the end of the combat offers back.
+ */
+export function isRecoverable(ammoFlags) {
+  return ammoFlags?.noRecovery !== true;
+}
+
 /** Is this thrown weapon handled as ammunition after the throw (shuriken)? */
 export function recoveredAsAmmunition(weaponSystem) {
   return weaponSystem?.recoveredAsAmmunition === true;
