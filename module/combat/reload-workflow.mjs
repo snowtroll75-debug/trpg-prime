@@ -186,13 +186,20 @@ async function reloadMagazine(actor, weapon, capacity) {
 
   // A MAGAZINE WITH A LOAD OF ITS OWN REFILLS FOR ITS LOAD (3.721.28); the
   // Repeater, with none, still takes a full round. See `magazineReloadAp`.
-  const fullCost = magazineReloadAp(weaponData.traits) || MAGAZINE_RELOAD_AP;
+  const printedCost = magazineReloadAp(weaponData.traits) || MAGAZINE_RELOAD_AP;
   const ownLoad = extractLoadValue(weaponData.traits) > 0;
+  // WHAT A MODULE TAKES OFF A FULL RELOAD (Echoes of Steel's Gunforge
+  // Resonance: "When you perform a full reload … reduce its total Load by
+  // 1"), as a Load weapon's is. Only off a Load of the weapon's own: the
+  // Repeater's full round is not a Load. Half a reload is not a full one.
+  const { weaponEnhancementsFor, enhancedLoad } = await import("../weapon-enhancements.mjs");
+  const fullCost = ownLoad ? enhancedLoad(printedCost, weaponEnhancementsFor(weapon, actor).reloadReduction) : printedCost;
   // HALF A RELOAD, where the weapon declares it and it is worth offering.
   // Asked as the reload begins and remembered while its AP carry over.
   const progress = Number(weaponData.reloadProgress ?? 0);
   let half = weapon.getFlag?.(SYSTEM_ID, "reloadHalf") === true;
-  const halfOption = weapon.getFlag?.(SYSTEM_ID, "partialReload") === true ? halfReload(fullCost, capacity, held) : null;
+  const halfPrinted = weapon.getFlag?.(SYSTEM_ID, "partialReload") === true ? halfReload(printedCost, capacity, held) : null;
+  const halfOption = halfPrinted && halfPrinted.ap < fullCost ? halfPrinted : null;
   if (!halfOption) half = false;
   if (halfOption && progress <= 0) {
     const choice = await DialogV2.wait({

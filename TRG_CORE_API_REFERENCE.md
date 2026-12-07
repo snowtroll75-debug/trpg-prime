@@ -133,7 +133,7 @@ For firearms (R-0082; Echoes of Steel Block 10b).
 - **Hook `trgPrimeAmmunitionSpent`**: `{ actor, weapon, ammunition, remaining }`, for every shot that spends a round, hit or miss, targeted or not. Not fired for a Strike whose round was already spent.
 - **Hook `trgPrimeWeaponReloaded`**: `{ actor, weapon, rounds, capacity }`, after a reload that put at least one round in.
 - **`registerFumbleTable(key, { label, applies, rows, rollTwice })`**: `applies(weaponSystem, { thrown, weapon, actor })`; `rows` are `{ min, max, effect, name, key, manual }` and must cover 1 to 100; `manual: true` rows are printed and not read; `rollTwice({ actor, weapon })` keeps the higher of two rolls. The row reaches the module through `trgPrimeWeaponFumble`.
-- **A magazine with a Load:** a weapon with both `Magazine N` and `Load M` fires from its magazine and refills it for M AP. `flags.trg-prime.partialReload = true` on the weapon offers half a reload.
+- **A magazine with a Load:** a weapon with both `Magazine N` and `Load M` fires from its magazine and refills it for M AP, less an enhancement's `reloadReduction` on a full reload. `flags.trg-prime.partialReload = true` on the weapon offers half a reload.
 - **`flags.trg-prime.loadedAmmunition`** on a weapon: the id of the ammunition stack it was loaded from. It fires from that stack unasked, whether or not the stack fits the weapon, and cannot fire if the stack is gone or empty.
 - **`flags.trg-prime.noRecovery = true`** on an ammunition stack: its rounds are not offered back after a combat.
 - **`rollWeaponAttack(actor, weapon, { presetAmmunition })`**: a Strike with a round already spent; the item given is the ammunition, and nothing is checked, chosen or spent again.

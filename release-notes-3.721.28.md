@@ -4,7 +4,7 @@ Openings for firearms (R-0082; Echoes of Steel Block 10b), approved by Graham on
 
 ## A magazine with a Load of its own
 
-A firearm prints both a Load and a Capacity: "the Load rating reflects the time required to replenish all available chambers or the full magazine". A weapon with the traits `Magazine N` and `Load M` now fires from its magazine and refills it for M AP. Until now the two traits fought: the Load asked for a round to be chambered before every shot, and the magazine took a flat full round to refill. The Repeater, `Magazine 10` with no Load, still takes the full round.
+A firearm prints both a Load and a Capacity: "the Load rating reflects the time required to replenish all available chambers or the full magazine". A weapon with the traits `Magazine N` and `Load M` now fires from its magazine and refills it for M AP. Until now the two traits fought: the Load asked for a round to be chambered before every shot, and the magazine took a flat full round to refill. A weapon enhancement's `reloadReduction` comes off that Load on a full reload, as it does off a Load weapon's. The Repeater, `Magazine 10` with no Load, still takes the full round.
 
 **Half a reload** ("GMs may allow partial reloads, for instance, spending half the Load value to restore half the ammunition") is offered when a reload begins, on a weapon whose `flags.trg-prime.partialReload` is true: half the cost rounded up, for half the capacity rounded down and never less than one round. It is not offered where it would fill the magazine anyway or cost no less.
 

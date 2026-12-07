@@ -181,10 +181,10 @@ ok("W9 the damage step multiplies the Armour Rending against the worn pool only,
 ok("W10 a reload asks the refusals before the hands' own check spends anything, and before the magazine branch",
   /const refused = weaponRefusalFor\(\{ actor, weapon, use: "reload" \}\);\s*if \(refused\) \{\s*ui\.notifications\.warn\(refused\);\s*return null;\s*\}/.test(rl) && rl.indexOf('use: "reload"') < rl.indexOf("return reloadMagazine(actor, weapon, magazineCap);"));
 const mag = rl.slice(rl.indexOf("async function reloadMagazine("));
-ok("W11 a magazine refills for its own Load, or the full round without one",
-  /const fullCost = magazineReloadAp\(weaponData\.traits\) \|\| MAGAZINE_RELOAD_AP;/.test(mag) && /const result = applyReloadProgress\(progress, apSpent, cost\);/.test(mag) && /const cost = half \? halfOption\.ap : fullCost;/.test(mag));
+ok("W11 a magazine refills for its own Load less what a module takes off a full reload, or the full round without one",
+  /const printedCost = magazineReloadAp\(weaponData\.traits\) \|\| MAGAZINE_RELOAD_AP;/.test(mag) && /const fullCost = ownLoad \? enhancedLoad\(printedCost, weaponEnhancementsFor\(weapon, actor\)\.reloadReduction\) : printedCost;/.test(mag) && /const result = applyReloadProgress\(progress, apSpent, cost\);/.test(mag) && /const cost = half \? halfOption\.ap : fullCost;/.test(mag));
 ok("W12 half a reload is offered only on a weapon that declares it, asked as the reload begins and remembered",
-  /const halfOption = weapon\.getFlag\?\.\(SYSTEM_ID, "partialReload"\) === true \? halfReload\(fullCost, capacity, held\) : null;/.test(mag) && /if \(halfOption && progress <= 0\) \{/.test(mag) && /await weapon\.setFlag\(SYSTEM_ID, "reloadHalf", half\);/.test(mag)
+  /const halfPrinted = weapon\.getFlag\?\.\(SYSTEM_ID, "partialReload"\) === true \? halfReload\(printedCost, capacity, held\) : null;\s*const halfOption = halfPrinted && halfPrinted\.ap < fullCost \? halfPrinted : null;/.test(mag) && /if \(halfOption && progress <= 0\) \{/.test(mag) && /await weapon\.setFlag\(SYSTEM_ID, "reloadHalf", half\);/.test(mag)
   && /const target = half \? Math\.min\(capacity, held \+ halfOption\.rounds\) : capacity;/.test(mag) && /if \(!choice \|\| choice === "cancel"\) return null;/.test(mag));
 ok("W13 what went in is asked as the reload completes, and the magazine holds what the answer leaves",
   /const put = result\.complete\s*\? await runReloadSteps\(\{ actor, weapon, rounds: target - held, capacity, held \}\)\s*: \{ rounds: 0, lines: \[\] \};\s*const now = held \+ put\.rounds;\s*if \(result\.complete\) updates\["system\.magazine"\] = now;/.test(mag));
