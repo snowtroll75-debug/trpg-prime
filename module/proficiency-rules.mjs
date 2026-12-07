@@ -67,6 +67,7 @@
  * living in them. The packs directory is walked now.
  */
 
+import { weaponGroupsOf } from "./weapon-groups.mjs";
 import { favouredWeaponMatches } from "./divine-aspect.mjs";
 import { weaponWaivesProficiency } from "./codex-runes.mjs";
 import { registeredClass, registeredWeaponTraitRules } from "./module-api.mjs";
@@ -1184,8 +1185,10 @@ export function proficiencyOf(profile, item) {
     if (formBase && profile.weaponNames.has(nameKey(formBase))) {
       return { proficient: true, why: `${item.name} is a ${formBase}, named specifically` };
     }
-    if (profile.weaponGroups.has(norm(system.group))) {
-      return { proficient: true, why: `proficiency with the ${system.group} group` };
+    // Any one of a weapon's groups will do (3.721.27, R-0080).
+    const knownGroup = weaponGroupsOf(system.group).find((g) => profile.weaponGroups.has(norm(g)));
+    if (knownGroup) {
+      return { proficient: true, why: `proficiency with the ${weaponGroupsOf(system.group).length > 1 ? knownGroup : system.group} group` };
     }
     for (const rule of profile.weaponRules) {
       if (weaponRuleMatches(rule, item)) return { proficient: true, why: rule.why ?? "granted" };
@@ -1230,8 +1233,8 @@ function weaponRuleMatches(rule, item) {
   const system = item?.system ?? {};
   switch (rule.kind) {
     case "groupSize": {
-      const group = norm(system.group);
-      if (!rule.groups.some((entry) => norm(entry) === group)) return false;
+      const own = weaponGroupsOf(system.group).map(norm);
+      if (!rule.groups.some((entry) => own.includes(norm(entry)))) return false;
       const cap = sizeIndex(rule.maxSize);
       const size = sizeIndex(system.size);
       return cap >= 0 && size >= 0 && size <= cap;
@@ -1244,7 +1247,7 @@ function weaponRuleMatches(rule, item) {
     case "trait":
       return hasTrait(system, rule.value);
     case "group":
-      return norm(system.group) === norm(rule.value);
+      return weaponGroupsOf(system.group).map(norm).includes(norm(rule.value));
     case "favouredWeapon":
       // ONE implementation of this rule, in divine-aspect.mjs, which
       // verify-favoured-weapon-group.mjs and verify-block40-aspects.mjs
@@ -1256,7 +1259,7 @@ function weaponRuleMatches(rule, item) {
       // Matched against the weapon's GROUP as well as its name, because
       // an aspect can favour a whole group rather than one weapon.
       return favouredWeaponMatches(rule.value, item?.name) ||
-        favouredWeaponMatches(rule.value, system.group);
+        weaponGroupsOf(system.group).some((g) => favouredWeaponMatches(rule.value, g));
     default:
       return false;
   }

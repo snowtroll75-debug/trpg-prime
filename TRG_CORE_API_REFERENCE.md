@@ -124,6 +124,11 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.27
+
+- **A weapon's `system.group` may name several groups**, separated by "/" (Echoes of Steel's Iron Fang: "Polearm/Spear"). The weapon is in each, for every rule that asks. A module that asks the question itself should ask `weaponGroupsOf(group)`, `inWeaponGroup(group, wanted)` or `inAnyWeaponGroup(group, wanted)` from `module/weapon-groups.mjs` rather than compare the string.
+- **A material's `weightPercent` is read for weapons** as it is for armour and shields.
+
 ## Added in 3.721.26
 
 For gear a sourcebook prints (R-0079; Echoes of Steel's Chapter 6). No new register.

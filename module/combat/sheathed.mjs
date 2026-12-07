@@ -13,6 +13,8 @@
  * the state its two flags can say.
  */
 
+import { weaponGroupsOf, inWeaponGroup } from "../weapon-groups.mjs";
+
 const lower = (v) => String(v ?? "").trim().toLowerCase();
 
 /**
@@ -29,10 +31,10 @@ export function sheathedWeapons(items = [], group = "") {
     && !item.system?.equipped
     && !item.system?.stowed
     && Number(item.system?.quantity ?? 1) > 0
-    && (!g || lower(item.system?.group) === g));
+    && (!g || inWeaponGroup(item.system?.group, g)));
 }
 
 /** The groups that have a sheathed weapon, lowercased, for the conditionals' `sheathedGroups` axis. */
 export function sheathedGroups(items = []) {
-  return [...new Set(sheathedWeapons(items).map((w) => lower(w.system?.group)).filter(Boolean))];
+  return [...new Set(sheathedWeapons(items).flatMap((w) => weaponGroupsOf(w.system?.group)))];
 }

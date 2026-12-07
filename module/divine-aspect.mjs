@@ -55,6 +55,7 @@ const plain = (value) => String(value ?? "")
  * +1 on every attack. Removing it changed no shipping family (pinned in
  * verify-block40-aspects) and closed all four.
  */
+import { weaponGroupsOf } from "./weapon-groups.mjs";
 import { ALIGNED_TRAITS } from "./aligned.mjs";
 
 export function favouredWeaponMatches(favoured, weaponName) {
@@ -83,8 +84,8 @@ export function favouredWeaponMatches(favoured, weaponName) {
  */
 function favouredWeaponGroupMatches(favoured, weaponGroup) {
   const want = plain(favoured);
-  const group = plain(weaponGroup);
-  return Boolean(want && group && want === group);
+  // Any one of the weapon's groups (3.721.27, R-0080).
+  return Boolean(want) && weaponGroupsOf(weaponGroup).some((g) => plain(g) === want);
 }
 
 export function favouredWeaponSources(aspects = [], weaponName = "", weaponGroup = "") {

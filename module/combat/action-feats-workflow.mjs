@@ -11,6 +11,7 @@
  * advances the counter afterwards.
  */
 
+import { inWeaponGroup } from "../weapon-groups.mjs";
 import { hasWeaponTrait } from "./weapon-chapter6-traits.mjs";
 import { attackCountOf, setAttackCount } from "./turn-records.mjs";
 import { hasFreeHandAvailable } from "../held-items.mjs";
@@ -120,7 +121,7 @@ export function actorActionState(actor) {
     freeReload: Boolean(ranged) && (
       !needsReloading(ranged.system?.traits) || hasQuickLoadTrait(ranged.system?.traits)
     ),
-    knife: equipped.some((w) => String(w.system?.group ?? "").trim().toLowerCase() === "knife"),
+    knife: equipped.some((w) => inWeaponGroup(w.system?.group, "knife")),
     flankers: countFlankers(actor),
     // LUNGE (3.704.0): "You are wielding a melee weapon." A reach weapon
     // meets the requirement; whether it can lunge is asked by the chooser.

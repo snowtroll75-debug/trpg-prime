@@ -2,6 +2,7 @@
  * Attack resolution and critical injuries (Core 3.1, Chapter 7).
  * Pure logic; the Foundry workflow layers on top.
  */
+import { inWeaponGroup } from "../weapon-groups.mjs";
 import { computeWeaponModifiers, stepDownDieSize } from "../item-quality.mjs";
 import { parseGrantList } from "../grants.mjs";
 import { twinParryBonus } from "./passive-feats.mjs";
@@ -428,7 +429,7 @@ export function biggerTheyAreDamageBonus({ featNames = [], weaponGroup = "", tar
   const owns = (Array.isArray(featNames) ? featNames : [])
     .some((n) => String(n ?? "").trim().toLowerCase() === "the bigger they are");
   if (!owns) return 0;
-  if (String(weaponGroup ?? "").trim().toLowerCase() !== "sling") return 0;
+  if (!inWeaponGroup(weaponGroup, "sling")) return 0;
   // An unrecognised size must NOT quietly count as Large. Unknown data is
   // not evidence of a big creature, and defaulting here would hand out a
   // silent +2 against every target whose size field is blank — which, on

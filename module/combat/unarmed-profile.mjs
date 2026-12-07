@@ -44,6 +44,8 @@
  * Pure: no Foundry.
  */
 
+import { weaponGroupsOf } from "../weapon-groups.mjs";
+
 const FLAG = "trg-prime";
 const norm = (v) => String(v ?? "").trim().toLowerCase();
 
@@ -231,7 +233,7 @@ export function declaresUnarmedAbilities(carriers = [], weapon = null) {
   if (!weapon) return false;
   const id = String(weapon.id ?? weapon._id ?? "");
   const name = String(weapon.name ?? "").trim().toLowerCase();
-  const group = String(weapon.system?.group ?? "").trim().toLowerCase();
+  const groups = weaponGroupsOf(weapon.system?.group);
   for (const carrier of carriers ?? []) {
     if (carrier?.disabled) continue;
     const spec = carrier?.flags?.["trg-prime"]?.unarmedAbilityWeapons;
@@ -239,7 +241,7 @@ export function declaresUnarmedAbilities(carriers = [], weapon = null) {
     const list = (v) => (Array.isArray(v) ? v : (v ? [v] : [])).map((x) => String(x).trim());
     if (id && list(spec.itemIds).includes(id)) return true;
     if (name && list(spec.names).some((n) => n.toLowerCase() === name)) return true;
-    if (group && list(spec.groups).some((g) => g.toLowerCase() === group)) return true;
+    if (groups.length && list(spec.groups).some((g) => groups.includes(g.toLowerCase()))) return true;
   }
   return false;
 }

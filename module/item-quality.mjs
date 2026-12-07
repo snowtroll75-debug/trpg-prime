@@ -394,6 +394,14 @@ export function computeWeaponModifiers(quality, material, traitKeys = []) {
     damageDieStepDown: mat?.weaponDamageDieStepDown ?? 0,
     fumbleDCDelta: 0,
     weightDelta: 0,
+    // A MATERIAL'S WEIGHT REACHES WEAPONS TOO (3.721.27, R-0081; Graham, 7
+    // December 2026: "Yes please"). Mithril, Silver and Alchemical Silver
+    // print "-50% weight" for every item made of them, and
+    // `computeItemWeight` reads `weightPercent`; armour and shields summed
+    // it and a weapon's modifiers never carried it, so a Mithril longsword
+    // weighed what a steel one does. `armourWeightPercent` (Eaog) stays
+    // armour's alone.
+    weightPercent: Number(mat?.weightPercent) || 0,
     grantedTraits: [],
     countsAsSilver: Boolean(mat?.weaponCountsAsSilver),
     overcomesResistance: mat?.overcomesResistance ?? null

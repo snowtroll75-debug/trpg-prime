@@ -536,7 +536,7 @@ const conserved = (label) => equal(`${label} — conservation: every item and ev
 {
   const sys = JSON.parse(read("system.json"));
   equal("Z1 the version is 3.713.0, the download names it, and package.json agrees",
-    [sys.version, sys.download.includes("/v3.721.26/"), JSON.parse(read("package.json")).version], ["3.721.26", true, "3.721.26"]);
+    [sys.version, sys.download.includes("/v3.721.27/"), JSON.parse(read("package.json")).version], ["3.721.27", true, "3.721.27"]);
 }
 
 if (failures.length) {

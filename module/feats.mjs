@@ -11,6 +11,7 @@
  * derived solely from Chapter 5's prose, so they match the table exactly
  * across all 20 levels, not just the stated progression rule.
  */
+import { weaponGroupsOf } from "./weapon-groups.mjs";
 import { registeredArchetype, registeredFeatPickBonuses, registeredHeritageRaceGrant, registeredSkillSubstitution } from "./module-api.mjs";
 
 /** "1st level, 5th level and then every 5 levels thereafter." */
@@ -1192,13 +1193,14 @@ export function racialAttackBonuses(featureNames = [], weapon = {}) {
     featureNames.map((name) => String(name ?? "").trim().toLowerCase())
   );
   const mode = String(weapon.attackMode ?? "melee").trim().toLowerCase();
-  const group = String(weapon.group ?? "").trim().toLowerCase();
+  // A weapon may be in more than one group (3.721.27, R-0080).
+  const groups = weaponGroupsOf(weapon.group);
 
   const applied = [];
   for (const bonus of RACIAL_ATTACK_BONUSES) {
     if (!owned.has(bonus.name)) continue;
     if (bonus.attackModes && !bonus.attackModes.includes(mode)) continue;
-    if (bonus.groups && !bonus.groups.includes(group)) continue;
+    if (bonus.groups && !bonus.groups.some((g) => groups.includes(g))) continue;
     applied.push({ label: bonus.label, value: bonus.value, type: bonus.type });
   }
   return applied;

@@ -28,6 +28,7 @@
  * the `actor` argument, and the allies are read from the canvas rather
  * than from `game.actors` — which has no token actors in it.
  */
+import { weaponGroupsOf } from "../weapon-groups.mjs";
 import {
   allyRerollRider, breakWeaponRider, dropWeaponRider, fumbleSaveDC,
   ignoresDR, levelDCSaveRider, randomMovementRider, reactionRider,
@@ -88,8 +89,8 @@ function weaponDamageType(weapon) {
  * nobody filled in.
  */
 function weaponIsABow(weapon) {
-  const group = String(weapon?.system?.group ?? "").trim().toLowerCase();
-  if (group) return group === "bow";
+  const groups = weaponGroupsOf(weapon?.system?.group);
+  if (groups.length) return groups.includes("bow");
   return /bow\b/i.test(String(weapon?.name ?? ""));
 }
 

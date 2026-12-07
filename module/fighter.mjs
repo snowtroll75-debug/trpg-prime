@@ -31,6 +31,7 @@
  * the same number.
  */
 
+import { weaponGroupsOf } from "./weapon-groups.mjs";
 import { hasClassAbility } from "./crusader.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -218,11 +219,12 @@ export function weaponExemplarPicks(actor) {
  * @returns {number} 0 when the group is not picked.
  */
 export function weaponExemplarBonusFor(picks, tiers, group) {
-  const wanted = String(group ?? "").trim().toLowerCase();
-  if (!wanted) return 0;
+  // A weapon in more than one group takes the best of them (3.721.27, R-0080).
+  const wanted = weaponGroupsOf(group);
+  if (!wanted.length) return 0;
   let best = 0;
   picks.forEach((pick, index) => {
-    if (String(pick).trim().toLowerCase() !== wanted) return;
+    if (!wanted.includes(String(pick).trim().toLowerCase())) return;
     const value = Math.max(1, Math.floor(Number(tiers) || 0) - index);
     if (value > best) best = value;
   });

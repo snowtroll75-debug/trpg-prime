@@ -22,18 +22,20 @@
  *
  * Pure.
  */
+import { weaponGroupsOf } from "./weapon-groups.mjs";
+
 const SYSTEM_ID = "trg-prime";
 const SEVERITY_STEPS = Object.freeze({ minor: 1, serious: 2, deadly: 3 });
 
 /** The declaration that lets this weapon carry a spell, or null. */
 export function bowCastingFor(items = [], weapon = null) {
-  const group = String(weapon?.system?.group ?? "").trim().toLowerCase();
-  if (!group) return null;
+  const own = weaponGroupsOf(weapon?.system?.group);
+  if (!own.length) return null;
   for (const item of Array.from(items ?? [])) {
     const raw = item?.flags?.[SYSTEM_ID]?.creatureAbility?.derives?.bowCasting;
     if (!raw || typeof raw !== "object") continue;
     const groups = (Array.isArray(raw.groups) ? raw.groups : []).map((g) => String(g ?? "").trim().toLowerCase()).filter(Boolean);
-    if (!groups.includes(group)) continue;
+    if (!groups.some((g) => own.includes(g))) continue;
     return { source: String(item.name ?? "Bow Casting"), heighten: raw.heighten === true, dcPerSeverity: Math.max(0, Math.trunc(Number(raw.dcPerSeverity) || 0)) };
   }
   return null;

@@ -25,6 +25,8 @@
  * "the Strike action".
  */
 
+import { weaponGroupsOf } from "../weapon-groups.mjs";
+
 const SYSTEM_ID = "trg-prime";
 const ABILITIES = Object.freeze(["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]);
 
@@ -89,7 +91,7 @@ export function bestMeleeAbility(declared = [], attributes = {}, current = 0) {
  * traits. Attack rolls only.
  */
 export function declaredRangedAbilities(docs = [], weaponSystem = {}) {
-  const group = String(weaponSystem?.group ?? "").trim().toLowerCase();
+  const own = weaponGroupsOf(weaponSystem?.group);
   const traits = String(weaponSystem?.traits ?? "").toLowerCase().split(/,\s*/).map((t) => t.trim().split(/\s+/)[0]).filter(Boolean);
   const out = [];
   for (const doc of Array.from(docs ?? [])) {
@@ -98,7 +100,7 @@ export function declaredRangedAbilities(docs = [], weaponSystem = {}) {
     const raw = doc.flags?.[SYSTEM_ID]?.rangedAbility;
     if (!raw || typeof raw !== "object") continue;
     const groups = (Array.isArray(raw.groups) ? raw.groups : []).map((g) => String(g).trim().toLowerCase()).filter(Boolean);
-    if (groups.length && !groups.includes(group)) continue;
+    if (groups.length && !groups.some((g) => own.includes(g))) continue;
     const not = (Array.isArray(raw.notTraits) ? raw.notTraits : []).map((t) => String(t).trim().toLowerCase()).filter(Boolean);
     if (not.some((t) => traits.includes(t))) continue;
     for (const a of Array.isArray(raw.attack) ? raw.attack : []) {

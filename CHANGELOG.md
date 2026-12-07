@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.27 — 7 December 2026: a weapon in two groups; a material's weight on a weapon
+
+Full notes in `release-notes-3.721.27.md` (R-0080, R-0081). Contains 3.721.26.
+
+- **A weapon's group may name several**, separated by "/" ("Polearm/Spear"), and the weapon is in each: for proficiency, Weapon Focus, Mastery, Specialisation, Improved Critical, Weapon Exemplar and every feat or conditional keyed to a group.
+- **A material's weight change reaches weapons**: a Mithril or Silver weapon weighs half, as its armour always has.
+
 ## 3.721.26 — 7 December 2026: gear a table prints
 
 Full notes in `release-notes-3.721.26.md` (R-0079). Contains 3.721.25.

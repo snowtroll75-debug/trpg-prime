@@ -1914,3 +1914,22 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** `verify-fixes-3721-26` (35) and `mutate-fixes-3721-26` (38, all caught). All 444 verify files pass; one earlier pin was respected by reshaping the change (`verify-block4-core` D4), and one new check found vacuous by `verify-checks-read-source` was corrected in a follow-up commit. 196 mutation files naming a changed file run in worktrees, among them `mutate-checks-read-source` and `mutate-fixes-3685-3b`: all pass. Run in Foundry as GM on 7 December 2026 with Echoes of Steel 0.14.1 (Test world): the shield HP, the material's AR, the typed armour DR and the Versatile bash each seen at the table; world restored.
 - **Delivery:** 3.721.26, branch `fix/echoes-block10a-gear` (local). Not pushed, not merged to `main`, not published.
 
+## R-0080 — A weapon in more than one group (3.721.27)
+
+- **Reported:** Echoes of Steel Block 10a. The Iron Fang prints its group as "Polearm/Spear"; Graham, 7 December 2026: "Both", and, told that the core compares a weapon's one group in about forty places, "Yes it needs to be built".
+- **Source state:** `fix/echoes-block10a-gear` at 3.721.26 (cb17c3f, installed in the Test world). Branch `fix/weapon-groups-and-weight`.
+- **Cause:** every rule keyed to a weapon group compared `system.group` for equality, in thirteen files.
+- **Change:** `module/weapon-groups.mjs` (`weaponGroupsOf`, `inWeaponGroup`, `inAnyWeaponGroup`); each comparison goes through it. The conditionals' `attackGroups` axis reads each of the weapon's groups, which carries declared rending and declared damage with it. Weapon Exemplar takes the better pick.
+- **Not changed:** the ammunition family (a fired weapon draws on its `ammunitionFamily`, or its group as written); the picker's Group filter, which shows the group as printed; any weapon with one group.
+- **Testing:** TESTING_PLACEHOLDER_80
+- **Delivery:** 3.721.27, branch `fix/weapon-groups-and-weight` (local). Not pushed, not merged to `main`, not published.
+
+## R-0081 — A material's weight did not reach weapons (3.721.27)
+
+- **Reported:** seen in the live test of Echoes of Steel 0.14.1 (7 December 2026): a Hornstone Talion still weighed 3 lbs. Put to Graham; "Yes please".
+- **Cause:** `computeWeaponModifiers` carried Lightweight's flat reduction and never a material's `weightPercent`, which `computeItemWeight` reads. Mithril, Silver and Alchemical Silver weapons were affected as well as a module's materials.
+- **Change:** `weightPercent` on a weapon's modifiers (`item-quality.mjs`). `armourWeightPercent` is still armour's alone.
+- **Not changed:** weapons already customised keep the weight stored on them until customised or refreshed again.
+- **Testing:** with R-0080.
+- **Delivery:** with R-0080.
+

@@ -41,6 +41,7 @@
  * items and effects so the matching can be asserted without a browser.
  */
 
+import { weaponGroupsOf } from "./weapon-groups.mjs";
 import { wornAndStanding } from "./item-quality.mjs";
 import { inAnyStance, stanceGatedRows } from "./stance-declarations.mjs";
 import { isKeenSenseName } from "./skill-sheet-rules.mjs";
@@ -764,7 +765,8 @@ export function matchesCheck(entry, context = {}) {
   // weapon attack, nothing on any other roll.
   const attackForms = [String(context.attackForm ?? "").trim().toLowerCase()].filter(Boolean);
   // THE WEAPON'S GROUP (3.668.0), read the same way.
-  const attackGroups = [String(context.attackGroup ?? "").trim().toLowerCase()].filter(Boolean);
+  // …each of them, for a weapon in more than one (3.721.27, R-0080).
+  const attackGroups = weaponGroupsOf(context.attackGroup);
   const rangeBands = [String(context.rangeBand ?? "").trim().toLowerCase()].filter(Boolean);
   const targetStates = (Array.isArray(context.targetStates)
     ? context.targetStates

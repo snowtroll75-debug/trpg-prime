@@ -1,3 +1,4 @@
+import { weaponGroupsOf, inWeaponGroup, inAnyWeaponGroup } from "../weapon-groups.mjs";
 import { summonedTraitsOf } from "../magic/control-register-workflow.mjs";
 import { DAMAGE_TYPES, SIZE_TABLE } from "../config.mjs";
 import { actionDamagePackets, alignedPacketTraits, creatureSecondaryPackets } from "./creature-secondary.mjs";
@@ -608,11 +609,11 @@ export function weaponManeuverModifiers(actor, weapon) {
   if (runes.strikeAttack) {
     rows.push({ label: `${weapon.name} (Ancient Echoes)`, value: runes.strikeAttack, type: runes.strikeType || "luck" });
   }
-  const thisGroup = String(weaponData.group ?? "").trim().toLowerCase();
+  const theseGroups = weaponGroupsOf(weaponData.group);
   for (const effect of Array.from(actor.appliedEffects ?? actor.effects ?? [])) {
     if (effect.disabled) continue;
     const group = String(effect.getFlag?.(SYSTEM_ID, "weaponFocusGroup") ?? "").trim().toLowerCase();
-    if (group && group === thisGroup) rows.push({ label: effect.name, value: 1, type: "class" });
+    if (group && theseGroups.includes(group)) rows.push({ label: effect.name, value: 1, type: "class" });
   }
   for (const bonus of favouredWeaponAttackModifiers(aspectsOf(actor), weapon.name, weaponData.group)) rows.push(bonus);
   const exemplar = weaponExemplarBonusFor(
@@ -1326,7 +1327,7 @@ export async function rollWeaponAttack(actor, weapon, {
     // Archer archetype (Chapter 5): "all your range increments are
     // increased by 10 feet" with bows.
     const archerRange =
-      String(weaponData.group ?? "").trim().toLowerCase() === "bow" && ownsFeat("archer") ? 10 : 0;
+      inWeaponGroup(weaponData.group, "bow") && ownsFeat("archer") ? 10 : 0;
     // Far Shot (Class, Chapter 5): "The range increment for all ranged
     // weapons is doubled" — applied after Archer's flat +10.
     const farShot = ownsFeat("far shot") ? 2 : 1;
@@ -1604,7 +1605,7 @@ export async function rollWeaponAttack(actor, weapon, {
   const keen = /\bkeen\b/i.test(String(weaponData.traits ?? "")) ||
     materialGrantedWeaponTraits(weaponData).includes("keen") ||
     weaponHasSpellTrait(actor.appliedEffects ?? actor.effects ?? [], weapon?.id ?? "", "keen") ||
-    improvedCriticalGroups.includes(String(weaponData.group ?? "").trim().toLowerCase());
+    inAnyWeaponGroup(weaponData.group, improvedCriticalGroups);
   const weaponIsDeadly = /\bdeadly\b/i.test(String(weaponData.traits ?? ""));
   /*
    * THE ASSASSIN'S MARK GRANTS DEADLY (3.586.3).
@@ -1943,11 +1944,11 @@ export async function rollWeaponAttack(actor, weapon, {
   // on the actor, but the Archer archetype's Bow effect is TRANSFERRED
   // from the compendium item — V12+ keeps those on the item (found live,
   // 3.185.1), and appliedEffects is the one collection holding both.
-  const thisGroup = String(weaponData.group ?? "").trim().toLowerCase();
+  const theseGroups = weaponGroupsOf(weaponData.group);
   for (const effect of Array.from(actor.appliedEffects ?? actor.effects ?? [])) {
     if (effect.disabled) continue;
     const group = String(effect.getFlag?.(SYSTEM_ID, "weaponFocusGroup") ?? "").trim().toLowerCase();
-    if (group && group === thisGroup) {
+    if (group && theseGroups.includes(group)) {
       modifiers.push({ label: effect.name, value: 1, type: "class" });
     }
   }
@@ -4937,7 +4938,7 @@ export async function rollCriticalInjury(
 
   // SKEWERING STRIKES (Creature Codex; 3.631.0): a spear-group weapon in
   // the hands of a creature with the ability — bleed +1 per severity level.
-  const skeweringActive = String(weapon?.system?.group ?? "").trim().toLowerCase() === "spear"
+  const skeweringActive = inWeaponGroup(weapon?.system?.group, "spear")
     && Array.from(actor?.items ?? []).some((i) => i.type === "ability" && String(i.name).trim().toLowerCase() === "skewering strikes");
 
   if (targetActor) {
@@ -5722,7 +5723,7 @@ async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData
   // Archer archetype (Chapter 5): "Your Fumble DC with all bow weapons
   // is decreased by 1."
   const archerBowBonus =
-    String(swung.group ?? "").trim().toLowerCase() === "bow" &&
+    inWeaponGroup(swung.group, "bow") &&
     Array.from(actor.items ?? []).some(
       (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "archer"
     ) ? 1 : 0;
@@ -5736,7 +5737,7 @@ async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData
       .filter((e) => !e.disabled)
       .map((e) => String(e.getFlag?.("trg-prime", "weaponFocusGroup") ?? "").trim().toLowerCase())
       .filter(Boolean);
-    if (focusedGroups.includes(String(weapon.system?.group ?? "").trim().toLowerCase())) {
+    if (inAnyWeaponGroup(weapon.system?.group, focusedGroups)) {
       masteryReduction = Math.floor(Number(actor.system?.combat?.bab?.total ?? 0) / 6);
     }
   }
@@ -6259,7 +6260,7 @@ async function resolveWeaponDamageInScope(
     .filter((e) => !e.disabled)
     .map((e) => String(e.getFlag?.(SYSTEM_ID, "weaponSpecialisationGroup") ?? "").trim().toLowerCase())
     .filter(Boolean);
-  if (specGroups.includes(String(weaponData.group ?? "").trim().toLowerCase())) {
+  if (inAnyWeaponGroup(weaponData.group, specGroups)) {
     formula += " + 2";
   }
 
@@ -6336,7 +6337,7 @@ async function resolveWeaponDamageInScope(
   // side's increment derivation, Archer/Far Shot adjustments included).
   if (!isMelee && distance !== null && ownsDamageFeat("point blank shot") &&
     !/\bvolley\b/i.test(String(weaponData.traits ?? ""))) {
-    const archerRange = String(weaponData.group ?? "").trim().toLowerCase() === "bow" &&
+    const archerRange = inWeaponGroup(weaponData.group, "bow") &&
       ownsDamageFeat("archer") ? 10 : 0;
     const pbIncrement = (effectiveRangeIncrement(weaponData, ammo, { multiplier: rangeIncrementMultiplierOf(weapon, ammo?.parent ?? null, Number(game.time?.worldTime ?? 0)) }) + archerRange) *
       (ownsDamageFeat("far shot") ? 2 : 1);

@@ -42,8 +42,8 @@ const MUTATIONS = [
   { file: PR, name: "the repair matches an already-declared copy", from: "      { ppCost: 1, text: \"increase the maximum level of the animated undead by 1\", mods: {} },", to: "      { ppCost: 1, text: \"increase the maximum level of the animated undead by 1\", mods: { conjuredLevel: 1 } },", breaks: "D6" },
   { file: PR, name: "the repair is not recorded", from: "    id: \"animate-dead-el-warp\",", to: "    id: \"animate-dead-warp\",", breaks: "D6" },
   { file: AU, name: "the authoring tool would write a capped option", from: "conjuredBase: 0, conjuredUncapped: true, conjuredLabel: \"Animated undead\" });", to: "conjuredBase: 0, conjuredUncapped: false, conjuredLabel: \"Animated undead\" });", breaks: "D7" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.26\"", to: "\"version\": \"3.721.6\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.26\"", to: "\"version\": \"3.721.6\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.27\"", to: "\"version\": \"3.721.6\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.27\"", to: "\"version\": \"3.721.6\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 
