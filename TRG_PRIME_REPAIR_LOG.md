@@ -1921,7 +1921,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Cause:** every rule keyed to a weapon group compared `system.group` for equality, in thirteen files.
 - **Change:** `module/weapon-groups.mjs` (`weaponGroupsOf`, `inWeaponGroup`, `inAnyWeaponGroup`); each comparison goes through it. The conditionals' `attackGroups` axis reads each of the weapon's groups, which carries declared rending and declared damage with it. Weapon Exemplar takes the better pick.
 - **Not changed:** the ammunition family (a fired weapon draws on its `ammunitionFamily`, or its group as written); the picker's Group filter, which shows the group as printed; any weapon with one group.
-- **Testing:** TESTING_PLACEHOLDER_80
+- **Testing:** `verify-fixes-3721-27` 35 checks, `mutate-fixes-3721-27` 43 mutations; all 445 verify files; the 168 mutation files naming a changed file (the two longest on a second run, the first lost to a workspace restart). Run in Foundry as GM on 7 December 2026 with Echoes of Steel 0.14.2: Weapon Focus by Spear and by Polearm on an Iron Fang; a Hornstone Talion at 3.75 lbs; a Mithril Sabre at 1 lb. Not run as a player.
 - **Delivery:** 3.721.27, branch `fix/weapon-groups-and-weight` (local). Not pushed, not merged to `main`, not published.
 
 ## R-0081 — A material's weight did not reach weapons (3.721.27)
