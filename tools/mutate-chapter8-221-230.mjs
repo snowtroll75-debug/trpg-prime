@@ -242,7 +242,8 @@ const MUTATIONS = [
 
   /* ── L: the two defects this block's live drive found ──────────── */
   { file: RIDERSWF, name: "L THE LIVE DEFECT: a shortbow stops being a bow",
-    from: "  const group = String(weapon?.system?.group ?? \"\").trim().toLowerCase();\n  if (group) return group === \"bow\";",
+    // RE-SEATED at 3.721.27 (R-0080).
+    from: "  const groups = weaponGroupsOf(weapon?.system?.group);\n  if (groups.length) return groups.includes(\"bow\");",
     to: "", breaks: "L1" },
   { file: RIDERSWF, name: "L: the name fallback gets its word boundary back",
     from: "  return /bow\\b/i.test(String(weapon?.name ?? \"\"));",

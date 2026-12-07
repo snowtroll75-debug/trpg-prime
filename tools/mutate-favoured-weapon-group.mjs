@@ -16,11 +16,13 @@ const AW = path.join(SYSTEM_ROOT, "module", "combat", "attack-workflow.mjs");
 
 const MUTATIONS = [
   { name: "a group match accepts a suffix like a name does", file: DA,
-    from: "  return Boolean(want && group && want === group);", to: "  return Boolean(want && group && (want === group || group.startsWith(want)));", breaks: "A6 — a prefix passes as the group" },
+    // RE-SEATED at 3.721.27 (R-0080): the weapon's groups are read through weapon-groups.mjs.
+    from: "  return Boolean(want) && weaponGroupsOf(weaponGroup).some((g) => plain(g) === want);", to: "  return Boolean(want) && weaponGroupsOf(weaponGroup).some((g) => plain(g) === want || plain(g).startsWith(want));", breaks: "A6 — a prefix passes as the group" },
   { name: "the group is never consulted", file: DA,
     from: "      || favouredWeaponGroupMatches(aspect?.system?.favouredWeapon, weaponGroup))", to: ")", breaks: "B1 — a Dagger never reaches Oaths" },
   { name: "an empty favoured line matches every group", file: DA,
-    from: "  return Boolean(want && group && want === group);", to: "  return Boolean(group && (!want || want === group));", breaks: "A5" },
+    // RE-SEATED at 3.721.27 (R-0080).
+    from: "  return Boolean(want) && weaponGroupsOf(weaponGroup).some((g) => plain(g) === want);", to: "  return weaponGroupsOf(weaponGroup).some((g) => !want || plain(g) === want);", breaks: "A5" },
   { name: "the attack bonus site drops the group", file: AW,
     from: "  for (const bonus of favouredWeaponAttackModifiers(aspectsOf(actor), weapon.name, weapon.system?.group)) {", to: "  for (const bonus of favouredWeaponAttackModifiers(aspectsOf(actor), weapon.name)) {", breaks: "C1" },
   { name: "the Devotion site drops the group", file: AW,

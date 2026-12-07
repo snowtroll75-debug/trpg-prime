@@ -23,7 +23,7 @@ const MUTATIONS = [
   { name: "the area exposes nobody", file: PW, from: "  if (!spec.save && spec.expose?.affliction) {", to: "  if (false) {", breaks: "S1" },
   { name: "no rebirth card", file: CW, from: "  for (const r of deathRebirthsOf(actor?.items ?? [])) {", to: "  for (const r of []) {", breaks: "S2" },
   { name: "the rebirth can be pressed twice", file: CW, from: "  await message.setFlag(SYSTEM_ID, \"deathRebirth\", { ...spec, used: true });\n", to: "", breaks: "S2" },
-  { name: "a sword carries a spell", file: BC, from: "    if (!groups.includes(group)) continue;\n", to: "", breaks: "B8" },
+  { name: "a sword carries a spell", file: BC, from: "    if (!groups.some((g) => own.includes(g))) continue;\n", to: "", breaks: "B8" }, // re-seated at 3.721.27 (R-0080)
   { name: "an innate spell is carried", file: BC, from: "i?.type === \"spell\" && i.system?.innate !== true && Number(i.system?.ppCost ?? 0) > 0", to: "i?.type === \"spell\" && Number(i.system?.ppCost ?? 0) > 0", breaks: "B9" },
   { name: "every critical adds 1", file: BC, from: "  return (SEVERITY_STEPS[String(severity ?? \"\").toLowerCase()] ?? 0) * Math.max(0, Math.trunc(Number(perStep) || 0));", to: "  return severity ? 1 : 0;", breaks: "B10" },
   { name: "the arrow wounds as well", file: AW, from: "  const strikeLands = !grabOnly && !hitCondition && !spellCarried;", to: "  const strikeLands = !grabOnly && !hitCondition;", breaks: "S3" },

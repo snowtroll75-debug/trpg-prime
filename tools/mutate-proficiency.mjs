@@ -97,7 +97,8 @@ const MUTATIONS = [
   {
     file: P,
     name: "W1 WEAPON GROUPS STOP GRANTING",
-    from: "    if (profile.weaponGroups.has(norm(system.group))) {",
+    // RE-SEATED at 3.721.27 (R-0080): any one of the weapon's groups.
+    from: "    if (knownGroup) {",
     to: "    if (false) {",
     breaks: "S-section — a class granted a whole weapon group loses all of it, which is "
       + "how the alchemical group is given"

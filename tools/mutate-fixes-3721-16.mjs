@@ -87,7 +87,7 @@ const MUTATIONS = [
   { file: SBW, name: "the ally not named", from: "${esc(ally?.allyName || actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>.`)", to: "${esc(actor.name)}</strong> takes <strong>${outcome.toCharacter}</strong>.`)", breaks: "I1" },
   // D60
   { file: MAB, name: "a crossbow too", from: "    if (not.some((t) => traits.includes(t))) continue;\n", to: "", breaks: "J1" },
-  { file: MAB, name: "any group", from: "    if (groups.length && !groups.includes(group)) continue;\n", to: "", breaks: "J1" },
+  { file: MAB, name: "any group", from: "    if (groups.length && !groups.some((g) => own.includes(g))) continue;\n", to: "", breaks: "J1" }, // re-seated at 3.721.27 (R-0080)
   { file: ATK, name: "the Strike does not ask", from: "const declared = declaredRangedAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], weaponData);", to: "const declared = [];", breaks: "J3" },
   // D61
   { file: RW, name: "the redirect dropped", from: "lines, ...(redirect ? { redirect } : {}) };", to: "lines };", breaks: "K1" },

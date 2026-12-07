@@ -58,7 +58,8 @@ const MUTATIONS = [
   {
     name: "the weapon group stops being checked",
     file: ATTACK,
-    from: "  if (String(weaponGroup ?? \"\").trim().toLowerCase() !== \"sling\") return 0;",
+    // RE-SEATED at 3.721.27 (R-0080).
+    from: "  if (!inWeaponGroup(weaponGroup, \"sling\")) return 0;",
     to: "  void weaponGroup;",
     breaks: "A7/A8 — every weapon would get the sling's bonus"
   },

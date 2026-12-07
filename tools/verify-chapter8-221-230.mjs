@@ -478,8 +478,9 @@ eq("J7 a plain fall is unreduced", effectiveFallDistance(60, {}).effective, 60);
 {
   const wf = code("module", "combat", "fumble-riders-workflow.mjs");
   ok("L1 a bow is identified by its group, as the Archer feat already does",
-    /const group = String\(weapon\?\.system\?\.group \?\? ""\)/.test(wf)
-    && /return group === "bow";/.test(wf),
+    // RE-SEATED at 3.721.27 (R-0080): the group may name several, and is read through weapon-groups.mjs.
+    /const groups = weaponGroupsOf\(weapon\?\.system\?\.group\);/.test(wf)
+    && /if \(groups\.length\) return groups\.includes\("bow"\);/.test(wf),
     "asking the name alone fails on Shortbow");
   ok("L1b and the name fallback has no word boundary before 'bow'",
     /\/bow\\b\/i\.test/.test(wf) && !/\\bbow\\b/.test(wf));

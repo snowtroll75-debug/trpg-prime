@@ -21,7 +21,7 @@ const MUTATIONS = [
   { name: "the actor forgets the class bonus", file: ACT, from: "    classBonus: Number(actor.system?.identity?.classBonus ?? 0),\n    wearingArmour", to: "    wearingArmour", breaks: "A6" },
   // B
   { name: "the group scope is never tested", file: CD, from: "  if (wantedAttackGroups && !wantedAttackGroups.some((t) => attackGroups.includes(t))) return false;\n", to: "", breaks: "B2" },
-  { name: "the group is read case-sensitively", file: CD, from: "  const attackGroups = [String(context.attackGroup ?? \"\").trim().toLowerCase()].filter(Boolean);", to: "  const attackGroups = [String(context.attackGroup ?? \"\").trim()].filter(Boolean);", breaks: "B2" },
+  { name: "the group is read case-sensitively", file: CD, from: "  const attackGroups = weaponGroupsOf(context.attackGroup);", to: "  const attackGroups = [String(context.attackGroup ?? \"\").trim()].filter(Boolean);", breaks: "B2" }, // re-seated at 3.721.27 (R-0080)
   { name: "reach counts as adjacent", file: AT, from: "  if (!isRanged) return feet > 5 ? \"reach\" : \"adjacent\";", to: "  if (!isRanged) return \"adjacent\";", breaks: "B3" },
   { name: "the attack forgets its group", file: AW, from: "    attackGroup: String(weaponData.group ?? \"\").trim().toLowerCase(),\n    // THE WEAPON, AND THE GRIP USED", to: "    // THE WEAPON, AND THE GRIP USED", breaks: "B4" }, // re-anchored at 3.684.0 (G25 sits between)
   { name: "the check drops the band", file: CK, from: "    this.rangeBand = config.rangeBand ?? \"\";", to: "    this.rangeBand = \"\";", breaks: "B5" },
