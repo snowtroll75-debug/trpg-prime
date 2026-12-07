@@ -49,4 +49,8 @@ Files: `combat/reload.mjs`, `combat/reload-workflow.mjs`, `combat/weapon-opening
 
 ## Testing
 
-TESTING_PLACEHOLDER_28
+`verify-fixes-3721-28` (64 checks) and `mutate-fixes-3721-28` (100 mutations, all caught). All 446 verify files pass. The 198 mutation files that name a changed file pass, and `mutate-checks-read-source` beside them.
+
+Four existing pins were kept by shaping the change round them: `verify-block5-core` D5 (the fumble table's call), `verify-fixes-3721-12` C5 (the Strike's enhancement line), `verify-ff30-block7` B1 (the ammunition call), `verify-block39-conditions` E7 (the Strike's advantage line). Two were re-seated, each with a note: `verify-ea11-seams` A1 (the enhancement summary has six more keys) and `verify-chapter8-221-230` N3 with its mutation (the ally's range passes through `allyRangeFeet`). `verify-rules-have-callers` found `roundsAfterSteps` exported and called only beside itself; it is declared a keep, with its reason.
+
+**Not run in Foundry.** Everything in this release is read as source or run as a rule by the harness. Nothing has been driven on screen: a magazine's reload for its Load, the half-reload question, a refused Strike, a loaded stack at the shot, a module's fumble table on a real fumble, disadvantage when fired engaged, Ballistic against worn armour, a Strike with its round already spent, a Strike for half damage. These wait for Echoes of Steel 0.15.0's live test.

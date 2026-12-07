@@ -1941,5 +1941,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Pins re-seated:** `verify-ea11-seams` A1 (the enhancement summary has six more keys); `verify-chapter8-221-230` N3 and its mutation (the ally's range passes through `allyRangeFeet`). Four other pins were kept by shaping the change around them.
 - **Not changed:** every core weapon. The Repeater's magazine still takes a full round. Reloading a magazine outside combat is still refused.
 - **Readings built on, for Graham to confirm:** a firearm fired engaged takes disadvantage beside the core's −4 for firing engaged, not instead of it; half a reload costs half the Load rounded up and restores half the capacity rounded down; worn armour is rigid or not by the pieces covering the torso.
-- **Testing:** TESTING_PLACEHOLDER_82
+- **Testing:** `verify-fixes-3721-28` 64 checks, `mutate-fixes-3721-28` 100 mutations; all 446 verify files; the 198 mutation files naming a changed file, and `mutate-checks-read-source`. Not run in Foundry: it waits for Echoes of Steel 0.15.0's live test.
 - **Delivery:** branch `feat/firearm-openings`, on top of `fix/weapon-groups-and-weight`. Not pushed, not merged, not published.
