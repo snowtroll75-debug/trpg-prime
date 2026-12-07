@@ -1544,7 +1544,11 @@ export function registerCastItemOption(key, spec, moduleId = null) {
  * hpPercent, weightPercent, armourWeightPercent, drBonus, shieldDrBonus,
  * armourAcpReduction, armourMaxDexBonus, armourSpeedPenaltyReduction,
  * weaponExtraDie, weaponGrantsTrait, overcomesResistance,
- * weaponCountsAsSilver, savingThrowBonusVsMagic — and three of its own:
+ * weaponCountsAsSilver, savingThrowBonusVsMagic — three more read since
+ * 3.721.26 (R-0079; Echoes of Steel's Chapter 6): armourDrByType
+ * ({ bludgeoning: 1 }: armour's DR against one damage type), shieldHpMultiplier
+ * (a shield's HP alone), weaponArmourRending (added to the weapon's AR) —
+ * and three of its own:
  *   weaponDamageVs [{ dice: "die" | "<n>" | "<NdM>", against: [words], label }]
  *     added to a strike's own damage against a creature whose type or trait
  *     is one of the words (as Bane's is: rune-damage.mjs);

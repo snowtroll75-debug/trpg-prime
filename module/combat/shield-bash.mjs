@@ -61,7 +61,7 @@ export function equippedBashableShield(items) {
  * @param {object} shieldSystem
  * @returns {{damage: string, types: string[], boss: number, spikes: boolean}}
  */
-export function shieldBashProfile(shieldSystem = {}) {
+export function shieldBashProfile(shieldSystem = {}, { versatile = "" } = {}) {
   const mods = computeShieldModifiers(
     shieldSystem.quality || "standard",
     shieldSystem.material || "",
@@ -77,7 +77,14 @@ export function shieldBashProfile(shieldSystem = {}) {
   const own = String(shieldSystem.shieldBashDamageType ?? "bludgeoning");
   const spikes = (mods.bashGrantedTraits ?? []).some((t) => /piercing/i.test(String(t)));
   const types = spikes && own !== "piercing" ? [own, "piercing"] : [own];
-  return { damage, types, boss, spikes };
+  // THE SHIELD'S OWN VERSATILE BASH (3.721.26, R-0079; Echoes of Steel's
+  // Targe: "When used to shield bash, it gains the versatile-s trait").
+  // Declared on the item, `flags.trg-prime.bashVersatile = "slashing"`: a
+  // further choice of type, beside Spikes' piercing where the shield has both.
+  const extra = String(versatile ?? "").trim().toLowerCase();
+  const versatileType = ["bludgeoning", "piercing", "slashing"].includes(extra) && !types.includes(extra) ? extra : "";
+  if (versatileType) types.push(versatileType);
+  return { damage, types, boss, spikes, versatile: versatileType };
 }
 
 /**
@@ -94,11 +101,11 @@ export function shieldBashProfile(shieldSystem = {}) {
  * @returns {Promise<{total: number, formula: string, roll: Roll, types: string[]}>}
  */
 export async function rollShieldBashDamage(actor, shield, critical = null) {
-  const profile = shieldBashProfile(shield.system);
+  const profile = shieldBashProfile(shield.system, { versatile: shield.flags?.["trg-prime"]?.bashVersatile });
   const bab = Number(actor.system?.combat?.bab?.total ?? 0);
   const formula = buildWeaponDamageFormula(profile.damage, { bab, critical });
   const roll = await new Roll(formula).evaluate();
-  return { total: roll.total, formula, roll, types: profile.types };
+  return { total: roll.total, formula, roll, types: profile.types, spikes: profile.spikes, versatile: profile.versatile };
 }
 
 /**

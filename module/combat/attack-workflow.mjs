@@ -108,7 +108,7 @@ import { involuntaryMovementPrompts } from "./forced-movement.mjs";
 import { CRITICAL_TABLES } from "../data/critical-tables.mjs";
 import { FUMBLE_TABLES } from "../data/fumble-tables.mjs";
 import { effectiveDR, resolveDamagePacket } from "./damage.mjs";
-import { computeWeaponModifiers, dragonhideShieldDB, materialDefenceWord, materialGrantedWeaponTraits } from "../item-quality.mjs";
+import { computeWeaponModifiers, dragonhideShieldDB, materialArmourRending, materialDefenceWord, materialGrantedWeaponTraits } from "../item-quality.mjs";
 import { weaponHasSpellTrait } from "../magic/weapon-trait.mjs";
 import { isIncorporeal, isSwarm, swarmReducedDR } from "../codex-trait-rules.mjs";
 import { runeUsageAllows, weaponUsage } from "../weapon-rune-usage.mjs";
@@ -6673,7 +6673,9 @@ async function resolveWeaponDamageInScope(
     // weapon's own rather than replacing it or taking the higher.
     // …AND WHAT ABILITIES DECLARE (3.668.0), added as ammunition's is.
     const arValue = combinedArmourRending(
-      armourRendingValue(weaponData.traits, weaponData.quality || "standard"),
+      // …AND WHAT THE WEAPON'S MATERIAL ADDS (3.721.26, R-0079; Giantbone),
+      // after quality has scaled the weapon's own.
+      armourRendingValue(weaponData.traits, weaponData.quality || "standard") + materialArmourRending(weaponData.material),
       ammo
     ) + Math.max(0, Number(declaredRending) || 0);
     // The Chapter 6 *weapon* trait, deliberately read through the weapon

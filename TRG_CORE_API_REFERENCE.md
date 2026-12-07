@@ -124,6 +124,14 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.26
+
+For gear a sourcebook prints (R-0079; Echoes of Steel's Chapter 6). No new register.
+
+- **`registerMaterial` reads three more properties:** `armourDrByType` (`{ bludgeoning: 1 }`: armour of the material adds that DR against that damage type, in the pool the superior traits use); `shieldHpMultiplier` (multiplies a shield's HP and no other item's); `weaponArmourRending` (a whole number added to the weapon's Armour Rending on a Strike, after quality has scaled the weapon's own, as ammunition's is; a weapon with no AR has that much).
+- **An armour item's own DR against a damage type:** `flags.trg-prime.drByType = { bludgeoning: 2 }` on the item, added by `effectiveArmourDR(item, damageType)` to what its material and superior traits give.
+- **A shield's own Versatile bash:** `flags.trg-prime.bashVersatile = "slashing"` (or bludgeoning, piercing) on the item: Shield Bash offers that type beside the shield's own, as Spikes offers piercing.
+
 ## Added in 3.721.25
 
 One opening for Echoes of Steel's Armour Lock, approved by Graham on 6 December 2026 (R-0078).

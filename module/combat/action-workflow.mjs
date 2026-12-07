@@ -5683,7 +5683,9 @@ async function applyActionOutcome({
           // SPIKES: "the versatile (piercing) weapon trait" — the choice is
           // the attacker's, and the card says it is theirs to make.
           if (damageResult.types.length > 1) {
-            lines.push(line(`<em>Spikes: choose ${damageResult.types.join(" or ")} damage (Versatile).</em>`));
+            // …or the shield's own Versatile bash (3.721.26, R-0079), named when Spikes is not the reason.
+            const why = damageResult.versatile && !damageResult.spikes ? bashShield.name : "Spikes";
+            lines.push(line(`<em>${why}: choose ${damageResult.types.join(" or ")} damage (Versatile).</em>`));
           }
         }
       }

@@ -2,7 +2,7 @@
  * General item mechanics (Core 3.1, Chapter 6, Gear & Services). Pure
  * logic only — the Foundry workflow lives in items-workflow.mjs.
  */
-import { computeArmourModifiers, computeShieldModifiers } from "./item-quality.mjs";
+import { computeArmourModifiers, computeShieldModifiers, typedDR } from "./item-quality.mjs";
 import { parseGrantList } from "./grants.mjs";
 import { effectiveDR } from "./combat/damage.mjs";
 import { armourguardBonus } from "./oils.mjs";
@@ -144,7 +144,13 @@ export function effectiveArmourDR(item, damageType) {
     parseGrantList(item.system?.superiorTraits || ""),
     { category: item.system?.category || "" }
   );
-  const typedBonus = damageType ? (mods.drByType[damageType] ?? 0) : 0;
+  // THE ARMOUR'S OWN DR AGAINST ONE DAMAGE TYPE (3.721.26, R-0079; Echoes of
+  // Steel's Forgeplate prints "Bludgeoning DR +2" in its table row). Declared
+  // on the item, `flags.trg-prime.drByType = { bludgeoning: 2 }`, as a
+  // helmet's Perception penalty is; added to what its material and superior
+  // traits give against that type.
+  const own = damageType ? (typedDR(item.flags?.["trg-prime"]?.drByType)[String(damageType).trim().toLowerCase()] ?? 0) : 0;
+  const typedBonus = (damageType ? (mods.drByType[damageType] ?? 0) : 0) + own;
   // ARMOURGUARD (3.578.0, the block-18 audit's R9): "armour gains a
   // +1-item bonus to DR" while the resin is on it.
   const guard = armourguardBonus(item).dr;

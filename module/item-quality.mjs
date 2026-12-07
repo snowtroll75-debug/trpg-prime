@@ -419,6 +419,35 @@ export function computeWeaponModifiers(quality, material, traitKeys = []) {
  * Cushioned/bludgeoning, Flame Resistant/fire, and so on), since those
  * two kinds of bonus behave differently in the damage pipeline.
  */
+/**
+ * A DR-by-damage-type declaration, cleaned: `{ bludgeoning: 2 }` → the same
+ * with lower-case keys and whole numbers above zero; anything else dropped.
+ * Read for a material's `armourDrByType` and an armour item's own
+ * `flags.trg-prime.drByType` (3.721.26, R-0079).
+ */
+export function typedDR(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [type, value] of Object.entries(raw)) {
+    const key = String(type ?? "").trim().toLowerCase();
+    const n = Math.trunc(Number(value));
+    if (key && Number.isFinite(n) && n > 0) out[key] = n;
+  }
+  return out;
+}
+
+/**
+ * THE ARMOUR RENDING A WEAPON'S MATERIAL ADDS (3.721.26, R-0079; Echoes of
+ * Steel's Giantbone, Graham's ruling of 7 December 2026: it "increases any AR
+ * on the weapon by 1"). `weaponArmourRending: 1` on the material: added to
+ * the weapon's own AR after quality has scaled it, as ammunition's and a
+ * declared rending are; a weapon with no AR has that much.
+ */
+export function materialArmourRending(materialKey) {
+  const n = Math.trunc(Number(materialOf(materialKey)?.weaponArmourRending));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 export function computeArmourModifiers(quality, material, traitKeys = [], { category = "" } = {}) {
   const tier = QUALITY_TIERS[quality] ?? QUALITY_TIERS.standard;
   const mat = material ? materialOf(material) : null;
@@ -447,6 +476,13 @@ export function computeArmourModifiers(quality, material, traitKeys = [], { cate
     if (mat.armourAcpReduction) modifiers.acpDelta += mat.armourAcpReduction;
     if (mat.armourMaxDexBonus) modifiers.maxDexBonus += mat.armourMaxDexBonus;
     if (mat.armourDrPenalty) modifiers.drBonus -= mat.armourDrPenalty;
+    // A MATERIAL'S DR AGAINST ONE DAMAGE TYPE (3.721.26, R-0079; Echoes of
+    // Steel's Hornstone: "Armour grants a +1-item DR bonus against
+    // bludgeoning damage"). `armourDrByType: { bludgeoning: 1 }`, summed into
+    // the same typed pool the superior traits use.
+    for (const [type, value] of Object.entries(typedDR(mat.armourDrByType))) {
+      modifiers.drByType[type] = (modifiers.drByType[type] ?? 0) + value;
+    }
     if (mat.armourSpeedPenaltyReduction) {
       modifiers.speedPenaltyDelta += mat.armourSpeedPenaltyReduction;
     }
@@ -505,6 +541,10 @@ export function computeShieldModifiers(quality, material, traitKeys = [], { cate
     if (mat.hpPercent) modifiers.weightPercent += 0; // hpPercent tracked separately below
     if (mat.drBonus) modifiers.drBonus += mat.drBonus;
     if (mat.shieldDrBonus) modifiers.drBonus += mat.shieldDrBonus;
+    // A MATERIAL THAT MULTIPLIES A SHIELD'S HP AND NOTHING ELSE'S (3.721.26,
+    // R-0079; Echoes of Steel's Giantbone: "Shields double their HP").
+    // `hpMultiplier` is read for armour too, so it could not say this.
+    if (Number(mat.shieldHpMultiplier) > 0) modifiers.hpMultiplier *= Number(mat.shieldHpMultiplier);
     if (mat.weightPercent) modifiers.weightPercent += mat.weightPercent;
     if (mat.shieldEnergyDBBonus) modifiers.energyDBBonus += mat.shieldEnergyDBBonus;
   }

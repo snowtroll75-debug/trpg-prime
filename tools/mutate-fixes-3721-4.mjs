@@ -59,8 +59,8 @@ const MUTATIONS = [
   { file: BA, name: "Release provokes", from: "    apCost: \"Free\",\n    checkType: \"none\",\n    provokeExempt: true,\n    description: \"Drop an item", to: "    apCost: \"Free\",\n    checkType: \"none\",\n    description: \"Drop an item", breaks: "D12" },
   { file: BA, name: "Release costs an action point", from: "    traits: \"Manipulate\",\n    apCost: \"Free\",\n    checkType: \"none\",\n    provokeExempt: true,", to: "    traits: \"Manipulate\",\n    apCost: \"1\",\n    checkType: \"none\",\n    provokeExempt: true,", breaks: "D12" },
   { file: BA, name: "the description does not say the picker changes grip", from: " (a Hand & a Half weapon you hold is offered there, and choosing it changes the weapon's grip)", to: "", breaks: "D13" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.25\"", to: "\"version\": \"3.721.3\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.25\"", to: "\"version\": \"3.721.3\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.26\"", to: "\"version\": \"3.721.3\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.26\"", to: "\"version\": \"3.721.3\"", breaks: "Z" }
 ];
 
 function run() {

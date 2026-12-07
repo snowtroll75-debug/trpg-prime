@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.26 — 7 December 2026: gear a table prints
+
+Full notes in `release-notes-3.721.26.md` (R-0079). Contains 3.721.25.
+
+- **Declared, for content to use:** an armour's DR against one damage type (`flags.trg-prime.drByType`), a shield's own Versatile bash (`flags.trg-prime.bashVersatile`), and three material properties: `armourDrByType`, `shieldHpMultiplier`, `weaponArmourRending`.
+- With the core alone nothing at the table changes: no core item or material declares any of them.
+
 ## 3.721.25 — 6 December 2026: a cast refused for the targets chosen
 
 Full notes in `release-notes-3.721.25.md` (R-0078). Contains 3.721.24.
