@@ -698,6 +698,10 @@ export async function rollWeaponAttack(actor, weapon, {
   // THE ROUND A SHARED SHOT ALREADY SPENT (3.721.28): the ammunition item the
   // first creature's Strike fired. See `shotPaid`.
   presetAmmunition = null,
+  // HALF DAMAGE IF IT HITS (3.721.28; Echoes of Steel's Ricochet: "This
+  // second attack deals half damage if it hits"): the Strike's main damage
+  // is halved, rounded up, as a glancing blow's is, and said on the card.
+  halfDamage = false,
   // A MELEE STRIKE AT A SPELL'S RANGE (3.682.0; Eldritch Arts' Shooting Star:
   // "If it's a melee weapon, the attack can target a creature within 30
   // feet"). Feet; a target within it is in reach.
@@ -3912,6 +3916,7 @@ export async function rollWeaponAttack(actor, weapon, {
       compoundFlatLines: flatLines,
       critical: boostedCritical,
       glancing: Boolean(outcome.glancing),
+      halfDamage: Boolean(halfDamage),
       locationArmoured,
       armourAmended,
       hitLocation,
@@ -6005,7 +6010,7 @@ async function resolveWeaponDamage(actor, weapon, options = {}) {
 async function resolveWeaponDamageInScope(
   actor,
   weapon,
-  { critical = null, glancing = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false } = {}
+  { critical = null, glancing = false, halfDamage = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false } = {}
 ) {
   /*
    * WHETHER THIS BLOW TREATS ITS TARGET AS UNARMOURED (3.585.0).
@@ -6546,6 +6551,8 @@ async function resolveWeaponDamageInScope(
   const roll = await sharedRoll(sharedDamage, "strike", formula);
   let total = roll.total;
   if (glancing) total = Math.ceil(total / 2);
+  // A STRIKE THAT DEALS HALF DAMAGE (3.721.28), beside a glancing blow's own.
+  if (halfDamage) total = Math.ceil(total / 2);
 
   const typeLabel =
     DAMAGE_TYPES[effectiveDamageType]?.label ?? effectiveDamageType ?? "";
@@ -6553,7 +6560,7 @@ async function resolveWeaponDamageInScope(
   const displayBonusDice = replacingFlat ? 0 : bonusDamageDice(Number(system.combat?.bab?.total ?? 0));
   const lines = [
     line(
-      `<strong>${total}</strong> ${typeLabel} damage (${formula}${glancing ? ", glancing: halved" : ""}).`
+      `<strong>${total}</strong> ${typeLabel} damage (${formula}${glancing ? ", glancing: halved" : ""}${halfDamage ? ", half damage" : ""}).`
     )
   ];
   if (displayBonusDice) lines.push(line(`Includes +${displayBonusDice} base dice from BAB.`));

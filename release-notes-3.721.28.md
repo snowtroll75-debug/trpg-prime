@@ -26,6 +26,8 @@ Every shot that spends a round fires the hook `trgPrimeAmmunitionSpent` with `{ 
 
 `rollWeaponAttack(actor, weapon, { presetAmmunition })` makes a Strike with a round already spent: the ammunition item is used for what it does to the attack, and nothing is checked, chosen or spent again. For one discharge met by several creatures (Spread).
 
+`rollWeaponAttack(actor, weapon, { halfDamage: true })` makes a Strike that deals half damage if it hits (Ricochet), rounded up.
+
 ## A weapon's own fumble table
 
 `registerFumbleTable(key, { label, applies, rows, rollTwice })`. A confirmed fumble with a weapon the table applies to is rolled on it in place of the core's. Rows cover 1 to 100; each `effect` is read as a core row's is unless the row is `manual: true`, which is printed and left to the module. `rollTwice({ actor, weapon })` rolls twice and keeps the higher. A row may carry `reads`, the wording the core already reads for the same rule, where the book words it differently: the printed effect is shown, `reads` is what is acted on. A row may say how many range increments an attack redirected at an ally reaches (`allyRangeIncrements`; without it, the six a missile reaches). `trgPrimeWeaponFumble` hands the row over as before. Chaos's fumble roll reads the same table.

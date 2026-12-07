@@ -137,6 +137,7 @@ For firearms (R-0082; Echoes of Steel Block 10b).
 - **`flags.trg-prime.loadedAmmunition`** on a weapon: the id of the ammunition stack it was loaded from. It fires from that stack unasked, whether or not the stack fits the weapon, and cannot fire if the stack is gone or empty.
 - **`flags.trg-prime.noRecovery = true`** on an ammunition stack: its rounds are not offered back after a combat.
 - **`rollWeaponAttack(actor, weapon, { presetAmmunition })`**: a Strike with a round already spent; the item given is the ammunition, and nothing is checked, chosen or spent again.
+- **`rollWeaponAttack(actor, weapon, { halfDamage: true })`**: the Strike's main damage is halved if it hits, rounded up, after a glancing blow's own halving.
 - **`registerWeaponEnhancement` answers** may carry `fumbleDc` (a raise is added to the printed DC, a cut stops at 4), `engagedDisadvantage: true` (the Strike is at disadvantage while the wielder is engaged) and `rendingVersusNonRigid` (2 or more: multiplies the combined Armour Rending against worn armour that is not rigid).
 
 ## Added in 3.721.27

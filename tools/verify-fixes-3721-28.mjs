@@ -213,13 +213,16 @@ ok("W14 a Load weapon is asked too, and is not loaded when nothing went in",
   /const put = result\.complete\s*\? await runReloadSteps\(\{ actor, weapon, rounds: 1, capacity: 1, held: 0 \}\)\s*: \{ rounds: 0, lines: \[\] \};\s*const nowLoaded = result\.complete && put\.rounds > 0;\s*const updates = \{ "system\.reloadProgress": result\.progress, "system\.loaded": nowLoaded \};/.test(rl));
 ok("W15 a completed reload is announced, for a Load weapon and for a magazine",
   /if \(nowLoaded\) Hooks\.callAll\("trgPrimeWeaponReloaded", \{ actor, weapon, rounds: 1, capacity: 1 \}\);/.test(rl) && /if \(result\.complete && put\.rounds > 0\) Hooks\.callAll\("trgPrimeWeaponReloaded", \{ actor, weapon, rounds: put\.rounds, capacity \}\);/.test(mag));
+ok("W17 a Strike may be told it deals half damage: halved after a glancing blow's own, rounded up, and said",
+  /\n  halfDamage = false,\n/.test(strike) && /glancing: Boolean\(outcome\.glancing\),\s*halfDamage: Boolean\(halfDamage\),/.test(strike) && /\{ critical = null, glancing = false, halfDamage = false, locationArmoured = true,/.test(atk)
+  && /if \(glancing\) total = Math\.ceil\(total \/ 2\);\s*(?:\/\/[^\n]*\n\s*)*if \(halfDamage\) total = Math\.ceil\(total \/ 2\);/.test(atk) && /\$\{halfDamage \? ", half damage" : ""\}\)\.`/.test(atk));
 const wf = read("module", "module-api-workflow.mjs");
 ok("W16 a module reaches the three registers through the API",
   /registerWeaponRefusal: \(key, refuse, moduleId\) => registerWeaponRefusal\(key, refuse, moduleId\),/.test(wf) && /registerReloadStep: \(key, step, moduleId\) => registerReloadStep\(key, step, moduleId\),/.test(wf) && /registerFumbleTable: \(key, spec, moduleId\) => registerFumbleTable\(key, spec, moduleId\),/.test(wf));
 
 /* D — the record */
 const ref = read("TRG_CORE_API_REFERENCE.md");
-ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "`reads`", "allyRangeIncrements", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
+ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "`reads`", "allyRangeIncrements", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "halfDamage", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
 ok("D2 the repair log has the entry", /R-0082/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /3\.721\.28/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("D3 the release notes and the changelog say so", /registerFumbleTable/.test(read("release-notes-3.721.28.md")) && /R-0082/.test(read("release-notes-3.721.28.md")) && /## 3\.721\.28 \u2014 7 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
