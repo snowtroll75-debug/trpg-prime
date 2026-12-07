@@ -90,6 +90,8 @@ const MUTATIONS = [
   { file: AW, name: "a paid shot empties the magazine again", from: "  if (magazineCapacity > 0 && !shotPaid) {", to: "  if (magazineCapacity > 0) {", breaks: "W3" },
   { file: AMW, name: "a paid shot is asked for ammunition", from: "  if (preset) return { ...none, ammo: preset };", to: "", breaks: "W3" },
   { file: AW, name: "the round already spent is not handed to the choice", from: "{ skipPrompt: skipDialog(event), preset: presetAmmunition });", to: "{ skipPrompt: skipDialog(event) });", breaks: "W3" },
+  { file: AW, name: "fired engaged does not reach the check", from: "    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined } : {}),\n", to: "", breaks: "W4" },
+  { file: AW, name: "fired engaged overrides advantage", from: "{ bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined }", to: "{ bias: \"disadvantage\" }", breaks: "W4" },
   { file: AW, name: "fired engaged is not marked", from: "    if (attackerEngaged && strikeEnhancement.engagedDisadvantage) firedEngagedLabel = strikeEnhancement.engagedDisadvantage;", to: "", breaks: "W4" },
   { file: AW, name: "the raise does not reach the fumble check", from: "Math.floor(Number(swung.fumbleDC ?? 5)) + enhancedFumble.fumbleDcRaise, {", to: "Math.floor(Number(swung.fumbleDC ?? 5)), {", breaks: "W5" },
   { file: AW, name: "the cut does not reach the fumble check", from: "    floored: masteryReduction + balancedReduction + enhancedFumble.fumbleDcCut", to: "    floored: masteryReduction + balancedReduction", breaks: "W5" },

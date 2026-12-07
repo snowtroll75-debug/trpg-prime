@@ -2975,9 +2975,11 @@ export async function rollWeaponAttack(actor, weapon, {
     // "All attacks against you gain advantage if you cannot move" (3.621.0).
     // Handed in as the starting bias, so a disadvantage from anywhere else
     // cancels against it through `resolveBias` as the Advantage trait says.
+    ...(conditionTerms?.advantage ? { bias: "advantage" } : {}),
     // …and a firearm fired while engaged starts at disadvantage (3.721.28);
-    // the two together cancel, as the Advantage trait says.
-    ...(startingBias(Boolean(conditionTerms?.advantage), Boolean(firedEngagedLabel)) ? { bias: startingBias(Boolean(conditionTerms?.advantage), Boolean(firedEngagedLabel)) } : {}),
+    // the two together cancel, as the Advantage trait says, and the check
+    // then starts from neither.
+    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined } : {}),
     // THE SAME DIE, NOT A NEW ONE (3.649.0): a shared strike's later
     // creatures. Conviction was offered on the first; this is that roll.
     ...(presetDice ? { presetDice, allowConviction: false } : {}),
