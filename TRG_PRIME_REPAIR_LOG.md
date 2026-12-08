@@ -1971,8 +1971,8 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:** `runeItemDR(item)` (`rune-declarations.mjs`), read in `effectiveArmourDR` and `effectiveShieldDR` (`items.mjs`), the two places an item's own DR is worked out. The declaration `itemDR` is a number, one per tier, or `{ amount, categories }`.
 - **A shield that prints no DR gains one** from such a rune, and so may Shield Block. Bulwark Stance's rise (D53) still applies only to a shield that has DR; a rune's is the shield's own figure. Put to Graham and accepted.
 - **Not changed:** any core rune; any item with no such rune.
-- **Testing:** `verify-fixes-3721-30` 21 checks, `mutate-fixes-3721-30` 33 mutations; all 448 verify files; all 153 mutation files, with `mutate-checks-read-source`. Not run in Foundry.
-- **Delivery:** branch `feat/rune-item-dr-and-thrown-bash`, on top of `fix/module-saves-relayed`. Not pushed, not merged, not published, not installed.
+- **Testing:** `verify-fixes-3721-30` 21 checks, `mutate-fixes-3721-30` 33 mutations; all 448 verify files; all 153 mutation files, with `mutate-checks-read-source`. Run in the Test world on 8 December 2026 with Echoes of Steel 0.16.0 (Stoneguard I and Blocking II seen raising DR; a Ricochet shield thrown through Shield Bash at 30 feet); see `release-notes-3.721.30.md` for what was not seen.
+- **Delivery:** branch `feat/rune-item-dr-and-thrown-bash`, on top of `fix/module-saves-relayed`. Not pushed, not merged, not published. Installed in the Test world only.
 
 ## R-0086 — A shield could not be thrown (3.721.30)
 
