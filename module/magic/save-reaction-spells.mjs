@@ -171,3 +171,16 @@ export function unityModifier(casterName, saveName, casterTotal, ownTotal) {
 }
 
 const signed = (n) => `${Number(n) >= 0 ? "+" : ""}${Math.trunc(Number(n) || 0)}`;
+
+/**
+ * HOW A SAVE IS NAMED ON A REACTION'S CARD (3.721.29; R-0084). "Reflex save"
+ * where the check names its save; "saving throw" where it does not. Before,
+ * an unnamed save was written "Saving save" (seen live, 8 December 2026).
+ *
+ * @param {string} subject "fortitude" | "reflex" | "will" | ""
+ * @returns {string}
+ */
+export function saveWording(subject) {
+  const name = String(subject ?? "").trim();
+  return name ? `${name.charAt(0).toUpperCase()}${name.slice(1)} save` : "saving throw";
+}

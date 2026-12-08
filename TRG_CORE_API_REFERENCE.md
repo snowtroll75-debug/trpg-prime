@@ -124,6 +124,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.29
+
+`helpers.rollCheck(config)` with `type: "save"` for a creature the user at this client does not own is no longer rolled here. It goes through the core's `rollSaveFor`: the GM's client rolls it as the creature, with the creature's reactions and conviction asked there, and the helper returns `{ outcome: { total, margin, degree: { key, label, success } } }` — plain data, not the check. On the GM's client, for a creature the user owns, and for every skill or flat check, it returns the check as before. Read only `outcome.total`, `outcome.margin` and `outcome.degree` from a forced save and both answers serve. With no GM connected the save is rolled here, with a warning.
+
 ## Added in 3.721.28
 
 For firearms (R-0082; Echoes of Steel Block 10b).

@@ -1944,3 +1944,22 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Testing:** `verify-fixes-3721-28` 64 checks, `mutate-fixes-3721-28` 100 mutations; all 446 verify files; the 198 mutation files naming a changed file, and `mutate-checks-read-source`. Run in Foundry as GM on 8 December 2026 with Echoes of Steel 0.15.0 (`release-notes-3.721.28.md`, Testing).
 - **Follow-up, 8 December 2026 (live test):** a shot already paid for (`presetAmmunition`) printed "— null left" on its attack card and raised the Attack of Opportunity card a second time. It now reads "— the same shot." and provokes nothing again. Files: `module/combat/attack-workflow.mjs`; `verify-fixes-3721-28` W3b (65 checks), `mutate-fixes-3721-28` (102); `verify-fixes-3721-22` T2c re-seated with a note. Re-run: all 446 verify files; the 131 mutation files naming `attack-workflow.mjs`; and `mutate-checks-read-source`, all passing. Seen corrected on screen the same day.
 - **Delivery:** branch `feat/firearm-openings`, on top of `fix/weapon-groups-and-weight`. Not pushed, not merged, not published.
+
+## R-0083 — A module's forced save was rolled on the user's own client (3.721.29)
+
+- **Seen:** 8 December 2026, live, from a player's screen (Echoes of Steel 0.15.1, Trick Shot). The companion helper `rollCheck` rolled whatever it was handed on the calling client. A player's Use that made the GM's creature save rolled that save with the player's dice and posted it as the player; the creature's reaction spells and its conviction were offered to nobody.
+- **Approved:** Graham, 8 December 2026: "fix the decisions please, go with your recommendation on each". The recommendation was to correct it in the helper, so every sourcebook is corrected at once, rather than in each of nine automations.
+- **Change:** `savesElsewhere(config, user)` (`dice/check-modifiers.mjs`, pure): a save, with a creature, that this user neither owns nor answers for as GM. `helpers.rollCheck` (`module-api-workflow.mjs`) sends such a save through the existing `rollSaveFor` (U11's relay) with the sheet's modifiers, and returns its plain `{ outcome }`.
+- **What a caller must know:** a relayed save answers with `{ outcome: { total, margin, degree } }`, not the check. Echoes of Steel's nine forced saves read only `outcome.degree`. Other sourcebooks' callers were not read for this change.
+- **Not changed:** the GM's client; a creature the user owns; every skill and flat check; `rollSaveFor` itself.
+- **Testing:** `verify-fixes-3721-29` and its mutations; the battery as recorded in `release-notes-3.721.29.md`.
+- **Delivery:** branch `fix/module-saves-relayed`, on top of `feat/firearm-openings`. Not pushed, not merged, not published.
+
+## R-0084 — "must attempt a Saving save" (3.721.29)
+
+- **Seen:** 8 December 2026, live, on the GM's screen: Fateful Temptation's question for a save the check did not name (a Dying check) read "must attempt a Saving save".
+- **Cause:** four reaction cards in `magic/save-reaction-spells-workflow.mjs` wrote `check.subject || "saving"` and then the word "save". Unity's question could write "Save save" the same way.
+- **Change:** `saveWording(subject)` (`magic/save-reaction-spells.mjs`, pure): "Reflex save" for a named save, "saving throw" for one that is not. The five cards use it.
+- **Not changed:** any card for a save that is named.
+- **Testing and delivery:** as R-0083.
+

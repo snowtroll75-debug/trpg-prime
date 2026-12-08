@@ -86,6 +86,7 @@ import { FEAT_AUTOMATION, MODULE_HELPERS } from "./feats-workflow.mjs";
 import { addPendingModifier } from "./pending-modifiers.mjs";
 import { itemUsesMax, itemUsesRemaining } from "./uses-workflow.mjs";
 import { levelDC } from "./dice/resolution.mjs";
+import { savesElsewhere } from "./dice/check-modifiers.mjs";
 import { applyConditionTags } from "./combat/effect-application-workflow.mjs";
 import { createEffectsOn } from "./combat/target-relay-workflow.mjs";
 import { SKILL_ACTIONS } from "./data/skill-actions.mjs";
@@ -328,9 +329,23 @@ export function buildModuleApi() {
       // TRGCheck with its automatic conditionals.
       healActor: async (...args) => (await import("./magic/spell-effects.mjs")).healActor(...args),
       // A save or skill config gains the sheet's modifiers when it brings none (3.627.1).
+      // A SAVE IS ROLLED WHERE THE CREATURE IS OWNED (3.721.29; R-0083). A
+      // module's forced save on a creature this client does not own goes
+      // through `rollSaveFor`: the GM's client rolls it, asks the creature's
+      // reactions and conviction, and the outcome comes back as plain data
+      // (`{ outcome: { total, margin, degree } }`). Seen live on 8 December
+      // 2026 with Echoes of Steel: a player's Trick Shot rolled the GM's
+      // creature's save with the player's dice, and nobody was asked. On a
+      // client that owns the creature, and for every skill check, nothing
+      // changes: the check itself is returned.
       rollCheck: async (config) => {
         const { withCheckModifiers } = await import("./dice/check-modifiers.mjs");
-        return (await import("./dice/check.mjs")).TRGCheck.roll(withCheckModifiers(config));
+        const full = withCheckModifiers(config);
+        if (savesElsewhere(full, game.user)) {
+          const { rollSaveFor } = await import("./combat/target-relay-workflow.mjs");
+          return rollSaveFor(full.actor, full);
+        }
+        return (await import("./dice/check.mjs")).TRGCheck.roll(full);
       },
       // Conditions on a creature this client may not own go through the GM relay (3.627.0).
       applyConditionTagsTo: async (target, tags, options = {}) => {

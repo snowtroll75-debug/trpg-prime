@@ -12,7 +12,8 @@ import {
   FATEFUL_TEMPTATION, LUCKY_BREAK, FATEFUL_RANGE_FEET, LUCKY_BREAK_IMMUNITY_SECONDS,
   isNamedSpell, luckyBreakTriggers, fatefulBonus, fatefulModifier, reactionCasterEligible,
   fatefulLine, luckyBreakLine,
-  UNITY, UNITY_RANGE_FEET, UNITY_WINDOW_FLAG, unitySourceKey, unityMoment, unityWindowOpen, unityModifier
+  UNITY, UNITY_RANGE_FEET, UNITY_WINDOW_FLAG, unitySourceKey, unityMoment, unityWindowOpen, unityModifier,
+  saveWording
 } from "./save-reaction-spells.mjs";
 import { saveRerollOf, offerableDegrees, rerollCovers, rerollModifier, saveRerollLine } from "./save-reroll.mjs";
 
@@ -88,7 +89,7 @@ export async function offerFatefulTemptation(check) {
   }
   if (!able.length) return null;
 
-  const saveName = String(check.subject || "saving").replace(/^./, (c) => c.toUpperCase());
+  const saveName = saveWording(check.subject);
   const against = check.saveSource ? ` against <strong>${esc(check.saveSource)}</strong>` : "";
   const options = able.map((a, i) => `<option value="${i}">${esc(a.actor.name)}</option>`).join("");
   const { DialogV2 } = foundry.applications.api;
@@ -96,7 +97,7 @@ export async function offerFatefulTemptation(check) {
     window: { title: `${FATEFUL_TEMPTATION} — ${saver.name}`, icon: "fa-solid fa-dice" },
     classes: ["trg-prime"],
     content: `<div class="trg-prime trg-check-dialog">
-      <p><strong>${esc(saver.name)}</strong> must attempt a ${esc(saveName)} save${against}.</p>
+      <p><strong>${esc(saver.name)}</strong> must attempt a ${esc(saveName)}${against}.</p>
       <p>Cast <strong>${FATEFUL_TEMPTATION}</strong> as a reaction? +2 status to the save (more with the warp);
       a Success becomes a Critical — and a Failure a Fumble.</p>
       ${able.length > 1 ? `<div class="form-group"><label>Caster</label><select name="caster">${options}</select></div>` : `<p class="hint">Caster: ${esc(able[0].actor.name)}.</p>`}
@@ -151,13 +152,13 @@ export async function offerLuckyBreak(check) {
   });
   if (!verdict.ok) return null;
 
-  const saveName = String(check.subject || "saving").replace(/^./, (c) => c.toUpperCase());
+  const saveName = saveWording(check.subject);
   const { DialogV2 } = foundry.applications.api;
   const taken = await DialogV2.confirm({
     window: { title: `${LUCKY_BREAK} — ${actor.name}`, icon: "fa-solid fa-clover" },
     classes: ["trg-prime"],
     content: `<div class="trg-prime trg-check-dialog">
-      <p><strong>${esc(actor.name)}</strong>'s ${esc(saveName)} save is a <strong>${esc(degree.label)}</strong>
+      <p><strong>${esc(actor.name)}</strong>'s ${esc(saveName)} is a <strong>${esc(degree.label)}</strong>
       (${Number(check.outcome?.total ?? 0)} vs DC ${check.outcome?.dc ?? "?"}).</p>
       <p>Cast <strong>${LUCKY_BREAK}</strong> as a reaction to reroll it? The second result must be used,
       and ${esc(actor.name)} is then temporarily immune for 10 minutes.</p>
@@ -232,7 +233,7 @@ export async function offerUnity(check) {
       window: { title: `${UNITY} — ${saver.name}`, icon: "fa-solid fa-people-group" },
       classes: ["trg-prime"],
       content: `<div class="trg-prime trg-check-dialog">
-        <p><strong>${esc(saver.name)}</strong> must attempt a ${esc(saveName)} save${against}.</p>
+        <p><strong>${esc(saver.name)}</strong> must attempt a ${esc(saveWording(subject))}${against}.</p>
         <p>Cast <strong>${UNITY}</strong> as a reaction? Each ally targeted by it may use the caster's save
         modifier instead of its own, deciding one by one.</p>
         ${able.length > 1 ? `<div class="form-group"><label>Caster</label><select name="caster">${options}</select></div>` : `<p class="hint">Caster: ${esc(able[0].actor.name)}.</p>`}
@@ -320,14 +321,14 @@ export async function offerSaveRerollSpells(check) {
   }
   if (!able.length) return null;
 
-  const saveName = String(check.subject || "saving").replace(/^./, (c) => c.toUpperCase());
+  const saveName = saveWording(check.subject);
   const options = able.map((a, i) => `<option value="${i}">${esc(a.actor.name)} — ${esc(a.spell.name)}</option>`).join("");
   const { DialogV2 } = foundry.applications.api;
   const picked = await DialogV2.wait({
     window: { title: `${able[0].spell.name} — ${saver.name}`, icon: "fa-solid fa-hands-praying" },
     classes: ["trg-prime"],
     content: `<div class="trg-prime trg-check-dialog">
-      <p><strong>${esc(saver.name)}</strong>'s ${esc(saveName)} save is a <strong>${esc(degree.label)}</strong>
+      <p><strong>${esc(saver.name)}</strong>'s ${esc(saveName)} is a <strong>${esc(degree.label)}</strong>
       (${Number(check.outcome?.total ?? 0)} vs DC ${check.outcome?.dc ?? "?"}).</p>
       <p>Cast a reaction to reroll it? The second result must be used, and ${esc(saver.name)} is then temporarily immune to that spell.</p>
       ${able.length > 1 ? `<div class="form-group"><label>Caster</label><select name="caster">${options}</select></div>` : `<p class="hint">${esc(able[0].actor.name)} — ${esc(able[0].spell.name)}.</p>`}
@@ -402,7 +403,7 @@ export async function offerSaveRerollItems(check) {
   }
   if (!able.length) return null;
 
-  const saveName = String(check.subject || "saving").replace(/^./, (c) => c.toUpperCase());
+  const saveName = saveWording(check.subject);
   const options = able.map((a, i) => `<option value="${i}">${esc(a.actor.name)} — ${esc(a.spec.label)}</option>`).join("");
   const gate = able[0].spec.traits.length ? ` <em>(${esc(able[0].spec.label)} answers a save against ${esc(able[0].spec.traits.join(", "))} — the table decides whether this one was.)</em>` : "";
   const { DialogV2 } = foundry.applications.api;
@@ -410,7 +411,7 @@ export async function offerSaveRerollItems(check) {
     window: { title: `${able[0].spec.label} — ${saver.name}`, icon: "fa-solid fa-shield-halved" },
     classes: ["trg-prime"],
     content: `<div class="trg-prime trg-check-dialog">
-      <p><strong>${esc(saver.name)}</strong>'s ${esc(saveName)} save is a <strong>${esc(degree.label)}</strong>
+      <p><strong>${esc(saver.name)}</strong>'s ${esc(saveName)} is a <strong>${esc(degree.label)}</strong>
       (${Number(check.outcome?.total ?? 0)} vs DC ${check.outcome?.dc ?? "?"}).</p>
       <p>Reroll it? The second result must be used.${gate}</p>
       ${able.length > 1 ? `<div class="form-group"><label>Source</label><select name="source">${options}</select></div>` : `<p class="hint">${esc(able[0].actor.name)} — ${esc(able[0].spec.label)}.</p>`}

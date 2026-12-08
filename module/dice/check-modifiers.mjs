@@ -75,3 +75,27 @@ export function withCheckModifiers(config = {}) {
   }
   return out;
 }
+
+/**
+ * IS THIS A SAVE FOR SOMEBODY ELSE'S CLIENT TO ROLL (3.721.29; R-0083)?
+ *
+ * A saving throw belongs to the creature making it. When a module's Use makes
+ * another creature save and the user at this client does not own that
+ * creature, the save is the owner's to roll: their dice, their reaction
+ * spells, their conviction. True only for a save, with a creature, that this
+ * user neither owns nor (as GM) answers for. A skill check is never relayed:
+ * it is the roller's own.
+ *
+ * Pure: reads the config and the user, writes nothing.
+ *
+ * @param {object} config a check config, as `withCheckModifiers` returns it
+ * @param {{isGM?: boolean}|null} user the user at this client
+ * @returns {boolean}
+ */
+export function savesElsewhere(config = {}, user = null) {
+  if (lower(config?.type) !== "save") return false;
+  const actor = config?.actor;
+  if (!actor) return false;
+  if (user?.isGM) return false;
+  return actor.isOwner === false;
+}

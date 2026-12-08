@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.29 — 8 December 2026: a module's forced save is rolled by the creature's owner
+
+Full notes in `release-notes-3.721.29.md` (R-0083, R-0084). Contains 3.721.28.
+
+- **A save a sourcebook's automation forces on another creature** is rolled where that creature is owned: the GM's dice, and its reactions and conviction asked of the GM. Before, a player's Use rolled it on the player's client.
+- **A reaction's card** calls a save it cannot name a "saving throw" (it read "Saving save").
+
 ## 3.721.28 — 7 December 2026: openings for firearms
 
 Full notes in `release-notes-3.721.28.md` (R-0082). Contains 3.721.27.

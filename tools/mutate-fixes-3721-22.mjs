@@ -62,8 +62,8 @@ const MUTATIONS = [
   { file: LOG, name: "the repair is not logged", from: "## R-0075", to: "## R-00xx", breaks: "R1" },
   { file: REF, name: "the API reference omits the return", from: "**`flags.trg-prime.thrownReturns", to: "**`flags.trg-prime.thrownReturn_", breaks: "R2" },
   { file: REF, name: "the API reference omits the axis", from: "**A conditional's `when.reaction`**", to: "**A conditional's axis**", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.21\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.21\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.21\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.21\"", breaks: "Z" }
 ];
 
 function run() {

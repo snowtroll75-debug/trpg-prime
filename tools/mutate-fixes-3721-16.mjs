@@ -98,8 +98,8 @@ const MUTATIONS = [
   // records
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.16", to: "## Added later", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0069", to: "## R-XXXX", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.15\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.28\"", to: "\"version\": \"3.721.15\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.15\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.15\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {
