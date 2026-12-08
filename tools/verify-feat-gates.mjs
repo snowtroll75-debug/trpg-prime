@@ -85,7 +85,8 @@ ok("F2 creation refuses a second exclusive feat beside the second-aspect refusal
 const wf = read("module", "module-api-workflow.mjs");
 ok("F3 both registrations are on the module API", /registerFeatGate: \(trait, featNames, moduleId\) => registerFeatGate\(trait, featNames, moduleId\)/.test(wf) && /registerExclusiveFeats: \(group, featNames, moduleId\) => registerExclusiveFeats\(group, featNames, moduleId\)/.test(wf));
 
-ok("F4 a module Use can heal and roll through the API (3.627.0)", /healActor: async \(\.\.\.args\) => \(await import\("\.\/magic\/spell-effects\.mjs"\)\)\.healActor\(\.\.\.args\)/.test(wf) && /rollCheck: async \(config\) => \{[\s\S]{0,160}\.TRGCheck\.roll\(withCheckModifiers\(config\)\)/.test(wf)
+// Re-seated for 3.721.29 (R-0083): the helper names the config it built before it decides where a save is rolled. What F4 asks is unchanged.
+ok("F4 a module Use can heal and roll through the API (3.627.0)", /healActor: async \(\.\.\.args\) => \(await import\("\.\/magic\/spell-effects\.mjs"\)\)\.healActor\(\.\.\.args\)/.test(wf) && /rollCheck: async \(config\) => \{[\s\S]{0,160}const full = withCheckModifiers\(config\);[\s\S]{0,260}\.TRGCheck\.roll\(full\)/.test(wf)
   && /applyConditionTagsTo: async \(target, tags, options = \{\}\) => \{\s*const \{ relayConditionTags \} = await import\("\.\/combat\/target-relay-workflow\.mjs"\);\s*return relayConditionTags\(target, tags, options, \(\) => applyConditionTags\(target, tags, options\)\);/.test(wf));
 
 api.resetModuleRegistry();
