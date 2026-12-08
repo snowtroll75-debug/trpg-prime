@@ -6,6 +6,7 @@ import { computeArmourModifiers, computeShieldModifiers, typedDR } from "./item-
 import { parseGrantList } from "./grants.mjs";
 import { effectiveDR } from "./combat/damage.mjs";
 import { armourguardBonus } from "./oils.mjs";
+import { runeItemDR } from "./rune-declarations.mjs";
 
 /**
  * The trailing id segment of a document's own `_stats.compendiumSource`
@@ -137,7 +138,8 @@ export function brokenArmourDR(baseDR) {
  *   portion (used by Critical Amendment, which isn't type-specific).
  */
 export function effectiveArmourDR(item, damageType) {
-  const baseDR = Math.max(0, Number(item.system?.dr) || 0);
+  // WHAT A RUNE ADDS TO THE ARMOUR'S OWN BASE (3.721.30, R-0085; Stoneguard).
+  const baseDR = Math.max(0, Number(item.system?.dr) || 0) + runeItemDR(item);
   const mods = computeArmourModifiers(
     item.system?.quality || "standard",
     item.system?.material || "",
@@ -177,7 +179,8 @@ export function effectiveShieldDR(item) {
     item?.system?.material || "",
     parseGrantList(item?.system?.superiorTraits || "")
   );
-  const dr = Math.max(0, Number(item?.system?.dr ?? 0) + mods.drBonus);
+  // WHAT A RUNE ADDS TO THE SHIELD'S OWN (3.721.30, R-0085; Blocking). A shield that prints no DR gains one.
+  const dr = Math.max(0, Number(item?.system?.dr ?? 0) + mods.drBonus + runeItemDR(item));
   const status = itemStatus(item?.system?.hp?.value, item?.system?.hp?.max);
   if (status === "destroyed") return 0;
   return status === "broken" ? brokenArmourDR(dr) : dr;

@@ -18,6 +18,7 @@ import { buildWeaponDamageFormula, lookupTableRow } from "./attack.mjs";
 import { FUMBLE_TABLES } from "../data/fumble-tables.mjs";
 import { computeShieldModifiers, stepUpDieSize } from "../item-quality.mjs";
 import { parseGrantList } from "../grants.mjs";
+import { rangeIncrementPenalty } from "./ranged.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -119,7 +120,7 @@ export async function rollShieldBashDamage(actor, shield, critical = null) {
  * @param {Item} shield
  * @returns {Promise<{averted: boolean, row: object|null, rollTotal: number}>}
  */
-export async function rollShieldBashFumble(actor, shield) {
+export async function rollShieldBashFumble(actor, shield, { thrown = false } = {}) {
   const { TRGCheck } = await import("../dice/check.mjs");
   const fumbleDC = Number(shield.system?.shieldBashFumbleDC ?? 6);
 
@@ -137,8 +138,32 @@ export async function rollShieldBashFumble(actor, shield) {
   }
 
   const roll = await new Roll("1d100").evaluate();
-  const row = lookupTableRow(FUMBLE_TABLES.melee, roll.total);
+  // A thrown bash (3.721.30, R-0086) is read on the thrown weapons' table.
+  const row = lookupTableRow(shieldBashFumbleTable(thrown), roll.total);
   return { averted: false, row, rollTotal: roll.total };
+}
+
+/** The fumble table a bash is read on: the thrown weapons' for a thrown bash, the melee one otherwise. */
+export function shieldBashFumbleTable(thrown = false) {
+  return thrown ? FUMBLE_TABLES.thrown : FUMBLE_TABLES.melee;
+}
+
+/**
+ * A THROWN BASH'S RANGE (3.721.30, R-0086). The core's range increments, with
+ * the shield's declared range as the increment: no penalty within the first,
+ * -4 for each beyond it, and out of range beyond the sixth. Null distance
+ * (no tokens to measure) answers no row and is never refused.
+ *
+ * @returns {{increments: number, outOfRange: boolean, row: {label: string, value: number, type: string}|null}}
+ */
+export function thrownBashRange(distance, increment) {
+  if (distance === null || distance === undefined || !Number.isFinite(Number(distance))) return { increments: 1, outOfRange: false, row: null };
+  const range = rangeIncrementPenalty(distance, increment);
+  return {
+    increments: range.increments,
+    outOfRange: range.outOfRange,
+    row: !range.outOfRange && range.penalty ? { label: `Range (${Number(distance)} ft, increment ${Math.trunc(Number(increment) || 0)} ft)`, value: range.penalty, type: "untyped" } : null
+  };
 }
 
 /**

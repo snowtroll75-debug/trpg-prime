@@ -75,8 +75,8 @@ const MUTATIONS = [
   { file: RW, name: "the edge is ignored", from: "      if (out?.advantage) bias = biasWithAdvantage(bias);", to: "", breaks: "E1" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.12", to: "## Added later", breaks: "F1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0065", to: "## R-XXXX", breaks: "F2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.11\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.11\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.11\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.11\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {

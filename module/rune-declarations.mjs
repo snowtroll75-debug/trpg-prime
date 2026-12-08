@@ -795,6 +795,57 @@ export function runeExtraBaseDice(weapon, ctx = {}) {
   return { dice, labels };
 }
 
+/**
+ * THE DR A RUNE ADDS TO ITS OWN ITEM (3.721.30; R-0085). Echoes of Steel's
+ * Stoneguard: "Base DR of the armour is increased by 1 / 2 / 3"; its Blocking
+ * raises a shield's (the book's shield "CR", ruled its DR by Graham on 4
+ * December 2026). Declared `itemDR`: a number, one per tier, or
+ * `{ amount, categories }` where `categories` is, per tier, the item
+ * categories the tier may sit on (Stoneguard II: "medium or heavy armour").
+ * On an item its tier does not allow, the rune adds nothing.
+ *
+ * Read off the item itself, whoever carries it: the callers already ask only
+ * of what is worn (`effectiveArmourDR`, `effectiveShieldDR`), and the figure
+ * is the item's own, as its printed DR is.
+ *
+ * @returns {number} a whole number, never negative
+ */
+export function runeItemDR(item) {
+  let total = 0;
+  for (const d of itemRuneDeclarations(item, "itemDR", { counted: false })) {
+    const spec = d.spec && typeof d.spec === "object" && !Array.isArray(d.spec) ? d.spec : { amount: d.spec };
+    const amount = Math.max(0, Math.trunc(tierNumber(spec.amount, d.entry.tier)));
+    if (!amount) continue;
+    if (Array.isArray(spec.categories)) {
+      const at = Math.min(Math.max(1, Math.floor(Number(d.entry.tier) || 1)), spec.categories.length) - 1;
+      const allowed = (Array.isArray(spec.categories[at]) ? spec.categories[at] : [spec.categories[at]])
+        .map((c) => String(c ?? "").trim().toLowerCase()).filter(Boolean);
+      if (allowed.length && !allowed.includes(String(item?.system?.category ?? "").trim().toLowerCase())) continue;
+    }
+    total += amount;
+  }
+  return total;
+}
+
+/**
+ * A SHIELD THAT MAY BE THROWN (3.721.30; R-0086). Echoes of Steel's Ricochet:
+ * "This rune allows the shield to be thrown as a ranged weapon with a range of
+ * 20 feet. After the attack, whether it hits or misses, the shield magically
+ * returns to the thrower's hand at the end of their current turn." Declared
+ * `thrownBash: { range, returns }`; read by Shield Bash, which then asks
+ * "melee or thrown". Null when the shield carries none.
+ *
+ * @returns {{range: number, returns: boolean, label: string}|null}
+ */
+export function runeThrownBash(shield) {
+  for (const d of itemRuneDeclarations(shield, "thrownBash", { counted: false })) {
+    const spec = d.spec && typeof d.spec === "object" ? d.spec : {};
+    const range = Math.max(0, Math.trunc(Number(spec.range) || 0));
+    if (range > 0) return { range, returns: spec.returns !== false, label: d.entry.label };
+  }
+  return null;
+}
+
 /** The Fumble DC change a weapon's runes declare (Gravitas: +2). */
 export function runeFumbleDCModifier(weapon) {
   return itemRuneDeclarations(weapon, "fumbleDCModifier", { counted: false })

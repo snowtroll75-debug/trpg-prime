@@ -124,6 +124,13 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.30
+
+Two declarations a registered rune may make (`registerRunes`, `declares`):
+
+- **`itemDR`**: what the rune adds to its own item's base DR. A number, one per tier (`[1, 2, 3]`), or `{ amount, categories }`, where `categories` lists, per tier, the item categories that tier may sit on (`[["light", "medium", "heavy"], ["medium", "heavy"], ["heavy"]]`). On armour it joins the armour's printed DR wherever that is read, so it scales and covers as the printed figure does. On a shield it joins the shield's DR for Shield Block; a shield that prints no DR gains one. On an item its tier does not allow, it adds nothing.
+- **`thrownBash: { range, returns }`**: the shield may be thrown. Shield Bash then asks "melee or thrown". Thrown, the attack is met at range increments of `range` feet (−4 for each beyond the first, refused beyond the sixth) in place of reach, provokes as a ranged attack, and fumbles on the thrown weapons' table. `returns` (true unless false) only words the card: the shield is back in hand at the end of the turn.
+
 ## Changed in 3.721.29
 
 `helpers.rollCheck(config)` with `type: "save"` for a creature the user at this client does not own is no longer rolled here. It goes through the core's `rollSaveFor`: the GM's client rolls it as the creature, with the creature's reactions and conviction asked there, and the helper returns `{ outcome: { total, margin, degree: { key, label, success } } }` — plain data, not the check. On the GM's client, for a creature the user owns, and for every skill or flat check, it returns the check as before. Read only `outcome.total`, `outcome.margin` and `outcome.degree` from a forced save and both answers serve. With no GM connected the save is rolled here, with a warning.

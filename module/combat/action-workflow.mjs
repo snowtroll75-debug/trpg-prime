@@ -2520,7 +2520,47 @@ export async function resolveAction(actor, action, {
   // it as to a reach weapon, unless Lunging Stance waives it (3.705.1). See
   // action-reach.mjs.
   const actionReachRows = [];
-  if (ACTION_REACH[action.key] && !reachExempt) {
+  // A SHIELD THROWN (3.721.30, R-0086; Echoes of Steel's Ricochet rune: "allows
+  // the shield to be thrown as a ranged weapon with a range of 20 feet"). When
+  // the shield that would bash carries a rune declaring `thrownBash`, the
+  // bash is asked "melee or thrown" before reach is. Thrown, it is met at its
+  // range increments in place of reach, and refused beyond the sixth.
+  let thrownBash = null;
+  if (action.key === "shieldBash") {
+    const { runeThrownBash } = await import("../rune-declarations.mjs");
+    const carried = equippedBashableShield(Array.from(actor.items ?? []));
+    const spec = carried ? runeThrownBash(carried) : null;
+    if (spec) {
+      const choice = skipDialog(event) ? "melee" : await DialogV2.wait({
+        window: { title: `${carried.name} — Shield Bash`, icon: "fa-solid fa-shield" },
+        classes: ["trg-prime"],
+        content: `<div class="trg-prime trg-check-dialog"><p>Bash with <strong>${carried.name}</strong> in melee, or throw it (${spec.label}: range ${spec.range} feet)?</p></div>`,
+        buttons: [
+          { action: "melee", label: "Melee", icon: "fa-solid fa-shield", default: true },
+          { action: "thrown", label: `Thrown (${spec.range} ft)`, icon: "fa-solid fa-arrow-up-right-from-square" },
+          { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+        ],
+        rejectClose: false
+      });
+      if (!choice || choice === "cancel") return null;
+      if (choice === "thrown") {
+        thrownBash = spec;
+        const targetToken = firstTargetToken();
+        const mine = activeToken(actor);
+        if (targetToken && mine) {
+          const { distanceBetween } = await import("./geometry.mjs");
+          const { thrownBashRange } = await import("./shield-bash.mjs");
+          const range = thrownBashRange(distanceBetween(mine, targetToken), spec.range);
+          if (range.outOfRange) {
+            ui.notifications.warn(`${action.name}: ${targetActor?.name ?? "the target"} is beyond ${carried.name}'s range (${spec.range * 6} feet).`);
+            return null;
+          }
+          if (range.row) actionReachRows.push(range.row);
+        }
+      }
+    }
+  }
+  if (ACTION_REACH[action.key] && !reachExempt && !thrownBash) {
     const lunging = ACTION_REACH[action.key].kind === "adjacent" ? null : lungeScopeFor(actor);
     const targetToken = firstTargetToken();
     const mine = activeToken(actor);
@@ -4366,6 +4406,7 @@ export async function resolveAction(actor, action, {
     treatWoundsExtraTargets,
     painToleranceExtraDC,
     bashShield,
+    thrownBash,
     repairTarget,
     refocusTarget,
     refocusSecond,
@@ -4563,6 +4604,7 @@ async function applyActionOutcome({
     treatWoundsExtraTargets = 0,
     painToleranceExtraDC = 0,
     bashShield = null,
+    thrownBash = null,
     repairTarget = null,
     refocusTarget = null,
     refocusSecond = null,
@@ -5656,14 +5698,24 @@ async function applyActionOutcome({
         }
       }
       if (bashShield) {
+        // THROWN (3.721.30, R-0086): said on the card, with where the shield
+        // goes; and a ranged attack made within an enemy's reach provokes,
+        // as a thrown weapon's does. Detached, as the Strike's own is.
+        if (thrownBash) {
+          lines.push(line(`<em>Thrown (${thrownBash.label}, range ${thrownBash.range} ft).${thrownBash.returns ? ` ${bashShield.name} returns to your hand at the end of your turn; if your hands are full then, it falls in your space.` : ""}</em>`));
+          if (game.combat?.started) {
+            import("./opportunity.mjs").then((m) => m.detectStationaryAoO(actor, "ranged")).catch(() => {});
+          }
+        }
         if (degree === "fumble" || degree === "blunder") {
-          const fumbleResult = await rollShieldBashFumble(actor, bashShield);
+          // A THROWN BASH FUMBLES AS A THROWN WEAPON DOES (3.721.30, R-0086).
+          const fumbleResult = await rollShieldBashFumble(actor, bashShield, { thrown: Boolean(thrownBash) });
           if (fumbleResult.averted) {
             lines.push(line("The fumble is averted — merely a miss."));
           } else {
             lines.push(
               line(
-                `Rolled <strong>${fumbleResult.rollTotal}</strong> on the melee fumble table.`
+                `Rolled <strong>${fumbleResult.rollTotal}</strong> on the ${thrownBash ? "thrown" : "melee"} fumble table.`
               ),
               line(`<em>${fumbleResult.row.effect}</em>`)
             );
@@ -6234,6 +6286,7 @@ function pendingOutcomeContext(actor, action, ctx) {
     // The live ones, by id.
     targetActorId: ctx.targetActor?.id ?? null,
     bashShieldId: ctx.bashShield?.id ?? null,
+    thrownBash: ctx.thrownBash ?? null,
     repairTargetId: ctx.repairTarget?.id ?? null,
     refocusTargetId: ctx.refocusTarget?.id ?? null,
     refocusSecondId: ctx.refocusSecond?.id ?? null
@@ -6292,6 +6345,7 @@ async function restoreOutcomeContext(stored) {
       pushSceneId: stored?.pushSceneId ?? null,
       targetActor: restoredTarget,
       bashShield: item(stored?.bashShieldId),
+      thrownBash: stored?.thrownBash ?? null,
       repairTarget: item(stored?.repairTargetId),
       refocusTarget: item(stored?.refocusTargetId),
       refocusSecond: item(stored?.refocusSecondId)

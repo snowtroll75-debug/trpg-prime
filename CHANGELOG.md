@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.30 — 8 December 2026: a rune's own DR; a thrown shield
+
+Full notes in `release-notes-3.721.30.md` (R-0085, R-0086). Contains 3.721.29.
+
+- **A registered rune may raise its own item's DR** (`itemDR`): an armour's, wherever its DR is read, and a shield's for Shield Block.
+- **A registered rune may let a shield be thrown** (`thrownBash`): Shield Bash asks melee or thrown, and a thrown bash is met at range.
+
 ## 3.721.29 — 8 December 2026: a module's forced save is rolled by the creature's owner
 
 Full notes in `release-notes-3.721.29.md` (R-0083, R-0084). Contains 3.721.28.

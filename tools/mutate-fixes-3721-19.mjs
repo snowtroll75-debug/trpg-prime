@@ -25,8 +25,8 @@ const MUTATIONS = [
   { file: MW, name: "stasis refused but allowed", from: "    ui.notifications.warn(`${tokenDocument.name} is in stasis and cannot be moved.`);\n    return false;", to: "    ui.notifications.warn(`${tokenDocument.name} is in stasis and cannot be moved.`);\n    return true;", breaks: "B1" },
   { file: ST, name: "the backstop removed", from: "    ui.notifications.warn(`${doc.name} is in stasis and cannot be moved.`);\n    return false;\n  });", to: "    return true;\n  });", breaks: "B3" },
   { file: LOG, name: "the repair log is silent", from: "## R-0072", to: "## R-XXXX", breaks: "R1" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.18\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.29\"", to: "\"version\": \"3.721.18\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.18\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.18\"", breaks: "Z" }
 ];
 
 function run() {

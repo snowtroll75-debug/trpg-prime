@@ -1964,3 +1964,18 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Not changed:** any card for a save that is named.
 - **Testing and delivery:** as R-0083.
 
+## R-0085 — A rune could not raise its own item's DR (3.721.30)
+
+- **Asked for:** Echoes of Steel Block 11 (Chapter 8): Stoneguard, "Base DR of the armour is increased by 1 / 2 / 3", and Blocking, which raises a shield's "CR" (ruled its DR by Graham on 4 December 2026). Approved in principle on 8 December 2026 ("Yes to all"), and in this shape the same day ("Happy with your rulings").
+- **What the core could not do:** a registered rune's declared bonuses go to the wearer's pooled figures. Nothing reached the armour's or the shield's own DR, which is what scales with BDB, follows coverage and is what Shield Block stops.
+- **Change:** `runeItemDR(item)` (`rune-declarations.mjs`), read in `effectiveArmourDR` and `effectiveShieldDR` (`items.mjs`), the two places an item's own DR is worked out. The declaration `itemDR` is a number, one per tier, or `{ amount, categories }`.
+- **A shield that prints no DR gains one** from such a rune, and so may Shield Block. Bulwark Stance's rise (D53) still applies only to a shield that has DR; a rune's is the shield's own figure. Put to Graham and accepted.
+- **Not changed:** any core rune; any item with no such rune.
+
+## R-0086 — A shield could not be thrown (3.721.30)
+
+- **Asked for:** Echoes of Steel's Ricochet rune: "allows the shield to be thrown as a ranged weapon with a range of 20 feet … the shield magically returns to the thrower's hand at the end of their current turn". Approved with R-0085.
+- **Change:** `runeThrownBash(shield)` reads the declaration `thrownBash: { range, returns }`. Shield Bash (`combat/action-workflow.mjs`) asks "melee or thrown" of a shield that carries it, before reach is asked. Thrown: range increments in place of reach (`thrownBashRange`, `combat/shield-bash.mjs`), refused beyond the sixth; the thrown weapons' fumble table (`shieldBashFumbleTable`); the ranged provocation; a line on the card. The choice travels with a held roll.
+- **Readings built on:** the bash's own damage, Fumble DC and loss of shield DB are unchanged by throwing. Nothing is moved on the sheet for the return: the shield is back before the DB it lost would have returned anyway. "If your hands are full when the weapon returns, it falls to the ground" is said on the card and left to the table.
+- **Not changed:** a Shield Bash with a shield that carries no such rune is not asked anything new.
+
