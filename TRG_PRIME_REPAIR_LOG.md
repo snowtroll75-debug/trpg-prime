@@ -1994,3 +1994,12 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Not changed:** traits, thrown range and the engaged rule (read once); any rule that answers the same both times.
 - **Corrected before delivery:** the first cut sat just before `resolveWeaponDamage`, which pushed that call past the distance `verify-item-fixes-3626-1` B1 allows from the declared damage bonus. The asking was moved above the damage's conditionals, and the pin left as it was.
 - **Files:** `module/combat/attack-workflow.mjs`; `tools/verify-fixes-3721-31.mjs`, `tools/mutate-fixes-3721-31.mjs`.
+
+## R-0088 — A specific item's rune line was read for one Spell Effect, and a shield's for none (3.721.32)
+
+- **Found:** 8 December 2026, building Echoes of Steel Block 11b. The Luminous Aegis prints two innate spells and the Cyclone Shield, a shield, four.
+- **Was:** `spellEffectRunesOf` returned nothing for a shield, and for a weapon or an armour read the first "Spell Effect (...)" of the rune field for the one Spell Effect entry `parseRunes` keeps. Right for an inscribed rune (weapon or armour, once an item); a printed specific item can carry more.
+- **Opening:** an item flagged `specificItem` is read for every "Spell Effect (...)" in its rune field, and a specific shield is read (on the armour table, which only prices; a specific item's price is the page's). One function; its callers (`spellEffectGrants`, the item sheet's list) are unchanged.
+- **Approval:** asked of Graham, 8 December 2026; **not yet given**. On the branch `fix/spell-effect-each-rune-and-specific-shield`, not merged, not installed.
+- **Not changed:** an item without the flag; where the rune may be inscribed; the sheet's report of a rune with no potency.
+- **Files:** `module/rune-spell-effect.mjs`; `tools/verify-fixes-3721-32.mjs`, `tools/mutate-fixes-3721-32.mjs`.

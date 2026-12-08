@@ -124,6 +124,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.32
+
+A specific item (`flags.trg-prime.specificItem`, on a weapon, an armour or a shield) may print more than one innate spell. Its rune line (`system.runes`) is read for **every** `Spell Effect (<spell>, <frequency>)` it carries, in order, and a specific **shield**'s is read too; each is granted while the item is worn or held, at `specificItem.activationAP` where that is set. The frequencies are the rune's own: `1/day`, `3/day`, `At Will`, `Constant`, `Focus`. An item without the `specificItem` flag is read as before: a weapon or an armour, for the first Spell Effect only (R-0088).
+
 ## Changed in 3.721.31
 
 `registerWeaponEnhancement`: a rule's `baseDice` are read **when the Strike hits**, as its `damage` and `packets` are, and no longer only as the Strike begins. A rule may therefore settle its dice at the attack roll (in a `registerCheckReaction` `before`, say, where a cost is paid) and answer with them when it is asked again. Its `traits`, `rangeMultiplier`, thrown-range answers and `engagedDisadvantage` are still read once, as the Strike begins: they shape the attack itself. A rule that answers the same each time is unaffected (R-0087).

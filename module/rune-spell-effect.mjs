@@ -38,6 +38,8 @@ import {
 } from "./magic-item-tables.mjs";
 import { runeFieldOf } from "./infused-runes.mjs";
 
+const SYSTEM_ID = "trg-prime";
+
 /**
  * The four frequencies, and what each costs in rune levels.
  *
@@ -169,15 +171,26 @@ export function spellEffectRunesOf(item) {
   // RUNED CLOTHING READS AS ARMOUR (3.615.0, B7 of block 36), as it does
   // for every other rune — `item.type` is "gear" for Traveller's clothing.
   const kind = runeKindOf(item) ?? item?.type;
-  if (!["weapon", "armour"].includes(kind)) return [];
+  // A SPECIFIC ITEM'S PRINTED SPELLS ARE ALL ITS OWN (3.721.32, R-0088). The
+  // rune goes on a weapon or on armour and an item takes it once, so the
+  // field is read for one spell: the first. A specific item is printed
+  // whole (R3 of block 36) and may print more than that: Echoes of Steel's
+  // Luminous Aegis casts Light and Sunburst, and its Cyclone Shield, a
+  // shield, casts four. Such an item, marked `specificItem`, is read for
+  // every "Spell Effect (...)" it carries, and a specific shield is read
+  // at all, on the armour table (a shield is worn defence; the price is
+  // the page's own in any case). Nothing else changes: the rune still
+  // cannot be inscribed on a shield, or twice.
+  const specific = Boolean(item?.flags?.[SYSTEM_ID]?.specificItem);
+  if (!["weapon", "armour"].includes(kind) && !(specific && kind === "shield")) return [];
   const field = runeFieldOf(item);
+  if (!parseRunes(field).some((entry) => /^spell\s*effect$/i.test(String(entry.label ?? "").trim()))) return [];
+  const parameters = Array.from(field.matchAll(/Spell\s*Effect[^,(]*\(([^)]*)\)/gi), (m) => m[1] ?? "");
   const out = [];
-  for (const entry of parseRunes(field)) {
-    if (!/^spell\s*effect$/i.test(String(entry.label ?? "").trim())) continue;
-    const parameter = /Spell\s*Effect[^,(]*\(([^)]*)\)/i.exec(field)?.[1] ?? "";
+  for (const parameter of specific ? parameters : parameters.slice(0, 1)) {
     const { spell, frequency } = parseSpellEffect(parameter);
     if (!spell) continue;
-    out.push({ key: "spellEffect", spell, frequency, kind });
+    out.push({ key: "spellEffect", spell, frequency, kind: kind === "shield" ? "armour" : kind });
   }
   return out;
 }
