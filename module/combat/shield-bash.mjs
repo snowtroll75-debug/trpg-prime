@@ -144,7 +144,7 @@ export async function rollShieldBashFumble(actor, shield, { thrown = false } = {
 }
 
 /** The fumble table a bash is read on: the thrown weapons' for a thrown bash, the melee one otherwise. */
-export function shieldBashFumbleTable(thrown = false) {
+function shieldBashFumbleTable(thrown = false) {
   return thrown ? FUMBLE_TABLES.thrown : FUMBLE_TABLES.melee;
 }
 

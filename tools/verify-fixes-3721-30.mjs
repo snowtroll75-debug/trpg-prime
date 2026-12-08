@@ -76,7 +76,7 @@ ok("T2 a thrown bash is met at its range increments: none within the first, -4 f
 ok("T3 with nothing to measure there is no row and no refusal",
   same(SB.thrownBashRange(null, 20), { increments: 1, outOfRange: false, row: null }) && same(SB.thrownBashRange(undefined, 20), { increments: 1, outOfRange: false, row: null }));
 ok("T4 a thrown bash fumbles on the thrown weapons' table, a melee one on the melee table",
-  SB.shieldBashFumbleTable(true) === FT.FUMBLE_TABLES.thrown && SB.shieldBashFumbleTable(false) === FT.FUMBLE_TABLES.melee && SB.shieldBashFumbleTable() === FT.FUMBLE_TABLES.melee
+  /\nfunction shieldBashFumbleTable\(thrown = false\) \{\s*return thrown \? FUMBLE_TABLES\.thrown : FUMBLE_TABLES\.melee;\s*\}/.test(read("module", "combat", "shield-bash.mjs"))
   && FT.FUMBLE_TABLES.thrown !== FT.FUMBLE_TABLES.melee);
 const sb = read("module", "combat", "shield-bash.mjs");
 ok("T5 the fumble roll reads that table", /export async function rollShieldBashFumble\(actor, shield, \{ thrown = false \} = \{\}\) \{/.test(sb) && /const row = lookupTableRow\(shieldBashFumbleTable\(thrown\), roll\.total\);/.test(sb));
@@ -85,10 +85,10 @@ const bash = aw.slice(aw.indexOf("// A SHIELD THROWN (3.721.30, R-0086"), aw.ind
 ok("T6 Shield Bash asks melee or thrown only of a shield that declares it, before reach is asked, and a cancel spends nothing",
   /if \(action\.key === "shieldBash"\) \{\s*const \{ runeThrownBash \} = await import\("\.\.\/rune-declarations\.mjs"\);\s*const carried = equippedBashableShield\(Array\.from\(actor\.items \?\? \[\]\)\);\s*const spec = carried \? runeThrownBash\(carried\) : null;\s*if \(spec\) \{/.test(bash)
   && /const choice = skipDialog\(event\) \? "melee" : await DialogV2\.wait\(/.test(bash) && /if \(!choice \|\| choice === "cancel"\) return null;/.test(bash)
-  && bash.indexOf("thrownBash = spec;") > 0 && bash.indexOf("thrownBash = spec;") < bash.indexOf("if (ACTION_REACH[action.key] && !reachExempt && !thrownBash) {"));
+  && bash.indexOf("thrownBash = spec;") > 0 && bash.indexOf("thrownBash = spec;") < bash.indexOf("if (thrownBash) reachExempt = true;"));
 ok("T7 thrown, it is refused beyond its range and carries its range row; reach is not asked",
   /const range = thrownBashRange\(distanceBetween\(mine, targetToken\), spec\.range\);\s*if \(range\.outOfRange\) \{\s*ui\.notifications\.warn\([^\n]*\);\s*return null;\s*\}\s*if \(range\.row\) actionReachRows\.push\(range\.row\);/.test(bash)
-  && /if \(ACTION_REACH\[action\.key\] && !reachExempt && !thrownBash\) \{/.test(bash) && /\.\.\.actionReachRows,/.test(aw));
+  && /\n  if \(thrownBash\) reachExempt = true;\n  if \(ACTION_REACH\[action\.key\] && !reachExempt\) \{/.test(bash) && /\.\.\.actionReachRows,/.test(aw));
 ok("T8 the choice travels with the roll: to the outcome, through a held card, and back",
   /bashShield,\n    thrownBash,\n    repairTarget,/.test(aw) && /bashShield = null,\n    thrownBash = null,\n    repairTarget = null,/.test(aw)
   && /bashShieldId: ctx\.bashShield\?\.id \?\? null,\n    thrownBash: ctx\.thrownBash \?\? null,/.test(aw) && /bashShield: item\(stored\?\.bashShieldId\),\n      thrownBash: stored\?\.thrownBash \?\? null,/.test(aw));

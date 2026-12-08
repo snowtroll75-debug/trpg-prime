@@ -2560,7 +2560,9 @@ export async function resolveAction(actor, action, {
       }
     }
   }
-  if (ACTION_REACH[action.key] && !reachExempt && !thrownBash) {
+  // Thrown, the bash was met at its range above: reach is not asked of it.
+  if (thrownBash) reachExempt = true;
+  if (ACTION_REACH[action.key] && !reachExempt) {
     const lunging = ACTION_REACH[action.key].kind === "adjacent" ? null : lungeScopeFor(actor);
     const targetToken = firstTargetToken();
     const mine = activeToken(actor);
