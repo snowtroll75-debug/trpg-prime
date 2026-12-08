@@ -24,7 +24,7 @@ const MUTATIONS = [
   { name: "an after-strike save rolls bare again", file: DW, from: "  const check = await TRGCheck.roll(withCheckModifiers({\n    actor: targetActor,", to: "  const check = await TRGCheck.roll({\n    actor: targetActor,", breaks: "C8" },
   { name: "an aura save rolls bare again", file: AU, from: "  const check = await TRGCheck.roll(withCheckModifiers({", to: "  const check = await TRGCheck.roll(({", breaks: "C9" },
   { name: "Drink Blood's Athletics rolls bare again", file: DB, from: "    const check = await TRGCheck.roll(withCheckModifiers({", to: "    const check = await TRGCheck.roll(({", breaks: "C10" },
-  { name: "a module's rollCheck rolls bare again", file: API, from: "        return (await import(\"./dice/check.mjs\")).TRGCheck.roll(withCheckModifiers(config));", to: "        return (await import(\"./dice/check.mjs\")).TRGCheck.roll(config);", breaks: "C11" },
+  { name: "a module's rollCheck rolls bare again", file: API, from: "        const full = withCheckModifiers(config);", to: "        const full = config;", breaks: "C11" },
   { name: "the exposure key keeps its dots", file: DA, from: "`${String(sourceUuid ?? \"\")}:${lower(affliction)}`.replace(/\\./g, \"_\");", to: "`${String(sourceUuid ?? \"\")}:${lower(affliction)}`;", breaks: "E1" },
   { name: "a leap pays the whole printed string", file: JU, from: "  return lead ? lead[1] : apCost;", to: "  return apCost;", breaks: "L1" },
   { name: "the leap spends the raw cost", file: AC, from: "          const leapCost = leapApCost(action.apCost);", to: "          const leapCost = action.apCost;", breaks: "L2" },

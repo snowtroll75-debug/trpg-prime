@@ -45,7 +45,8 @@ const SITES = [
 for (const [i, parts] of SITES.entries()) {
   ok(`C${7 + i} ${parts.at(-1)} rolls through withCheckModifiers`, /TRGCheck\.roll\(withCheckModifiers\(\{/.test(read("module", ...parts)) && !/TRGCheck\.roll\(\{/.test(read("module", ...parts)));
 }
-ok("C11 a module's rollCheck helper is made whole the same way", /rollCheck: async \(config\) => \{\s*const \{ withCheckModifiers \} = await import\("\.\/dice\/check-modifiers\.mjs"\);\s*return \(await import\("\.\/dice\/check\.mjs"\)\)\.TRGCheck\.roll\(withCheckModifiers\(config\)\);/.test(read("module", "module-api-workflow.mjs")));
+// Re-seated for 3.721.29 (R-0083): the helper builds the whole config once, then rolls it here or hands it to the relay. What C11 asks is unchanged.
+ok("C11 a module's rollCheck helper is made whole the same way", /rollCheck: async \(config\) => \{\s*const \{ withCheckModifiers \} = await import\("\.\/dice\/check-modifiers\.mjs"\);\s*const full = withCheckModifiers\(config\);[\s\S]{0,260}return \(await import\("\.\/dice\/check\.mjs"\)\)\.TRGCheck\.roll\(full\);/.test(read("module", "module-api-workflow.mjs")));
 
 /* ------------------------------------------------------------------ *
  * E — the exposure marker
