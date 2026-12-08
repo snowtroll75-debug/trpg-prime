@@ -1953,7 +1953,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **What a caller must know:** a relayed save answers with `{ outcome: { total, margin, degree } }`, not the check. Echoes of Steel's nine forced saves read only `outcome.degree`. Other sourcebooks' callers were not read for this change.
 - **Not changed:** the GM's client; a creature the user owns; every skill and flat check; `rollSaveFor` itself.
 - **Pins re-seated:** `verify-feat-gates` F4; `verify-live-fixes-3-627-1` C11 and its mutation (both pinned the helper's old two lines).
-- **Testing:** `verify-fixes-3721-29` 15 checks, `mutate-fixes-3721-29` 27 mutations; all 447 verify files; the 99 mutation files naming a changed file or carrying the version, with `mutate-checks-read-source`. Not run in Foundry.
+- **Testing:** `verify-fixes-3721-29` 15 checks, `mutate-fixes-3721-29` 27 mutations; all 447 verify files; the 99 mutation files naming a changed file or carrying the version, with `mutate-checks-read-source`. Run in Foundry as GM and as a player on 8 December 2026 (`release-notes-3.721.29.md`, Testing): Drill Sergeant's Roar and Trick Shot from a player's screen, and the wording of R-0084.
 - **Delivery:** branch `fix/module-saves-relayed`, on top of `feat/firearm-openings`. Not pushed, not merged, not published.
 
 ## R-0084 — "must attempt a Saving save" (3.721.29)
