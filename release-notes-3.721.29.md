@@ -24,4 +24,8 @@ During the player test a reload called straight after an Action Point change ans
 
 ## Testing
 
-TESTING_PLACEHOLDER
+`verify-fixes-3721-29` (15 checks) and `mutate-fixes-3721-29` (27 mutations, all caught). All 447 verify files pass. The 99 mutation files that name a changed file or carry the version pass, `mutate-checks-read-source` among them.
+
+Two existing pins were re-seated, each with a note, because they pinned the helper's old two lines: `verify-feat-gates` F4, and `verify-live-fixes-3-627-1` C11 with its mutation. What each asks is unchanged: the helper still rolls with the sheet's modifiers.
+
+**Not run in Foundry.** The relay itself (`rollSaveFor`) was seen working from a player's screen on 8 December 2026, called by Echoes of Steel 0.15.2 directly. The helper calling it, the eight older automations through it, and the new wording have not been seen on screen. The `game.combat` finding was checked live with one cloned creature, on 3.721.28.
