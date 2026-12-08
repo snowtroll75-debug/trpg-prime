@@ -36,13 +36,14 @@ ok("B2 what the rules answer is an object the Strike may write to", !Object.isFr
 const start = aw.indexOf("  const strikeEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });");
 const again = aw.indexOf("      const hitEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });");
 const attackRoll = aw.indexOf("  let check = await TRGCheck.roll(attackCheckConfig);");
+const hitBranch = aw.indexOf("  if (outcome.hits && strikeLands && !held && !damageWithheld && !damageVoided) {");
 const declared = aw.indexOf("    const declaredDamage = await declaredDamageBonus(actor, weapon, {", again);
 const damage = aw.indexOf("    damageOutcome = await resolveWeaponDamage(actor, weapon, {", again);
 ok("B3 the Strike asks the weapon rules as it begins, and again for the hit, after the attack roll's own questions and before the damage is made",
-  start > 0 && again > start && declared > again && declared - again < 600 && damage > declared && damage - declared < 4700 && attackRoll > start && attackRoll < again,
+  start > 0 && again > start && hitBranch > attackRoll && again > hitBranch && again - hitBranch < 900 && declared > again && damage > declared && damage - declared < 4700 && attackRoll > start && attackRoll < again,
   JSON.stringify([start, attackRoll, again, damage]));
 ok("B4 the second answer's base dice and their lines replace the first's",
-  /const hitEnhancement = weaponEnhancementsFor\(weapon, actor, null, \{ charge: Boolean\(charge\) \}\);\n      strikeEnhancement\.baseDice = hitEnhancement\.baseDice;\n      strikeEnhancement\.baseDiceLabels = hitEnhancement\.baseDiceLabels;\n    \}\n    \/\/ CONDITIONALS SCOPED TO THE DAMAGE ROLL/.test(aw));
+  /const hitEnhancement = weaponEnhancementsFor\(weapon, actor, null, \{ charge: Boolean\(charge\) \}\);\n      strikeEnhancement\.baseDice = hitEnhancement\.baseDice;\n      strikeEnhancement\.baseDiceLabels = hitEnhancement\.baseDiceLabels;\n    \}\n    \/\/ A COMPOUND STRIKE'S FLAT DAMAGE/.test(aw));
 ok("B5 the damage still reads the base dice and their lines where it did",
   /extraBaseDiceOverride\(weaponData\.damage, extraBaseDice \+ \(brace\?\.extraDice \?\? 0\) \+ runeBaseDice\.dice \+ strikeEnhancement\.baseDice\),/.test(aw) && /\.\.\.strikeEnhancement\.baseDiceLabels\],/.test(aw));
 ok("B6 the rules are asked once more, not for every use: twice in the Strike", (aw.match(/weaponEnhancementsFor\(weapon, actor, null, \{ charge: Boolean\(charge\) \}\)/g) ?? []).length === 2);

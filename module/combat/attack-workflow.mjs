@@ -3817,14 +3817,6 @@ export async function rollWeaponAttack(actor, weapon, {
     if (precisionDice) {
       await actor.setFlag(SYSTEM_ID, "precisionHunterUsed", true);
     }
-    // A COMPOUND STRIKE'S FLAT DAMAGE AND ITS CRITICAL (3.640.0).
-    const { compoundFlatDamage, steppedCriticalSeverity } = await import("./compound-action.mjs");
-    const strikeCritical = outcome.critical?.severity ?? null;
-    const boostedCritical = strikeCritical && criticalBoost?.severityUp ? steppedCriticalSeverity(strikeCritical, criticalBoost.severityUp) : strikeCritical;
-    const flatExtra = compoundFlatDamage(extraFlatDamage, strikeCritical, criticalBoost);
-    const flatLines = flatExtra ? [`+${flatExtra} damage (the action's${strikeCritical && criticalBoost ? `, doubled on the critical${boostedCritical !== strikeCritical ? ` — ${strikeCritical} raised to ${boostedCritical}` : ""}` : ""})`] : [];
-    const ridersBurnt = ridersBurnUpdate(damageRiders, actor.getFlag?.(SYSTEM_ID, RIDERS_USED_FLAG) ?? {});
-    if (ridersBurnt) await actor.setFlag(SYSTEM_ID, RIDERS_USED_FLAG, ridersBurnt);
     // A WEAPON RULE'S BASE DICE ARE ASKED AGAIN FOR THE HIT (3.721.31, R-0087;
     // Echoes of Steel's Spellshot). A rule that settles its dice at the attack
     // roll's own question (PP spent "when you make an attack action") had
@@ -3836,6 +3828,14 @@ export async function rollWeaponAttack(actor, weapon, {
       strikeEnhancement.baseDice = hitEnhancement.baseDice;
       strikeEnhancement.baseDiceLabels = hitEnhancement.baseDiceLabels;
     }
+    // A COMPOUND STRIKE'S FLAT DAMAGE AND ITS CRITICAL (3.640.0).
+    const { compoundFlatDamage, steppedCriticalSeverity } = await import("./compound-action.mjs");
+    const strikeCritical = outcome.critical?.severity ?? null;
+    const boostedCritical = strikeCritical && criticalBoost?.severityUp ? steppedCriticalSeverity(strikeCritical, criticalBoost.severityUp) : strikeCritical;
+    const flatExtra = compoundFlatDamage(extraFlatDamage, strikeCritical, criticalBoost);
+    const flatLines = flatExtra ? [`+${flatExtra} damage (the action's${strikeCritical && criticalBoost ? `, doubled on the critical${boostedCritical !== strikeCritical ? ` — ${strikeCritical} raised to ${boostedCritical}` : ""}` : ""})`] : [];
+    const ridersBurnt = ridersBurnUpdate(damageRiders, actor.getFlag?.(SYSTEM_ID, RIDERS_USED_FLAG) ?? {});
+    if (ridersBurnt) await actor.setFlag(SYSTEM_ID, RIDERS_USED_FLAG, ridersBurnt);
     // CONDITIONALS SCOPED TO THE DAMAGE ROLL (3.626.1): the `auto` rows
     // taken, the rest asked, before the formula is built. See
     // combat/damage-conditionals.mjs for why this had never applied.
