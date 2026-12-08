@@ -25,4 +25,14 @@ The card says the shield returns to hand at the end of the turn, and falls in th
 
 ## Testing
 
-TESTING_PLACEHOLDER
+`verify-fixes-3721-30` (21 checks) and `mutate-fixes-3721-30` (33 mutations, all caught). All 448 verify files pass. All 153 mutation files pass, `mutate-checks-read-source` among them.
+
+The first cut of this version failed three of those verify files, and was corrected in a follow-up commit, not by loosening a pin:
+
+- `verify-lunge-actions-3705` reads the reach gate's own line in `resolveAction`. The first cut added a term to that line. A thrown bash now sets `reachExempt` on the line before it, and the gate's line is as it was.
+- `verify-rules-have-callers` found `shieldBashFumbleTable` exported with no caller outside its file. It is no longer exported.
+- `verify-checks-can-fail` refuses to run while `verify-rules-have-callers` fails; it passes now.
+
+Most of the mutation files ran against the first cut and the rest against the follow-up. The files that name what the follow-up changed (`mutate-lunge-actions-3705`, `mutate-fixes-3721-30`) were run again against it, with the three verify files above.
+
+**Not run in Foundry.** Nothing here has been installed. Shield Bash's melee-or-thrown question, the range penalty on the card, the thrown fumble and the DR a rune adds to a worn item are checked by the harness only, and wait for Graham's approval to install and test with Echoes of Steel 0.16.0, which is their first user.

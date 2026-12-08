@@ -1971,6 +1971,8 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:** `runeItemDR(item)` (`rune-declarations.mjs`), read in `effectiveArmourDR` and `effectiveShieldDR` (`items.mjs`), the two places an item's own DR is worked out. The declaration `itemDR` is a number, one per tier, or `{ amount, categories }`.
 - **A shield that prints no DR gains one** from such a rune, and so may Shield Block. Bulwark Stance's rise (D53) still applies only to a shield that has DR; a rune's is the shield's own figure. Put to Graham and accepted.
 - **Not changed:** any core rune; any item with no such rune.
+- **Testing:** `verify-fixes-3721-30` 21 checks, `mutate-fixes-3721-30` 33 mutations; all 448 verify files; all 153 mutation files, with `mutate-checks-read-source`. Not run in Foundry.
+- **Delivery:** branch `feat/rune-item-dr-and-thrown-bash`, on top of `fix/module-saves-relayed`. Not pushed, not merged, not published, not installed.
 
 ## R-0086 — A shield could not be thrown (3.721.30)
 
@@ -1978,4 +1980,6 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Change:** `runeThrownBash(shield)` reads the declaration `thrownBash: { range, returns }`. Shield Bash (`combat/action-workflow.mjs`) asks "melee or thrown" of a shield that carries it, before reach is asked. Thrown: range increments in place of reach (`thrownBashRange`, `combat/shield-bash.mjs`), refused beyond the sixth; the thrown weapons' fumble table (`shieldBashFumbleTable`); the ranged provocation; a line on the card. The choice travels with a held roll.
 - **Readings built on:** the bash's own damage, Fumble DC and loss of shield DB are unchanged by throwing. Nothing is moved on the sheet for the return: the shield is back before the DB it lost would have returned anyway. "If your hands are full when the weapon returns, it falls to the ground" is said on the card and left to the table.
 - **Not changed:** a Shield Bash with a shield that carries no such rune is not asked anything new.
+- **Corrected before delivery:** the first cut added a term to the reach gate's line, which `verify-lunge-actions-3705` pins, and exported a table chooser nothing else called (`verify-rules-have-callers`). A thrown bash now sets `reachExempt` before the gate, and the chooser is private.
+- **Testing and delivery:** as R-0085.
 
