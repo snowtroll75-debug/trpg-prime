@@ -3426,7 +3426,8 @@ export async function rollWeaponAttack(actor, weapon, {
       notes.push(`+${ammoEffects.extraDamage} ${ammoEffects.extraDamageType || ""} damage`.trim());
     }
     if (notes.length) spent.push(`(${notes.join(", ")})`);
-    spent.push(`— <strong>${ammoRemaining}</strong> left.`);
+    // A shot already paid for spent nothing here, so it has no count to give (seen live, 8 Dec 2026: "— null left").
+    spent.push(shotPaid ? "— the same shot." : `— <strong>${ammoRemaining}</strong> left.`);
     lines.push(line(`<em>${spent.join(" ")}</em>`));
     if (ammoRemaining === 0) {
       lines.push(line(`<em>That was the last of them.</em>`));
@@ -4205,7 +4206,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // resolves; an AoO strike (isReaction) never provokes further. Detached
   // and defensive so it can never disturb the attack itself.
   // 3.721.22 (T2): unless a carrier declares that this kind of Strike provokes nothing.
-  if (isRanged && !isReaction && game.combat?.started && rangedStrikeProvokes(declarationCarriersOf(actor), { thrown: Boolean(thrownAttack) }).provokes) {
+  // A shot already paid for provoked when it was first fired: one discharge, one provocation (seen live, 8 Dec 2026).
+  if (!shotPaid && isRanged && !isReaction && game.combat?.started && rangedStrikeProvokes(declarationCarriersOf(actor), { thrown: Boolean(thrownAttack) }).provokes) {
     import("./opportunity.mjs")
       .then((m) => m.detectStationaryAoO(actor, "ranged"))
       .catch(() => {});

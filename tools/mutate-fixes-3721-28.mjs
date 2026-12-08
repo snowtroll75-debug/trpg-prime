@@ -86,6 +86,8 @@ const MUTATIONS = [
   { file: AW, name: "THE DEFECT: a Strike does not ask the refusals", from: "  if (refusedUse) {\n    ui.notifications.warn(refusedUse);\n    return null;\n  }", to: "  if (refusedUse) {\n    ui.notifications.warn(refusedUse);\n  }", breaks: "W1" },
   { file: AW, name: "a magazine weapon must be loaded shot by shot", from: "  if (!shotPaid && loadsEachShot(weapon.system.traits) && !weapon.system.loaded) {", to: "  if (!shotPaid && needsReloading(weapon.system.traits) && !weapon.system.loaded) {", breaks: "W2" },
   { file: AW, name: "a round spent is not announced", from: "    Hooks.callAll(\"trgPrimeAmmunitionSpent\", { actor, weapon, ammunition: ammo, remaining: ammoRemaining });\n", to: "", breaks: "W3" },
+  { file: AW, name: "a paid shot reports a count it does not have", from: "    spent.push(shotPaid ? \"— the same shot.\" : `— <strong>${ammoRemaining}</strong> left.`);", to: "    spent.push(`— <strong>${ammoRemaining}</strong> left.`);", breaks: "W3b" },
+  { file: AW, name: "a paid shot provokes a second time", from: "  if (!shotPaid && isRanged && !isReaction && game.combat?.started && rangedStrikeProvokes(", to: "  if (isRanged && !isReaction && game.combat?.started && rangedStrikeProvokes(", breaks: "W3b" },
   { file: AW, name: "a paid shot spends its round again", from: "  if (ammo && !shotPaid) {", to: "  if (ammo) {", breaks: "W3" },
   { file: AW, name: "a paid shot empties the magazine again", from: "  if (magazineCapacity > 0 && !shotPaid) {", to: "  if (magazineCapacity > 0) {", breaks: "W3" },
   { file: AMW, name: "a paid shot is asked for ammunition", from: "  if (preset) return { ...none, ammo: preset };", to: "", breaks: "W3" },
