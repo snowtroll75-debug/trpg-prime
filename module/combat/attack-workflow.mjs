@@ -966,12 +966,6 @@ export async function rollWeaponAttack(actor, weapon, {
   // AND A MODULE'S WEAPON RULE (3.721.12, D35; Giant's Reach): its traits
   // join the Strike's as Lunge's Reach does, and its extra base dice and
   // thrown-range multiple are read below. Asked once, with the Charge known.
-  // THEIR BASE DICE ARE ASKED AGAIN FOR THE HIT (3.721.31, R-0087; Echoes of
-  // Steel's Spellshot). A rule that settles its dice at the attack roll's own
-  // question (PP spent "when you make an attack action") had answered here,
-  // too early to be heard. Flat damage and packets are already read at the
-  // damage step; the base dice now are too. A rule that answers the same
-  // both times changes nothing.
   // Set where the range rules are read, when a firearm is fired engaged.
   let firedEngagedLabel = "";
   const strikeEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });
@@ -3831,7 +3825,12 @@ export async function rollWeaponAttack(actor, weapon, {
     const flatLines = flatExtra ? [`+${flatExtra} damage (the action's${strikeCritical && criticalBoost ? `, doubled on the critical${boostedCritical !== strikeCritical ? ` — ${strikeCritical} raised to ${boostedCritical}` : ""}` : ""})`] : [];
     const ridersBurnt = ridersBurnUpdate(damageRiders, actor.getFlag?.(SYSTEM_ID, RIDERS_USED_FLAG) ?? {});
     if (ridersBurnt) await actor.setFlag(SYSTEM_ID, RIDERS_USED_FLAG, ridersBurnt);
-    // Base dice asked again for the hit (R-0087): see where the rules are first asked.
+    // A WEAPON RULE'S BASE DICE ARE ASKED AGAIN FOR THE HIT (3.721.31, R-0087;
+    // Echoes of Steel's Spellshot). A rule that settles its dice at the attack
+    // roll's own question (PP spent "when you make an attack action") had
+    // answered where the Strike begins, too early to be heard. Flat damage and
+    // packets are already read at the damage step; the base dice now are too.
+    // A rule that answers the same both times changes nothing.
     {
       const hitEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });
       strikeEnhancement.baseDice = hitEnhancement.baseDice;
