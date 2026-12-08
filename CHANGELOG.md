@@ -10,6 +10,7 @@ Full notes in `release-notes-3.721.28.md` (R-0082). Contains 3.721.27.
 - **Three registers:** `registerWeaponRefusal` (a weapon that may not be fired or reloaded), `registerReloadStep` (what a reload put in), `registerFumbleTable` (a weapon's own fumble table).
 - **A weapon loaded beforehand** fires from the stack it names; rounds a stack says are not found again are not offered back; a Strike may be made with a round already spent.
 - **A weapon enhancement may answer** a Fumble DC change, disadvantage when fired engaged, and a multiplier to Armour Rending against non-rigid worn armour.
+- **8 December 2026, after the live test:** a shot already paid for reads "— the same shot." on its card (it read "— null left") and provokes nothing a second time. Run in Foundry as GM that day.
 
 ## 3.721.27 — 7 December 2026: a weapon in two groups; a material's weight on a weapon
 
