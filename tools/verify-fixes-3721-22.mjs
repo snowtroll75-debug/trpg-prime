@@ -55,8 +55,9 @@ ok("T2a a declared kind provokes nothing: thrown, missile, or ranged for both",
 ok("T2b everything else provokes as before: no carrier, a disabled one, no kinds, an unknown kind",
   RG.rangedStrikeProvokes([], { thrown: true }).provokes === true && RG.rangedStrikeProvokes([carrier("strikesProvokeNothing", { kinds: ["thrown"] }, { disabled: true })], { thrown: true }).provokes === true
   && RG.rangedStrikeProvokes([carrier("strikesProvokeNothing", {})], { thrown: true }).provokes === true && RG.rangedStrikeProvokes([carrier("strikesProvokeNothing", { kinds: ["melee"] })], { thrown: true }).provokes === true);
+// Re-seated for 3.721.28 (live test, 8 December 2026): a shot already paid for provokes nothing again, so `!shotPaid` now leads the line. What T2c asks is unchanged.
 ok("T2c the ranged Strike's provoke asks it",
-  /if \(isRanged && !isReaction && game\.combat\?\.started && rangedStrikeProvokes\(declarationCarriersOf\(actor\), \{ thrown: Boolean\(thrownAttack\) \}\)\.provokes\) \{\n    import\("\.\/opportunity\.mjs"\)\n      \.then\(\(m\) => m\.detectStationaryAoO\(actor, "ranged"\)\)/.test(attack));
+  /if \(!shotPaid && isRanged && !isReaction && game\.combat\?\.started && rangedStrikeProvokes\(declarationCarriersOf\(actor\), \{ thrown: Boolean\(thrownAttack\) \}\)\.provokes\) \{\n    import\("\.\/opportunity\.mjs"\)\n      \.then\(\(m\) => m\.detectStationaryAoO\(actor, "ranged"\)\)/.test(attack));
 
 /* T6 */
 const CR = await load("module", "combat", "critical-raise.mjs");
