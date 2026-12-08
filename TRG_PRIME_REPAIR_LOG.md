@@ -1989,7 +1989,8 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 
 - **Found:** 8 December 2026, live test of Echoes of Steel 0.16.0 (Spellshot II: 4 PP spent, damage unchanged at 7d6).
 - **Defect:** `rollWeaponAttack` asked the module weapon rules once (`strikeEnhancement`, as the Strike begins) and used that answer's `baseDice` at the hit. A rule that settles its dice at the attack roll's question had answered already. `damage` and `packets` are asked for again at the damage step; `baseDice` was not, though the API reference describes the rules as asked "at the damage formula".
-- **Repair:** in the hit path, just before `resolveWeaponDamage`, the rules are asked again and `strikeEnhancement.baseDice` and `.baseDiceLabels` take the second answer. The lines that read them are unchanged.
+- **Repair:** in the hit path, before the damage's own questions and `resolveWeaponDamage`, the rules are asked again and `strikeEnhancement.baseDice` and `.baseDiceLabels` take the second answer. The lines that read them are unchanged.
 - **Approved:** Graham, 8 December 2026: "Please fix spellshot".
 - **Not changed:** traits, thrown range and the engaged rule (read once); any rule that answers the same both times.
+- **Corrected before delivery:** the first cut sat just before `resolveWeaponDamage`, which pushed that call past the distance `verify-item-fixes-3626-1` B1 allows from the declared damage bonus. The asking was moved above the damage's conditionals, and the pin left as it was.
 - **Files:** `module/combat/attack-workflow.mjs`; `tools/verify-fixes-3721-31.mjs`, `tools/mutate-fixes-3721-31.mjs`.
