@@ -124,6 +124,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.31
+
+`registerWeaponEnhancement`: a rule's `baseDice` are read **when the Strike hits**, as its `damage` and `packets` are, and no longer only as the Strike begins. A rule may therefore settle its dice at the attack roll (in a `registerCheckReaction` `before`, say, where a cost is paid) and answer with them when it is asked again. Its `traits`, `rangeMultiplier`, thrown-range answers and `engagedDisadvantage` are still read once, as the Strike begins: they shape the attack itself. A rule that answers the same each time is unaffected (R-0087).
+
 ## Added in 3.721.30
 
 Two declarations a registered rune may make (`registerRunes`, `declares`):

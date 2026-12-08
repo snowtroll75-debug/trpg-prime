@@ -75,8 +75,8 @@ const MUTATIONS = [
   { file: REF, name: "the API reference has no section for it", from: "## Added in 3.721.27", to: "## Added later", breaks: "R2" },
   { file: RN, name: "the release notes do not name the helper", from: "`module/weapon-groups.mjs`", to: "a helper", breaks: "R3" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.27 \u2014 7 December 2026", to: "## Later", breaks: "R3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.26\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.26\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.31\"", to: "\"version\": \"3.721.26\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.31\"", to: "\"version\": \"3.721.26\"", breaks: "Z" }
 ];
 
 function run() {

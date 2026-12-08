@@ -3904,6 +3904,18 @@ export async function rollWeaponAttack(actor, weapon, {
     for (const { sourceId } of rending.spent) await actor.effects?.get?.(sourceId)?.delete?.();
     const { runeExtraBaseDice } = await import("../rune-declarations.mjs");
     const runeBaseDice = runeExtraBaseDice(weapon, { actor, target: targetActor ?? null, token: attackerToken ?? null });
+    // A WEAPON RULE'S BASE DICE, ASKED AGAIN FOR THE HIT (3.721.31, R-0087;
+    // Echoes of Steel's Spellshot). The rules were asked as the Strike began,
+    // before the attack roll; a rule that settles its dice at that roll's own
+    // question (PP spent "when you make an attack action") had answered too
+    // early to be heard. Their flat damage and packets are already read at
+    // the damage step; the base dice now are too. A rule that answers the
+    // same both times changes nothing.
+    {
+      const hitEnhancement = weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge) });
+      strikeEnhancement.baseDice = hitEnhancement.baseDice;
+      strikeEnhancement.baseDiceLabels = hitEnhancement.baseDiceLabels;
+    }
     damageOutcome = await resolveWeaponDamage(actor, weapon, {
       damageRiders,
       drWaived,

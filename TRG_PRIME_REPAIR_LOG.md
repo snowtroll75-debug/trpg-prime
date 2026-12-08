@@ -1983,3 +1983,13 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Corrected before delivery:** the first cut added a term to the reach gate's line, which `verify-lunge-actions-3705` pins, and exported a table chooser nothing else called (`verify-rules-have-callers`). A thrown bash now sets `reachExempt` before the gate, and the chooser is private.
 - **Testing and delivery:** as R-0085.
 
+
+
+## R-0087 — A weapon rule's extra base dice were read before the attack roll (3.721.31)
+
+- **Found:** 8 December 2026, live test of Echoes of Steel 0.16.0 (Spellshot II: 4 PP spent, damage unchanged at 7d6).
+- **Defect:** `rollWeaponAttack` asked the module weapon rules once (`strikeEnhancement`, as the Strike begins) and used that answer's `baseDice` at the hit. A rule that settles its dice at the attack roll's question had answered already. `damage` and `packets` are asked for again at the damage step; `baseDice` was not, though the API reference describes the rules as asked "at the damage formula".
+- **Repair:** in the hit path, just before `resolveWeaponDamage`, the rules are asked again and `strikeEnhancement.baseDice` and `.baseDiceLabels` take the second answer. The lines that read them are unchanged.
+- **Approved:** Graham, 8 December 2026: "Please fix spellshot".
+- **Not changed:** traits, thrown range and the engaged rule (read once); any rule that answers the same both times.
+- **Files:** `module/combat/attack-workflow.mjs`; `tools/verify-fixes-3721-31.mjs`, `tools/mutate-fixes-3721-31.mjs`.

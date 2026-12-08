@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.31 — 8 December 2026: a weapon rule's base dice, read at the hit
+
+Full notes in `release-notes-3.721.31.md` (R-0087). Contains 3.721.30.
+
+- **A module's weapon rule is asked for its extra base dice again when the Strike hits.** They were read only as the Strike began, so a rule that settles them at the attack roll's own question was never heard.
+
 ## 3.721.30 — 8 December 2026: a rune's own DR; a thrown shield
 
 Full notes in `release-notes-3.721.30.md` (R-0085, R-0086). Contains 3.721.29.

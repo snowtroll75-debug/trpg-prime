@@ -130,8 +130,8 @@ const MUTATIONS = [
   { file: LOG, name: "the repair log has no entry", from: "## R-0082 \u2014 Openings for firearms", to: "## Openings for firearms", breaks: "D2" },
   { file: RN, name: "the release notes do not name the table register", from: "`registerFumbleTable(key, { label, applies, rows, rollTwice })`. A confirmed", to: "A register. A confirmed", breaks: "D3" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.28 \u2014 7 December 2026", to: "## Later", breaks: "D3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.30\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.31\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.31\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
 ];
 
 function run() {
