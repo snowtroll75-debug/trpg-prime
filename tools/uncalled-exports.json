@@ -211,7 +211,9 @@
     "module/combat/gm-move.mjs#moveAnywayText": "The GM moves freely, asked (3.721.18, R-0071): used inside its own module by askGmToMoveAnyway, and exported so verify-fixes-3721-18 can test it directly; its behaviour is also covered through the public function that calls it.",
     "module/combat/surprise.mjs#apForTurn": "3.721.20 (R-0073, S1): the combat now asks apForSurpriseTurn, which calls this for a creature that is not surprised; kept exported for verify-fixes-3721-20 and the Chapter 4 harness, which test it directly.",
     "module/combat/surprise.mjs#shouldSkipWithAmbushAwareness": "3.721.20 (R-0073, S1): the combat now asks shouldSkipSurprisedTurn, which calls this when no AP is declared; kept exported for the harness that tests Ambush Awareness directly.",
-    "module/combat/gm-move.mjs#moveDestination": "The GM moves freely, asked (3.721.18, R-0071): used inside its own module by askGmToMoveAnyway, and exported so verify-fixes-3721-18 can test it directly; its behaviour is also covered through the public function that calls it."
+    "module/combat/gm-move.mjs#moveDestination": "The GM moves freely, asked (3.721.18, R-0071): used inside its own module by askGmToMoveAnyway, and exported so verify-fixes-3721-18 can test it directly; its behaviour is also covered through the public function that calls it.",
+    "module/combat/forced-movement-workflow.mjs#forcedMoveNegated": "3.721.33 (R-0089, seam C2): used inside its own module by applyForcedPush and forceMoveAway, and exported so verify-fixes-3721-33 can drive it with its own list of reactions.",
+    "module/module-api.mjs#registeredForcedMoveReactions": "3.721.33 (R-0089, seam C2): read by forcedMoveNegated through a lazy import (module-api is loaded late there, as the other registries are), and by verify-fixes-3721-33."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",
