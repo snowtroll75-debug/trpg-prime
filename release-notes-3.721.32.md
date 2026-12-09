@@ -16,4 +16,7 @@ A specific item is printed whole (Graham's R3 of block 36: its figures are final
 
 ## Testing
 
-TESTING_PLACEHOLDER
+- verify-fixes-3721-32: 19 checks, all pass. mutate-fixes-3721-32: 22 mutations, all caught.
+- The nine verify and mutation files that read the changed module pass, as do 3.721.31's own.
+- Echoes of Steel 0.17.0's harness (verify-block11b 68 checks, mutate-block11b 216 mutations, and Blocks 1 to 11a) passes on this version.
+- **Not installed and not run in Foundry.** It waits for Graham's approval.

@@ -1994,6 +1994,9 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Not changed:** traits, thrown range and the engaged rule (read once); any rule that answers the same both times.
 - **Corrected before delivery:** the first cut sat just before `resolveWeaponDamage`, which pushed that call past the distance `verify-item-fixes-3626-1` B1 allows from the declared damage bonus. The asking was moved above the damage's conditionals, and the pin left as it was.
 - **Files:** `module/combat/attack-workflow.mjs`; `tools/verify-fixes-3721-31.mjs`, `tools/mutate-fixes-3721-31.mjs`.
+- **Approval:** Graham, 8 December 2026: "Please fix spellshot".
+- **Testing:** verify-fixes-3721-31 11 checks, mutate 15; all 449 verify files and the 182 mutation files touching the change pass. Live in the Test world: Spellshot II's two dice added (9d8 against 7d8) only when its PP were spent.
+- **Delivered:** installed in the Test world (three files). Branch `fix/weapon-rule-base-dice-at-damage`, tip f09184f; not merged, not pushed, not published.
 
 ## R-0088 — A specific item's rune line was read for one Spell Effect, and a shield's for none (3.721.32)
 

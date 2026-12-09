@@ -14,4 +14,7 @@ Echoes of Steel's Spellshot rune spends PP "when you make an attack action with 
 
 ## Testing
 
-TESTING_PLACEHOLDER
+- verify-fixes-3721-31: 11 checks, all pass. mutate-fixes-3721-31: 15 mutations, all caught.
+- Full battery: all 449 verify files and the 182 mutation files that touch what this version changed, all pass. Files that read the attack workflow were run on the final commit (f09184f); the rest on earlier commits of this branch, which differ only in the attack workflow and this version's own check.
+- Three older source pins (verify-item-fixes-3626-1, verify-chapter6-gear-151-160, verify-damage-riders) failed on the first placements. The new code was moved each time; the pins were not changed.
+- **Live, in the Test world, 8 December 2026** (installed: system.json, package.json, module/combat/attack-workflow.mjs). Echoes of Steel's Spellshot II on an Expert longbow, three Deadly critical hits on the same target: declined, 7d8+7 + 2; taken, PP 40 to 36, **9d8+9 + 2** with "Spellshot: +2 dice of the weapon's base damage"; declined, 7d8+7 + 2. A Short Sword with no weapon rules rolled its usual 7d6. The world was restored afterwards.
