@@ -2018,4 +2018,4 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Not changed:** pushes no check made; any push when nothing is registered; how an attempt's cost is charged.
 - **Files:** `module/module-api.mjs`, `module/module-api-workflow.mjs`, `module/combat/forced-movement-workflow.mjs`, `module/combat/basic-action-at-total-workflow.mjs`, `module/combat/action-workflow.mjs`; `tools/verify-fixes-3721-33.mjs`, `tools/mutate-fixes-3721-33.mjs`.
 - **Testing:** verify-fixes-3721-33 18 checks, mutate-fixes-3721-33 21 mutations; the 337 files that read a changed module or pin the version pass (mutate-fixes-3685-3b stopped unfinished, as before). Live in the Test world, 9 December 2026, with Echoes of Steel 0.20.0: Brace Against negated a Shove; Quick Sheath read the held change.
-- **Delivered:** on the branch only. Not merged, not pushed, not published.
+- **Delivered:** merged to `main` (fast-forward, 0de1d7b) and pushed on 9 December 2026 with Graham's approval ("Ok please merge push and publish"), with 3.721.3 to 3.721.32; the repository's release workflow published v3.721.33 (`trg-prime.zip`).

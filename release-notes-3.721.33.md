@@ -1,6 +1,6 @@
 # TRG Prime 3.721.33 — a push answered; what a held change does
 
-9 December 2026. Two openings for Echoes of Steel Block 13 (the remaining general feats), approved by Graham on 9 December 2026 ("Approve them", seams C1 and C2 of the Block 13 audit). Contains 3.721.32. Built on branch `fix/echoes-block13-seams`; not merged, not pushed, not published.
+9 December 2026. Two openings for Echoes of Steel Block 13 (the remaining general feats), approved by Graham on 9 December 2026 ("Approve them", seams C1 and C2 of the Block 13 audit). Contains 3.721.32. Built on branch `fix/echoes-block13-seams`; merged to `main` and published as v3.721.33 on 9 December 2026 (Graham: "Ok please merge push and publish").
 
 ## R-0089 — a push a check made may be negated; an attempt says what a held change does
 
