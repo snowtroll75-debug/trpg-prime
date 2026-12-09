@@ -66,7 +66,7 @@ ok("D3 Ready offers a module's basic actions, in both places", (aw.match(/\.\.\.
 ok("D4 a held card finds a module's basic action", /\? \[\.\.\.allBasicActions\(\), \.\.\.SKILL_ACTIONS\]\.find\(\(a\) => a\.key === stored\.actionKey\) \?\? null/.test(aw));
 
 /* ---- E. the hooks ---------------------------------------------------- */
-ok("E1 an attempt can be refused, as before", /const attempt = \{ actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null \};\n  if \(globalThis\.Hooks\?\.call\?\.\("trgPrimeActionAttempt", attempt\) === false\) return null;/.test(aw));
+ok("E1 an attempt can be refused, as before", /const attempt = \{ actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null(?: \}|,\n    heldChange: [^\n]+ \});\n  if \(globalThis\.Hooks\?\.call\?\.\("trgPrimeActionAttempt", attempt\) === false\) return null;/.test(aw));
 ok("E2 a cost a listener sets is the cost of this attempt", /if \(attempt\.apCost !== null && attempt\.apCost !== undefined && String\(attempt\.apCost\)\.trim\(\) !== ""\) \{\n    action = \{ \.\.\.action, apCost: String\(attempt\.apCost\)\.trim\(\) \};\n  \}/.test(aw));
 ok("E3 the cost is set before anything is charged", aw.indexOf("action = { ...action, apCost: String(attempt.apCost).trim() };") < aw.indexOf("ensureActionPoints(actor, action.apCost, action.name"));
 ok("E4 a module's action with no check tells its module it was used", /const posted = await postCard\(actor, action\.name, lines\);\n    if \(isModuleBasicAction\(action\.key\)\) \{\n      Hooks\.callAll\("trgPrimeActionResolved", \{ actor, action, degree: null, resolvedDegree: null, targetActor, invokedSkillKey: null, total: null, timeOption: null, noCheck: true \}\);\n    \}\n    return posted;/.test(aw));
