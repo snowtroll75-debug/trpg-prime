@@ -19,4 +19,6 @@
 ## Testing
 
 - verify-fixes-3721-33: 18 checks, all pass. mutate-fixes-3721-33: 21 mutations, all caught.
+- The battery of every verify and mutation file that reads a changed module or pins the version (337 files), run on this branch: all pass, after the older pins were moved (the version arrays, the attempt line's two pins in verify-automation-pass and verify-fixes-3721-5, and two exports declared in uncalled-exports.json). `mutate-fixes-3685-3b` was stopped unfinished: one of its mutations stalls a write on purpose and the run waits on it, as in earlier sittings; its verify passes, and it mutates no file this release touches.
+- Echoes of Steel 0.20.0's harness (verify-block13 72 checks, mutate-block13 143 mutations, and Blocks 1 to 12b) passes on this version.
 - Not yet run live.
