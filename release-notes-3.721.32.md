@@ -20,3 +20,9 @@ A specific item is printed whole (Graham's R3 of block 36: its figures are final
 - The nine verify and mutation files that read the changed module pass, as do 3.721.31's own.
 - Echoes of Steel 0.17.0's harness (verify-block11b 68 checks, mutate-block11b 216 mutations, and Blocks 1 to 11a) passes on this version.
 - Approved by Graham, 9 December 2026, for installing with Echoes of Steel 0.17.0.
+- **Live, in the Test world, 9 December 2026** (installed: system.json, package.json, module/rune-spell-effect.mjs), with Echoes of Steel 0.17.0. The Luminous Aegis granted Light (constant) and Sunburst (1/day). The Cyclone Shield, a shield, granted Air Walk, Shape of the Elemental, Gust and Misty Step, each at its own uses a day and the item's 2 AP. Misty Step and Air Walk were cast from it ("cast at 14 PP (Cyclone Shield's level 14), none of your own spent"), the second from a player's screen. Taking either item off removed its spells. The core's own specific items were not affected.
+
+## Found during the live test, not changed
+
+The Spell Turning question ("Turn it (reaction) / Let it land", 3.608.0) is asked on the screen of whoever casts the spell, not on the warded creature's player's. It is a plain dialog and does not go through `askReactor`, which sends a reaction's question to its creature's player. Put to Graham.
+

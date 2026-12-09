@@ -2006,3 +2006,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Approval:** Graham, 9 December 2026 ("Yes", to installing it with Echoes of Steel 0.17.0). Branch `fix/spell-effect-each-rune-and-specific-shield`; not merged, not pushed, not published.
 - **Not changed:** an item without the flag; where the rune may be inscribed; the sheet's report of a rune with no potency.
 - **Files:** `module/rune-spell-effect.mjs`; `tools/verify-fixes-3721-32.mjs`, `tools/mutate-fixes-3721-32.mjs`.
+- **Testing:** verify-fixes-3721-32 19 checks, mutate 22; the nine files that read the changed module pass. Live in the Test world, 9 December 2026, with Echoes of Steel 0.17.0: the Aegis's two spells and the Cyclone Shield's four granted and cast, and removed when the item was taken off.
+- **Delivered:** installed in the Test world (three files). Not merged, not pushed, not published.
