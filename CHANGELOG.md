@@ -4,7 +4,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 
 ## 3.721.32 — 8 December 2026: a specific item's printed spells
 
-Full notes in `release-notes-3.721.32.md` (R-0088). Contains 3.721.31. Built on a branch, waiting for approval.
+Full notes in `release-notes-3.721.32.md` (R-0088). Contains 3.721.31. Approved by Graham, 9 December 2026.
 
 - **A specific item is read for every Spell Effect its rune line prints, and a specific shield is read at all.** An item was read for the first only, and a shield for none. Items that are not specific items read as they did.
 

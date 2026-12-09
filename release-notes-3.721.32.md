@@ -1,6 +1,6 @@
 # TRG Prime 3.721.32 — a specific item's printed spells
 
-8 December 2026. One opening for Echoes of Steel Block 11b (its twelve specific items), built on a branch and **waiting for Graham's approval**: it is not in any installed build. Contains 3.721.31.
+8 December 2026. One opening for Echoes of Steel Block 11b (its twelve specific items), built on a branch and approved by Graham on 9 December 2026. Contains 3.721.31.
 
 ## R-0088 — a specific item is read for every Spell Effect it prints, and a specific shield is read at all
 
@@ -19,4 +19,4 @@ A specific item is printed whole (Graham's R3 of block 36: its figures are final
 - verify-fixes-3721-32: 19 checks, all pass. mutate-fixes-3721-32: 22 mutations, all caught.
 - The nine verify and mutation files that read the changed module pass, as do 3.721.31's own.
 - Echoes of Steel 0.17.0's harness (verify-block11b 68 checks, mutate-block11b 216 mutations, and Blocks 1 to 11a) passes on this version.
-- **Not installed and not run in Foundry.** It waits for Graham's approval.
+- Approved by Graham, 9 December 2026, for installing with Echoes of Steel 0.17.0.
