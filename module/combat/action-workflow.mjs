@@ -2469,7 +2469,12 @@ export async function resolveAction(actor, action, {
   // "a free action the first time you do it each round. Subsequent changes
   // of grip cost 1 AP"). A handler that sets `apCost` on what it is handed
   // has that cost charged and printed for this attempt, and no other.
-  const attempt = { actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null };
+  // WHAT A HELD CHANGE DOES (3.721.33; Echoes of Steel's Quick Sheath, seam
+  // C1: "Quickly sheath a weapon as a free action once per round"): the
+  // item and whether it is being drawn (`equip` true) or put away, so a
+  // handler can price the Interact that sheathes. Read-only; null otherwise.
+  const attempt = { actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null,
+    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip) } : null };
   if (globalThis.Hooks?.call?.("trgPrimeActionAttempt", attempt) === false) return null;
   if (attempt.apCost !== null && attempt.apCost !== undefined && String(attempt.apCost).trim() !== "") {
     action = { ...action, apCost: String(attempt.apCost).trim() };
@@ -5906,6 +5911,10 @@ async function applyActionOutcome({
               targetTokenId: pushTargetTokenId,
               offeredFeet: pushDetail.feet,
               upTo: pushDetail.upTo,
+              // THE CHECK THAT MADE THE PUSH (3.721.33, seam C2): the
+              // creature pushed may answer it (Brace Against).
+              checkTotal: Number.isFinite(Number(checkTotal)) && checkTotal !== null ? Number(checkTotal) : null,
+              actionKey: action.key,
               applied: false
             }
           }

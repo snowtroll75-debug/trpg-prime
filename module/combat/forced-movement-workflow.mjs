@@ -170,6 +170,33 @@ function reductionLabel(actor) {
 }
 
 /**
+ * THE PUSHED CREATURE'S ANSWER (3.721.33, seam C2). Asks each registered
+ * forced-move reaction, in order, for a push a check made: `total` is that
+ * check's total, and a push without one is never asked. Returns the first
+ * answer that negates, `{ label, line }`, or null. A reaction that throws
+ * is logged and passed over: one module's fault must not stop a push.
+ *
+ * @param {{source: object, target: object, total: number|null, feet: number, actionKey?: string}} ctx
+ * @param {Array<{key: string, react: Function}>} [reactions]
+ */
+export async function forcedMoveNegated(ctx = {}, reactions = null) {
+  const total = Number(ctx.total);
+  if (ctx.total === null || ctx.total === undefined || !Number.isFinite(total) || !ctx.target) return null;
+  const list = reactions ?? (await import("../module-api.mjs")).registeredForcedMoveReactions();
+  for (const { key, react } of list) {
+    let out = null;
+    try {
+      out = await react({ source: ctx.source ?? null, target: ctx.target, total, feet: Number(ctx.feet) || 0, actionKey: String(ctx.actionKey ?? "") });
+    } catch (error) {
+      console.error(`TRG Prime | forced-move reaction "${key}"`, error);
+      continue;
+    }
+    if (out?.negate === true) return { label: String(out.label ?? "").trim() || key, line: String(out.line ?? "").trim() };
+  }
+  return null;
+}
+
+/**
  * The button's handler: move the token, then record what happened.
  *
  * @param {object} message The chat message carrying the card.
@@ -182,6 +209,22 @@ export async function applyForcedPush(message, raw, feet) {
 
   const { plan, targetToken } = planPushFromIds(raw, feet);
   const targetName = targetToken?.name ?? "The target";
+
+  // A PUSH THE PUSHED CREATURE NEGATES (3.721.33, seam C2): asked only for a
+  // push a check made, which stored its total on the card.
+  if (raw?.checkTotal !== null && raw?.checkTotal !== undefined && targetToken?.actor) {
+    const sourceToken = game.scenes?.get?.(raw.sceneId)?.tokens?.get?.(raw.sourceTokenId) ?? null;
+    const negated = await forcedMoveNegated({ source: sourceToken?.actor ?? null, target: targetToken.actor, total: raw.checkTotal, feet, actionKey: raw.actionKey ?? "" });
+    if (negated) {
+      const note = `${targetName} is not moved: ${negated.label}.`;
+      await message.setFlag(SYSTEM_ID, "forcedMovement", { ...raw, applied: true, appliedFeet: 0, requestedFeet: feet, negatedBy: negated.label, note });
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ token: targetToken }),
+        content: `<div class="trg-prime"><p>${note}</p>${negated.line ? `<p>${negated.line}</p>` : ""}</div>`
+      });
+      return { ok: true, moved: false, movedFeet: 0, negated: true };
+    }
+  }
 
   if (plan.ok && plan.moved) {
     await targetToken.update({ x: plan.finalX, y: plan.finalY });
@@ -288,7 +331,13 @@ export function pushButtonsHtml(push, gridDistance = 5, prompts = []) {
  * @param {number} feet how far
  * @returns {Promise<{ok: boolean, text: string}>}
  */
-export async function forceMoveAway(sourceActor, targetActor, feet, { direct = false } = {}) {
+export async function forceMoveAway(sourceActor, targetActor, feet, { direct = false, checkTotal = null, actionKey = "" } = {}) {
+  // A PUSH A CHECK MADE MAY BE NEGATED BY ITS TARGET (3.721.33, seam C2):
+  // asked once, here, before the move is planned or relayed.
+  if (checkTotal !== null && checkTotal !== undefined && !direct) {
+    const negated = await forcedMoveNegated({ source: sourceActor, target: targetActor, total: checkTotal, feet, actionKey });
+    if (negated) return { ok: true, negated: true, text: `${targetActor?.name ?? "The target"} is not moved: ${negated.label}.${negated.line ? ` ${negated.line}` : ""}` };
+  }
   const ids = resolvePushTokens(sourceActor, targetActor);
   if (!ids) {
     return {

@@ -1,0 +1,22 @@
+# TRG Prime 3.721.33 — a push answered; what a held change does
+
+9 December 2026. Two openings for Echoes of Steel Block 13 (the remaining general feats), approved by Graham on 9 December 2026 ("Approve them", seams C1 and C2 of the Block 13 audit). Contains 3.721.32. Built on branch `fix/echoes-block13-seams`; not merged, not pushed, not published.
+
+## R-0089 — a push a check made may be negated; an attempt says what a held change does
+
+**C2, Brace Against.** Echoes of Steel prints a Reaction: "An opponent attempts to Shove you … You can make a Weightlifting (Athletics) check. If your result exceeds the attacker's check result, you negate the attempt to move you." A Shove is resolved against the defender's Fortitude DC, the defender rolls nothing, and the push is a button on the card that anyone may press. Nothing asked the creature pushed.
+
+**Now:** `registerForcedMoveReaction(key, react)`. Before a push made by a check moves its target, each registered reaction is asked with the two creatures, the attacker's check total, the feet and the action. The first that answers `{ negate: true }` stops it: nothing moves, the card's buttons read as used, and a line says who stopped it. The Shove card stores the check's total for this, and a Shove resolved at another check's total (`forceMoveAway`) passes its own.
+
+**C1, Quick Sheath.** "Quickly sheath a weapon as a free action once per round." Since 3.702.0, putting a weapon away from the sheet in combat is an Interact (1 AP). A module could already set an attempt's cost in `trgPrimeActionAttempt` (3.721.5), but could not tell a sheathe from any other Interact.
+
+**Now:** the attempt carries `heldChange`, `{ item, equip }`, when it comes from the sheet's equip box, and null otherwise.
+
+**Not changed:** a push no check made (a spell's, a critical's) is never asked. With no module registered, a push is exactly as before. The attempt's other fields, and how a cost a handler sets is charged.
+
+**Files:** `module/module-api.mjs`, `module/module-api-workflow.mjs`, `module/combat/forced-movement-workflow.mjs`, `module/combat/basic-action-at-total-workflow.mjs`, `module/combat/action-workflow.mjs`; `tools/verify-fixes-3721-33.mjs`, `tools/mutate-fixes-3721-33.mjs`.
+
+## Testing
+
+- verify-fixes-3721-33: 18 checks, all pass. mutate-fixes-3721-33: 21 mutations, all caught.
+- Not yet run live.

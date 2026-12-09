@@ -2008,3 +2008,13 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Files:** `module/rune-spell-effect.mjs`; `tools/verify-fixes-3721-32.mjs`, `tools/mutate-fixes-3721-32.mjs`.
 - **Testing:** verify-fixes-3721-32 19 checks, mutate 22; the nine files that read the changed module pass. Live in the Test world, 9 December 2026, with Echoes of Steel 0.17.0: the Aegis's two spells and the Cyclone Shield's four granted and cast, and removed when the item was taken off.
 - **Delivered:** installed in the Test world (three files). Not merged, not pushed, not published.
+
+## R-0089 — A push answered by the creature pushed; an attempt says what a held change does (3.721.33)
+
+- **Asked:** 9 December 2026, the Echoes of Steel Block 13 audit (seams C1 and C2). Brace Against: a Reaction against a Shove, negating it if a Weightlifting check beats the attacker's. Quick Sheath: sheathe a weapon as a free action once per round.
+- **Was:** a Shove's push is a card button; nothing asked the creature pushed, and the card did not keep the check's total. `trgPrimeActionAttempt` let a module set an attempt's cost, but did not say whether an Interact was drawing or putting away a held item.
+- **Opening:** `registerForcedMoveReaction(key, react)`, asked by `forcedMoveNegated` in `applyForcedPush` (for a card storing `checkTotal`) and in `forceMoveAway` (when given `checkTotal`; the at-total Shove passes it). The Shove card stores `checkTotal` and `actionKey`. The attempt carries `heldChange: { item, equip }` or null.
+- **Approval:** Graham, 9 December 2026 ("Approve them"). Branch `fix/echoes-block13-seams`; not merged, not pushed, not published.
+- **Not changed:** pushes no check made; any push when nothing is registered; how an attempt's cost is charged.
+- **Files:** `module/module-api.mjs`, `module/module-api-workflow.mjs`, `module/combat/forced-movement-workflow.mjs`, `module/combat/basic-action-at-total-workflow.mjs`, `module/combat/action-workflow.mjs`; `tools/verify-fixes-3721-33.mjs`, `tools/mutate-fixes-3721-33.mjs`.
+- **Testing:** verify-fixes-3721-33 18 checks, mutate-fixes-3721-33 21 mutations; the full battery: see release-notes-3.721.33.md.

@@ -50,7 +50,7 @@ import {
   registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare,
   registerSpellCheckGate,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
-  registerWeaponRefusal, registerReloadStep, registerFumbleTable, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
+  registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
   registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
@@ -186,6 +186,8 @@ export function buildModuleApi() {
     // FIREARMS (3.721.28; Echoes of Steel Block 10b): a weapon that may not be
     // fired or reloaded, what a reload put in it, and a fumble table of its own.
     registerWeaponRefusal: (key, refuse, moduleId) => registerWeaponRefusal(key, refuse, moduleId),
+    // 3.721.33 (Echoes of Steel Block 13, seam C2): Brace Against.
+    registerForcedMoveReaction: (key, react, moduleId) => registerForcedMoveReaction(key, react, moduleId),
     registerReloadStep: (key, step, moduleId) => registerReloadStep(key, step, moduleId),
     registerFumbleTable: (key, spec, moduleId) => registerFumbleTable(key, spec, moduleId),
     // …AND ONCE THE TARGETS ARE FINAL (3.721.25): asked after the cast's own target picker.

@@ -333,6 +333,13 @@ function emptyRegistry() {
      *                       weapon's own fumble table (the Misfire table).
      */
     weaponRefusals: new Map(),
+    /**
+     * ECHOES OF STEEL BLOCK 13 (3.721.33): Brace Against.
+     *   forcedMoveReactions key → async ctx => {negate, line, label} | null:
+     *                       asked before a push that a check made (Shove)
+     *                       moves its target.
+     */
+    forcedMoveReactions: new Map(),
     reloadSteps: new Map(),
     fumbleTables: new Map(),
     resonanceModifiers: new Map(),
@@ -2053,6 +2060,34 @@ export function registerWeaponRefusal(key, refuse, moduleId = null) {
   registry.weaponRefusals.set(k, refuse);
   noteContributor(moduleId);
   return true;
+}
+
+/**
+ * A PUSH ANSWERED BY THE CREATURE PUSHED (3.721.33; Echoes of Steel Block 13,
+ * Brace Against: "Reaction; Trigger An opponent attempts to Shove you … You
+ * can make a Weightlifting (Athletics) check. If your result exceeds the
+ * attacker's check result, you negate the attempt to move you." Graham,
+ * 9 December 2026, seam C2: "Approve them").
+ *
+ * `react(ctx)` is awaited before a push MADE BY A CHECK moves its target —
+ * the Shove card's push button, and a Shove resolved at another check's
+ * total — with `{ source, target, total, feet, actionKey }`: the two actors,
+ * the attacker's check total, the feet about to be pushed, and the action.
+ * It answers `{ negate: true, line, label }` to stop the push (nothing
+ * moves, and the card says so with its line), or null. The first answer
+ * that negates ends the asking. A push no check made (a spell's, a
+ * critical's) is never asked: it carries no total to beat.
+ */
+export function registerForcedMoveReaction(key, react, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof react !== "function") { problem(`registerForcedMoveReaction: "${key}" needs a key and a react(ctx) function`); return false; }
+  registry.forcedMoveReactions.set(k, react);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredForcedMoveReactions() {
+  return Array.from(registry.forcedMoveReactions?.entries?.() ?? []).map(([key, react]) => ({ key, react }));
 }
 
 export function registeredWeaponRefusals() {

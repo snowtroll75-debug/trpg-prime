@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.33 — 9 December 2026: a push answered; what a held change does
+
+Full notes in `release-notes-3.721.33.md` (R-0089). Contains 3.721.32. Approved by Graham, 9 December 2026, as seams C1 and C2 of the Echoes of Steel Block 13 audit.
+
+- **A push a check made may be negated by the creature pushed** (`registerForcedMoveReaction`): asked before a Shove moves its target. Nothing else changes when no module registers one.
+- **The action attempt says what a held change does** (`heldChange` on `trgPrimeActionAttempt`), so a module can price the Interact that puts a weapon away.
+
 ## 3.721.32 — 8 December 2026: a specific item's printed spells
 
 Full notes in `release-notes-3.721.32.md` (R-0088). Contains 3.721.31. Approved by Graham, 9 December 2026.

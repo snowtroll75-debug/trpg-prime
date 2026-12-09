@@ -124,6 +124,11 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.33
+
+- **`registerForcedMoveReaction(key, react, moduleId)`** (new). `react(ctx)` is awaited before a push that a check made moves its target: the Shove card's push button (the card now stores `checkTotal` and `actionKey` in its `forcedMovement` flag), and a Shove resolved at another check's total (`forceMoveAway(source, target, feet, { checkTotal, actionKey })`). `ctx` is `{ source, target, total, feet, actionKey }`. Answer `{ negate: true, label, line }` to stop the push (nothing moves; the card says who stopped it, and why), or null. The first negating answer ends the asking. A push no check made (a spell's, a critical's) is never asked. Echoes of Steel's Brace Against (R-0089).
+- **`trgPrimeActionAttempt`**: the attempt now carries `heldChange`, `{ item, equip }` when the action draws (`equip: true`) or puts away (`false`) a held item from the sheet's equip box in combat, and null otherwise. Read-only; a handler may still set `apCost`. Echoes of Steel's Quick Sheath (R-0089).
+
 ## Changed in 3.721.32
 
 A specific item (`flags.trg-prime.specificItem`, on a weapon, an armour or a shield) may print more than one innate spell. Its rune line (`system.runes`) is read for **every** `Spell Effect (<spell>, <frequency>)` it carries, in order, and a specific **shield**'s is read too; each is granted while the item is worn or held, at `specificItem.activationAP` where that is set. The frequencies are the rune's own: `1/day`, `3/day`, `At Will`, `Constant`, `Focus`. An item without the `specificItem` flag is read as before: a weapon or an armour, for the first Spell Effect only (R-0088).

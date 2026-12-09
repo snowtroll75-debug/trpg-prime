@@ -109,7 +109,8 @@ export async function resolveBasicActionAtTotal(actor, target, actionKey, { tota
   const pushFeet = maneuverPushFeet(data.key, res.degree);
   if (pushFeet) {
     const { forceMoveAway } = await import("./forced-movement-workflow.mjs");
-    const moved = await forceMoveAway(actor, target, pushFeet);
+    // 3.721.33 (seam C2): the total that made the push, for the creature pushed to answer.
+    const moved = await forceMoveAway(actor, target, pushFeet, { checkTotal: res.total, actionKey: data.key });
     after.push(`<em>${moved.text}</em>`);
   }
   const sizeNote = res.sizeModifier ? `, ${res.sizeModifier} for size` : "";
