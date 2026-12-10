@@ -226,7 +226,24 @@ export function applyCasterLevelMods(mods, casterLevel) {
    * duration and `areaFeet` grows its area, once per step. Absent, nothing
    * here moves, so every spell before this release reads as it did.
    */
-  const out = { steps: 0, damageDice: "", saveDC: 0, attack: 0, persistent: 0, secondary: 0, applied: [], rows: [], duration: null, areaFeet: 0 };
+  /*
+   * AND A DURATION THAT REPLACES THE PRINTED ONE (3.721.35, R-0092). Graham,
+   * 10 December 2026: "The spell Guidance: the CL 4 option does not seem to
+   * work (1 minute duration to use the bonus)." Two cantrips print a CL step
+   * that does not lengthen the duration but REPLACES it:
+   *
+   *   Guidance  "until the start of your next turn" — CL 4: "increase
+   *             duration to 1 minute."
+   *   Tame      "1 minute" — CL 5: "The duration becomes 10 minutes."
+   *
+   * `duration: { amount, unit }` above can only add to a duration that is
+   * already a number of a unit, and neither entry declared anything: the CL
+   * step was prose, shown and never applied. An entry's `durationText` is
+   * the new duration, worded as a spell prints one — the same field a warp
+   * uses (`warpMods.durationText`). Not per step: "becomes" is reached, not
+   * repeated. The highest step reached wins, in the order printed.
+   */
+  const out = { steps: 0, damageDice: "", saveDC: 0, attack: 0, persistent: 0, secondary: 0, applied: [], rows: [], duration: null, durationText: "", areaFeet: 0 };
   for (const mod of Array.isArray(mods) ? mods : []) {
     const threshold = Math.floor(Number(mod?.threshold) || 0);
     if (threshold < 1) continue;
@@ -261,6 +278,7 @@ export function applyCasterLevelMods(mods, casterLevel) {
       out.duration = { unit, amount: (out.duration?.unit === unit ? out.duration.amount : 0) + durationAmount * steps };
     }
     if (Number(mod?.areaFeet) > 0) out.areaFeet += Math.trunc(Number(mod.areaFeet)) * steps;
+    if (String(mod?.durationText ?? "").trim()) out.durationText = String(mod.durationText).trim();
     if (mod?.text) out.applied.push(String(mod.text));
   }
   return out;
@@ -314,6 +332,22 @@ export function casterLevelRows(effects, resolved) {
  * "CL 4+: +1 hour"). "1 hour" + 2 hours is "3 hours". A printed duration in
  * another unit, or one that is not "N unit", is returned as printed.
  */
+/**
+ * THE DURATION A CAST RUNS FOR AFTER ITS CASTER-LEVEL STEPS (3.721.35, R-0092):
+ * a replacement (`durationText`) first, then any lengthening (`duration`) on
+ * top of whichever stands. Null when no step touches the duration, so the
+ * caster passes no override and the printed duration stands.
+ *
+ * @param {string} printed the spell's own duration
+ * @param {object} resolved `applyCasterLevelMods`'s answer
+ * @returns {string|null}
+ */
+export function casterLevelSpellDuration(printed, resolved) {
+  const replaced = String(resolved?.durationText ?? "").trim();
+  if (!replaced && !resolved?.duration?.amount) return null;
+  return casterLevelDuration(replaced || printed, resolved?.duration);
+}
+
 export function casterLevelDuration(printed, duration) {
   const base = String(printed ?? "");
   if (!duration?.amount) return base;
@@ -340,6 +374,7 @@ export function describeCasterLevelMods(resolved) {
     const what = [row.match.label, row.match.slot, row.match.kind].find((v) => v !== undefined) ?? "a row";
     bits.push(Object.entries(row.add).map(([field, by]) => `${typeof by === "number" && by > 0 ? "+" : typeof by === "string" ? "+" : ""}${by} ${what} ${field}`).join(", "));
   }
+  if (resolved.durationText) bits.push(`duration ${resolved.durationText}`);
   if (resolved.duration?.amount) bits.push(`+${resolved.duration.amount} ${resolved.duration.amount === 1 ? resolved.duration.unit : DURATION_UNITS[resolved.duration.unit]} duration`);
   if (resolved.areaFeet) bits.push(`+${resolved.areaFeet} ft area`);
   return bits.join(", ");

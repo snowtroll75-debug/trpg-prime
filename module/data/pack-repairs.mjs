@@ -2775,6 +2775,22 @@ export const PACK_REPAIRS = Object.freeze([
     to: [{"ppCost":2,"text":"increase the ability score multiplier by x1 (max x5)","mods":{"abilityMultiplierBump":1,"abilityMultiplierMax":5,"abilityMultiplierFrom":2}}],
     reason: "\"Increase the ability score multiplier by x1 (max x5)\" carried no mods: it was charged and changed nothing. Graham: \"it should increase the multiplier by 1 each time\" — x2 to x5, three purchases."
   },
+  /* GRAHAM, 10 DEC 2026 (3.721.35, R-0092): a caster-level step that replaces
+   * the duration. Pack side: tools/declare-caster-level-durations.mjs. */
+  {
+    id: "guidance-cl-duration-3721-35", pack: "spells", name: "Guidance",
+    field: "casterLevelMods", since: "3.721.35",
+    from: [{"threshold":4,"recurring":false,"damageDice":"","saveDC":0,"attack":0,"text":"increase duration to 1 minute."}],
+    to: [{"threshold":4,"recurring":false,"damageDice":"","saveDC":0,"attack":0,"text":"increase duration to 1 minute.","durationText":"1 minute"}],
+    reason: "\"CL 4: increase duration to 1 minute\" was prose: the held +1 still ended at the start of the caster's next turn. Graham: \"the CL 4 option does not seem to work (1 minute duration to use the bonus)\"."
+  },
+  {
+    id: "tame-cl-duration-3721-35", pack: "spells", name: "Tame",
+    field: "casterLevelMods", since: "3.721.35",
+    from: [{"threshold":5,"recurring":false,"damageDice":"","saveDC":0,"attack":0,"text":"The duration becomes 10 minutes."}],
+    to: [{"threshold":5,"recurring":false,"damageDice":"","saveDC":0,"attack":0,"text":"The duration becomes 10 minutes.","durationText":"10 minutes"}],
+    reason: "As guidance-cl-duration-3721-35: \"CL 5: The duration becomes 10 minutes\" was prose, and the improved attitude still lasted 1 minute."
+  },
 ]);
 
 /* ==================================================================== *

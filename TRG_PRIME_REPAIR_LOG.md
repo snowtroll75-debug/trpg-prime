@@ -2007,7 +2007,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Not changed:** an item without the flag; where the rune may be inscribed; the sheet's report of a rune with no potency.
 - **Files:** `module/rune-spell-effect.mjs`; `tools/verify-fixes-3721-32.mjs`, `tools/mutate-fixes-3721-32.mjs`.
 - **Testing:** verify-fixes-3721-32 19 checks, mutate 22; the nine files that read the changed module pass. Live in the Test world, 9 December 2026, with Echoes of Steel 0.17.0: the Aegis's two spells and the Cyclone Shield's four granted and cast, and removed when the item was taken off.
-- **Delivered:** installed in the Test world (three files). Not merged, not pushed, not published.
+- **Delivered:** installed in the Test world (three files). Merged and published with 3.721.32 (corrected 10 December 2026: this line had not been updated).
 
 ## R-0089 — A push answered by the creature pushed; an attempt says what a held change does (3.721.33)
 
@@ -2095,4 +2095,30 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
     9. Charge was refused and nothing was spent. It was stopped by the Open rule ("an Open action must be your first salvo"; Full Defence is Open), before the Full Defence gate.
   - The combat, both temporary actors and tokens, and their 10 cards were removed. Graham's own Full Defence card from 03:22 (Syn) was kept, so chat stands at 3,241.
 - **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Merged to `main` and published as v3.721.34 on 10 December 2026 (Graham: "merge push and publish").
+
+## R-0090 and R-0091: the readings confirmed (10 December 2026)
+
+Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendations are spot on so leave as is." They stand as built in 3.721.34.
+
+## R-0092 — A caster-level step that replaces a spell's duration was never applied (3.721.35)
+
+- **Reported:** Graham, 10 December 2026: "The spell Guidance: The CL 4 option does not seem to work (1 minute duration to use the bonus)."
+- **The rule:** Guidance: "Duration until the start of your next turn … CASTER LEVEL MODIFICATIONS CL 4: increase duration to 1 minute."
+- **Was:**
+  - The step was prose in `casterLevelMods` (`text` only). `applyCasterLevelMods` could lengthen a duration (`duration: {amount, unit}`, 3.685.0) but never replace one, and the entry declared nothing.
+  - So the held +1 always ended at the start of the caster's next turn, whatever their caster level.
+  - The pure `guidanceDurationSeconds` (3.400.0) had the rule right, but nothing ever called it.
+  - A sweep of every spell's caster-level steps for a duration found one more: **Tame**, "1 minute", CL 5: "The duration becomes 10 minutes". It too was prose, so the improved attitude lasted 1 minute.
+- **Now:**
+  - A step may carry `durationText`, the duration it sets, worded as a spell prints one (the same field a warp uses).
+  - `applyCasterLevelMods` resolves it once, not per step. The highest step reached wins.
+  - `casterLevelSpellDuration` gives the cast's duration: the replacement, then any lengthening on top, or null when no step touches the duration.
+  - The cast hands that to the effects as their duration unless a warp chose one, as the lengthening already did. Guidance's held bonus at CL 4 and above is a 1-minute effect and no longer ends at the turn.
+  - The card's caster-level summary says "duration 1 minute".
+  - **Data:** `tools/declare-caster-level-durations.mjs` writes `durationText` onto Guidance's CL 4 step ("1 minute") and Tame's CL 5 step ("10 minutes") in `packs/spells`. It refuses a step that is no longer the printed one.
+  - Owned copies are repaired by `guidance-cl-duration-3721-35` and `tame-cl-duration-3721-35`, old value matched. The owned-copy pass and the schema are re-gated to 3.721.35, so each world reads its copies again.
+- **Not changed:** the printed durations; Guidance's +1, its spending and its 1-hour immunity; Tame's attitude step and 1-day immunity; every other caster-level step.
+- **Files:** `module/magic/caster-level-mods.mjs`, `module/magic/cast-workflow.mjs`, `module/data/pack-repairs.mjs`, `module/migration.mjs`, `packs/spells`; `tools/declare-caster-level-durations.mjs`, `tools/verify-fixes-3721-35.mjs`, `tools/mutate-fixes-3721-35.mjs`. Schema pins moved in verify-metamagic-targets, verify-fixes-3721-8, verify-fixes-3718-3 and six mutation files.
+- **Testing:** recorded when run.
+- **Delivered:** branch `fix/cl-duration` (from `main` 6f38789). Not merged, not pushed, not published.
 

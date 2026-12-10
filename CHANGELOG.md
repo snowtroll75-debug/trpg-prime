@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.35 — 10 December 2026: a caster-level step that replaces a spell's duration
+
+Full notes in `release-notes-3.721.35.md` (R-0092). Contains 3.721.34.
+
+- **Guidance at caster level 4+ lasts 1 minute**, and **Tame at caster level 5+ lasts 10 minutes**. Both caster-level steps were prose and never applied. Owned copies are repaired, old value matched.
+
 ## 3.721.34 — 10 December 2026: Healing Channel asked at the Medicine check; Full Defence's Move at 0 AP
 
 Full notes in `release-notes-3.721.34.md` (R-0090, R-0091). Contains 3.721.33. From Graham's table, 9 December 2026.

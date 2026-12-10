@@ -88,7 +88,7 @@ ok("E5 owned copies are repaired, old value matched", repair?.pack === "spells" 
 const author = await load("tools", "author-shape-animal-prompt.mjs");
 ok("E6 the authoring tool swaps the same sentence", repair?.from.replace(author.OLD_SENTENCE, author.NEW_SENTENCE) === repair?.to && repair.from.includes(author.OLD_SENTENCE));
 const mig = read("module", "migration.mjs");
-ok("E7 the owned-copy pass is re-gated so each world reads its copies again", /export const TRG_SCHEMA_VERSION = "3\.721\.8";/.test(mig) && /runIf\("3\.721\.8", "stale owned copies of repaired pack items"/.test(mig));
+ok("E7 the owned-copy pass is re-gated so each world reads its copies again", /export const TRG_SCHEMA_VERSION = "3\.721\.(?:8|35)";/.test(mig) && /runIf\("3\.721\.(?:8|35)", "stale owned copies of repaired pack items"/.test(mig));
 
 /* ---- Z ------------------------------------------------------------------ */
 const system = JSON.parse(read("system.json"));

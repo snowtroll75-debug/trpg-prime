@@ -41,7 +41,7 @@ import { ownedCreatureTypeSystem } from "../creature-type-rules.mjs";
 import { creatureTypesOf } from "../aligned.mjs";
 import { basicSavingThrow } from "../dice/resolution.mjs";
 import {
-  addDice, applyCasterLevelMods, casterLevelDuration, casterLevelOf, casterLevelRows, describeCasterLevelMods, warpedRowExtra
+  addDice, applyCasterLevelMods, casterLevelOf, casterLevelSpellDuration, casterLevelRows, describeCasterLevelMods, warpedRowExtra
 } from "./caster-level-mods.mjs";
 import { describeArea, keepByDisposition, lineOfEffectBlocked, parseRangeFeet, parseSpellArea, placeSpellTemplate, spellBreaches, tokensInTemplate } from "./spell-template.mjs";
 import { declaredSaveNetFeet, saveNetLine } from "./save-net.mjs";
@@ -6332,8 +6332,10 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
         .filter((r) => !(selfShapeBlocked && r?.target === "self")), clMods),
       // AND ITS DURATION (3.685.0, H2; Feltwarp's "+1 hour"), unless a warp
       // already chose one.
-      ...(clMods?.duration?.amount && !String(warpMods?.durationText ?? "").trim()
-        ? { durationOverride: casterLevelDuration(spellData.duration, clMods.duration) }
+      // AND A DURATION A STEP REPLACES (3.721.35, R-0092): Guidance's CL 4
+      // "1 minute", Tame's CL 5 "10 minutes".
+      ...(casterLevelSpellDuration(spellData.duration, clMods) !== null && !String(warpMods?.durationText ?? "").trim()
+        ? { durationOverride: casterLevelSpellDuration(spellData.duration, clMods) }
         : {}),
       extraDamage: intenseSpells,
       castId,
