@@ -37,7 +37,7 @@ ok("H4 not First Aid, Treat Disease or Treat Toxin",
   !hc.healingChannelOffered("firstAid", "medicine", true) && !hc.healingChannelOffered("treatDisease", "medicine", true) && !hc.healingChannelOffered("treatToxin", "medicine", true));
 ok("H5 not a Treat Wounds rolled with Survival (Natural Medicine)", !hc.healingChannelOffered("treatWounds", "survival", true));
 ok("H6 half the caster level, rounded up", hc.healingChannelMaxSpend(7, 50) === 4 && hc.healingChannelMaxSpend(8, 50) === 4 && hc.healingChannelMaxSpend(1, 50) === 1);
-ok("H7 never more than 5", hc.healingChannelMaxSpend(20, 80) === 5 && hc.healingChannelMaxSpend(11, 80) === 5 && hc.HEALING_CHANNEL_CAP === 5);
+ok("H7 never more than 5", hc.healingChannelMaxSpend(20, 80) === 5 && hc.healingChannelMaxSpend(11, 80) === 5);
 ok("H8 never more than the pool holds", hc.healingChannelMaxSpend(10, 2) === 2 && hc.healingChannelMaxSpend(10, 0) === 0);
 ok("H9 no caster level, nothing", hc.healingChannelMaxSpend(0, 40) === 0 && hc.healingChannelMaxSpend(undefined, 40) === 0);
 const row = hc.healingChannelRow(3);

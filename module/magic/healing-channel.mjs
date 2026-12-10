@@ -121,7 +121,7 @@ export function healingChannelApplies(spellName, hasFeat) {
 export const HEALING_CHANNEL_ACTIONS = Object.freeze(["treatWounds", "treatInjury"]);
 
 /** The feat's own cap, before half the caster level. */
-export const HEALING_CHANNEL_CAP = 5;
+const HEALING_CHANNEL_CAP = 5;
 
 /**
  * The most PP this check may take: half the caster level rounded up, at
