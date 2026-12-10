@@ -2119,6 +2119,18 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - Owned copies are repaired by `guidance-cl-duration-3721-35` and `tame-cl-duration-3721-35`, old value matched. The owned-copy pass and the schema are re-gated to 3.721.35, so each world reads its copies again.
 - **Not changed:** the printed durations; Guidance's +1, its spending and its 1-hour immunity; Tame's attitude step and 1-day immunity; every other caster-level step.
 - **Files:** `module/magic/caster-level-mods.mjs`, `module/magic/cast-workflow.mjs`, `module/data/pack-repairs.mjs`, `module/migration.mjs`, `packs/spells`; `tools/declare-caster-level-durations.mjs`, `tools/verify-fixes-3721-35.mjs`, `tools/mutate-fixes-3721-35.mjs`. Schema pins moved in verify-metamagic-targets, verify-fixes-3721-8, verify-fixes-3718-3 and six mutation files.
-- **Testing:** recorded when run.
+- **Testing:**
+  - verify-fixes-3721-35: 24 checks. mutate-fixes-3721-35: 17 mutations.
+  - The committed `packs/spells` was read from a clean `git archive`: 692 spells, with Guidance at "1 minute" and Tame at "10 minutes".
+  - Battery: the 576 files that read `caster-level-mods.mjs`, `cast-workflow.mjs`, the pack repairs, the migration or `packs/spells`, or pin the version; `mutate-fixes-3685-3b` was left out, as before.
+    - Seven pins failed on the first run and were moved with the code (aff7467): verify-ea-block7-core H2e, the owned-copy gate in four mutation files, and mutate-fixes-3721-34's log anchor.
+    - Those seven and mutate-ea-block7-core then passed, and the battery is all green. That includes `verify-checks-read-source` and `mutate-checks-read-source` (about 50 minutes); worker 1's last 13 files were run on aff7467.
+  - **Live, in the Test world, 10 December 2026:**
+    - Installed with a restart. The world asked to migrate from 3.721.8 to 3.721.35, and the owned-copy pass repaired exactly ZZ SW Cleric's Guidance and ZZ SW Druid's Tame (its report card is kept).
+    - The same edit was made to the installed `spells` compendium through Foundry (unlocked, two entries, relocked), because the installed pack's LevelDB files differ from the repository's.
+    - A temporary caster at CL 8 cast Guidance on a temporary ally. The card read "Caster Level 8 auto-warp: duration 1 minute" and "holds Guidance … (1 minute)". The held bonus's effect ends at world time 182 (122 + 60) and is no longer tied to the caster's next turn.
+    - A temporary caster at CL 1 cast it: "(until the start of your next turn)", one round, as before.
+    - The temporary actors, tokens and two cast cards were removed. Chat stands at 3,242 with the migration's card.
+    - Tame was not cast live: it needs a domesticated animal and a Will save. It runs through the same duration line (verify P4).
 - **Delivered:** branch `fix/cl-duration` (from `main` 6f38789). Not merged, not pushed, not published.
 

@@ -22,4 +22,8 @@
 
 ## Testing
 
-See the repair log entry R-0092.
+- verify-fixes-3721-35: 24 checks. mutate-fixes-3721-35: 17 mutations, all caught.
+- **Live, in the Test world, 10 December 2026:**
+  - The world migrated to 3.721.35 and repaired the two owned copies (ZZ SW Cleric's Guidance, ZZ SW Druid's Tame).
+  - Guidance cast at CL 8 lasted 1 minute; at CL 1, until the start of the caster's next turn.
+- See the repair log entry R-0092 for the battery.
