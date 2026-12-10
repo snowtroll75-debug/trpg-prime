@@ -2278,7 +2278,22 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - Migration: `TRG_SCHEMA_VERSION` 3.721.39. The pass `migrateLevelledNames` covers world items, actors and unlinked tokens. `levelledNameFor` renames an item only if it has a ladder, sits above its base level, and its name is one the alchemical pack uses. A GM card lists every rename.
 - **Not changed:** stacking (the name is part of the match, so Health (5) stacks with Health (5)); the pack.
 - **Files:** `module/alchemical-levels.mjs`, `module/alchemical-workflow.mjs`, `module/migration.mjs`; `tools/verify-fixes-3721-39.mjs`, `tools/mutate-fixes-3721-39.mjs`; schema anchors in six harnesses.
-- **Testing:** recorded when run.
+- **Testing (R-0097, R-0098, R-0099):**
+  - `verify-fixes-3721-39` 33 checks pass, against the real alchemical pack; `mutate-fixes-3721-39` catches all 25 mutations.
+  - Battery at 3a99254: 320 harnesses. 316 passed first time. The other 4 (`verify-fixes-3721-8`, `verify-metamagic-targets` and their mutation pairs) pinned the schema to a list of versions without 3.721.39; both lists now admit it (ec2db5a), and all 4 pass.
+  - Live in the Test world, 10 December 2026, GM "Testing Dude":
+    1. **Before installing**, on 3.721.38: a temporary character "ZZ Names Test" was given a Health dropped at level 5 (named "Health") and a hand-named copy, "Brother Aldo's Tonic", at level 5.
+    2. **Installed 3.721.39 and restarted.** "TRG Prime World Migration" asked to migrate from 3.721.35 to 3.721.39. Migrate World renamed "Health" → **"Health (5)"** and left "Brother Aldo's Tonic" as it was. It also found an existing Test character's levelled item: Valmorius 4's level-7 Health → **"Health (7)"** (its level-1 Health left plain). The GM card "Levelled alchemical items renamed" listed both renames. The world schema is now 3.721.39.
+    3. **Use buttons**, read from the rendered sheet:
+       - Health (5) and the tonic: "Drink it — heals 3d6+6", with the line "Drink: heals 3d6+6".
+       - Leaping Juice: "Drink it — +2 status, for 1 minute".
+       - Winterbite (herb): "Use it — +2 item, for 1 hour".
+       - Silversheen (oil) and Arsenic (poison): "Apply it".
+       - Acid (bomb): Throw and Craft at Level only, no Use button.
+    4. **Drinking from the button:** a copy of Valmorius 4 ("ZZ Drink Test") was given a Health dropped at level 5, which arrived named "Health (5)". At 2 of 30 HP its Drink button posted "uses Health (5) (level 5)… healed 15 HP (3d6+6)", took 1 AP, brought HP to 17 and used up the dose.
+    5. **Craft at Level:** the tonic at level 7 became "Brother Aldo's Tonic (7)", 525 gp. Leaping Juice at 4 became "Leaping Juice (4)", and back at 1, "Leaping Juice".
+    6. **Refresh:** `planItemRefresh` on "Brother Aldo's Tonic (7)" against the compendium's Health proposed no change to its level or price.
+  - The two temporary actors and 5 cards were removed. The migration's card was kept, as 3.721.35's was. Chat stands at 3,243; 19 actors, 0 items, the party's 2 rows, time 122, paused, no combat. Valmorius 4's level-7 Health keeps its new name, the migration's own work.
 - **Delivered:** branch `fix/alch-level-names-use` (from `main` 1c866bc). Not merged, not pushed, not published.
 
 ## R-0098 — Refresh from Compendium keeps a levelled alchemical item's level and price (3.721.39)

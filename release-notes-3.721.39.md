@@ -28,4 +28,12 @@ The world schema is raised to 3.721.39, so the GM is asked to **Migrate World** 
 
 ## Testing
 
-Recorded when run (repair log R-0097 to R-0099).
+- 320 harnesses pass, including the new `verify-fixes-3721-39` (33 checks) and `mutate-fixes-3721-39` (25 of 25 caught). Two older harnesses that pinned the schema version were updated to accept 3.721.39.
+- Live-tested in the Test world:
+  - Migrate World renamed a plainly named level-5 Health to "Health (5)" and an existing level-7 Health to "Health (7)", and left a hand-named one alone.
+  - Elixirs, herbs, oils and poisons show their Drink, Use or Apply button; a bomb doesn't.
+  - Drinking Health (5) from the button healed 15 HP (3d6+6).
+  - Craft at Level renames up and back down.
+  - The compendium refresh keeps a levelled item's level and price.
+
+Details in the repair log, R-0097.
