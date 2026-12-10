@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.37 — 10 December 2026: Daily Preparation refuses an Active stretch, with a GM override
+
+Full notes in `release-notes-3.721.37.md` (R-0094). Contains 3.721.36.
+
+- **Daily Preparation is refused after an Active stretch**, however long.
+- **The GM may override** a refused preparation. The card says so, and the sheet's rest dialog has a GM-only "Daily Preparation only (GM)" button.
+
 ## 3.721.36 — 10 December 2026: one Rest & Daily Preparation button
 
 Full notes in `release-notes-3.721.36.md` (R-0093). Contains 3.721.35.

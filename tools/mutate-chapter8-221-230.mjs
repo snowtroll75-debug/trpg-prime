@@ -184,7 +184,7 @@ const MUTATIONS = [
 
   /* ── D9: daily preparation ─────────────────────────────────────── */
   { file: PREP, name: "D9 THE DEFECT: anybody may prepare at any hour",
-    from: "    allowed: rested >= required,", to: "    allowed: true,", breaks: "I2" },
+    from: "    allowed: rested >= required && !active,", to: "    allowed: true,", breaks: "I2" },
   { file: PREP, name: "D9: a permanent spell is ended every morning",
     from: "  if (!Number.isFinite(seconds) || seconds <= 0) return false;", to: "", breaks: "I7" },
   { file: PREP, name: "D9: a week-long spell ends too",

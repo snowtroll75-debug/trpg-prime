@@ -845,11 +845,18 @@ export async function openActorRest(actor) {
       </div>`,
     buttons: [
       { action: "rest", label: "Rest", icon: "fa-solid fa-bed", default: true, callback: readForm },
+      // THE GM'S WAY PAST THE GATE (3.721.37, R-0094): Daily Preparation
+      // without a rest. The gate still asks; a refusal offers the GM override.
+      ...(game.user?.isGM ? [{ action: "prepareOnly", label: "Daily Preparation only (GM)", icon: "fa-solid fa-gavel" }] : []),
       { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
     ],
     rejectClose: false
   });
   if (!form || form === "cancel") return null;
+  if (form === "prepareOnly") {
+    await performDailyPreparation(actor);
+    return { summary: null, prepared: true };
+  }
   const options = sheetRestOptions(form, offers);
   if (options.hours < 1) {
     ui.notifications.warn(`${actor.name}: rest for at least 1 hour.`);

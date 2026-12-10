@@ -54,8 +54,8 @@ const MUTATIONS = [
   { file: FX, name: "the cast does not mark", from: "            await setTargetFlag(target, RELIEF_FLAG, stamped);", to: "            await setTargetFlag(target, RELIEF_FLAG, reliefRecord);", breaks: "G4e" },
   { file: LOG, name: "the repair is not logged", from: "## R-0077", to: "## R-00xx", breaks: "R1" },
   { file: REF, name: "the API reference omits the protecting offer", from: "{ forAlly: true, protects: true, reachFeet, rangedOnly })`.**", to: "{ forAlly: true })`.**", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.23\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.23\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.23\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.23\"", breaks: "Z" }
 ];
 
 function run() {

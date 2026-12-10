@@ -297,16 +297,26 @@ export async function performDailyPreparation(actor) {
      */
     const gate = dailyPreparationAllowed({
       hoursRested: lastRest?.hours ?? null,
-      requiredHours: fullRestHours(actor)
+      requiredHours: fullRestHours(actor),
+      activity: lastRest?.activity ?? ""
     });
     if (!gate.allowed) {
-      return postCard(actor, "Daily Preparation", [
-        line(
-          `<strong>${actor.name} has not fully rested.</strong> Daily preparation needs `
-          + `${gate.requiredHours} hours; the last rest was ${Number(lastRest?.hours ?? 0)}`
-          + `${gate.short ? ` — ${gate.short} short` : ""}. Page 229.`
-        )
-      ]);
+      const { preparationRefusal } = await import("./rest/daily-preparation-gate.mjs");
+      const refusal = preparationRefusal(gate, actor.name, lastRest?.hours);
+      /*
+       * THE GM MAY OVERRIDE (3.721.37, R-0094; Graham: "tightened with also
+       * having a gm override"). A GM who presses the button is asked; a yes
+       * prepares, and the card says it was the GM's call and why. A player is
+       * refused as before, told the GM can override.
+       */
+      const override = game.user?.isGM ? await askPreparationOverride(actor, refusal) : false;
+      if (!override) {
+        return postCard(actor, "Daily Preparation", [
+          line(refusal),
+          ...(game.user?.isGM ? [] : [line(`<em>The GM can override this from ${actor.name}'s sheet.</em>`)])
+        ]);
+      }
+      preparationNotes.push(`<strong>GM override:</strong> prepared without a full rest. ${refusal.replace(/<\/?strong>/g, "")}`);
     }
     /*
      * AND AN UNRECORDED REST SAYS SO RATHER THAN PASSING IN SILENCE.
@@ -756,3 +766,27 @@ export async function performDailyPreparation(actor) {
   // lifts here. Fired after the card, once the day has fully turned over.
   Hooks.callAll("trgPrimeDailyPreparation", { actor });
 }
+
+/**
+ * Asks the GM whether to prepare anyway (3.721.37, R-0094).
+ *
+ * @param {Actor} actor
+ * @param {string} refusal the gate's reason, as the card would print it
+ * @returns {Promise<boolean>}
+ */
+async function askPreparationOverride(actor, refusal) {
+  const { DialogV2 } = foundry.applications.api;
+  const answer = await DialogV2.wait({
+    window: { title: `${actor.name} — Daily Preparation`, icon: "fa-solid fa-sun" },
+    classes: ["trg-prime"],
+    position: { width: 440 },
+    content: `<div class="trg-prime trg-check-dialog"><p>${refusal}</p><p>As GM, prepare anyway?</p></div>`,
+    buttons: [
+      { action: "override", label: "Prepare anyway (GM override)", icon: "fa-solid fa-gavel" },
+      { action: "refuse", label: "Don't prepare", icon: "fa-solid fa-xmark", default: true }
+    ],
+    rejectClose: false
+  });
+  return answer === "override";
+}
+

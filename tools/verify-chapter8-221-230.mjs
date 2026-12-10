@@ -344,7 +344,7 @@ eq("H8 a fed and watered day clears both",
 eq("I1 eight hours rested is enough",
   dailyPreparationAllowed({ hoursRested: 8, requiredHours: 8 }).allowed, true);
 eq("I2 seven is not", dailyPreparationAllowed({ hoursRested: 7, requiredHours: 8 }),
-  { allowed: false, short: 1, requiredHours: 8, unrecorded: false });
+  { allowed: false, short: 1, requiredHours: 8, unrecorded: false, active: false }); // `active` since 3.721.37 (R-0094)
 // "TYPICALLY" — a race or effect that shortens the night shortens this.
 eq("I3 a four-hour trance is a full rest for someone who needs four",
   dailyPreparationAllowed({ hoursRested: 4, requiredHours: 4 }).allowed, true);
@@ -374,7 +374,7 @@ eq("I6 undefined is the same as null — a missing flag reads either way",
 // gate's own bug back in the fix for it.
 eq("I7 a rest RECORDED as zero hours is still a refusal",
   dailyPreparationAllowed({ hoursRested: 0, requiredHours: 8 }),
-  { allowed: false, short: 8, requiredHours: 8, unrecorded: false });
+  { allowed: false, short: 8, requiredHours: 8, unrecorded: false, active: false }); // `active` since 3.721.37 (R-0094)
 eq("I8 and a short rest is still refused, which is the rule itself",
   dailyPreparationAllowed({ hoursRested: 7, requiredHours: 8 }).allowed, false);
 

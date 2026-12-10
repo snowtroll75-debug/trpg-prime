@@ -2185,3 +2185,26 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - The temporary actors and their 14 cards were removed. Chat stands at 3,242.
 - **Delivered:** branch `feat/rest-daily-prep` (from `main` 77794d9). Merged to `main` and published as v3.721.36 on 10 December 2026 (Graham: "merge push and publish").
 
+## R-0094 — Daily Preparation's gate refuses an Active stretch, with a GM override (3.721.37)
+
+- **Asked:** Graham, 10 December 2026, on 3.721.36's note that the gate counted an Active stretch's hours as rest: "yes i would like it tightened with also having a gm override".
+- **Was:** the gate (3.582.0, `dailyPreparationAllowed`) read only the last rest's hours. Eight hours Active passed as "fully rested". A refused preparation had no way past, even for the GM.
+- **Now:**
+  - **The gate refuses a rest recorded as Active**, however long. The rest has stamped its activity since 3.721.36. A record from before then names none and is read as the rest it was, so no information is not a refusal (the 3.586.2 lesson). No rest recorded still prepares, and says so.
+  - **The refusal says why** (`preparationRefusal`): "The last rest was 8 hours Active — time spent active is not a rest. Page 229." A short rest keeps its old wording.
+  - **The GM override:**
+    - When the gate refuses and the person pressing is a GM, they are asked "As GM, prepare anyway?" ("Don't prepare" is the default).
+    - A yes prepares, and the card carries "GM override: prepared without a full rest" with the reason.
+    - A player is refused as before, and the card adds "The GM can override this from the character's sheet."
+  - **The sheet's way in:** the rest dialog (R-0093) gains a GM-only **"Daily Preparation only (GM)"** button. It skips the rest and asks the gate, and so the override. Without it, the sun button never reached Daily Preparation after anything but a full rest.
+- **Not changed:**
+  - a full rest prepares, as before;
+  - a short rest is refused, as before;
+  - the sheet's flow for players;
+  - the party Rest macro.
+- **Files:**
+  - `module/rest/daily-preparation-gate.mjs`, `module/uses-workflow.mjs`, `module/rest/rest-workflow.mjs`;
+  - `tools/verify-fixes-3721-37.mjs`, `tools/mutate-fixes-3721-37.mjs`.
+- **Testing:** recorded when run.
+- **Delivered:** branch `fix/prep-gate-active` (from `main` 3ddd601). Not merged, not pushed, not published.
+

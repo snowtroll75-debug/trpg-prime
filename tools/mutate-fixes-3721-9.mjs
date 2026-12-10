@@ -88,8 +88,8 @@ const MUTATIONS = [
   { file: OP, name: "an ineligible reactor is offered", from: "    const elig = eligibleReactor(enemy);\n    if (elig) reactors.push(elig);\n  }\n  // Nobody is told", to: "    reactors.push({ token: enemy, actor: enemy.actor });\n  }\n  // Nobody is told", breaks: "E10" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.9", to: "## Added later", breaks: "F1" },
   { file: LOG, name: "the repair is not logged", from: "## R-0062 \u2014 Five seams", to: "## Five seams", breaks: "F2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.8\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.8\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.8\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.8\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

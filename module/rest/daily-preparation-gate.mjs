@@ -83,7 +83,7 @@ export const DAY_SECONDS = 86400;
  * @returns {{allowed: boolean, short: number, requiredHours: number,
  *   unrecorded: boolean}}
  */
-export function dailyPreparationAllowed({ hoursRested = null, requiredHours = 8 } = {}) {
+export function dailyPreparationAllowed({ hoursRested = null, requiredHours = 8, activity = "" } = {}) {
   const required = Math.max(0, Number(requiredHours) || 0);
   // NOT `|| 0`, and not a truthiness test. Both would fold a recorded
   // rest of zero hours into "unrecorded" — and a zero IS information:
@@ -94,12 +94,41 @@ export function dailyPreparationAllowed({ hoursRested = null, requiredHours = 8 
     return { allowed: true, short: 0, requiredHours: required, unrecorded: true };
   }
   const rested = Math.max(0, Number(hoursRested));
+  /*
+   * AN ACTIVE STRETCH IS NOT A REST (3.721.37, R-0094; Graham, 10 December
+   * 2026: "yes I would like it tightened with also having a gm override").
+   * The rest has stamped its activity since 3.721.36; "fully rested" is not
+   * eight hours of marching, however many hours it was. A record from before
+   * 3.721.36 names no activity and is read as the rest it was stamped as —
+   * the 3.586.2 lesson above: no information is not a refusal.
+   */
+  const active = String(activity ?? "") === "active";
   return {
-    allowed: rested >= required,
+    allowed: rested >= required && !active,
     short: Math.max(0, required - rested),
     requiredHours: required,
-    unrecorded: false
+    unrecorded: false,
+    active
   };
+}
+
+/**
+ * Why the gate refused, in the card's words (3.721.37, R-0094).
+ *
+ * @param {object} gate `dailyPreparationAllowed`'s answer
+ * @param {string} name the character
+ * @param {number} hours the last rest's hours
+ * @returns {string}
+ */
+export function preparationRefusal(gate, name, hours) {
+  const h = Math.max(0, Number(hours) || 0);
+  if (gate?.active) {
+    return `<strong>${name} has not fully rested.</strong> The last rest was ${h} hours Active — `
+      + `time spent active is not a rest. Page 229.`;
+  }
+  return `<strong>${name} has not fully rested.</strong> Daily preparation needs `
+    + `${gate?.requiredHours ?? 8} hours; the last rest was ${h}`
+    + `${gate?.short ? ` — ${gate.short} short` : ""}. Page 229.`;
 }
 
 /**
