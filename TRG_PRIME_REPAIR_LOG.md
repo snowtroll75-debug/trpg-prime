@@ -2078,6 +2078,11 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - Movement actions that cost time ("Varies": Squeeze, Track, Cover Tracks) are left at their cost.
 - **Not changed:** the gate (one Move; Free actions allowed; everything else, Reactions included, refused); the +4 dodge; Charge (an Attack) stays refused.
 - **Files:** `module/combat/reactions.mjs`, `module/combat/action-workflow.mjs`, `module/combat/movement-workflow.mjs`. Harness anchors moved, with their meaning unchanged: verify-armour-change-3703, mutate-armour-change-3703, verify-sustain-spell, verify-agile-display N19, mutate-agile-display.
-- **Testing:** recorded when run.
+- **Testing:**
+  - verify-fixes-3721-34: 47 checks (F1 to F17). mutate-fixes-3721-34: 46 mutations.
+  - Battery of the 335 files that read `reactions.mjs`, `action-workflow.mjs`, `movement-workflow.mjs` or `basic-action-stances.mjs`, or pin the version: all pass.
+  - Pins and anchors moved with the code, each still guarding what it guarded: verify-ff30-block17 S12 (the drag is a third permitted move path), verify-unliving-mechanisms H5, verify-live-fixes-3-627-1 L2, verify-held-change-3702 D4, verify-agile-display N19, and five mutation files.
+  - `fullDefenceMoveIsFree` is a declared keep (exported for F5).
+  - **Live: not yet run.** The three files are on disk in the Test world. Graham was logged in there, so it was not done without asking.
 - **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Not merged, not pushed, not published.
 
