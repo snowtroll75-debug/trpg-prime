@@ -2039,6 +2039,19 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - Nothing below zero is offered.
 - **Not changed:** the Cure half; every other pending row.
 - **Files:** `module/magic/healing-channel.mjs`, `module/combat/action-workflow.mjs`, `module/feats-workflow.mjs`; `tools/verify-fixes-3721-34.mjs`, `tools/mutate-fixes-3721-34.mjs`.
-- **Testing:** see below; recorded when run.
-- **Delivered:** branch `fix/healing-channel-at-check`. Not merged, not pushed, not published.
+- **Found in the live test and fixed:** the roll dialog spends a ticked row when it is submitted. The check therefore looked for the Use button's row afterwards, found none, and asked for the PP again. It now reads the queue before the dialog (W4; a mutation moves the read back).
+- **Testing:**
+  - verify-fixes-3721-34: 30 checks. mutate-fixes-3721-34: 28 mutations.
+  - The battery of the 448 files that read a changed module or pin the version passes. `mutate-fixes-3685-3b` was left out, as before.
+    - `verify-rules-have-callers` first flagged `HEALING_CHANNEL_CAP`, which is no longer exported. Its `--update` recorded 494: `pendingModifiers` now has a caller. The tool's regenerated harness-only list moved 10 entries, and its keeps are unchanged.
+    - After the queue fix, the 224 files that read `action-workflow.mjs` were re-run.
+  - verify-healing-channel 26 and mutate-healing-channel 11 (the Cure half) pass.
+  - **Live in the Test world, 10 December 2026,** with Echoes of Steel 0.20.1, on a temporary copy of Valmorius (caster level 8) given the feat:
+    1. Treat Wounds asked (None to 4 PP). 4 PP was spent at commitment (51 → 47), and the roll carried "Healing Channel (4 PP) Class +4".
+    2. Cancel at the prompt called the action back: no PP spent and no card.
+    3. The Use button (2 PP), then Treat Wounds: the row arrived ticked, the check did not ask again (after the fix above), one spend, and +2 in the roll.
+    4. Treat Injury asked.
+    5. First Aid rolled through without asking.
+  - The actor and its 21 cards were removed afterwards.
+- **Delivered:** branch `fix/healing-channel-at-check`, installed in the Test world (five files). Not merged, not pushed, not published.
 

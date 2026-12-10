@@ -25,6 +25,16 @@
 
 **Files:** `module/magic/healing-channel.mjs`, `module/combat/action-workflow.mjs`, `module/feats-workflow.mjs`; `tools/verify-fixes-3721-34.mjs`, `tools/mutate-fixes-3721-34.mjs`.
 
+## Found in the live test, and fixed
+
+The roll dialog spends a ticked row when it is submitted. So the check looked for the Use button's row after the dialog, found none, and asked for the PP a second time. It now reads the queue before the dialog opens.
+
 ## Testing
 
-See the repair log entry R-0090.
+- verify-fixes-3721-34: 30 checks. mutate-fixes-3721-34: 28 mutations, all caught.
+- The battery of the 448 files that read a changed module or pin the version: all pass (`mutate-fixes-3685-3b` left out, as before). After the queue fix, the 224 files that read `action-workflow.mjs` were run again.
+- **Live, in the Test world, 10 December 2026:**
+  - Treat Wounds asked and spent 4 PP for +4 class.
+  - Cancel at the prompt cost nothing.
+  - The Use button's row arrived ticked, and the check did not ask again.
+  - Treat Injury asked. First Aid did not.
