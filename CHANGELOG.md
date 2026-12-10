@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.40 — 10 December 2026: the Skills tab in two columns, details on demand
+
+Full notes in `release-notes-3.721.40.md` (R-0100). Contains 3.721.39.
+
+- **Skills show in two columns, with only Skill, Ranks, Class and Total.** A button next to each name opens its Attribute, Racial, Item, Status, Other and DC under the row. Specialist Skills are unchanged.
+
 ## 3.721.39 — 10 December 2026: a levelled alchemical item says its level; Use buttons for elixirs, herbs, oils and poisons
 
 Full notes in `release-notes-3.721.39.md` (R-0097, R-0098, R-0099). Contains 3.721.38. Asks the GM to Migrate World once.

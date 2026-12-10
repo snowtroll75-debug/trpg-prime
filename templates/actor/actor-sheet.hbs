@@ -1567,50 +1567,42 @@
         </div>
       {{/if}}
 
-      <div class="skills-scroll">
+      {{!-- TWO COLUMNS, DETAILS ON DEMAND (3.721.40, R-0100). Graham: only
+            Skill, Ranks, Class and Total all the time; the rest behind a
+            button by the name; two evenly split columns, filled down then
+            across. The details are rendered (hidden) rather than left out,
+            so the sheet's form still holds every field. --}}
+      <div class="skills-columns">
+      {{#each skillColumns as |column|}}
       <div class="skills-table ornate-table">
         <div class="skill-row skill-header">
           <span>Skill</span>
-          <span>Attribute</span>
           <span>Ranks</span>
           <span>Class</span>
-          <span>Racial</span>
-          <span>Item</span>
-          <span>Status</span>
-          <span>Other</span>
           <span>Total</span>
-          <span>DC</span>
-          <span></span>
         </div>
-        {{#each skills as |skill|}}
-          <div class="skill-row" data-skill-key="{{skill.key}}">
-            <button type="button" data-action="rollSkill" data-skill="{{skill.key}}">
-              <i class="fa-solid fa-dice-d20"></i>
-              {{#if skill.core}}
+        {{#each column as |skill|}}
+          <div class="skill-entry{{#if skill.detailsOpen}} details-open{{/if}}" data-skill-key="{{skill.key}}">
+          <div class="skill-row">
+            <div class="skill-name-cell">
+              <button type="button" class="skill-roll" data-action="rollSkill" data-skill="{{skill.key}}" data-tooltip="Roll {{skill.label}}">
+                <i class="fa-solid fa-dice-d20"></i>
                 <span class="skill-name">{{skill.label}}</span>
-              {{else}}
-                <input
-                  type="text"
-                  name="system.skills.{{skill.key}}.label"
-                  value="{{skill.label}}"
-                  aria-label="Skill name"
-                >
-              {{/if}}
-            </button>
-            <select
-              name="system.skills.{{skill.key}}.ability"
-              aria-label="{{skill.label}} attribute"
-            >
-              {{selectOptions ../abilityChoices selected=skill.ability}}
-            </select>
+              </button>
+              <button type="button" class="skill-details-toggle" data-action="toggleSkillDetails"
+                aria-expanded="{{#if skill.detailsOpen}}true{{else}}false{{/if}}"
+                data-tooltip="{{skill.label}}: attribute, racial, item, status and other bonuses, and its DC">
+                <i class="fa-solid fa-sliders"></i>
+              </button>
+            </div>
             <input
               type="number"
               class="skill-ranks{{#if skill.overLevel}} over-level{{/if}}"
               name="system.skills.{{skill.key}}.ranks"
               value="{{skill.ranks}}"
               min="0"
-              max="{{../system.identity.level}}"
-              data-tooltip="{{#if skill.overLevel}}{{skill.ranks}} ranks, but your level allows only {{../system.identity.level}}. Lower it.{{else}}Ranks can never exceed your character level ({{../system.identity.level}}).{{/if}}"
+              max="{{@root.system.identity.level}}"
+              data-tooltip="{{#if skill.overLevel}}{{skill.ranks}} ranks, but your level allows only {{@root.system.identity.level}}. Lower it.{{else}}Ranks can never exceed your character level ({{@root.system.identity.level}}).{{/if}}"
               aria-label="{{skill.label}} ranks"
             >
             {{! The Class column is a tickbox now, not a number. It used to
@@ -1638,33 +1630,70 @@
                   that reveals it at all. }}
               {{#if skill.class}}<span class="class-skill-flat" data-tooltip="A flat class bonus granted by a feat or effect, on top of any class skill. Stacks, per Appendix 1.">+{{skill.class}}</span>{{/if}}
             </label>
-            <input
-              type="number"
-              name="system.skills.{{skill.key}}.racial"
-              value="{{skill.racial}}"
-              aria-label="{{skill.label}} racial bonus"
-            >
-            <input
-              type="number"
-              name="system.skills.{{skill.key}}.item"
-              value="{{skill.item}}"
-              aria-label="{{skill.label}} item bonus"
-            >
-            <input
-              type="number"
-              name="system.skills.{{skill.key}}.status"
-              value="{{skill.status}}"
-              aria-label="{{skill.label}} status bonus"
-            >
-            <input
-              type="number"
-              name="system.skills.{{skill.key}}.other"
-              value="{{skill.other}}"
-              aria-label="{{skill.label}} other bonus"
-            >
             <output data-tooltip="{{skill.tooltip}}">{{skill.total}}</output>
-            <output>{{skill.dc}}</output>
-            {{#if ../editable}}
+          </div>
+          <div class="skill-details"{{#unless skill.detailsOpen}} hidden{{/unless}}>
+            {{#unless skill.core}}
+              <label class="skill-detail skill-detail-name">
+                <span>Name</span>
+                <input
+                  type="text"
+                  name="system.skills.{{skill.key}}.label"
+                  value="{{skill.label}}"
+                  aria-label="Skill name"
+                >
+              </label>
+            {{/unless}}
+            <label class="skill-detail">
+              <span>Attribute</span>
+              <select
+                name="system.skills.{{skill.key}}.ability"
+                aria-label="{{skill.label}} attribute"
+              >
+                {{selectOptions @root.abilityChoices selected=skill.ability}}
+              </select>
+            </label>
+            <label class="skill-detail">
+              <span>Racial</span>
+              <input
+                type="number"
+                name="system.skills.{{skill.key}}.racial"
+                value="{{skill.racial}}"
+                aria-label="{{skill.label}} racial bonus"
+              >
+            </label>
+            <label class="skill-detail">
+              <span>Item</span>
+              <input
+                type="number"
+                name="system.skills.{{skill.key}}.item"
+                value="{{skill.item}}"
+                aria-label="{{skill.label}} item bonus"
+              >
+            </label>
+            <label class="skill-detail">
+              <span>Status</span>
+              <input
+                type="number"
+                name="system.skills.{{skill.key}}.status"
+                value="{{skill.status}}"
+                aria-label="{{skill.label}} status bonus"
+              >
+            </label>
+            <label class="skill-detail">
+              <span>Other</span>
+              <input
+                type="number"
+                name="system.skills.{{skill.key}}.other"
+                value="{{skill.other}}"
+                aria-label="{{skill.label}} other bonus"
+              >
+            </label>
+            <div class="skill-detail skill-detail-dc">
+              <span>DC</span>
+              <output>{{skill.dc}}</output>
+            </div>
+            {{#if @root.editable}}
               {{#unless skill.core}}
                 <button
                   type="button"
@@ -1677,8 +1706,10 @@
               {{/unless}}
             {{/if}}
           </div>
+          </div>
         {{/each}}
       </div>
+      {{/each}}
       </div>
 
       <div class="section-heading specialist-heading">

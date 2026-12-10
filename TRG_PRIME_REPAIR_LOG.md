@@ -2311,3 +2311,21 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Now:** an alchemical item that is not a bomb gets the button. Its verb comes from the chapter section (`alchemicalUseVerb`): **Drink** for an Elixir, **Apply** for an Oil or Poison, **Use** for anything else (a Herb). The tooltip (`consumableTip`, new in the template) and the line under the name say what it does at its level (`alchemicalLevelSummary`), e.g. "Drink: heals 3d6+6". A bomb keeps only its Throw button.
 - **Files:** `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`.
 - **Testing / Delivered:** with R-0097.
+
+## R-0100 — the Skills tab in two columns, details on demand (3.721.40)
+
+- **Asked:** Graham, 10 December 2026: "At the moment they display a lot of information that is rarely needed to be looked at during play. I would like the skills table to display only the following headings all of the time: Skill, Ranks, Class, Total. The other information for each skill should be available to edit if a button next to the skill name is pressed. Also, at the moment the skills are displayed in one column. I would like this to be two evenly split columns."
+- **Rulings (10 December 2026, as recommended or chosen):** the details open under the row (rather than a pop-up); the columns fill down then across; the Specialist Skills table is left as it is (Graham's choice).
+- **Was:** one table of eleven columns: Skill, Attribute, Ranks, Class, Racial, Item, Status, Other, Total, DC, delete. It had a 1078 px minimum width, so it scrolled sideways on a narrower sheet.
+- **Now:**
+  - New `module/sheets/skill-columns.mjs` (pure): `skillColumns` splits the alphabetical rows into two halves, the left taking any odd one. `withOpenDetails` marks the rows whose details are open.
+  - **Template:** one table per column, headed Skill, Ranks, Class, Total.
+    - Each row is the roll button (d20 and name), a sliders button (`toggleSkillDetails`), Ranks, the Class tick (unchanged, with its value and any flat class bonus), and Total (with its breakdown tooltip).
+    - Under it, `.skill-details` holds Attribute, Racial, Item, Status, Other and DC, plus the name field and delete button for a skill added by hand.
+    - The details are always rendered and hidden with `hidden`, so the sheet's form still carries every field. Sheet-wide values inside the nested lists come from `@root`.
+  - **Sheet:** the open keys are kept in `#openSkillDetails` on the sheet instance, so a save (which re-renders) leaves an open panel open. `toggleSkillDetails` shows or hides the panel in place, with no render. `skillCreate` opens the new skill's details, because a custom skill's name is now edited there.
+  - **Styles:** `.skills-columns` is always two equal columns. The row is four tracks (name, 42, 60, 42 px). The 1078 px minimum width is gone. The details panel is a wrapped row of small labelled fields.
+- **Not changed:** the Specialist Skills table; what is stored; rolling; the skill budget and over-level warnings; the party sheet's skills tab.
+- **Files:** `module/sheets/skill-columns.mjs` (new), `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `styles/trg-prime.css`; `tools/verify-fixes-3721-40.mjs`, `tools/mutate-fixes-3721-40.mjs`.
+- **Testing:** recorded when run.
+- **Delivered:** branch `feat/skills-two-columns` (from `main` fd00d0f). Not merged, not pushed, not published.

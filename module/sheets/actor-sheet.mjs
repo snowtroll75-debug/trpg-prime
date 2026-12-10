@@ -172,6 +172,7 @@ import {
 } from "../class-progression.mjs";
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
+import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 
 /** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
@@ -238,6 +239,9 @@ const ITEM_ICONS = {
 };
 
 export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  /** Skills whose details are open on this sheet (3.721.40, R-0100). Not saved: it is how the sheet is being looked at. */
+  #openSkillDetails = new Set();
+
   static DEFAULT_OPTIONS = {
     classes: ["trg-prime", "sheet", "actor"],
     position: {
@@ -359,6 +363,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       pilotVehicle: TRGActorSheet.pilotVehicle,
       useGoods: TRGActorSheet.useGoods,
       skillCreate: TRGActorSheet.skillCreate,
+      toggleSkillDetails: TRGActorSheet.toggleSkillDetails,
       skillDelete: TRGActorSheet.skillDelete,
       specialistSkillCreate: TRGActorSheet.specialistSkillCreate,
       specialistSkillDelete: TRGActorSheet.specialistSkillDelete,
@@ -891,6 +896,11 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // both. The derive puts the sources on the skill.
       classSkillValue: classBonusValue * (system.skills?.[key]?.classSkillSources?.length ?? 0)
     }));
+    // TWO COLUMNS, DETAILS ON DEMAND (3.721.40, R-0100). The rows are already
+    // alphabetical; the left column takes the first half. Which rows have
+    // their details open is kept on the sheet, so a re-render after an edit
+    // leaves the panel open.
+    context.skillColumns = skillColumns(withOpenDetails(context.skills, this.#openSkillDetails));
     context.specialistSkills = TRGActorSheet.#buildSkillRows(
       system.specialistSkills,
       () => ({ core: false })
@@ -3371,7 +3381,29 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const skill = blankSkill("intelligence");
     skill.label = "New Skill";
 
+    // Opened, because its name and attribute are in the details now
+    // (3.721.40, R-0100): a new skill needs both set straight away.
+    this.#openSkillDetails.add(key);
     await this.actor.update({ [`system.skills.${key}`]: skill });
+  }
+
+  /**
+   * SHOW OR HIDE A SKILL'S DETAILS (3.721.40, R-0100): Attribute, Racial,
+   * Item, Status, Other, DC and, for a skill added by hand, its name and
+   * delete button. Toggled in place, without a re-render; the open keys are
+   * kept so the next render (after any edit) leaves it as it was.
+   */
+  static toggleSkillDetails(event, target) {
+    const entry = target.closest("[data-skill-key]");
+    const key = entry?.dataset.skillKey;
+    if (!key) return;
+    const open = !this.#openSkillDetails.has(key);
+    if (open) this.#openSkillDetails.add(key);
+    else this.#openSkillDetails.delete(key);
+    entry.classList.toggle("details-open", open);
+    const panel = entry.querySelector(".skill-details");
+    if (panel) panel.hidden = !open;
+    target.setAttribute("aria-expanded", String(open));
   }
 
   static async skillDelete(event, target) {

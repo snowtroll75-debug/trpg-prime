@@ -47,8 +47,8 @@ const MUTATIONS = [
   { file: HB, name: "THE OLD WAY: the Natural Healing button stays", from: '          <button type="button" class="gold-button" data-action="rollCounteractCheck">', to: '          <button type="button" class="gold-button" data-action="rollNaturalHealing"></button>\n          <button type="button" class="gold-button" data-action="rollCounteractCheck">', breaks: "B1" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0093 ", to: "## R-9093 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.36 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.35\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.35\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.40\"", to: "\"version\": \"3.721.35\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.40\"", to: "\"version\": \"3.721.35\"", breaks: "Z" }
 ];
 
 function run() {

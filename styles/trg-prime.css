@@ -1400,8 +1400,19 @@
     scrollbar-width: thin;
   }
 
+  /* TWO COLUMNS, DETAILS ON DEMAND (3.721.40, R-0100). Each column is its
+     own table of Skill, Ranks, Class and Total; the rest of a skill opens
+     under its row. Always two, side by side: on a very narrow sheet a long
+     name is shortened with an ellipsis rather than the columns stacking. */
+  .trg-prime .skills-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
   .trg-prime .skills-table {
-    min-width: 1078px;
+    min-width: 0;
   }
 
   .trg-prime .skill-row {
@@ -1409,21 +1420,118 @@
     /* The Class column gets its own, slightly wider track: it holds a
        tickbox and can hold two small values beside it (what the tick is
        worth, and any flat class bonus a feat wrote into the old numeric
-       slot). Every other column is a single number. */
+       slot). Ranks and Total are a single number each. */
     grid-template-columns:
-      minmax(150px, 1.3fr)
-      minmax(100px, 0.9fr)
-      minmax(52px, 0.55fr)
-      minmax(70px, 0.62fr)
-      repeat(6, minmax(52px, 0.55fr))
-      32px;
+      minmax(90px, 1fr)
+      42px
+      60px
+      42px;
     align-items: center;
     min-height: 38px;
+  }
+
+  .trg-prime .skill-entry {
     border-bottom: 1px solid rgb(94 63 31 / 16%);
   }
 
-  .trg-prime .skill-row:last-child {
+  .trg-prime .skill-entry:last-child,
+  .trg-prime .skill-row.skill-header {
     border-bottom: 0;
+  }
+
+  .trg-prime .skills-table > .skill-row.skill-header {
+    border-bottom: 1px solid rgb(94 63 31 / 16%);
+  }
+
+  .trg-prime .skill-name-cell {
+    display: grid;
+    grid-template-columns: 1fr 28px;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .trg-prime .skill-name-cell > .skill-roll {
+    display: grid;
+    grid-template-columns: 21px 1fr;
+    gap: 3px;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
+    padding: 0 6px;
+  }
+
+  .trg-prime .skill-name-cell > .skill-roll > i {
+    color: var(--trg-gold-dark);
+  }
+
+  .trg-prime .skill-name-cell > .skill-details-toggle {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--trg-gold-dark);
+    opacity: 0.55;
+  }
+
+  .trg-prime .skill-name-cell > .skill-details-toggle:hover,
+  .trg-prime .skill-entry.details-open .skill-details-toggle {
+    opacity: 1;
+    color: var(--trg-burgundy);
+  }
+
+  .trg-prime .skill-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: end;
+    padding: 6px 8px 8px 30px;
+    background: rgb(94 63 31 / 6%);
+  }
+
+  .trg-prime .skill-details[hidden] {
+    display: none;
+  }
+
+  .trg-prime .skill-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.8rem;
+  }
+
+  .trg-prime .skill-detail > span {
+    color: var(--trg-gold-dark);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .trg-prime .skill-detail input[type="number"] {
+    width: 52px;
+    height: 28px;
+    text-align: center;
+  }
+
+  .trg-prime .skill-detail select {
+    width: 120px;
+    height: 28px;
+  }
+
+  .trg-prime .skill-detail-name input {
+    width: 150px;
+    height: 28px;
+  }
+
+  .trg-prime .skill-detail-dc output {
+    min-width: 32px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    color: var(--trg-burgundy);
+    font-weight: 700;
   }
 
   .trg-prime .skill-row > button:first-child {
