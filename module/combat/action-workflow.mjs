@@ -3689,6 +3689,11 @@ export async function resolveAction(actor, action, {
     refocusSecond = await chooseRefocusSecond(actor, refocusTarget, { event });
   }
 
+  // HEALING CHANNEL BOUGHT WITH THE USE BUTTON (3.721.34; R-0090), read
+  // BEFORE the dialog: a ticked row is spent when the dialog is submitted, so
+  // asking afterwards found nothing queued and asked for the PP a second time
+  // (found in the live test, 10 December 2026).
+  const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));
   let situational = null;
   if (!skipDialog(event)) {
     situational = await promptCheckConfiguration({
@@ -4200,7 +4205,7 @@ export async function resolveAction(actor, action, {
       && healingChannelOffered(action.key,
         readInvokedSkillKey(invokedSkillKey ?? "").key || action.skills?.[0] || "",
         actorFeatNames.some((n) => String(n).trim().toLowerCase() === "healing channel"))
-      && !healingChannelQueued(pendingModifiers(actor))) {
+      && !healingChannelPrebought) {
     const most = healingChannelMaxSpend(actor.system?.magic?.casterLevelValue, actor.system?.resources?.pp?.value);
     if (most > 0) {
       const asked = await promptHealingChannelSpend(action.name, most);

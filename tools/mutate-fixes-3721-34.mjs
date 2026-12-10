@@ -19,6 +19,7 @@ const PJ = M("package.json");
 const CHECK = M("tools", "verify-fixes-3721-34.mjs");
 
 const MUTATIONS = [
+  { file: AW, name: "THE LIVE-TEST FAULT: the queue is read after the dialog spent it", edit: (t) => t.replace("  const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));\n", "").replace("  let healingChannelSpend = 0;\n", "  let healingChannelSpend = 0;\n  const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));\n"), breaks: "W4" },
   { file: HC, name: "First Aid is offered too", from: 'Object.freeze(["treatWounds", "treatInjury"])', to: 'Object.freeze(["treatWounds", "treatInjury", "firstAid"])', breaks: "H1, H4" },
   { file: HC, name: "Treat Injury is left out", from: 'Object.freeze(["treatWounds", "treatInjury"])', to: 'Object.freeze(["treatWounds"])', breaks: "H1, H2" },
   { file: HC, name: "offered without the feat", from: "  return Boolean(hasFeat)\n    && HEALING_CHANNEL_ACTIONS", to: "  return true\n    && HEALING_CHANNEL_ACTIONS", breaks: "H3" },
@@ -32,7 +33,7 @@ const MUTATIONS = [
   { file: HC, name: "nothing spent still gives a row", from: "  return n ? { label:", to: "  return true ? { label:", breaks: "H11" },
   { file: HC, name: "a queued row is never seen", from: "    .some((e) => /^healing channel\\b/i.test(", to: "    .some((e) => /^never$/i.test(", breaks: "H12" },
   { file: AW, name: "THE OLD WAY: the check never asks", from: "  if (!presetDice && !skipDialog(event)\n      && healingChannelOffered(", to: "  if (false\n      && healingChannelOffered(", breaks: "W5" },
-  { file: AW, name: "asked again after the button", from: "      && !healingChannelQueued(pendingModifiers(actor))) {", to: "      ) {", breaks: "W4" },
+  { file: AW, name: "asked again after the button", from: "      && !healingChannelPrebought) {", to: "      ) {", breaks: "W4" },
   { file: AW, name: "Cancel does not call the action back", from: "      if (asked === null) return null;\n      healingChannelSpend = asked;", to: "      healingChannelSpend = asked ?? 0;", breaks: "W7" },
   { file: AW, name: "THE OLD WAY: the bonus never reaches the roll", from: "      ...(healingChannelModifier ? [healingChannelModifier] : [])\n", to: "\n", breaks: "W8" },
   { file: AW, name: "THE OLD WAY: no PP is spent", from: '    await applyPowerPointCost(actor, healingChannelSpend, "Healing Channel");\n', to: "", breaks: "W9" },
@@ -67,6 +68,15 @@ try {
   }
   for (const m of MUTATIONS) {
     const original = fs.readFileSync(m.file, "utf8");
+    if (m.edit) {
+      const changed = m.edit(original);
+      if (changed === original) { results.push({ name: m.name, state: "ANCHOR MISSING" }); continue; }
+      fs.writeFileSync(m.file, changed);
+      const survivedEdit = run();
+      fs.writeFileSync(m.file, original);
+      results.push({ name: m.name, state: survivedEdit ? "SURVIVED" : "caught", breaks: m.breaks });
+      continue;
+    }
     const occurrences = original.split(m.from).length - 1;
     if (occurrences !== 1) {
       results.push({ name: m.name, state: occurrences === 0 ? "ANCHOR MISSING" : `ANCHOR x${occurrences}` });

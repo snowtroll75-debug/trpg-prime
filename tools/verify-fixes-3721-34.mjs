@@ -58,7 +58,8 @@ ok("W1 asked before the roll is built", askAt > 0 && askAt < rollAt);
 ok("W2 asked after every prompt that can call the action back", askAt > situationalAt && askAt > extraAt && situationalAt > 0 && extraAt > 0);
 ok("W3 asked only where the rule offers it, with the rolled skill and the feat",
   /healingChannelOffered\(action\.key,\s*readInvokedSkillKey\(invokedSkillKey \?\? ""\)\.key \|\| action\.skills\?\.\[0\] \|\| "",\s*actorFeatNames\.some\(\(n\) => String\(n\)\.trim\(\)\.toLowerCase\(\) === "healing channel"\)\)/.test(aw));
-ok("W4 not asked again when the button already queued it", /&& !healingChannelQueued\(pendingModifiers\(actor\)\)\)/.test(aw));
+const preAt = aw.indexOf("const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));");
+ok("W4 not asked again when the button already queued it, read BEFORE the dialog spends the row", /&& !healingChannelPrebought\) \{/.test(aw) && preAt > 0 && preAt < situationalAt);
 ok("W5 not asked on a resumed roll or with the dialogs skipped", /if \(!presetDice && !skipDialog\(event\)\s*&& healingChannelOffered/.test(aw));
 ok("W6 the most is worked out from caster level and pool", /healingChannelMaxSpend\(actor\.system\?\.magic\?\.casterLevelValue, actor\.system\?\.resources\?\.pp\?\.value\)/.test(aw));
 ok("W7 Cancel calls the action back", /const asked = await promptHealingChannelSpend\(action\.name, most\);\s*if \(asked === null\) return null;/.test(aw));
