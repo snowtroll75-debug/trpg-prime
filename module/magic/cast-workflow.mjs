@@ -167,7 +167,6 @@ import {
 import {
   CANTRIP_PENALISED_DC,
   SPECIALIST_DIFFICULTY,
-  activePPRecovery,
   armourCastingPenalty,
   capRitualDegree,
   castingDC,
@@ -184,13 +183,11 @@ import {
   maxPPPerCast,
   overcastDCIncrease,
   resonanceModifierTotal,
-  restingPPRecovery,
   spellFumbleModifierTotal,
   spellNeedsTarget,
   spellTargetsObject,
   ritualDCModifierTotal,
   sacrificeSoulDrain,
-  sleepingPPRecovery,
   specialistAttackUplift,
   specialistMaxPP,
   specialistSaveDC,
@@ -9625,93 +9622,6 @@ export async function rollSpellConcentration(actor, { dc: knownDC = null, critic
   }
 
   return { check, outcome };
-}
-
-/**
- * Power Point Recovery (Chapter 9): lets the player pick which of the
- * three recovery tiers applies and for how long, then applies the
- * result directly to Current PP (clamped to Max, same as every other
- * tracked resource).
- */
-export async function rollPowerPointRecovery(actor) {
-  const result = await DialogV2.wait({
-    window: { title: "Power Point Recovery", icon: "fa-solid fa-bolt" },
-    classes: ["trg-prime"],
-    position: { width: 400 },
-    content: `
-      <div class="trg-prime trg-check-dialog">
-        <div class="form-group">
-          <label for="trg-pp-mode">What were you doing?</label>
-          <select id="trg-pp-mode" name="mode">
-            <option value="active">Active (1 PP every 3 hours)</option>
-            <option value="resting">Resting (1 PP per 2 caster levels, per hour)</option>
-            <option value="sleeping">Sleeping (50% of max PP per half-night)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="trg-pp-amount">Hours (Active/Resting) or half-nights (Sleeping)</label>
-          <input id="trg-pp-amount" type="number" name="amount" value="1" min="0">
-        </div>
-      </div>`,
-    buttons: [
-      {
-        action: "apply",
-        label: "Apply",
-        icon: "fa-solid fa-check",
-        default: true,
-        callback: (event, button) => {
-          const form = button.form ?? button.closest?.("form");
-          const FDE =
-            foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
-          return new FDE(form).object;
-        }
-      },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
-    ],
-    rejectClose: false
-  });
-
-  if (!result || result === "cancel") return null;
-
-  const system = actor.system ?? {};
-  const pp = system.resources?.pp;
-  if (!pp) return null;
-
-  const amount = Number(result.amount || 0);
-  const casterLevel = casterLevelOf(system);
-
-  let gained = 0;
-  let label = "";
-  if (result.mode === "active") {
-    gained = activePPRecovery(amount);
-    label = `Active (${amount} hour${amount === 1 ? "" : "s"})`;
-  } else if (result.mode === "resting") {
-    gained = restingPPRecovery(casterLevel, amount);
-    label = `Resting (${amount} hour${amount === 1 ? "" : "s"}, caster level ${casterLevel})`;
-  } else {
-    gained = sleepingPPRecovery(Number(pp.max ?? 0), amount);
-    label = `Sleeping (${amount} half-night${amount === 1 ? "" : "s"})`;
-  }
-  // REST RATES FROM AN EFFECT (3.687.0, H15; the review): this dialog's PP
-  // recovery is the rest's too — Eternal Invocation's "Double PP recovery".
-  {
-    const { applyRestRates, restRatesOf, restRateLine } = await import("../rest/rest-rate.mjs");
-    const rates = restRatesOf(Array.from(actor.appliedEffects ?? actor.effects ?? []));
-    if (rates.pp !== 1) {
-      gained = applyRestRates({ hp: 0, pp: gained }, rates).pp;
-      label += ` — ${restRateLine({ ...rates, hp: 1 }).replace(/\.$/, "")}`;
-    }
-  }
-
-  const newValue = Math.min(Number(pp.max ?? 0), Number(pp.value ?? 0) + gained);
-  await actor.update({ "system.resources.pp.value": newValue });
-
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="trg-prime trg-check-card"><header class="check-header"><div class="check-heading"><span class="check-actor">${actor.name}</span><h3>Power Point Recovery</h3></div></header><p style="margin:2px 0">${label} — regains <strong>${gained} PP</strong>, now <strong>${newValue} / ${pp.max}</strong>.</p></div>`
-  });
-
-  return { gained, newValue };
 }
 
 const DISBELIEVE_OUTCOMES = {

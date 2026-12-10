@@ -40,7 +40,7 @@ import {
 import { reloadWeapon, spinWeapon } from "../combat/reload-workflow.mjs";
 import { extractMagazine, hasSpinTrait, RELOAD_CONTROL, reloadControlFor } from "../combat/reload.mjs";
 import { canEquip, isHandAndAHalf, promptTwoHandedGrip } from "../held-items-workflow.mjs";
-import { castSpell, rollDisbelieveIllusion, rollMagicRitual, rollPowerPointRecovery, rollSpellConcentration } from "../magic/cast-workflow.mjs";
+import { castSpell, rollDisbelieveIllusion, rollMagicRitual, rollSpellConcentration } from "../magic/cast-workflow.mjs";
 // `sustainActiveSpell` is deliberately NOT imported here any more: the
 // sheet reaches a sustain through magic/sustain-workflow.mjs, which is
 // the one place that knows what a Sustain costs and requires.
@@ -69,7 +69,7 @@ import { registeredInvestCosts } from "../module-api.mjs";
 import { addFormula } from "../formula-workflow.mjs";
 import { damageItem, rollSleepingInArmour } from "../items-workflow.mjs";
 import { rollLuckCheck } from "../luck-workflow.mjs";
-import { applyDamage, promptSetDoomed, promptSetSoulDrain, rollNaturalHealing } from "../combat/dying-workflow.mjs";
+import { applyDamage, promptSetDoomed, promptSetSoulDrain } from "../combat/dying-workflow.mjs";
 import { applyAllGrants } from "../grants-workflow.mjs";
 import { hasFeatAutomation, featAutomationHint, isPassiveAutomation, recordedFeatChoice, abilityChoicesOf, abilityChoiceHint } from "../feats-workflow.mjs";
 import { addItemFromPicker, knownPrerequisiteNames } from "../picker-workflow.mjs";
@@ -129,7 +129,6 @@ import { rollCounteractCheck } from "../combat/counteract-workflow.mjs";
 import {
   itemUsesMax,
   itemUsesRemaining,
-  performDailyPreparation,
   useItemCharge
 } from "../uses-workflow.mjs";
 import {
@@ -279,7 +278,6 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       castSpell: TRGActorSheet.castSpell,
       rollMagicRitual: TRGActorSheet.rollMagicRitual,
       rollSpellConcentration: TRGActorSheet.rollSpellConcentration,
-      rollPowerPointRecovery: TRGActorSheet.rollPowerPointRecovery,
       rollDisbelieveIllusion: TRGActorSheet.rollDisbelieveIllusion,
       sustainSpell: TRGActorSheet.sustainSpell,
       endSpell: TRGActorSheet.endSpell,
@@ -299,7 +297,6 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       promptSetSoulDrain: TRGActorSheet.promptSetSoulDrain,
       rollFrightenedRecovery: TRGActorSheet.rollFrightenedRecovery,
       rollSickenedRetch: TRGActorSheet.rollSickenedRetch,
-      rollNaturalHealing: TRGActorSheet.rollNaturalHealing,
       applyAllGrants: TRGActorSheet.applyAllGrants,
       grantStartingWealth: TRGActorSheet.grantStartingWealth,
       perilDetect: TRGActorSheet.perilDetect,
@@ -2309,8 +2306,11 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return rollCounteractCheck(this.actor);
   }
 
+  // REST & DAILY PREPARATION (3.721.36, R-0093): the rest first, then the
+  // preparation after a full one — see `openActorRest`.
   static async dailyPreparation() {
-    return performDailyPreparation(this.actor);
+    const { openActorRest } = await import("../rest/rest-workflow.mjs");
+    return openActorRest(this.actor);
   }
 
   static async pickRepertoireSpell() {
@@ -2563,9 +2563,6 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return rollSickenedRetch(this.actor);
   }
 
-  static async rollNaturalHealing() {
-    return rollNaturalHealing(this.actor);
-  }
 
   /**
    * Take the character's starting coin (Chapter 6), once.
@@ -2922,9 +2919,6 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return rollSpellConcentration(this.actor);
   }
 
-  static async rollPowerPointRecovery() {
-    return rollPowerPointRecovery(this.actor);
-  }
 
   static async rollDisbelieveIllusion() {
     return rollDisbelieveIllusion(this.actor);

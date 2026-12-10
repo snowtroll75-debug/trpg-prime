@@ -8,7 +8,7 @@ import {
   SHIELD_FLAG, normaliseSacrificingShield, shieldCatches, shieldSplit,
   shieldAbsorbedLine, shieldCasterGoneLine
 } from "../magic/sacrificing-shield.mjs";
-import { clearUnconsciousIfConscious, healingWhileDying, reapDead } from "./death-state.mjs";
+import { reapDead } from "./death-state.mjs";
 import { damageReductionSplit, damageReductionLine, reductionCarrier } from "./damage-reduction.mjs";
 import { resolveAgainstDefences } from "./damage-workflow.mjs";
 import {
@@ -23,7 +23,6 @@ import {
   soulDrainInstantDeath,
   zeroHPDyingValue
 } from "./turn-economy.mjs";
-import { naturalHPHealing } from "../config.mjs";
 import { spendTemporaryHP } from "./temporary-hp.mjs";
 import {
   defensiveRollDamage, defensiveRollEligibility
@@ -1021,70 +1020,3 @@ export async function promptSetSoulDrain(actor) {
   return setSoulDrain(actor, result.soulDrain);
 }
 
-/**
- * Natural Healing (Chapter 7): "You recover one tenth of your Total
- * HPs for every full hour of rest in a safe environment." Prompts for
- * hours rested, applies the healing (capped at max HP).
- */
-export async function rollNaturalHealing(actor) {
-  const result = await DialogV2.wait({
-    window: { title: `${actor.name} — Natural Healing`, icon: "fa-solid fa-bed" },
-    classes: ["trg-prime"],
-    position: { width: 320 },
-    content: `
-      <div class="trg-prime trg-check-dialog">
-        <p class="hint">1/10 of max HP per full hour of rest in a safe environment.</p>
-        <div class="form-group">
-          <label for="trg-heal-hours">Hours rested</label>
-          <input id="trg-heal-hours" type="number" name="hours" value="8" min="0">
-        </div>
-      </div>`,
-    buttons: [
-      {
-        action: "apply",
-        label: "Apply",
-        icon: "fa-solid fa-check",
-        default: true,
-        callback: (event, button) => {
-          const form = button.form ?? button.closest?.("form");
-          const FDE =
-            foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
-          return new FDE(form).object;
-        }
-      },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
-    ],
-    rejectClose: false
-  });
-
-  if (!result || result === "cancel") return null;
-
-  const hours = Number(result.hours || 0);
-  const hp = actor.system?.resources?.hp;
-  const maxHP = Number(hp?.max ?? 0);
-  const current = Number(hp?.value ?? 0);
-  const healed = naturalHPHealing(maxHP, hours);
-
-  // Natural healing is non-magical, so it "has no effect on you" while Dying
-  // (Graham, 13 Aug 2026). A dying character does not quietly rest it off.
-  const rule = healingWhileDying({
-    dying: Boolean(actor.hasCondition?.("dying")),
-    magical: false
-  });
-  if (!rule.healsHP) {
-    await postCard(actor, "Natural Healing", [
-      line(`<strong>${actor.name} is Dying</strong> — non-magical healing has no effect. Use the Resuscitation (Medicine) action, or magical healing.`)
-    ]);
-    return { healed: 0, newValue: current };
-  }
-
-  const newValue = Math.min(maxHP, current + healed);
-
-  await actor.update({ "system.resources.hp.value": newValue });
-  if (newValue > 0 && current <= 0) await clearUnconsciousIfConscious(actor);
-
-  await postCard(actor, "Natural Healing", [
-    line(`Rests ${hours} hour${hours === 1 ? "" : "s"}, recovering <strong>${newValue - current}</strong> HP. Now <strong>${newValue} / ${maxHP}</strong> HP.`)
-  ]);
-  return { healed: newValue - current, newValue };
-}

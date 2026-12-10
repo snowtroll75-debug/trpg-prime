@@ -129,9 +129,10 @@ const ritualFn = cw.slice(cw.indexOf("export async function rollMagicRitual("), 
     /const restRates = restRatesOf\(Array\.from\(actor\.appliedEffects \?\? actor\.effects \?\? \[\]\)\);\n\s*\(\{ hp: hpHealed, pp: ppRecovered \} = applyRestRates\(\{ hp: hpHealed, pp: ppRecovered \}, restRates\)\);/.test(rw)
     && rw.indexOf("applyRestRates({ hp: hpHealed") > rw.indexOf("ppRecovered += sleepingPPRecovery(maxPP, wholeHours);")
     && rw.indexOf("applyRestRates({ hp: hpHealed") < rw.indexOf("const newHPValue = dyingBlocksHealing"));
-  ok("H15 the standalone Power Point Recovery dialog applies the PP rate too (the review)",
-    /const rates = restRatesOf\(Array\.from\(actor\.appliedEffects \?\? actor\.effects \?\? \[\]\)\);\n\s*if \(rates\.pp !== 1\) \{\n\s*gained = applyRestRates\(\{ hp: 0, pp: gained \}, rates\)\.pp;/.test(cw)
-    && cw.indexOf("gained = applyRestRates({ hp: 0, pp: gained }, rates).pp;") < cw.indexOf("const newValue = Math.min(Number(pp.max ?? 0), Number(pp.value ?? 0) + gained);"));
+  // 3.721.36 (R-0093; Graham, 10 Dec 2026): the standalone Power Point Recovery
+  // dialog left the sheet. Its PP is the rest's now, which applies the rate (above).
+  ok("H15 the standalone Power Point Recovery dialog is gone; the sheet's PP recovery is the rest's",
+    !/export async function rollPowerPointRecovery/.test(cw) && /export async function openActorRest\(actor\)/.test(rw));
   ok("H15 the summary carries them and the card says so", /dreamLichen,\n\s*restRates\n\s*\};/.test(rw) && /const said = restRateLine\(summary\.restRates\);\n\s*if \(said\) lines\.push\(summaryLine\(`<em>\$\{said\}<\/em>`\)\);/.test(rw));
 }
 
@@ -283,8 +284,8 @@ const ritualFn = cw.slice(cw.indexOf("export async function rollMagicRitual("), 
 /* ================================================================== Z */
 {
   equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download],
-    ["3.721.35", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.35/trg-prime.zip"]);
-  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.35");
+    ["3.721.36", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.36/trg-prime.zip"]);
+  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.36");
 }
 
 const EXPECTED = 60;

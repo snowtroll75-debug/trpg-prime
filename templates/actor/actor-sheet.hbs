@@ -73,7 +73,11 @@
             <output data-tooltip="Derived from XP — 10,000 per level. Edit XP in the Character tab to change it.">{{system.identity.level}}</output>
           {{/if}}
         </div>
-        <button type="button" class="daily-prep-button" data-action="dailyPreparation" data-tooltip="Daily Preparation: reset uses-per-day feats and abilities">
+        {{!-- REST & DAILY PREPARATION (3.721.36, R-0093; Graham, 10 Dec 2026):
+              Natural Healing and PP Recovery merged in. Asks how long the
+              character rested, offers Healing Trance and Power Recovery where
+              they apply, and Daily Preparation after a full rest. --}}
+        <button type="button" class="daily-prep-button" data-action="dailyPreparation" data-tooltip="Rest &amp; Daily Preparation: rest (Natural Healing, PP recovery, Healing Trance, Power Recovery), then Daily Preparation after a full rest">
           <i class="fa-solid fa-sun"></i>
         </button>
       </div>
@@ -961,9 +965,6 @@
           </button>
           <button type="button" class="gold-button" data-action="rollCounteractCheck">
             <i class="fa-solid fa-hand-sparkles"></i> Counteract
-          </button>
-          <button type="button" class="gold-button" data-action="rollNaturalHealing">
-            <i class="fa-solid fa-hand-holding-heart"></i> Natural Healing
           </button>
         </div>
       </div>
@@ -2816,9 +2817,6 @@
         <div class="heading-actions">
           <button type="button" class="gold-button" data-action="rollSpellConcentration">
             <i class="fa-solid fa-om"></i> Spell Concentration
-          </button>
-          <button type="button" class="gold-button" data-action="rollPowerPointRecovery">
-            <i class="fa-solid fa-battery-half"></i> PP Recovery
           </button>
           <button type="button" class="gold-button" data-action="rollDisbelieveIllusion">
             <i class="fa-solid fa-eye-slash"></i> Disbelieve Illusion

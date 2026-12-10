@@ -734,3 +734,138 @@ export async function performRest(entries, shared) {
   }
   return summaries;
 }
+
+/**
+ * THE SHEET'S REST AND DAILY PREPARATION BUTTON (3.721.36, R-0093).
+ *
+ * Graham, 10 December 2026: Natural Healing and PP Recovery leave the sheet,
+ * and the Daily Preparation button asks how long the character rested, offers
+ * Healing Trance and Power Recovery where they apply, and offers Daily
+ * Preparation once the rest is a full one. His rulings and the rules are in
+ * `rest/sheet-rest.mjs`.
+ *
+ * One character, the party Rest macro's own rest: `performRest` with one
+ * entry, so the card, the stamp and every recovery are the macro's. Then, if
+ * the rest was full, Daily Preparation is offered; and a full rest already on
+ * record that no preparation has used offers "Daily Preparation only" first,
+ * so a night the GM rested through the macro is not rested twice.
+ *
+ * @param {Actor} actor
+ * @returns {Promise<object|null>} `{ summary, prepared }`, or null if cancelled
+ */
+export async function openActorRest(actor) {
+  if (!actor) return null;
+  const { DialogV2 } = foundry.applications.api;
+  const { meditationRestOffers, restOffersPreparation, unusedFullRest, sheetRestOptions } = await import("./sheet-rest.mjs");
+  const { performDailyPreparation } = await import("../uses-workflow.mjs");
+  const requiredHours = fullRestHours(actor);
+  const readForm = (event, button) => {
+    const form = button.form ?? button.closest?.("form");
+    const FDE = foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
+    return new FDE(form).object;
+  };
+
+  // ALREADY RESTED: the night is on record and no preparation has used it.
+  const lastRest = actor.getFlag?.(SYSTEM_ID, "lastRest") ?? null;
+  if (unusedFullRest(lastRest, requiredHours)) {
+    const choice = await DialogV2.wait({
+      window: { title: `${actor.name} — Rest & Daily Preparation`, icon: "fa-solid fa-sun" },
+      classes: ["trg-prime"],
+      position: { width: 420 },
+      content: `<div class="trg-prime trg-check-dialog"><p>${actor.name} has a full rest on record `
+        + `(${Number(lastRest.hours)} hours) that no Daily Preparation has used yet.</p></div>`,
+      buttons: [
+        { action: "prepare", label: "Daily Preparation only", icon: "fa-solid fa-sun", default: true },
+        { action: "rest", label: "Rest again", icon: "fa-solid fa-bed" },
+        { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+      ],
+      rejectClose: false
+    });
+    if (!choice || choice === "cancel") return null;
+    if (choice === "prepare") {
+      await performDailyPreparation(actor);
+      return { summary: null, prepared: true };
+    }
+  }
+
+  // THE REST: how long, doing what, and the Meditation attempts that apply.
+  const hp = actor.system?.resources?.hp ?? {};
+  const untrainedActions = Array.from(actor.items ?? [])
+    .concat(Array.from(actor.appliedEffects ?? []).filter((e) => !e.disabled))
+    .flatMap((source) => {
+      const declared = source?.flags?.[SYSTEM_ID]?.untrainedActions;
+      return Array.isArray(declared) ? declared : String(declared ?? "").split(/[,;]/);
+    });
+  const offers = meditationRestOffers({
+    meditationRanks: Number(actor.system?.skills?.meditation?.ranks ?? 0),
+    untrainedActions,
+    hp: Number(hp.value ?? 0),
+    maxHP: Number(hp.max ?? 0),
+    maxPP: Number(actor.system?.resources?.pp?.max ?? 0)
+  });
+  const meditationRows = [
+    offers.healingTrance
+      ? `<div class="form-group"><label><input type="checkbox" name="healingTrance"> Healing Trance (Meditation, Easy): double or triple the HP regained naturally</label></div>`
+      : "",
+    offers.powerRecovery
+      ? `<div class="form-group"><label><input type="checkbox" name="powerRecovery"> Power Recovery (Meditation): extra PP for the rest</label></div>`
+      : ""
+  ].join("");
+  const form = await DialogV2.wait({
+    window: { title: `${actor.name} — Rest & Daily Preparation`, icon: "fa-solid fa-bed" },
+    classes: ["trg-prime"],
+    position: { width: 460 },
+    content: `
+      <div class="trg-prime trg-check-dialog">
+        <div class="form-group">
+          <label for="trg-sheet-rest-hours">Hours resting</label>
+          <input id="trg-sheet-rest-hours" type="number" name="hours" value="${requiredHours}" min="1">
+        </div>
+        <div class="form-group">
+          <label for="trg-sheet-rest-activity">Doing what?</label>
+          <select id="trg-sheet-rest-activity" name="activity">
+            <option value="sleeping" selected>Sleeping (50% of max PP per half-night)</option>
+            <option value="resting">Resting (1 PP per 2 caster levels, per hour)</option>
+            <option value="active">Active (1 PP every 3 hours; no Natural Healing)</option>
+          </select>
+        </div>
+        <div class="form-group"><label><input type="checkbox" name="safeEnvironment" checked> Safe environment (required for Natural Healing)</label></div>
+        ${meditationRows}
+        <div class="form-group"><label><input type="checkbox" name="sustaining"> Sustaining a spell (no PP recovery)</label></div>
+        <div class="form-group"><label><input type="checkbox" name="ate" checked> Ate</label> <label><input type="checkbox" name="drank" checked> Drank</label></div>
+        <p class="hint">A rest of ${requiredHours} hours or more (not Active) is a full rest, and Daily Preparation is offered after it.</p>
+      </div>`,
+    buttons: [
+      { action: "rest", label: "Rest", icon: "fa-solid fa-bed", default: true, callback: readForm },
+      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  });
+  if (!form || form === "cancel") return null;
+  const options = sheetRestOptions(form, offers);
+  if (options.hours < 1) {
+    ui.notifications.warn(`${actor.name}: rest for at least 1 hour.`);
+    return null;
+  }
+  const [summary] = await performRest([{ actor, ...options }], { hours: options.hours, safeEnvironment: options.safeEnvironment });
+
+  // A FULL REST OFFERS DAILY PREPARATION.
+  const rested = actor.getFlag?.(SYSTEM_ID, "lastRest") ?? null;
+  if (!restOffersPreparation({ restedHours: rested?.hours ?? null, requiredHours, activity: options.activity })) {
+    return { summary, prepared: false };
+  }
+  const prepare = await DialogV2.wait({
+    window: { title: `${actor.name} — Daily Preparation`, icon: "fa-solid fa-sun" },
+    classes: ["trg-prime"],
+    position: { width: 400 },
+    content: `<div class="trg-prime trg-check-dialog"><p>${actor.name} is fully rested. Perform Daily Preparation now?</p></div>`,
+    buttons: [
+      { action: "yes", label: "Daily Preparation", icon: "fa-solid fa-sun", default: true },
+      { action: "no", label: "Not now", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  });
+  if (prepare !== "yes") return { summary, prepared: false };
+  await performDailyPreparation(actor);
+  return { summary, prepared: true };
+}

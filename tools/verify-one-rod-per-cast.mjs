@@ -74,7 +74,7 @@ ok("C cast-options still loads", typeof CO.appliedCastOptions === "function");
 
 // Z
 const sys = JSON.parse(read("system.json"));
-equal("Z the version is 3.691.0, and the download names it", [sys.version, JSON.parse(read("package.json")).version, sys.download.includes("/v3.721.35/")], ["3.721.35", "3.721.35", true]);
+equal("Z the version is 3.691.0, and the download names it", [sys.version, JSON.parse(read("package.json")).version, sys.download.includes("/v3.721.36/")], ["3.721.36", "3.721.36", true]);
 
 if (failures.length) {
   for (const f of failures) console.log(`  ✗ ${f}`);

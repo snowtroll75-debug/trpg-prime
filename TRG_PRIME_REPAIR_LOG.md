@@ -2134,3 +2134,36 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     - Tame was not cast live: it needs a domesticated animal and a Will save. It runs through the same duration line (verify P4).
 - **Delivered:** branch `fix/cl-duration` (from `main` 6f38789). Merged to `main` and published as v3.721.35 on 10 December 2026 (Graham: "merge push and publish").
 
+## R-0093 — Natural Healing and PP Recovery merged into the Daily Preparation button (3.721.36)
+
+- **Asked:** Graham, 10 December 2026: "The PC/NPC actor sheet currently has a number of different rest options that I would like to merge into one button. These are: Natural Healing and PP Recovery. Rather than the two separate buttons, I would like to remove these and add them to the Daily Preparation button. I would like when clicked this button to ask how long the character is resting for and then ask if they need to daily prep if the amount of time rested is 8 hours or more. When clicked, this button will also prompt for Healing Trance and Power Recovery if applicable."
+- **His rulings on the four open points (the same day, all as recommended):**
+  1. The threshold is the character's full-night length: 8 hours for most, 4 for a tranced Elf, as the Daily Preparation gate uses.
+  2. The activity is asked: Sleeping, Resting or Active.
+  3. A full rest already on record that no preparation has used offers "Daily Preparation only".
+  4. Healing Trance and Power Recovery are offered to a character trained in Meditation (their Trained Actions).
+- **Was:**
+  - **Three buttons.** Natural Healing (Combat tab), PP Recovery (Magic tab) and the sun button (Daily Preparation, refused without a full rest on record).
+  - **Two partial dialogs.** The first two applied a single recovery each, and recorded no rest, so Daily Preparation still refused afterwards.
+  - **The full rest was GM-only.** Healing Trance, Power Recovery, Fatigue, Doomed, Soul Drain, trance, food and water, and the rest record were only in the GM's party Rest macro and the Party sheet's Rest.
+- **Now:**
+  - **The sun button is Rest & Daily Preparation.** It runs the party Rest macro's own rest (`performRestForActor`, through `performRest`) for this one character, then:
+    1. If a full rest is on record that no preparation has used, it first offers **Daily Preparation only / Rest again / Cancel**.
+    2. **The rest:** hours (defaulting to the full-night length), Sleeping/Resting/Active, safe environment, sustaining a spell, ate, drank.
+       - Healing Trance is shown only to a character trained in Meditation (or unlocked untrained) who is below full HP.
+       - Power Recovery is shown under the same training condition, to a character with a PP pool.
+       - Neither is attempted when Active. One summary card, as the macro posts.
+    3. If the rest reached the full-night length (not Active), it asks **"Perform Daily Preparation now?"**.
+  - **A preparation marks the rest it used** (`lastRest.prepared`), so the same night is not offered again. A new rest writes a new record.
+  - The Natural Healing and PP Recovery buttons, their sheet handlers, and their dialogs (`rollNaturalHealing`, `rollPowerPointRecovery`) are removed. So is `naturalHPHealing` in `config.mjs`, which only the old dialog used; the rest uses `naturalHealingHP`.
+    - The rest already did everything they did and more: the Dying rule, safe environment, sustained spells, locked PP and rest rates.
+- **Not changed:**
+  - The party Rest macro and the Party sheet's Rest.
+  - Daily Preparation itself and its gate.
+  - Every recovery rate.
+- **Files:**
+  - `module/rest/sheet-rest.mjs` (new, pure), `module/rest/rest-workflow.mjs` (`openActorRest`), `module/uses-workflow.mjs`, `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `module/combat/dying-workflow.mjs`, `module/magic/cast-workflow.mjs`, `module/config.mjs`;
+  - `tools/verify-fixes-3721-36.mjs`, `tools/mutate-fixes-3721-36.mjs`. verify-block8b-core H15 and mutate-block8b-core now check that the old PP dialog is gone.
+- **Testing:** recorded when run.
+- **Delivered:** branch `feat/rest-daily-prep` (from `main` 77794d9). Not merged, not pushed, not published.
+

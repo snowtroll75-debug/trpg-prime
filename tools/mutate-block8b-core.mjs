@@ -31,7 +31,7 @@ const MUTATIONS = [
   { name: "H16 a cast's turn-start storm gets no clock (found live)", file: CW, from: "baseDamage: spellData.baseDamage ?? \"\", until: stormUntil\n", to: "baseDamage: spellData.baseDamage ?? \"\"\n", breaks: "H16 cast clock" },
   { name: "H16 a cast's storm clock ignores the duration", file: CW, from: "? Number(parseSpellDuration(warpedDurationText(spellData.duration, warpMods))?.seconds ?? 0)", to: "? 0", breaks: "H16 cast clock" },
   { name: "H16 a turn-start storm's own clock does not count as running", file: SW, from: "  if (record.ownExpiry === true) return true;\n", to: "", breaks: "H16 own clock" },
-  { name: "H15 the dialog ignores the rates", file: CW, from: "      gained = applyRestRates({ hp: 0, pp: gained }, rates).pp;\n", to: "", breaks: "H15 dialog" },
+  { name: "H15 the standalone PP Recovery dialog comes back (3.721.36)", file: CW, from: "export async function rollDisbelieveIllusion(actor) {", to: "export async function rollPowerPointRecovery(actor) { return null; }\nexport async function rollDisbelieveIllusion(actor) {", breaks: "H15 dialog" },
   // H14
   { name: "H14 a zero answer is refused", file: RR, from: "      if (n !== null && n !== undefined && n !== \"\" && Number(n) === 0) return true;", to: "      if (n === 1) return true;", breaks: "H14 rules" },
   { name: "H14 a blank answer allows it", file: RR, from: "      if (n !== null && n !== undefined && n !== \"\" && Number(n) === 0) return true;", to: "      if (Number(n) === 0) return true;", breaks: "H14 rules" },
@@ -71,9 +71,9 @@ const MUTATIONS = [
   { name: "H16 placeStorm raises one with no radius", file: SW, from: "  if (!scene || !at || !feet) return", to: "  if (!scene || !at) return", breaks: "H16 board: no radius" },
   { name: "H16 no helper for modules", file: APW, from: "      placeStorm: async (...args) => (await import(\"./magic/storm-workflow.mjs\")).placeStorm(...args),", to: "      placeStorm: null,", breaks: "H16 helper" },
   // Z
-  { name: "Z the version is not raised", file: SJ, from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.686.2\"", breaks: "Z1" },
-  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.35/trg-prime.zip", to: "releases/download/v3.686.2/trg-prime.zip", breaks: "Z1" },
-  { name: "Z package.json is left behind", file: PJ, from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.686.2\"", breaks: "Z2" }
+  { name: "Z the version is not raised", file: SJ, from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.686.2\"", breaks: "Z1" },
+  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.36/trg-prime.zip", to: "releases/download/v3.686.2/trg-prime.zip", breaks: "Z1" },
+  { name: "Z package.json is left behind", file: PJ, from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.686.2\"", breaks: "Z2" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-block8b-core.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 const guard = guardFiles([...new Set(MUTATIONS.map((x) => x.file))]);

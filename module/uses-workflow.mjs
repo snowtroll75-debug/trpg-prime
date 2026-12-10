@@ -742,6 +742,15 @@ export async function performDailyPreparation(actor) {
     // had already earned.
     line(endedSpellsSaid)
   ]);
+  // THE REST THIS PREPARATION USED (3.721.36, R-0093): marked, so the sheet's
+  // Rest & Daily Preparation button does not offer "Daily Preparation only"
+  // on the same night again. A new rest writes a new record without the mark.
+  // See rest/sheet-rest.mjs.
+  {
+    const { lastRestPrepared } = await import("./rest/sheet-rest.mjs");
+    const used = lastRestPrepared(actor.getFlag?.(SYSTEM_ID, "lastRest") ?? null);
+    if (used) await actor.setFlag(SYSTEM_ID, "lastRest", used);
+  }
   // A NEW DAY, FOR A MODULE (3.666.0): anything a module bars "until your
   // next daily preparation" (Inner Tempest's Elemental Ward on a Fumble)
   // lifts here. Fired after the card, once the day has fully turned over.

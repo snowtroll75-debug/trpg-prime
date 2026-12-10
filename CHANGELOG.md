@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.36 — 10 December 2026: one Rest & Daily Preparation button
+
+Full notes in `release-notes-3.721.36.md` (R-0093). Contains 3.721.35.
+
+- **The sheet's sun button is Rest & Daily Preparation.** It asks how long the character rested and doing what, offers Healing Trance and Power Recovery to a character trained in Meditation, runs the party Rest macro's rest for that one character, and offers Daily Preparation after a full rest. A full rest already on record offers "Daily Preparation only".
+- **The Natural Healing and PP Recovery buttons are removed**, with their dialogs.
+
 ## 3.721.35 — 10 December 2026: a caster-level step that replaces a spell's duration
 
 Full notes in `release-notes-3.721.35.md` (R-0092). Contains 3.721.34.

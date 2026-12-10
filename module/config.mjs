@@ -353,18 +353,6 @@ export function hitPointMax({ size, conTotal, level, hpPerLevel, other }) {
   );
 }
 
-/**
- * Natural Healing (Chapter 7, Death & Dying): "You recover one tenth of
- * your Total HPs for every full hour of rest in a safe environment."
- * A flat per-hour rate (rounded down once), multiplied by hours rested
- * — Medicine checks, herbs, or magical healing can add to this, but
- * that's each their own separate mechanic, not part of this baseline.
- */
-export function naturalHPHealing(maxHP, hours) {
-  const perHour = Math.floor(Math.max(0, Math.floor(Number(maxHP) || 0)) / 10);
-  return perHour * Math.max(0, Math.floor(Number(hours) || 0));
-}
-
 export const ATTRIBUTE_LABELS = {
   strength: "Strength",
   dexterity: "Dexterity",

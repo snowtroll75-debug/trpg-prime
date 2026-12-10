@@ -65,8 +65,8 @@ const MUTATIONS = [
   { file: FW, name: "the button spends nothing", from: '      await actor.update({ "system.resources.pp.value": pp - spend });\n      // PRE-TICKED', to: "      // PRE-TICKED", breaks: "B2" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0090 ", to: "## R-9090 ", breaks: "R1" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.34 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.721.33\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.721.33\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.33\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.33\"", breaks: "Z" }
 ];
 
 function run() {

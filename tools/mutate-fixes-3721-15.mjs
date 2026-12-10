@@ -37,8 +37,8 @@ const MUTATIONS = [
   { file: ATK, name: "the card is silent", from: "  if (thrownAsMeleeLabel) reactionDetailLines.push(", to: "  if (false) reactionDetailLines.push(", breaks: "C4" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.15", to: "## Added later", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0068", to: "## R-XXXX", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.721.14\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.35\"", to: "\"version\": \"3.721.14\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.14\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.36\"", to: "\"version\": \"3.721.14\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {
