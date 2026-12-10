@@ -2205,6 +2205,15 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Files:**
   - `module/rest/daily-preparation-gate.mjs`, `module/uses-workflow.mjs`, `module/rest/rest-workflow.mjs`;
   - `tools/verify-fixes-3721-37.mjs`, `tools/mutate-fixes-3721-37.mjs`.
-- **Testing:** recorded when run.
+- **Testing:**
+  - `verify-fixes-3721-37` 18 checks pass; `mutate-fixes-3721-37` catches all 16 mutations. `verify-chapter8-221-230` (154) and `mutate-chapter8-221-230` (102 caught) updated for the gate's new `active` field.
+  - Battery at 93c6bc9: 261 of 261 harnesses pass, 0 failures.
+  - Live in the Test world on 3.721.37 (10 December 2026, GM "Testing Dude", temporary character "ZZ Prep Gate Test"):
+    1. 8 hours **Active** through the sheet's rest dialog: the rest stamped `activity: active`, and no "Perform Daily Preparation now?" prompt followed. The GM-only "Daily Preparation only (GM)" button showed in the dialog.
+    2. "Daily Preparation only (GM)" after that rest: the override dialog asked "As GM, prepare anyway?" with the Active reason. **"Don't prepare"** posted the refusal card (no player line, since a GM pressed it) and left `prepared: false`.
+    3. The same again with **"Prepare anyway (GM override)"**: Daily Preparation ran, the card opened "GM override: prepared without a full rest" with the reason, and `prepared` became true.
+    4. **Player path**, simulated by masking `isGM` on this client for one call: no dialog, the refusal card ended "The GM can override this from ZZ Prep Gate Test's sheet.", not prepared.
+    5. 8 hours **Sleeping**: Fatigue Recovery rolled (conviction passed), the summary card posted, "Perform Daily Preparation now?" was offered, and yes prepared (`activity: sleeping, prepared: true`).
+  - The temporary actor and its 7 cards were removed. Chat stands at 3,242, 19 actors, 0 items, time 122, paused, no combat.
 - **Delivered:** branch `fix/prep-gate-active` (from `main` 3ddd601). Not merged, not pushed, not published.
 

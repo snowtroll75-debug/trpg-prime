@@ -15,4 +15,5 @@
 
 ## Testing
 
-See the repair log entry R-0094.
+- 261 of 261 harnesses pass, including the new `verify-fixes-3721-37` (18 checks) and `mutate-fixes-3721-37` (16 of 16 caught).
+- Live-tested in the Test world: an Active rest offers no preparation; the GM button reaches the override; "Don't prepare" refuses; "Prepare anyway" prepares and the card says so; a player is refused and told the GM can override; a full Sleeping rest still prepares. Details in the repair log, R-0094.
