@@ -136,7 +136,7 @@ const wf = read("module", "combat", "armour-change-workflow.mjs");
 const AW = read("module", "combat", "action-workflow.mjs");
 {
   ok("E1 the option is declared", /\n  armourChange = null,\n/.test(AW));
-  const generic = between(AW, "    if (!(await ensureActionPoints(actor, action.apCost, action.name, { traits: action.traits }))) return null;\n    if (preparedPaysFor) {", "// WHERE THIS IS BEING DONE");
+  const generic = between(AW, "    if (!(await ensureActionPoints(actor, plainApCost, action.name, { traits: action.traits }))) return null;\n    if (preparedPaysFor) {", "// WHERE THIS IS BEING DONE");
   const commit = generic.indexOf("await commitActionCost(");
   const gate = generic.indexOf("if (!(await conditionCommitGate(actor, action))) return null;");
   const applied = generic.indexOf("const { applyArmourChange } = await import(\"./armour-change-workflow.mjs\");");

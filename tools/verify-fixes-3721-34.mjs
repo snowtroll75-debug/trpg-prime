@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * verify-fixes-3721-34 — Healing Channel's Medicine half, asked at the check (R-0090).
+ * verify-fixes-3721-34 — Healing Channel's Medicine half, asked at the check (R-0090),
+ * and Full Defence's one Move, part of it at 0 AP (R-0091).
  *
  * Found at Graham's table, 9 December 2026: "Healing channel is not applying
  * the bonus to the medicine check correctly and not deducting the PP." The
@@ -79,9 +80,66 @@ const queued = { actions: [...hc.HEALING_CHANNEL_ACTIONS] };
 ok("B3 so the row is offered on Treat Wounds and Treat Injury, and not on a Strike or a save",
   pendingFitsCheck(queued, "treatWounds") && pendingFitsCheck(queued, "treatInjury") && !pendingFitsCheck(queued, "") && !pendingFitsCheck(queued, "firstAid"));
 
+/* F — Full Defence's one Move is part of it, at 0 AP (R-0091) */
+const rx = await load("module", "combat", "reactions.mjs");
+const FD = { fullDefence: true, movesUsed: 0 };
+ok("F1 a Movement action in Full Defence, its one Move unspent, is free",
+  rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "1" }, FD) && rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "2" }, FD));
+ok("F2 not once the one Move is spent", !rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "1" }, { fullDefence: true, movesUsed: 1 }));
+ok("F3 not outside Full Defence", !rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "1" }, { fullDefence: false, movesUsed: 0 }));
+ok("F4 not Charge (an Attack), a Reaction, a Free action or an action without Movement",
+  !rx.fullDefenceMoveIsFree({ traits: "Attack, Flourish, Movement, Open", apCost: "3" }, FD)
+  && !rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "Reaction" }, FD)
+  && !rx.fullDefenceMoveIsFree({ traits: "Movement", apCost: "Free" }, FD)
+  && !rx.fullDefenceMoveIsFree({ traits: "Manipulate", apCost: "1" }, FD));
+ok("F5 free exactly where the gate lets the Move through", [
+  { traits: "Movement", apCost: "1" }, { traits: "Attack, Movement", apCost: "3" }, { traits: "Movement", apCost: "Free" }, { traits: "", apCost: "1" }
+].every((a) => rx.fullDefenceMoveIsFree(a, FD) === (rx.fullDefenceBlockReason(a, FD) === null && !rx.isFreeAction(a) && /movement/i.test(a.traits))));
+ok("F6 the cost becomes 0 for a number of AP, a Jump's traded cost too; a time cost is left alone; nothing changes when not free",
+  rx.fullDefenceMoveCost("1", true) === "0" && rx.fullDefenceMoveCost("2 (or 1 with a +2 difficulty increase)", true) === "0"
+  && rx.fullDefenceMoveCost("Varies", true) === "Varies" && rx.fullDefenceMoveCost("2", false) === "2");
+ok("F7 a drag as that Move goes up to Speed and no further",
+  rx.fullDefenceDragRefusal({ moveCost: 25, speed: 25 }) === null && rx.fullDefenceDragRefusal({ moveCost: 5, speed: 25 }) === null
+  && /single Stride: up to 25 ft/.test(rx.fullDefenceDragRefusal({ moveCost: 30, speed: 25 }) ?? ""));
+ok("F8 the gate itself is unchanged: one Move, then refused", rx.fullDefenceBlockReason({ traits: "Movement", apCost: "1" }, { fullDefence: true, movesUsed: 1 }) !== null
+  && rx.fullDefenceBlockReason({ traits: "Movement", apCost: "1" }, FD) === null);
+
+const gen = aw.slice(aw.indexOf("const fullDefenceFree = actorFullDefenceMoveIsFree(actor, action);"), aw.indexOf("const lines = headerLines(action, fullDefenceFree ? plainApCost : undefined);"));
+ok("F9 the button path pays the Move's cost through Full Defence",
+  /const plainApCost = fullDefenceMoveCost\(action\.apCost, fullDefenceFree\);/.test(gen)
+  && /ensureActionPoints\(actor, plainApCost, action\.name/.test(gen) && /commitActionCost\(actor, action, readied, plainApCost, action\.name/.test(gen));
+ok("F10 the Stride button in Full Defence spends nothing and leaves the Move to the drag",
+  /if \(fullDefenceFree && action\.key === "stride"\) \{\s*return postCard\(/.test(gen)
+  && gen.indexOf('action.key === "stride"') < gen.indexOf("ensureActionPoints(actor, plainApCost"));
+ok("F11 the card says so", /if \(fullDefenceFree\) lines\.push\(line\(`<strong>Full Defence:<\/strong> the single Movement action it allows, part of it, at 0 AP\.`\)\);/.test(aw));
+const fdAt = aw.indexOf("effectiveApCost = fullDefenceMoveCost(effectiveApCost, fullDefenceFreeMove);");
+const tradedAt = aw.indexOf("effectiveApCost = tradedApCost(effectiveApCost, tradedDifficulty.chosen);");
+const mainPayAt = aw.indexOf("if (!(await ensureActionPoints(actor, effectiveApCost, action.name, { traits: action.traits }))) return null;");
+ok("F12 a Movement action with a check costs 0 too, after every other change to its cost and before it is paid",
+  fdAt > tradedAt && tradedAt > 0 && fdAt < mainPayAt && /const fullDefenceFreeMove = actorFullDefenceMoveIsFree\(actor, action\);/.test(aw));
+ok("F13 a Natural Leaper's automatic jump is free and counted",
+  /const leapCost = fullDefenceMoveCost\(leapApCost\(action\.apCost\), actorFullDefenceMoveIsFree\(actor, action\)\);/.test(aw)
+  && /await commitActionCost\(actor, action, readied, leapCost, action\.name, \{ traits: action\.traits \}\);\n\s*await noteFullDefenceMove\(actor, action\);/.test(aw));
+const mw = strip(read("module", "combat", "movement-workflow.mjs"));
+ok("F14 an armed Step, Crawl or Reposition costs 0 as that Move — on its card and on the drag alike",
+  /const entry = BASIC_ACTIONS\.find\(\(a\) => a\.key === actionKey\);\s*if \(entry && actorFullDefenceMoveIsFree\(actor, entry\)\) return 0;/.test(mw)
+  && /check\.apCost = armedApCost\(actor, state\.armed, check\.apCost\);/.test(mw) && /apCost: armedApCost\(actor, armed, config\.apCost\),/.test(mw));
+const dragAt = mw.indexOf("if (fullDefenceMove) {\n    const refusedDrag");
+const strideAt = mw.indexOf("const stridePool = poolFor(tally, movementPoolKey(null, speedKey));");
+const armedAt = mw.indexOf("  if (state.armed) {");
+ok("F15 a plain drag as that Move: up to Speed, 0 AP, counted, before the Stride is charged and after the armed moves",
+  dragAt > armedAt && dragAt < strideAt
+  && /const refusedDrag = fullDefenceDragRefusal\(\{ moveCost: cost, speed \}\);\s*if \(refusedDrag\) \{\s*ui\.notifications\.warn\([^\n]*\n\s*return false;/.test(mw)
+  && /ui\.notifications\.info\(`Stride: \$\{cost\} ft for 0 AP — the single Movement action Full Defence allows\.`\);\s*leaveCover\(\);\s*flew\(\);\s*spendFullDefenceMove\(\);/.test(mw)
+  && !/spendActionPoints/.test(mw.slice(dragAt, strideAt)));
+ok("F16 a Movement action's own leg (Tumble's Stride) is neither refused nor counted again",
+  /const legDrag = actor\.getFlag\?\.\(SYSTEM_ID, ARMED_FLAG\) === COMPOUND_LEG_KEY;\s*const inFullDefence = isInFullDefence\(actor\) && !legDrag;/.test(mw)
+  && /const spendFullDefenceMove = \(\) => \{\s*if \(!inFullDefence\) return;/.test(mw));
+ok("F17 the drag is that Move only once the gate has let it through", /fullDefenceMovementBlock\(\{ fullDefence: true, movesUsed \}\);\s*if \(refused\) \{\s*ui\.notifications\.warn\([^\n]*\n\s*return false;\s*\}\s*fullDefenceMove = true;/.test(mw));
+
 /* The record */
-ok("R1 the repair log carries the entry", /## R-0090 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes and the changelog say so", /R-0090/.test(read("release-notes-3.721.34.md")) && /## 3\.721\.34 — 10 December 2026/.test(read("CHANGELOG.md")));
+ok("R1 the repair log carries the entries", /## R-0090 /.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0091 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
+ok("R2 the release notes and the changelog say so", /R-0090/.test(read("release-notes-3.721.34.md")) && /R-0091/.test(read("release-notes-3.721.34.md")) && /## 3\.721\.34 — 10 December 2026/.test(read("CHANGELOG.md")));
 
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

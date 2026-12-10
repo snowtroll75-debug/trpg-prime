@@ -140,6 +140,8 @@ import { promptEscapeRoute } from "./escape-workflow.mjs";
 import {
   actorDeliberateActionBlocked,
   actorFullDefenceBlock,
+  actorFullDefenceMoveIsFree,
+  fullDefenceMoveCost,
   actorReactionBlock,
   noteFullDefenceMove
 } from "./reactions.mjs";
@@ -2212,9 +2214,12 @@ export async function resolveAction(actor, action, {
       jumpSetup = naturalLeaperJump(jumpSetup, { landSpeed: speedValue(actor.system?.combat?.movement?.land) });
       if (jumpSetup.automatic) {
         if (!jumpSetup.freeAction) {
-          const leapCost = leapApCost(action.apCost);
+          // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): part of it, at 0 AP,
+          // and counted as that Move.
+          const leapCost = fullDefenceMoveCost(leapApCost(action.apCost), actorFullDefenceMoveIsFree(actor, action));
           if (!(await ensureActionPoints(actor, leapCost, action.name, { traits: action.traits }))) return null;
           await commitActionCost(actor, action, readied, leapCost, action.name, { traits: action.traits });
+          await noteFullDefenceMove(actor, action);
         } else {
           // THE JUMP THAT NEEDS NO ACTION STILL TAKES THE STEP'S PLACE (3.684.7).
           // Graham, 6 November 2026, asked whether it should remove Agile
@@ -3079,11 +3084,28 @@ export async function resolveAction(actor, action, {
       ]);
     }
 
-    if (!(await ensureActionPoints(actor, action.apCost, action.name, { traits: action.traits }))) return null;
+    // FULL DEFENCE'S ONE MOVE IS PART OF IT (3.721.34; R-0091): "You may take
+    // a single Movement action as part of Full Defence" — paid for by its
+    // 3 AP, so it costs 0 here (Stand, Drop Prone; Step, Crawl and Reposition
+    // arm, and are paid through `armedApCost`).
+    const fullDefenceFree = actorFullDefenceMoveIsFree(actor, action);
+    const plainApCost = fullDefenceMoveCost(action.apCost, fullDefenceFree);
+    // STRIDE IS THE DRAG. Pressed in Full Defence it says so and spends
+    // nothing — not the AP, and not the one Move, which the drag itself
+    // takes (movement-workflow.mjs). Counting it here would refuse the very
+    // drag it announces.
+    if (fullDefenceFree && action.key === "stride") {
+      return postCard(actor, action.name, [
+        ...headerLines(action, "0"),
+        line(action.description ?? ""),
+        line(`<strong>Full Defence:</strong> drag your token up to your Speed. It is the single Movement action Full Defence allows, part of it, at <strong>0 AP</strong>.`)
+      ]);
+    }
+    if (!(await ensureActionPoints(actor, plainApCost, action.name, { traits: action.traits }))) return null;
     if (preparedPaysFor) {
       await consumePreparedReaction(actor, action.key);
       provokeIfManipulate(actor, action);
-    } else await commitActionCost(actor, action, readied, action.apCost, action.name, { traits: action.traits });
+    } else await commitActionCost(actor, action, readied, plainApCost, action.name, { traits: action.traits });
     await recordTraitUsage(actor, action);
     {
       // A REAL BINDING — see the doubleSlice commit point above. This
@@ -3119,8 +3141,9 @@ export async function resolveAction(actor, action, {
     // an action was spent on flying this round, which is exactly what
     // the turn-end drop asks about.
     const hovered = action.key === "fly" ? await recordFlyAction(actor) : false;
-    const lines = headerLines(action);
+    const lines = headerLines(action, fullDefenceFree ? plainApCost : undefined);
     if (action.description) lines.push(line(action.description));
+    if (fullDefenceFree) lines.push(line(`<strong>Full Defence:</strong> the single Movement action it allows, part of it, at 0 AP.`));
     // THE DRAW OR THE PUT-AWAY (3.702.0): taken and paid for above, so it
     // happens now. See combat/held-change-workflow.mjs.
     if (action.key === "interact" && heldChange?.item && heldChange.changes) {
@@ -4214,6 +4237,14 @@ export async function resolveAction(actor, action, {
     }
   }
   const healingChannelModifier = healingChannelRow(healingChannelSpend);
+
+  // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): a Movement action with a
+  // check (Tumble, Balance, a Jump, Climb, Swim) taken as the single Move
+  // Full Defence allows is part of it, so it costs 0 AP. Applied after every
+  // other change to the cost (a Jump's traded AP), where nothing can be
+  // cancelled any more but the AP gate itself.
+  const fullDefenceFreeMove = actorFullDefenceMoveIsFree(actor, action);
+  effectiveApCost = fullDefenceMoveCost(effectiveApCost, fullDefenceFreeMove);
 
   // THE CHECK THIS ACTION WILL ROLL, built before anything is spent
   // (3.672.0): Foretell Failure's preview reads it below, and the roll uses it.

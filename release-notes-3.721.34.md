@@ -1,4 +1,4 @@
-# TRG Prime 3.721.34 — Healing Channel asked at the Medicine check
+# TRG Prime 3.721.34 — Healing Channel asked at the Medicine check; Full Defence's Move at 0 AP
 
 10 December 2026. A fix from Graham's table, 9 December 2026: "Healing channel is not applying the bonus to the medicine check correctly and not deducting the PP." Contains 3.721.33. Built on branch `fix/healing-channel-at-check`.
 
@@ -23,7 +23,26 @@
 
 **Not changed:** the Cure half (d10s, +10 for ranged). How any other pending row is offered.
 
-**Files:** `module/magic/healing-channel.mjs`, `module/combat/action-workflow.mjs`, `module/feats-workflow.mjs`; `tools/verify-fixes-3721-34.mjs`, `tools/mutate-fixes-3721-34.mjs`.
+**Files:** `module/magic/healing-channel.mjs`, `module/combat/action-workflow.mjs`, `module/feats-workflow.mjs`; `tools/verify-fixes-3721-34.mjs`, `tools/mutate-fixes-3721-34.mjs`. R-0091 adds `module/combat/reactions.mjs` and `module/combat/movement-workflow.mjs`.
+
+## R-0091 — Full Defence's one Move is part of it, at 0 AP
+
+**The rule.** "You may take a single Movement action as part of Full Defence." Graham, 10 December 2026: "It is not allowing the character to take an action with the Move trait for 0 AP as part of using it."
+
+**Was.** The one Move was let through the gate and then charged its printed AP. Full Defence takes all 3 AP of a standard pool, so the Move could almost never be afforded.
+
+**Now.** While the one Move is unspent, a Movement action that is not an Attack costs 0 AP:
+- **Buttons:** Stand, Drop Prone, and the Movement actions with a check (Tumble, Balance, the Jumps, Climb, Swim, Sneak and others). A Natural Leaper's automatic jump is included.
+- **The Stride button** spends nothing and says to drag your token.
+- **Step, Crawl and Reposition** are armed at 0 AP. The Armed card says 0, and the drag charges 0.
+- **A plain drag** is that Move: up to your Speed, at 0 AP. A longer drag is refused as more than one Stride.
+- **Tumble's own Stride** (an action's leg) is part of the Tumble. It is no longer refused for "already taken".
+
+After the one Move, the gate refuses as before. Charge, an Attack, is refused as before.
+
+**Readings, for Graham to confirm:**
+- A dragged Move is one Stride (up to Speed).
+- Time-cost Movement actions (Squeeze, Track, Cover Tracks) keep their cost.
 
 ## Found in the live test, and fixed
 

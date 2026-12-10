@@ -248,6 +248,76 @@ export function fullDefenceBlockReason(action, { fullDefence = false, movesUsed 
 }
 
 /**
+ * IS THIS THE MOVE FULL DEFENCE PAYS FOR? (3.721.34; R-0091)
+ *
+ *   "You may take a single Movement action AS PART OF Full Defence."
+ *
+ * Part of the 3 AP already paid, so it costs nothing more. Until 3.721.34
+ * the gate above let the one Move through and the AP check then charged its
+ * printed cost; Full Defence takes the whole of a standard 3 AP pool, so
+ * the Move could almost never be afforded (Graham, 10 December 2026: "It is
+ * not allowing the character to take an action with the Move trait for 0 AP
+ * as part of using it").
+ *
+ * Exactly what the gate lets through on the allowance, and only while it is
+ * unspent: a Movement action that is not an Attack, not a Reaction and not
+ * already Free.
+ *
+ * @param {object} action
+ * @param {object} state
+ * @param {boolean} [state.fullDefence]
+ * @param {number} [state.movesUsed]
+ * @returns {boolean}
+ */
+export function fullDefenceMoveIsFree(action, { fullDefence = false, movesUsed = 0 } = {}) {
+  if (!fullDefence) return false;
+  if ((Number(movesUsed) || 0) >= FULL_DEFENCE_MOVE_ALLOWANCE) return false;
+  // A Reaction is refused outright; a Free action already costs nothing.
+  const cost = String(action?.apCost ?? "").trim().toLowerCase();
+  if (cost === "reaction" || isFreeAction(action)) return false;
+  const traits = action?.traits ?? "";
+  return hasTrait(traits, "movement") && !hasTrait(traits, "attack");
+}
+
+/**
+ * The cost an action pays in Full Defence: "0" for the one Move it pays
+ * for, when that Move's cost is a number of AP; otherwise unchanged. A
+ * cost in time ("Varies", "10 minutes") is not an encounter action and is
+ * left alone.
+ */
+export function fullDefenceMoveCost(cost, free) {
+  if (!free) return cost;
+  return /^\d+/.test(String(cost ?? "").trim()) ? "0" : cost;
+}
+
+/**
+ * A TOKEN DRAGGED AS THAT MOVE (3.721.34; R-0091). A drag is a Stride, and
+ * the Move Full Defence pays for is a single action, so the drag may go one
+ * Stride's distance — the creature's Speed — and no further. Null when it
+ * may; the reason when it may not.
+ */
+export function fullDefenceDragRefusal({ moveCost = 0, speed = 0 } = {}) {
+  const cost = Number(moveCost) || 0;
+  const most = Math.max(0, Number(speed) || 0);
+  if (cost <= most) return null;
+  return `Full Defence's one Move is a single Stride: up to ${most} ft, and this move costs ${cost} ft`;
+}
+
+/**
+ * Actor-facing: is this the Move Full Defence pays for, for this actor now?
+ *
+ * @param {Actor} actor
+ * @param {object} action
+ * @returns {boolean}
+ */
+export function actorFullDefenceMoveIsFree(actor, action) {
+  return fullDefenceMoveIsFree(action, {
+    fullDefence: isInFullDefence(actor),
+    movesUsed: Number(actor?.getFlag?.("trg-prime", FULL_DEFENCE_MOVES_FLAG) ?? 0)
+  });
+}
+
+/**
  * The same question for a token being dragged, which never reaches an
  * action at all.
  *

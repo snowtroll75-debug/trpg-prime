@@ -2,12 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.34 — 10 December 2026: Healing Channel asked at the Medicine check
+## 3.721.34 — 10 December 2026: Healing Channel asked at the Medicine check; Full Defence's Move at 0 AP
 
-Full notes in `release-notes-3.721.34.md` (R-0090). Contains 3.721.33. From Graham's table, 9 December 2026.
+Full notes in `release-notes-3.721.34.md` (R-0090, R-0091). Contains 3.721.33. From Graham's table, 9 December 2026.
 
 - **Treat Wounds and Treat Injury ask Healing Channel's PP spend** (half the caster level rounded up, at most 5, no more than the pool), add +1 class per PP to the roll, and spend the PP when the action is committed.
 - **The feat's Use button's bonus arrives ticked**, offered only on those two checks; it was unticked and offered on every roll.
+- **Full Defence's single Movement action costs 0 AP** ("as part of Full Defence"): a drag up to your Speed, Step, Crawl, Reposition, Stand, Tumble and the other Movement actions. It was charged its printed AP, which Full Defence's 3 AP left no room for.
 
 ## 3.721.33 — 9 December 2026: a push answered; what a held change does
 

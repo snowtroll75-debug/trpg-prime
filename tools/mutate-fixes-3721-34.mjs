@@ -16,9 +16,29 @@ const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const CL = M("CHANGELOG.md");
 const SJ = M("system.json");
 const PJ = M("package.json");
+const RX = M("module", "combat", "reactions.mjs");
+const MW = M("module", "combat", "movement-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-34.mjs");
 
 const MUTATIONS = [
+  { file: RX, name: "FD: Charge is free too", from: '  return hasTrait(traits, "movement") && !hasTrait(traits, "attack");\n}\n\n/**\n * The cost an action pays', to: '  return hasTrait(traits, "movement");\n}\n\n/**\n * The cost an action pays', breaks: "F4, F5" },
+  { file: RX, name: "FD: free after the one Move is spent", from: "  if ((Number(movesUsed) || 0) >= FULL_DEFENCE_MOVE_ALLOWANCE) return false;\n  // A Reaction", to: "  // A Reaction", breaks: "F2" },
+  { file: RX, name: "FD: free outside Full Defence", from: "export function fullDefenceMoveIsFree(action, { fullDefence = false, movesUsed = 0 } = {}) {\n  if (!fullDefence) return false;", to: "export function fullDefenceMoveIsFree(action, { fullDefence = false, movesUsed = 0 } = {}) {", breaks: "F3" },
+  { file: RX, name: "FD: a Reaction is free", from: '  if (cost === "reaction" || isFreeAction(action)) return false;', to: "  if (isFreeAction(action)) return false;", breaks: "F4" },
+  { file: RX, name: "FD: any action is the Move", from: '  return hasTrait(traits, "movement") && !hasTrait(traits, "attack");\n}\n\n/**\n * The cost an action pays', to: '  return !hasTrait(traits, "attack");\n}\n\n/**\n * The cost an action pays', breaks: "F4" },
+  { file: RX, name: "FD: a time cost becomes 0", from: '  return /^\\d+/.test(String(cost ?? "").trim()) ? "0" : cost;', to: '  return "0";', breaks: "F6" },
+  { file: RX, name: "FD: the drag may go further than Speed", from: "  if (cost <= most) return null;", to: "  if (true) return null;", breaks: "F7" },
+  { file: AW, name: "FD, THE OLD WAY: the button pays the printed cost", from: "    const plainApCost = fullDefenceMoveCost(action.apCost, fullDefenceFree);", to: "    const plainApCost = action.apCost;", breaks: "F9" },
+  { file: AW, name: "FD: the Stride button spends the Move", from: '    if (fullDefenceFree && action.key === "stride") {', to: '    if (false && action.key === "stride") {', breaks: "F10" },
+  { file: AW, name: "FD: the card says nothing", from: "    if (fullDefenceFree) lines.push(line(`<strong>Full Defence:</strong>", to: "    if (false) lines.push(line(`<strong>Full Defence:</strong>", breaks: "F11" },
+  { file: AW, name: "FD, THE OLD WAY: a Tumble pays its AP", from: "  effectiveApCost = fullDefenceMoveCost(effectiveApCost, fullDefenceFreeMove);\n", to: "", breaks: "F12" },
+  { file: AW, name: "FD: a Natural Leaper's jump is not counted", from: "          await noteFullDefenceMove(actor, action);\n", to: "", breaks: "F13" },
+  { file: MW, name: "FD, THE OLD WAY: a Step pays its AP", from: "  if (entry && actorFullDefenceMoveIsFree(actor, entry)) return 0;\n", to: "", breaks: "F14" },
+  { file: MW, name: "FD, THE OLD WAY: a drag pays its AP", from: "  if (fullDefenceMove) {\n    const refusedDrag", to: "  if (false) {\n    const refusedDrag", breaks: "F15" },
+  { file: MW, name: "FD: a drag of any length", from: "    if (refusedDrag) {\n      ui.notifications.warn(`${actor.name}: ${refusedDrag}.`);\n      return false;\n    }\n", to: "", breaks: "F15" },
+  { file: MW, name: "FD: the drag does not spend the Move", from: "    ui.notifications.info(`Stride: ${cost} ft for 0 AP — the single Movement action Full Defence allows.`);\n    leaveCover();\n    flew();\n    spendFullDefenceMove();\n", to: "    ui.notifications.info(`Stride: ${cost} ft for 0 AP — the single Movement action Full Defence allows.`);\n    leaveCover();\n    flew();\n", breaks: "F15" },
+  { file: MW, name: "FD, THE OLD WAY: Tumble's own Stride is refused", from: "  const inFullDefence = isInFullDefence(actor) && !legDrag;", to: "  const inFullDefence = isInFullDefence(actor);", breaks: "F16" },
+  { file: MW, name: "FD: the drag is free before the gate", from: "    fullDefenceMove = true;\n  }\n", to: "  }\n  fullDefenceMove = isInFullDefence(actor);\n", breaks: "F17" },
   { file: AW, name: "THE LIVE-TEST FAULT: the queue is read after the dialog spent it", edit: (t) => t.replace("  const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));\n", "").replace("  let healingChannelSpend = 0;\n", "  let healingChannelSpend = 0;\n  const healingChannelPrebought = healingChannelQueued(pendingModifiers(actor));\n"), breaks: "W4" },
   { file: HC, name: "First Aid is offered too", from: 'Object.freeze(["treatWounds", "treatInjury"])', to: 'Object.freeze(["treatWounds", "treatInjury", "firstAid"])', breaks: "H1, H4" },
   { file: HC, name: "Treat Injury is left out", from: 'Object.freeze(["treatWounds", "treatInjury"])', to: 'Object.freeze(["treatWounds"])', breaks: "H1, H2" },

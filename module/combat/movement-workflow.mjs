@@ -24,7 +24,8 @@ import { flyMovementCost, recordFlyAction } from "./fly-workflow.mjs";
 import { declaresFirstMoveNoReactions, firstDifficultSquareCost, firstMoveIsFree, ignoresFirstDifficultSquare, onlyMagicalTerrain, wildStrideCost, terrainReliefName } from "./passive-feats.mjs";
 import { MAGICAL_TERRAIN_FLAG } from "../magic/difficult-terrain.mjs";
 import { moveActionProvokes } from "./opportunity-rules.mjs";
-import { FULL_DEFENCE_MOVES_FLAG, fullDefenceMovementBlock } from "./reactions.mjs";
+import { FULL_DEFENCE_MOVES_FLAG, actorFullDefenceMoveIsFree, fullDefenceDragRefusal, fullDefenceMovementBlock } from "./reactions.mjs";
+import { BASIC_ACTIONS } from "../data/basic-actions.mjs";
 import {
   chargeEndDistance,
   chargeTargetToken,
@@ -1069,7 +1070,17 @@ function onPreMoveToken(tokenDocument, movement) {
   // only where actions are clicked would be no allowance at all: a
   // character in Full Defence could drag across the whole board and
   // never touch a button.
-  const inFullDefence = isInFullDefence(actor);
+  //
+  // AN ACTION'S OWN LEG IS THAT ACTION (3.721.34; R-0091). A compound leg is
+  // the movement of an action already taken — Tumble's Stride, a Free
+  // Step — and that action was judged by the gate at its button, where it
+  // spent the one Move (or, being Free, needed none). Refusing its leg here,
+  // or counting it a second time, refused the Move Full Defence allows.
+  const legDrag = actor.getFlag?.(SYSTEM_ID, ARMED_FLAG) === COMPOUND_LEG_KEY;
+  const inFullDefence = isInFullDefence(actor) && !legDrag;
+  // Whether this drag is the one Move, paid for by Full Defence (a plain
+  // Stride, or Step, Crawl and Reposition through `armedApCost`).
+  let fullDefenceMove = false;
   if (inFullDefence) {
     const movesUsed = Number(actor.getFlag?.(SYSTEM_ID, FULL_DEFENCE_MOVES_FLAG) ?? 0);
     const refused = fullDefenceMovementBlock({ fullDefence: true, movesUsed });
@@ -1077,6 +1088,7 @@ function onPreMoveToken(tokenDocument, movement) {
       ui.notifications.warn(`${actor.name}: ${refused}.`);
       return false;
     }
+    fullDefenceMove = true;
   }
 
   // Discount AP already committed by a move still being written, or a
@@ -1181,6 +1193,30 @@ function onPreMoveToken(tokenDocument, movement) {
     return true;
   }
 
+  // FULL DEFENCE'S ONE MOVE, DRAGGED (3.721.34; R-0091). A drag is a Stride,
+  // and a single Stride taken as part of Full Defence costs nothing more: up
+  // to the creature's Speed, at 0 AP. Further is more than one Move, and is
+  // refused. Recorded in the Stride pool like any Stride, with no AP charged.
+  if (fullDefenceMove) {
+    const refusedDrag = fullDefenceDragRefusal({ moveCost: cost, speed });
+    if (refusedDrag) {
+      ui.notifications.warn(`${actor.name}: ${refusedDrag}.`);
+      return false;
+    }
+    const freePool = poolFor(tally, movementPoolKey(null, speedKey));
+    freePool.movedCost += cost;
+    freePool.movedFeet = (Number(freePool.movedFeet) || 0) + proposedDistance(movement);
+    void actor.setFlag(SYSTEM_ID, MOVED_FLAG, tally.pools);
+    ui.notifications.info(`Stride: ${cost} ft for 0 AP — the single Movement action Full Defence allows.`);
+    leaveCover();
+    flew();
+    spendFullDefenceMove();
+    maybeOfferMovementAoO(tokenDocument, movement, null);
+    maybeOfferSwiftPursuit(tokenDocument, movement);
+    maybeOfferCreatureReactions(tokenDocument, movement);
+    return true;
+  }
+
   // Otherwise it's a Stride, charged cumulatively — but only against
   // other Strides made at this same Speed. Distance spent on a Step or a
   // Reposition sits in its own pool and is not counted here.
@@ -1252,6 +1288,14 @@ function movementFeatNames(actor) {
  */
 export function armedApCost(actor, actionKey, base) {
   const cost = Math.max(0, Math.trunc(Number(base) || 0));
+  // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): "You may take a single
+  // Movement action as part of Full Defence" — a Step, Crawl or Reposition
+  // armed as that Move is paid for by Full Defence's 3 AP. Charge carries
+  // Attack and is refused by the gate before it is ever armed. Read here
+  // because this one number is both what the Armed card says and what the
+  // drag pays.
+  const entry = BASIC_ACTIONS.find((a) => a.key === actionKey);
+  if (entry && actorFullDefenceMoveIsFree(actor, entry)) return 0;
   // Feats and class abilities, as resolveAction reads them.
   const names = Array.from(actor?.items ?? []).filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name);
   return Math.max(0, cost - apCostReduction(actionKey, names));

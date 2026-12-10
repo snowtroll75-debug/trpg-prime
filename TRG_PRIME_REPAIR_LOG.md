@@ -2055,3 +2055,29 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - The actor and its 21 cards were removed afterwards.
 - **Delivered:** branch `fix/healing-channel-at-check`, installed in the Test world (five files). Not merged, not pushed, not published.
 
+## R-0091 — Full Defence's one Move was charged its AP (3.721.34)
+
+- **Reported:** Graham, 10 December 2026: "Full defence action is not working correctly. It is not allowing the character to take an action with the Move trait for 0 AP as part of using it."
+- **The rule** (Chapter 4): "You may take a single Movement action as part of Full Defence." The Move is part of Full Defence's 3 AP.
+- **Was:**
+  - The gate (since 3.336.0) let the one Movement action through, and the AP check then charged its printed cost.
+  - Full Defence takes the whole of a standard 3 AP pool, so the Move could almost never be afforded: not a drag (a Stride), not a Step, not a Tumble.
+- **Now:**
+  - `fullDefenceMoveIsFree` (reactions.mjs) answers whether this is the Move Full Defence pays for: a Movement action that is not an Attack, a Reaction or already Free, while the one Move is unspent. It agrees with the gate.
+  - `fullDefenceMoveCost` makes such a Move's cost 0 when it is a number of AP.
+  - **Button actions:**
+    - Stand and Drop Prone pay 0, and the card says why.
+    - The Stride button in Full Defence spends nothing and says to drag, leaving the one Move to the drag.
+    - Movement actions with a check (Tumble, Balance, the Jumps, Climb, Swim, Sneak and others) pay 0. This is applied after every other change to the cost (a Jump's traded AP).
+    - A Natural Leaper's automatic jump pays 0 and is counted.
+  - **Armed moves:** Step, Crawl and Reposition cost 0 through `armedApCost`, which is both the Armed card's number and the drag's charge.
+  - **A plain drag** (a Stride) as the one Move goes up to Speed at 0 AP, is recorded in the Stride pool and counted. Further than Speed is refused: "Full Defence's one Move is a single Stride".
+  - **A Movement action's own leg** (Tumble's Stride, a compound leg) is neither refused nor counted again. The action that armed it already spent the one Move at its button. Before, the gate refused it.
+- **Readings, for Graham to confirm:**
+  - A dragged Move is one Stride: up to Speed, no more.
+  - Movement actions that cost time ("Varies": Squeeze, Track, Cover Tracks) are left at their cost.
+- **Not changed:** the gate (one Move; Free actions allowed; everything else, Reactions included, refused); the +4 dodge; Charge (an Attack) stays refused.
+- **Files:** `module/combat/reactions.mjs`, `module/combat/action-workflow.mjs`, `module/combat/movement-workflow.mjs`. Harness anchors moved, with their meaning unchanged: verify-armour-change-3703, mutate-armour-change-3703, verify-sustain-spell, verify-agile-display N19, mutate-agile-display.
+- **Testing:** recorded when run.
+- **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Not merged, not pushed, not published.
+
