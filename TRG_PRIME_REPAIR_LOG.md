@@ -2294,7 +2294,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     5. **Craft at Level:** the tonic at level 7 became "Brother Aldo's Tonic (7)", 525 gp. Leaping Juice at 4 became "Leaping Juice (4)", and back at 1, "Leaping Juice".
     6. **Refresh:** `planItemRefresh` on "Brother Aldo's Tonic (7)" against the compendium's Health proposed no change to its level or price.
   - The two temporary actors and 5 cards were removed. The migration's card was kept, as 3.721.35's was. Chat stands at 3,243; 19 actors, 0 items, the party's 2 rows, time 122, paused, no combat. Valmorius 4's level-7 Health keeps its new name, the migration's own work.
-- **Delivered:** branch `fix/alch-level-names-use` (from `main` 1c866bc). Not merged, not pushed, not published.
+- **Delivered:** branch `fix/alch-level-names-use` (from `main` 1c866bc). Merged to `main` and published as v3.721.39 on 10 December 2026 (Graham: "merge push and publish").
 
 ## R-0098 — Refresh from Compendium keeps a levelled alchemical item's level and price (3.721.39)
 
