@@ -110,7 +110,7 @@ ok("G7 moving, arriving, leaving, and a ward placed, reshaped or gone all resync
 ok("H1 the module helpers expose the Bonus Check table, the Level DC and the ward", /bonusCheckModifier: \(degreeKey\) => bonusCheckModifierOf\(degreeKey\),/.test(fw) && /levelDC: \(level\) => levelDCOf\(level\),/.test(fw) && /placeWardZone: async \(actor, options = \{\}\) => \{/.test(fw));
 
 const uw = read("module", "uses-workflow.mjs");
-ok("H2 a module hears the day turn over, once, after the card", (uw.match(/Hooks\.callAll\("trgPrimeDailyPreparation"/g) ?? []).length === 1 && /line\(endedSpellsSaid\)\s*\]\);[\s\S]{0,400}Hooks\.callAll\("trgPrimeDailyPreparation", \{ actor \}\);\s*\}/.test(uw));
+ok("H2 a module hears the day turn over, once, after the card", (uw.match(/Hooks\.callAll\("trgPrimeDailyPreparation"/g) ?? []).length === 1 && /line\(endedSpellsSaid\)\s*\]\);[\s\S]{0,1100}Hooks\.callAll\("trgPrimeDailyPreparation", \{ actor \}\);\s*\}/.test(uw)); // 3.721.36 (R-0093): the window takes the mark on the rest the preparation used
 
 const cbt = read("module", "documents", "combat.mjs");
 ok("H3 a module hears a turn end, after stasis has had its say", /return;\s*\}\s*\}\s*(?:\/\/[^\n]*\n\s*)*Hooks\.callAll\("trgPrimeTurnEnded", \{ actor, combatant, combat: this \}\);/.test(cbt) && cbt.indexOf("trgPrimeTurnEnded") > cbt.indexOf("stasisTurnEnd(actor)"));
