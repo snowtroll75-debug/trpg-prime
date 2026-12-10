@@ -2229,7 +2229,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - The picker's Add and Buy stack too.
 - **Not changed:** gear, weapons, armour and shields; party transfers (already merged); items created by spells, crafting, oils, thrown-weapon recovery and the magic item builder; existing duplicate rows.
 - **Files:** `module/item-stacking.mjs` (new), `module/item-add-workflow.mjs` (new), `module/sheets/actor-sheet.mjs`, `module/sheets/party-sheet.mjs`, `module/picker-workflow.mjs`; `tools/verify-fixes-3721-38.mjs`, `tools/mutate-fixes-3721-38.mjs`.
-- **Testing:** recorded when run.
+- **Testing:** with R-0096, below.
 - **Delivered:** branch `feat/stack-and-alch-level` (from `fix/prep-gate-active`). Not merged, not pushed, not published.
 
 ## R-0096 — an alchemical item is added at a level (3.721.38)
@@ -2244,5 +2244,17 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - A drop from a compendium or the Items sidebar onto a character or the party asks too (`dropItemOntoActor`). A drop from another actor keeps its level. Cancelling adds nothing. A drop charges nothing, as before.
 - **Not changed:** Craft at Level on an item already owned (it still re-levels the whole row without charging); the alchemical pack; items without a ladder.
 - **Files:** `module/alchemical-levels.mjs` (new), `module/alchemical-workflow.mjs`, `module/item-add-workflow.mjs`, `module/picker-workflow.mjs`; harnesses as R-0095.
-- **Testing:** recorded when run.
+- **Testing (R-0095 and R-0096):**
+  - `verify-fixes-3721-38` 40 checks pass, against the real alchemical pack; `mutate-fixes-3721-38` catches all 33 mutations.
+  - Battery at 2a6c414: 278 of 278 harnesses pass, 0 failures.
+  - Live in the Test world on 3.721.38 (10 December 2026, GM "Testing Dude", temporary characters "ZZ Stack Test" and "ZZ Stack Test B"):
+    1. Health dropped from the compendium onto the character sheet asked "Health — Add at Level", listing "Level 1 — 25 gp — heals 1d6+2", "Level 3 — 85 gp — heals 2d6+4", "Level 5 — 215 gp — heals 3d6+6"…; level 3 made a Health at level 3, 85 gp.
+    2. A second level 3 Health stacked (×2); a level 1 Health got its own row.
+    3. Cancel added nothing. Arrows (20) dropped twice stacked to 40. Silk Rope (gear) dropped twice kept two rows.
+    4. The level 3 stack dragged from one character to another: no level question, and a second drag stacked it (2 + 2 = 4).
+    5. The picker's Buy (alchemical slot): Health → "Health — Buy at Level" with a Buy button → level 3. It joined the dragged-in level 3 stack (×3, the picker's `addedFrom` set aside) and 85 gp was taken (500 gp became 4 mp, 1 pp, 5 gp = 415 gp).
+    6. The party sheet, as GM: Acid asked "Acid — Add at Level" ("Level 4 — 130 gp — 2d4 acid, splash 2"); two at level 4 stacked (×2); Arrows (20) twice stacked to 40. The party's own Large Javelin and Dagger rows were untouched.
+    7. Foundry's whole drop path (`_onDrop` with drag data, through the hooks): Acid asked its level; level 7 made it 525 gp.
+    8. Craft at Level on the level 1 Health opened on level 1; level 5 wrote 215 gp and the card "Now heals 3d6+6".
+  - The temporary actors, the 2 party rows added and the 1 card were removed. Chat stands at 3,242, 19 actors, 0 items, the party holds its 2 rows, time 122, paused, no combat.
 - **Delivered:** with R-0095. Not merged, not pushed, not published.

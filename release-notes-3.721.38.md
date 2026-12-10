@@ -22,4 +22,13 @@
 
 ## Testing
 
-Recorded when run (repair log R-0095, R-0096).
+- 278 of 278 harnesses pass, including the new `verify-fixes-3721-38` (40 checks) and `mutate-fixes-3721-38` (33 of 33 caught).
+- Live-tested in the Test world:
+  - character and party drops ask the level and stack;
+  - a different level gets its own row; gear keeps separate rows; ammunition stacks;
+  - Cancel adds nothing;
+  - a drag between characters keeps its level without asking;
+  - the picker's Buy charges the chosen level's price (85 gp for Health at level 3) and joins an existing stack;
+  - Craft at Level works as before.
+
+Details in the repair log, R-0096.
