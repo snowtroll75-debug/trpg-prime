@@ -82,13 +82,16 @@ export function restOffersPreparation({ restedHours = null, requiredHours = 8, a
  * Is a full rest already on record that no Daily Preparation has used? Then
  * the button offers "Daily Preparation only" before asking for a rest.
  *
- * @param {object|null} lastRest the `lastRest` flag: `{hours, at, prepared?}`
+ * @param {object|null} lastRest the `lastRest` flag: `{hours, at, activity?, prepared?}`
  * @param {number} requiredHours `fullRestHours(actor)`
  * @returns {boolean}
  */
 export function unusedFullRest(lastRest, requiredHours = 8) {
   if (!lastRest || typeof lastRest !== "object") return false;
   if (lastRest.prepared) return false;
+  // An Active stretch is not a rest (a record from before 3.721.36 names no
+  // activity, and is read as the rest it was stamped as).
+  if (String(lastRest.activity ?? "") === "active") return false;
   if (lastRest.hours === null || lastRest.hours === undefined) return false;
   return (Number(lastRest.hours) || 0) >= Math.max(1, Number(requiredHours) || 8);
 }

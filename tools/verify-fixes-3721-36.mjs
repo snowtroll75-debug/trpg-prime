@@ -47,6 +47,8 @@ ok("S8 an Active stretch is not rest, however long", !sr.restOffersPreparation({
 ok("S9 nothing recorded (a haunted night) offers nothing", !sr.restOffersPreparation({ restedHours: null, requiredHours: 8, activity: "sleeping" }));
 ok("S10 a full rest on record, unused, offers Daily Preparation only",
   sr.unusedFullRest({ hours: 8, at: 0 }, 8) && sr.unusedFullRest({ hours: 4, at: 0 }, 4));
+ok("S11b …nor an Active stretch, however long (a record with no activity is read as a rest)",
+  !sr.unusedFullRest({ hours: 8, at: 0, activity: "active" }, 8) && sr.unusedFullRest({ hours: 8, at: 0, activity: "sleeping" }, 8) && sr.unusedFullRest({ hours: 8, at: 0 }, 8));
 ok("S11 …not once a preparation has used it, not a short one, not none",
   !sr.unusedFullRest({ hours: 8, at: 0, prepared: true }, 8) && !sr.unusedFullRest({ hours: 6, at: 0 }, 8) && !sr.unusedFullRest(null, 8) && !sr.unusedFullRest({ at: 0 }, 8));
 ok("S12 a preparation marks the record, and keeps the rest of it",
@@ -93,6 +95,8 @@ const markAt = prep.indexOf('const used = lastRestPrepared(actor.getFlag?.(SYSTE
 ok("U1 a preparation marks the rest it used", markAt > 0 && /if \(used\) await actor\.setFlag\(SYSTEM_ID, "lastRest", used\);/.test(prep));
 ok("U2 …after the gate let it through and before the new-day hook", markAt > prep.indexOf("if (!gate.allowed) {") && markAt < prep.indexOf('Hooks.callAll("trgPrimeDailyPreparation", { actor });'));
 ok("U3 the gate itself is unchanged: it still reads the rest's hours", /hoursRested: lastRest\?\.hours \?\? null,/.test(prep));
+ok("U4 a new rest writes its record unused — `setFlag` merges, so leaving the mark out would keep the last night's",
+  /await actor\.setFlag\(SYSTEM_ID, "lastRest", \{\s*hours: wholeHours,\s*at: Number\(globalThis\.game\?\.time\?\.worldTime \?\? 0\),\s*activity: String\(activity \?\? ""\),\s*prepared: false\s*\}\);/.test(rw));
 
 /* B — the sheet */
 const hbs = read("templates", "actor", "actor-sheet.hbs");

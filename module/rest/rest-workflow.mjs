@@ -372,9 +372,17 @@ export async function performRestForActor(actor, {
    * about having rested fully, which is the benefit figure, and stamping
    * the wall-clock number would refuse them their own racial trait.
    */
+  // A NEW REST IS UNUSED (3.721.36, R-0093): `prepared` is written false, not
+  // left out — `setFlag` MERGES an object into the flag, so the last night's
+  // mark survived a new rest and the sheet never offered "Daily Preparation
+  // only" after the party macro's night (found in the live test).
   await actor.setFlag(SYSTEM_ID, "lastRest", {
     hours: wholeHours,
-    at: Number(globalThis.game?.time?.worldTime ?? 0)
+    at: Number(globalThis.game?.time?.worldTime ?? 0),
+    // …AND WHAT IT WAS (3.721.36, R-0093): an Active stretch is not a rest,
+    // so the sheet does not offer it as one (found in the live test).
+    activity: String(activity ?? ""),
+    prepared: false
   });
 
   /*
