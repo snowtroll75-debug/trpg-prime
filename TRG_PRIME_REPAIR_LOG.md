@@ -2053,7 +2053,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
     4. Treat Injury asked.
     5. First Aid rolled through without asking.
   - The actor and its 21 cards were removed afterwards.
-- **Delivered:** branch `fix/healing-channel-at-check`, installed in the Test world (five files). Not merged, not pushed, not published.
+- **Delivered:** branch `fix/healing-channel-at-check`, installed in the Test world (five files). Merged to `main` and published as v3.721.34 on 10 December 2026 (Graham: "merge push and publish").
 
 ## R-0091 — Full Defence's one Move was charged its AP (3.721.34)
 
@@ -2094,5 +2094,5 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
     8. Tumble past a temporary hostile cost 0 AP and was counted. Its own 20 ft Stride went ahead at 0 AP and was not counted again; before, it was refused.
     9. Charge was refused and nothing was spent. It was stopped by the Open rule ("an Open action must be your first salvo"; Full Defence is Open), before the Full Defence gate.
   - The combat, both temporary actors and tokens, and their 10 cards were removed. Graham's own Full Defence card from 03:22 (Syn) was kept, so chat stands at 3,241.
-- **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Not merged, not pushed, not published.
+- **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Merged to `main` and published as v3.721.34 on 10 December 2026 (Graham: "merge push and publish").
 
