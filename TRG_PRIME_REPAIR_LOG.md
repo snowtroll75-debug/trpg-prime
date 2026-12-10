@@ -2083,6 +2083,16 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - Battery of the 335 files that read `reactions.mjs`, `action-workflow.mjs`, `movement-workflow.mjs` or `basic-action-stances.mjs`, or pin the version: all pass.
   - Pins and anchors moved with the code, each still guarding what it guarded: verify-ff30-block17 S12 (the drag is a third permitted move path), verify-unliving-mechanisms H5, verify-live-fixes-3-627-1 L2, verify-held-change-3702 D4, verify-agile-display N19, and five mutation files.
   - `fullDefenceMoveIsFree` is a declared keep (exported for F5).
-  - **Live: not yet run.** The three files are on disk in the Test world. Graham was logged in there, so it was not done without asking.
+  - **Live, in the Test world, 10 December 2026** (Graham: "Log in and test please"). As GM, on the Caves scene (not made active), with a temporary copy of Valmorius (Speed 25 ft) in its own combat. Full Defence took 3 AP to 0. The one-Move counter was reset between cases as test scaffolding.
+    1. A drag of 25 ft at 0 AP went ahead and was counted: "Stride: 25 ft for 0 AP — the single Movement action Full Defence allows."
+    2. A second drag was refused ("already taken it").
+    3. A 30 ft drag was refused as more than one Stride, and the Move was left unspent.
+    4. The Step button's card read "0 AP". The 5 ft Step cost 0 AP and was counted.
+    5. The Stride button spent nothing, not even the Move, and said to drag. The 10 ft drag after it was free and counted.
+    6. Drop Prone cost 0 AP and applied Prone. Stand with the Move spent was refused; after a reset, Stand cost 0 AP and removed Prone.
+    7. Long Jump (traded cost offered and left) read 0 AP on both cards and was counted.
+    8. Tumble past a temporary hostile cost 0 AP and was counted. Its own 20 ft Stride went ahead at 0 AP and was not counted again; before, it was refused.
+    9. Charge was refused and nothing was spent. It was stopped by the Open rule ("an Open action must be your first salvo"; Full Defence is Open), before the Full Defence gate.
+  - The combat, both temporary actors and tokens, and their 10 cards were removed. Graham's own Full Defence card from 03:22 (Syn) was kept, so chat stands at 3,241.
 - **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Not merged, not pushed, not published.
 

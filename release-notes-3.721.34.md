@@ -57,3 +57,11 @@ The roll dialog spends a ticked row when it is submitted. So the check looked fo
   - Cancel at the prompt cost nothing.
   - The Use button's row arrived ticked, and the check did not ask again.
   - Treat Injury asked. First Aid did not.
+- **R-0091, live, 10 December 2026,** in Full Defence:
+  - A 25 ft drag cost 0 AP. A second drag, or one longer than Speed, was refused.
+  - Step cost 0 AP, with 0 on its card.
+  - The Stride button left the Move to the drag.
+  - Drop Prone and Stand cost 0, and Stand was refused once the Move was spent.
+  - Long Jump cost 0.
+  - Tumble cost 0, and its own Stride was let through.
+  - Charge was refused.
