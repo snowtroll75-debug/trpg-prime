@@ -2173,7 +2173,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - Battery: 567 files that read a changed file or pin the version.
     - verify-block2-core H2's window was widened for the preparation's mark. verify-block8b-core H15 and mutate-block8b-core now check that the old PP dialog is gone.
     - The files reading the rest workflow were re-run after the live-test fixes (50 files).
-    - `verify-checks-read-source` found B4 vacuous for two files (an absence alone passes on a blank file); B4 now also reads what each file still holds. The long pair is recorded below when re-run.
+    - `verify-checks-read-source` found B4 vacuous for two files (an absence alone passes on a blank file); B4 now also reads what each file still holds. `verify-checks-read-source` and `mutate-checks-read-source` then passed at 2c53a08. Every file in the battery passes.
   - **Live, in the Test world, 10 December 2026,** with temporary copies of Valmorius (trained in Meditation, caster level 8) and Character (untrained):
     1. **The sheet:** no Natural Healing or PP Recovery button, and the sun button's tooltip names the rest.
     2. **The rest dialog:** 8 hours by default, Sleeping first, safe environment, and Healing Trance and Power Recovery for the trained, hurt character.
