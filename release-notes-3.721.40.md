@@ -17,4 +17,13 @@
 
 ## Testing
 
-Recorded when run (repair log R-0100).
+- 241 of 241 harnesses pass, including the new `verify-fixes-3721-40` (29 checks) and `mutate-fixes-3721-40` (23 of 23 caught).
+- Live-tested in the Test world:
+  - two even columns;
+  - details open under the row and stay open while editing;
+  - edits save whether a panel is open or closed, without losing hidden values;
+  - Add Skill opens the new skill for naming;
+  - rename, roll and delete work;
+  - two columns hold down to a 520 px sheet.
+
+Details in the repair log, R-0100.

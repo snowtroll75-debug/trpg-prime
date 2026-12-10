@@ -2327,5 +2327,18 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - **Styles:** `.skills-columns` is always two equal columns. The row is four tracks (name, 42, 60, 42 px). The 1078 px minimum width is gone. The details panel is a wrapped row of small labelled fields.
 - **Not changed:** the Specialist Skills table; what is stored; rolling; the skill budget and over-level warnings; the party sheet's skills tab.
 - **Files:** `module/sheets/skill-columns.mjs` (new), `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `styles/trg-prime.css`; `tools/verify-fixes-3721-40.mjs`, `tools/mutate-fixes-3721-40.mjs`.
-- **Testing:** recorded when run.
+- **Testing:**
+  - `verify-fixes-3721-40` 29 checks pass; `mutate-fixes-3721-40` catches all 23 mutations.
+  - Battery at 25b61d3: 241 of 241 harnesses pass, 0 failures.
+  - Live in the Test world, 10 December 2026, GM "Testing Dude". Seen in screenshots:
+    - Valmorius 4's Skills tab showed two side-by-side tables headed Skill, Ranks, Class, Total: Acrobatics to Medicine (13) and Meditation to Thievery (13).
+    - The sliders button on Acrobatics opened Attribute (Dexterity), Racial, Item, Status, Other and DC 10 under the row.
+  - On a temporary character, "ZZ Skills Test":
+    1. Athletics' ranks were set to 1 with its details closed. Its Racial +2, set beforehand, survived, and the total went 2 → 3. The hidden fields are submitted unchanged.
+    2. Arcana's Item bonus was set to 3 in its open panel. The total became 3, and the panel was still open after the re-render. Closing hid it.
+    3. Arcana's attribute was changed to Wisdom in the panel.
+    4. Add Skill made "New Skill" with its details already open, showing a name field and a delete button. Renaming it to "Sailing" changed the row's name. Clicking the name opened "Sailing Check". Delete asked "Delete Sailing" and removed it. 27 skills split 14 and 13.
+    5. At sheet widths of 1024, 720, 600 and 520 px the two columns stayed side by side. Only on a very narrow sheet (about 450 px) are names shortened.
+    6. A class skill showing both its tick value and a flat class bonus ("+2 +1") fits the Class column.
+  - The temporary actor was removed. 3.721.40 was then installed whole and Test restarted on it: no migration prompt, two columns on Valmorius 4. Chat stands at 3,243.
 - **Delivered:** branch `feat/skills-two-columns` (from `main` fd00d0f). Not merged, not pushed, not published.
