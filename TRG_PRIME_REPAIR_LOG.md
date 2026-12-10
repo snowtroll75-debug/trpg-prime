@@ -2341,4 +2341,4 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     5. At sheet widths of 1024, 720, 600 and 520 px the two columns stayed side by side. Only on a very narrow sheet (about 450 px) are names shortened.
     6. A class skill showing both its tick value and a flat class bonus ("+2 +1") fits the Class column.
   - The temporary actor was removed. 3.721.40 was then installed whole and Test restarted on it: no migration prompt, two columns on Valmorius 4. Chat stands at 3,243.
-- **Delivered:** branch `feat/skills-two-columns` (from `main` fd00d0f). Not merged, not pushed, not published.
+- **Delivered:** branch `feat/skills-two-columns` (from `main` fd00d0f). Merged to `main` and published as v3.721.40 on 10 December 2026 (Graham: "merge push and publish").
