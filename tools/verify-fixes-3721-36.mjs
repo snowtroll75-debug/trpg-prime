@@ -106,7 +106,14 @@ ok("B2 …and their handlers", !/rollNaturalHealing/.test(sheet) && !/rollPowerP
 ok("B3 the sun button opens the rest", /data-action="dailyPreparation" data-tooltip="Rest &amp; Daily Preparation:/.test(hbs)
   && /static async dailyPreparation\(\) \{\s*const \{ openActorRest \} = await import\("\.\.\/rest\/rest-workflow\.mjs"\);\s*return openActorRest\(this\.actor\);/.test(sheet));
 ok("B4 the old dialogs are gone, so nothing else reaches the sheet's HP and PP by the old road",
-  !/export async function rollNaturalHealing/.test(read("module", "combat", "dying-workflow.mjs")) && !/export async function rollPowerPointRecovery/.test(read("module", "magic", "cast-workflow.mjs")));
+  (() => {
+    // Each file read for an absence must still be the file it was: a blank
+    // one would pass a bare "not there" (verify-checks-read-source, B1).
+    const dw = read("module", "combat", "dying-workflow.mjs");
+    const cw = read("module", "magic", "cast-workflow.mjs");
+    return /export async function promptSetSoulDrain\(actor\)/.test(dw) && !/export async function rollNaturalHealing/.test(dw)
+      && /export async function rollDisbelieveIllusion\(actor\)/.test(cw) && !/export async function rollPowerPointRecovery/.test(cw);
+  })());
 ok("B5 the party Rest macro is unchanged", /export async function openRestDialog\(\{ candidates = null \} = \{\}\) \{/.test(rw) && /export async function performRest\(entries, shared\) \{/.test(rw));
 
 /* R — the record */
