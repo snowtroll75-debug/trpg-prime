@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.39 — 10 December 2026: a levelled alchemical item says its level; Use buttons for elixirs, herbs, oils and poisons
+
+Full notes in `release-notes-3.721.39.md` (R-0097, R-0098, R-0099). Contains 3.721.38. Asks the GM to Migrate World once.
+
+- **A levelled alchemical item is named for its level**: Health (3), Health (5). The base level keeps the plain name. Items already levelled are renamed on Migrate World if they still carry the compendium's name.
+- **Refresh from Compendium keeps a levelled item's level and price.**
+- **Elixirs, herbs, oils and poisons have a Use button** (Drink, Use, Apply). They never had one; bombs keep their Throw button.
+
 ## 3.721.38 — 10 December 2026: consumables stack; alchemical items are added at a level
 
 Full notes in `release-notes-3.721.38.md` (R-0095, R-0096). Contains 3.721.37.

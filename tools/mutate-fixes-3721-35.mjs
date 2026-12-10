@@ -33,11 +33,11 @@ const MUTATIONS = [
   { file: PR, name: "owned Guidance copies are not repaired", from: 'id: "guidance-cl-duration-3721-35", pack: "spells", name: "Guidance",', to: 'id: "guidance-cl-duration-3721-35", pack: "spells", name: "Guidance (none)",', breaks: "P5" },
   { file: PR, name: "owned Tame copies are repaired to the wrong value", from: '"text":"The duration becomes 10 minutes.","durationText":"10 minutes"}],\n    reason', to: '"text":"The duration becomes 10 minutes.","durationText":"1 minute"}],\n    reason', breaks: "P5" },
   { file: MG, name: "the owned-copy pass is not re-gated", from: '  const packCopies = (await runIf("3.721.35",', to: '  const packCopies = (await runIf("3.721.8",', breaks: "P6" },
-  { file: MG, name: "the schema is not raised", from: 'export const TRG_SCHEMA_VERSION = "3.721.35";', to: 'export const TRG_SCHEMA_VERSION = "3.721.8";', breaks: "P6" },
+  { file: MG, name: "the schema is not raised", from: 'export const TRG_SCHEMA_VERSION = "3.721.39";', to: 'export const TRG_SCHEMA_VERSION = "3.721.8";', breaks: "P6" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0092 ", to: "## R-9092 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.35 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.34\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.34\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.34\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.34\"", breaks: "Z" }
 ];
 
 function run() {

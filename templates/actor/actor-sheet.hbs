@@ -2580,7 +2580,7 @@
                   <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
                 </button>
                 {{#if item.canUseConsumable}}
-                  <button type="button" data-action="useConsumable" data-tooltip="{{item.consumableVerb}} it{{#if item.consumableSpell}} — releases {{item.consumableSpell}}{{else}} — nothing is recorded on it, so its description is read out instead{{/if}}">
+                  <button type="button" data-action="useConsumable" data-tooltip="{{#if item.consumableTip}}{{item.consumableTip}}{{else}}{{item.consumableVerb}} it{{#if item.consumableSpell}} — releases {{item.consumableSpell}}{{else}} — nothing is recorded on it, so its description is read out instead{{/if}}{{/if}}">
                     <i class="fa-solid fa-wand-sparkles{{#if item.consumableNeedsSpell}} muted-icon{{/if}}"></i>
                   </button>
                 {{/if}}

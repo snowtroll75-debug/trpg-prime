@@ -172,6 +172,15 @@ import {
 } from "../class-progression.mjs";
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
+import { alchemicalLevelSummary } from "../elixirs.mjs";
+
+/** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
+function alchemicalUseVerb(section) {
+  const key = String(section ?? "").toLowerCase();
+  if (key === "elixir") return "Drink";
+  if (key === "oil" || key === "poison") return "Apply";
+  return "Use";
+}
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -1592,6 +1601,21 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           row.alchemicalSection = alchemical.section ?? "";
           row.canCraftHigher = Boolean(alchemical.scaling);
           const bomb = bombAt(item);
+          // EVERY ALCHEMICAL ITEM BUT A BOMB CAN BE USED (3.721.39, R-0099).
+          // Graham, 10 December 2026: "there is no button to use a Health
+          // elixir and this may affect others." It affected every elixir,
+          // herb, oil and poison: useConsumable has drunk, applied and coated
+          // them since 3.577.0/3.578.0, but this row only ever offered the
+          // button to the consumables that were NOT alchemical. A bomb is
+          // thrown instead, from its own button.
+          if (!bomb) {
+            const verb = alchemicalUseVerb(alchemical.section);
+            const does = alchemicalLevelSummary(item, Number(item.system?.itemLevel ?? alchemical.baseLevel ?? 1));
+            row.canUseConsumable = true;
+            row.consumableVerb = verb;
+            row.consumableTip = `${verb} it${does ? ` — ${does}` : ""}`;
+            if (does) row.consumableLine = `${verb}: ${does}`;
+          }
           if (bomb) {
             row.isBomb = true;
             row.bombRange = bomb.rangeIncrement;

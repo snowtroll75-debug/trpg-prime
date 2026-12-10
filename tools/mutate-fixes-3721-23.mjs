@@ -26,8 +26,8 @@ const MUTATIONS = [
   { file: CB, name: "only for the creature whose turn it is", from: "      await clearFlourishRecords(this);\n", to: "      await clearFlourishRecords({ combatants: [combatant] });\n", breaks: "B1" },
   { file: CB, name: "after the surprised creature's early return", from: "    if (!TRGCombat.automates) return;\n\n    // FLOURISH IS ONCE A TURN, ANYBODY'S (3.721.23, R-0076)", to: "    if (!TRGCombat.automates) return;\n    await expireStaleDelay(combatant);\n\n    // FLOURISH IS ONCE A TURN, ANYBODY'S (3.721.23, R-0076)", breaks: "B1" },
   { file: LOG, name: "the repair is not logged", from: "## R-0076", to: "## R-00xx", breaks: "R1" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.22\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.22\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.22\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.22\"", breaks: "Z" }
 ];
 
 function run() {

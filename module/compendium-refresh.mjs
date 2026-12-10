@@ -33,6 +33,7 @@ import {
 } from "./item-quality.mjs";
 import { parseGrantList } from "./grants.mjs";
 import { deletionValue } from "./deletion.mjs";
+import { refreshKeepsField } from "./alchemical-levels.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -307,6 +308,9 @@ export function planItemRefresh(item, source, options = {}) {
     // directly and skipping it here would leave gear prices and weights
     // permanently stale.
     if (DERIVED_FROM_BASE.includes(path) && CUSTOMISABLE_TYPES.includes(item.type)) continue;
+    // A LEVELLED ALCHEMICAL ITEM KEEPS ITS LEVEL AND PRICE (3.721.39, R-0098):
+    // they are what it was made at, not the compendium's base figures.
+    if (refreshKeepsField(item, source, path)) continue;
     // Handled by the spent-preserving pass below, not copied across.
     if (CONSUMED_PAIRS.some((pair) => path === `${pair}.value`)) continue;
     if (path === "description" && !refreshDescriptions) continue;

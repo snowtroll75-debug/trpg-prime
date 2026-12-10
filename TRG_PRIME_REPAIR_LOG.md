@@ -2265,3 +2265,34 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
       - Acid's listed 1, 4, 7 … 19 ("Level 4 — 130 gp — 2d4 acid, splash 2"); level 7 made Acid at 525 gp.
     - The actor was removed; the baseline stands as above.
 - **Delivered:** with R-0095. Merged to `main` and published as v3.721.38 on 10 December 2026.
+
+## R-0097 — a levelled alchemical item says its level in its name (3.721.39)
+
+- **Asked:** Graham, 10 December 2026, on 3.721.38: "if an item is created at a higher level this needs to be represented in brackets in the item name so Health (3), Health (5) etc. Otherwise how does the player know which is which."
+- **Rulings (10 December 2026, as recommended):** the base level keeps the plain name; items already made above their base level are renamed on Migrate World, but only where they still carry the compendium's own name.
+- **Was:** the name never changed with the level. Two rows of "Health" could be level 1 and level 5, told apart only by opening them.
+- **Now:**
+  - `alchemical-levels.mjs`: `alchemicalLevelName` gives "Health" at the base and "Health (5)" above it. Speed's name carries its plan ("Speed (6: +10 ft, 1 minute)"), because two plans share levels 6, 10 and 14. `plainAlchemicalName` strips a bracket this system added (a number, optionally followed by ": …") and nothing else.
+  - `withAlchemicalLevel` names the new item for its level, so the picker's Add/Buy and both sheets' drops make "Health (5)".
+  - `alchemicalLevelUpdate(choice, item)` writes the name too. Craft at Level passes the item, so re-crafting replaces the bracket, and crafting back to the base takes it off.
+  - Migration: `TRG_SCHEMA_VERSION` 3.721.39. The pass `migrateLevelledNames` covers world items, actors and unlinked tokens. `levelledNameFor` renames an item only if it has a ladder, sits above its base level, and its name is one the alchemical pack uses. A GM card lists every rename.
+- **Not changed:** stacking (the name is part of the match, so Health (5) stacks with Health (5)); the pack.
+- **Files:** `module/alchemical-levels.mjs`, `module/alchemical-workflow.mjs`, `module/migration.mjs`; `tools/verify-fixes-3721-39.mjs`, `tools/mutate-fixes-3721-39.mjs`; schema anchors in six harnesses.
+- **Testing:** recorded when run.
+- **Delivered:** branch `fix/alch-level-names-use` (from `main` 1c866bc). Not merged, not pushed, not published.
+
+## R-0098 — Refresh from Compendium keeps a levelled alchemical item's level and price (3.721.39)
+
+- **Found:** while answering R-0097, 10 December 2026. Graham ruled to fix it: "Yes, keep level and price".
+- **Was:** `planItemRefresh` copies the compendium's `itemLevel` and `price` onto every non-customisable item. A Health made at level 5 (via Craft at Level since 3.249.0, or added at a level since 3.721.38) would be put back to level 1 and 25 gp by a GM's refresh.
+- **Now:** `refreshKeepsField(item, source, path)` (alchemical-levels.mjs) is true for `itemLevel` and `price` on a laddered alchemical item whose level differs from the compendium's. The refresh skips those two fields and refreshes everything else as before. The name is never refreshed, so the bracket survives.
+- **Files:** `module/alchemical-levels.mjs`, `module/compendium-refresh.mjs`.
+- **Testing / Delivered:** with R-0097.
+
+## R-0099 — elixirs, herbs, oils and poisons get a Use button (3.721.39)
+
+- **Asked:** Graham, 10 December 2026: "there is no button to use a Health elixir and this may affect others."
+- **Was:** the sheet's consumable rows set `canUseConsumable` only inside `if (!alchemical)`. No alchemical item ever had the button, yet `useConsumable` has drunk an elixir and used a herb (`useAlchemical`, 3.577.0), applied a poison (`usePoison`) and applied an oil (`useOil`, both 3.578.0). It has been so since at least the 3.633.1 import; no harness covered it.
+- **Now:** an alchemical item that is not a bomb gets the button. Its verb comes from the chapter section (`alchemicalUseVerb`): **Drink** for an Elixir, **Apply** for an Oil or Poison, **Use** for anything else (a Herb). The tooltip (`consumableTip`, new in the template) and the line under the name say what it does at its level (`alchemicalLevelSummary`), e.g. "Drink: heals 3d6+6". A bomb keeps only its Throw button.
+- **Files:** `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`.
+- **Testing / Delivered:** with R-0097.

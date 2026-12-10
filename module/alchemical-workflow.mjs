@@ -703,7 +703,8 @@ export async function craftAtLevel(actor, item) {
   const choice = await chooseAlchemicalLevel(item, { title: `${item.name} — Craft at Level`, confirmLabel: "Craft" });
   if (!choice) return null;
   const { level, price } = choice;
-  await item.update(alchemicalLevelUpdate(choice));
+  // The name follows the level (3.721.39, R-0097): Health (5).
+  await item.update(alchemicalLevelUpdate(choice, item));
 
   const bomb = alchemical.bomb ? bombAt(item, level) : null;
   const other = scalingAt(item, level);

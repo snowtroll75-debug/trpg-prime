@@ -50,8 +50,8 @@ const MUTATIONS = [
   { file: SW, name: "the count is not whole", from: "  const n = Math.floor(Number(raw));", to: "  const n = Number(raw);", breaks: "C1" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.11", to: "## Added later", breaks: "D1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0064", to: "## R-XXXX", breaks: "D2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.10\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.10\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.10\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.10\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

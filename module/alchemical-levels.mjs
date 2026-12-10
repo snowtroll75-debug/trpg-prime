@@ -133,16 +133,77 @@ export function alchemicalChoiceFor(item, value) {
 }
 
 /**
- * The fields a choice changes: level, price and, for Speed, the plan. The
- * same three Craft at Level has always written.
+ * THE LEVEL IN THE NAME (3.721.39, R-0097). Graham, 10 December 2026: "if an
+ * item is created at a higher level this needs to be represented in brackets
+ * in the item name so Health (3), Health (5) etc. Otherwise how does the
+ * player know which is which." Ruled the same day: the base level keeps the
+ * plain name.
+ *
+ * Speed's extra levels buy a choice, so two Speeds can share a level (level 6
+ * is +5 ft for 1 hour, or +10 ft for 1 minute); its name carries the plan.
  */
-export function alchemicalLevelUpdate(choice) {
+const LEVEL_SUFFIX = /\s\(\d+(?::[^)]*)?\)$/;
+
+/** The name with any level bracket this system added taken off. */
+export function plainAlchemicalName(name) {
+  return String(name ?? "").replace(LEVEL_SUFFIX, "");
+}
+
+/** What an alchemical item is called at a level: "Health", "Health (3)". */
+export function alchemicalLevelName(item, level = null, plan = null) {
+  const base = alchemicalBaseLevel(item);
+  const at = Number(level ?? item?.system?.itemLevel ?? base);
+  const plain = plainAlchemicalName(item?.name);
+  if (!(at > base)) return plain;
+  const chosen = plan ?? (isSpeed(item) ? alchemicalOf(item)?.plan ?? null : null);
+  return chosen ? `${plain} (${at}: +${chosen.bonus} ft, ${chosen.duration})` : `${plain} (${at})`;
+}
+
+/**
+ * The fields a choice changes: level, price and, for Speed, the plan. The
+ * same three Craft at Level has always written, and, given the item, its
+ * name (3.721.39).
+ */
+export function alchemicalLevelUpdate(choice, item = null) {
   if (!choice) return null;
   return {
     "system.itemLevel": choice.level,
     "system.price": choice.price,
-    ...(choice.plan ? { [`flags.${SYSTEM_ID}.alchemical.plan`]: { ...choice.plan } } : {})
+    ...(choice.plan ? { [`flags.${SYSTEM_ID}.alchemical.plan`]: { ...choice.plan } } : {}),
+    ...(item ? { name: alchemicalLevelName(item, choice.level, choice.plan) } : {})
   };
+}
+
+/**
+ * MIGRATE WORLD (3.721.39, R-0097): an item already made above its base
+ * level, still carrying the compendium's plain name, takes its bracket.
+ * Anything renamed by hand is left alone: only a name the compendium uses is
+ * changed.
+ *
+ * @param {object} item an owned or world item
+ * @param {Set<string>|string[]} plainNames the alchemical pack's item names
+ * @returns {string|null} the new name, or null to leave it
+ */
+export function levelledNameFor(item, plainNames) {
+  if (!asksLevelOnAdd(item)) return null;
+  const names = plainNames instanceof Set ? plainNames : new Set(plainNames ?? []);
+  if (!names.has(String(item?.name ?? ""))) return null;
+  const wanted = alchemicalLevelName(item);
+  return wanted === item.name ? null : wanted;
+}
+
+/**
+ * COMPENDIUM REFRESH KEEPS THE LEVEL (3.721.39, R-0098). A levelled
+ * alchemical item's level and price are what it was made at, not the
+ * compendium's base figures; refreshing them reset Health (5) to level 1 and
+ * 25 gp. True when the refresh should leave this field alone.
+ */
+export function refreshKeepsField(item, source, path) {
+  if (path !== "itemLevel" && path !== "price") return false;
+  if (!asksLevelOnAdd(item)) return false;
+  const own = Number((item?._source ?? item)?.system?.itemLevel);
+  const printed = Number((source?._source ?? source)?.system?.itemLevel);
+  return Number.isFinite(own) && own !== printed;
 }
 
 /**
@@ -153,6 +214,8 @@ export function withAlchemicalLevel(data, choice) {
   if (!choice) return data;
   const out = JSON.parse(JSON.stringify(data ?? {}));
   out.system = { ...(out.system ?? {}), itemLevel: choice.level, price: choice.price };
+  // Its name says its level (3.721.39, R-0097).
+  out.name = alchemicalLevelName(out, choice.level, choice.plan);
   if (choice.plan) {
     out.flags ??= {};
     out.flags[SYSTEM_ID] ??= {};

@@ -52,8 +52,8 @@ const MUTATIONS = [
   { file: LOG, name: "the repair log lacks the DR entry", from: "## R-0085 ", to: "## R-00850 ", breaks: "R2" },
   { file: LOG, name: "the repair log lacks the thrown entry", from: "## R-0086 ", to: "## R-00860 ", breaks: "R2" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.30 — 8 December 2026", to: "## Later", breaks: "R3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.29\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.29\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.29\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.39\"", to: "\"version\": \"3.721.29\"", breaks: "Z" }
 ];
 
 function run() {

@@ -98,7 +98,7 @@ for (const [name, fix] of Object.entries(CL_DURATIONS)) {
 }
 const mig = read("module", "migration.mjs");
 ok("P6 the owned-copy pass and the schema are re-gated, so every world reads its copies again",
-  /export const TRG_SCHEMA_VERSION = "3\.721\.35";/.test(mig) && /runIf\("3\.721\.35", "stale owned copies of repaired pack items"/.test(mig));
+  /export const TRG_SCHEMA_VERSION = "3\.721\.(?:3[5-9]|[4-9]\d)";/.test(mig) /* 3.721.35 or later: raised again at 3.721.39 (R-0097) */ && /runIf\("3\.721\.35", "stale owned copies of repaired pack items"/.test(mig));
 
 /* R — the record */
 ok("R1 the repair log carries the entry", /## R-0092 /.test(read("TRG_PRIME_REPAIR_LOG.md")));

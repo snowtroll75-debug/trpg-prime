@@ -221,7 +221,9 @@
     "module/item-stacking.mjs#incomingQuantity": "How many an incoming item brings (3.721.38, R-0095): called inside its own module by stackedQuantity; exported so verify-fixes-3721-38 tests its floor directly (S14).",
     "module/item-stacking.mjs#isStackable": "Does this item type stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported so verify-fixes-3721-38 tests it directly (S8).",
     "module/item-stacking.mjs#stackFingerprint": "What must match for two items to be one stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported for the harness and for anything that needs to compare two items the same way.",
-    "module/alchemical-levels.mjs#improvingLevels": "Only the levels that improve an alchemical item (3.721.38, Graham's ruling): called inside its own module by alchemicalLevelChoices; exported so verify-fixes-3721-38 tests the rule directly (L6f, L6g)."
+    "module/alchemical-levels.mjs#improvingLevels": "Only the levels that improve an alchemical item (3.721.38, Graham's ruling): called inside its own module by alchemicalLevelChoices; exported so verify-fixes-3721-38 tests the rule directly (L6f, L6g).",
+    "module/alchemical-levels.mjs#alchemicalLevelName": "An alchemical item's name at a level, Health (5) (3.721.39, R-0097): called inside its own module by withAlchemicalLevel, alchemicalLevelUpdate and levelledNameFor; exported so verify-fixes-3721-39 tests the naming directly (N1-N5).",
+    "module/alchemical-levels.mjs#plainAlchemicalName": "The name without a level bracket this system added (3.721.39, R-0097): called inside its own module by alchemicalLevelName; exported so verify-fixes-3721-39 tests what it strips and what it leaves (N6)."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",

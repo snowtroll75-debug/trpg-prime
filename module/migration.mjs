@@ -106,7 +106,7 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.721.7: and again for Animate Dead's Effective Level option (Graham, 1 Dec 2026).
 // 3.721.8: and again for Shape Of The Animal's form prompt (Graham, 1 Dec 2026).
 // 3.721.35: and again for Guidance's and Tame's caster-level durations (Graham, 10 Dec 2026).
-export const TRG_SCHEMA_VERSION = "3.721.35";
+export const TRG_SCHEMA_VERSION = "3.721.39";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -360,6 +360,20 @@ export async function checkWorldMigration() {
               e.rolled === null || e.rolled === undefined ? "" : ` (rolled <strong>${e.rolled}</strong>, recorded once)`}</p>`)
             .join("") +
           `<p style="margin:6px 0 2px"><em>Only empty values were filled. Anything you had edited yourself was left exactly as it was.</em></p>` +
+          `</div>`,
+        whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id)
+      });
+    }
+
+    if (result.levelledNames?.length) {
+      await ChatMessage.create({
+        content: `<div class="trg-prime trg-check-card">` +
+          `<h3 style="margin:0 0 4px 0">Levelled alchemical items renamed</h3>` +
+          `<p style="margin:2px 0">An alchemical item made above its base level now shows its level in its name, so a Health at level 5 reads "Health (5)". Renamed:</p>` +
+          result.levelledNames
+            .map((e) => `<p style="margin:2px 0"><strong>${escapeHTML(e.owner)}</strong> — ${escapeHTML(e.from)} → <strong>${escapeHTML(e.to)}</strong></p>`)
+            .join("") +
+          `<p style="margin:6px 0 2px"><em>Only items still carrying the compendium's own name were renamed. Anything you had named yourself was left as it was.</em></p>` +
           `</div>`,
         whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id)
       });
@@ -838,6 +852,15 @@ export async function migrateWorldData(fromVersion = "") {
     () => migrateStalePackCopies([...actors, ...tokenActors], Array.from(game.items ?? []))))
     ?? { repaired: [], kept: [] };
   result.packCopies = packCopies;
+
+  // 3.721.39 — LEVELLED ALCHEMICAL ITEMS TAKE THEIR LEVEL IN THEIR NAME
+  // (R-0097). Graham, 10 December 2026: "Health (3), Health (5) etc.
+  // Otherwise how does the player know which is which." Ruled the same day:
+  // rename those already made above their base level, but only where the
+  // item still carries the compendium's plain name. See migrateLevelledNames.
+  const levelledNames = (await runIf("3.721.39", "levelled alchemical items take their level in their name",
+    () => migrateLevelledNames([...actors, ...tokenActors], Array.from(game.items ?? [])))) ?? [];
+  result.levelledNames = levelledNames;
 
   // 3.433.0 — STORED-DELTA GRANTS whose field no longer holds what their
   // flag says was applied. See migrateStoredDeltaShortfall.
@@ -2112,6 +2135,57 @@ export async function migrateStoneskinPotionLevel(actors = [], worldItems = []) 
  * could import it anyway — `verify-pack-repairs` tests the pure rule it
  * delegates to and reads this file's wiring as source.
  */
+/**
+ * LEVELLED ALCHEMICAL ITEMS TAKE THEIR LEVEL IN THEIR NAME (3.721.39, R-0097).
+ *
+ * An item made above its base level, by Craft at Level since 3.249.0 or by
+ * adding it at a level since 3.721.38, kept the compendium's plain name:
+ * "Health" at level 5. It becomes "Health (5)" (Speed: "Speed (6: +5 ft,
+ * 1 hour)"). Only a name the alchemical pack itself uses is changed, so a
+ * name somebody chose is left alone (levelledNameFor, alchemical-levels.mjs).
+ *
+ * @returns {Promise<{owner: string, from: string, to: string}[]>}
+ */
+async function migrateLevelledNames(actors = [], worldItems = []) {
+  const renamed = [];
+  const { levelledNameFor } = await import("./alchemical-levels.mjs");
+  const pack = contentPack("alchemical");
+  if (!pack) return renamed;
+  const index = await pack.getIndex();
+  const plainNames = new Set(Array.from(index ?? []).map((entry) => entry.name));
+
+  for (const item of worldItems) {
+    const to = levelledNameFor(item, plainNames);
+    if (!to) continue;
+    const from = item.name;
+    try {
+      await item.update({ name: to });
+      renamed.push({ owner: "(world)", from, to });
+    } catch (error) {
+      console.error(`TRG Prime | Levelled name failed for world item "${item.name}"`, error);
+    }
+  }
+
+  for (const actor of actors) {
+    const updates = [];
+    const rows = [];
+    for (const item of Array.from(actor.items ?? [])) {
+      const to = levelledNameFor(item, plainNames);
+      if (!to) continue;
+      updates.push({ _id: item.id, name: to });
+      rows.push({ owner: actor.name, from: item.name, to });
+    }
+    if (!updates.length) continue;
+    try {
+      await actor.updateEmbeddedDocuments("Item", updates);
+      renamed.push(...rows);
+    } catch (error) {
+      console.error(`TRG Prime | Levelled names failed on "${actor.name}"`, error);
+    }
+  }
+  return renamed;
+}
+
 async function migrateStalePackCopies(actors = [], worldItems = []) {
   const repaired = [];
   const kept = [];
