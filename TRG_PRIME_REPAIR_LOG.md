@@ -2183,5 +2183,5 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     6. **After the party macro's 8-hour rest:** "Daily Preparation only / Rest again / Cancel". "only" prepared without resting again (HP stayed 30).
     7. **The untrained character:** no Meditation options. 8 hours Active gave PP +2 and no Natural Healing, and offered no preparation. The next press went straight to the rest dialog (after fix 2). "Rest again" was also exercised.
   - The temporary actors and their 14 cards were removed. Chat stands at 3,242.
-- **Delivered:** branch `feat/rest-daily-prep` (from `main` 77794d9). Not merged, not pushed, not published.
+- **Delivered:** branch `feat/rest-daily-prep` (from `main` 77794d9). Merged to `main` and published as v3.721.36 on 10 December 2026 (Graham: "merge push and publish").
 
