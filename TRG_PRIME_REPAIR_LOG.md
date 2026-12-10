@@ -2215,7 +2215,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     4. **Player path**, simulated by masking `isGM` on this client for one call: no dialog, the refusal card ended "The GM can override this from ZZ Prep Gate Test's sheet.", not prepared.
     5. 8 hours **Sleeping**: Fatigue Recovery rolled (conviction passed), the summary card posted, "Perform Daily Preparation now?" was offered, and yes prepared (`activity: sleeping, prepared: true`).
   - The temporary actor and its 7 cards were removed. Chat stands at 3,242, 19 actors, 0 items, time 122, paused, no combat.
-- **Delivered:** branch `fix/prep-gate-active` (from `main` 3ddd601). Not merged, not pushed, not published.
+- **Delivered:** branch `fix/prep-gate-active` (from `main` 3ddd601). Merged to `main` with 3.721.38 and published inside the v3.721.38 release on 10 December 2026 (Graham: "merge push and publish"; ruled to publish the two together). No separate v3.721.37 release.
 
 ## R-0095 — consumables and ammunition stack (3.721.38)
 
@@ -2230,7 +2230,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Not changed:** gear, weapons, armour and shields; party transfers (already merged); items created by spells, crafting, oils, thrown-weapon recovery and the magic item builder; existing duplicate rows.
 - **Files:** `module/item-stacking.mjs` (new), `module/item-add-workflow.mjs` (new), `module/sheets/actor-sheet.mjs`, `module/sheets/party-sheet.mjs`, `module/picker-workflow.mjs`; `tools/verify-fixes-3721-38.mjs`, `tools/mutate-fixes-3721-38.mjs`.
 - **Testing:** with R-0096, below.
-- **Delivered:** branch `feat/stack-and-alch-level` (from `fix/prep-gate-active`). Not merged, not pushed, not published.
+- **Delivered:** branch `feat/stack-and-alch-level` (from `fix/prep-gate-active`). Merged to `main` and published as v3.721.38 on 10 December 2026 (Graham: "merge push and publish").
 
 ## R-0096 — an alchemical item is added at a level (3.721.38)
 
@@ -2264,4 +2264,4 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
       - Health's dialog listed levels 1, 3, 5 … 19 only ("Level 1 — 25 gp — heals 1d6+2" … "Level 19 — 56875 gp — heals 10d6+20"); level 5 made Health at 215 gp.
       - Acid's listed 1, 4, 7 … 19 ("Level 4 — 130 gp — 2d4 acid, splash 2"); level 7 made Acid at 525 gp.
     - The actor was removed; the baseline stands as above.
-- **Delivered:** with R-0095. Not merged, not pushed, not published.
+- **Delivered:** with R-0095. Merged to `main` and published as v3.721.38 on 10 December 2026.
