@@ -1288,6 +1288,8 @@ function movementFeatNames(actor) {
  */
 export function armedApCost(actor, actionKey, base) {
   const cost = Math.max(0, Math.trunc(Number(base) || 0));
+  // Feats and class abilities, as resolveAction reads them.
+  const names = Array.from(actor?.items ?? []).filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name);
   // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): "You may take a single
   // Movement action as part of Full Defence" — a Step, Crawl or Reposition
   // armed as that Move is paid for by Full Defence's 3 AP. Charge carries
@@ -1296,8 +1298,6 @@ export function armedApCost(actor, actionKey, base) {
   // drag pays.
   const entry = BASIC_ACTIONS.find((a) => a.key === actionKey);
   if (entry && actorFullDefenceMoveIsFree(actor, entry)) return 0;
-  // Feats and class abilities, as resolveAction reads them.
-  const names = Array.from(actor?.items ?? []).filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name);
   return Math.max(0, cost - apCostReduction(actionKey, names));
 }
 

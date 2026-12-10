@@ -163,8 +163,8 @@ ok("S10 a critical with a declared weapon asks before the injury, and a replacem
 // Re-anchored at 3.671.0: a Strike its target cannot react to (Drawn Verdict) offers none.
 ok("S11 a miss offers the defender its reaction move — every miss, not only a fumble's (3.650.1)",
   /\n  \}\n\n  \/\/ A MISS THE DEFENDER MAY ANSWER BY MOVING[^\n]*\n(  \/\/[^\n]*\n)+  if \(outcome\.resolved && !outcome\.hits && targetActor(?: && !noReactions)?\) \{\n    const \{ offerMissedReactions \}[^\n]*\n    await offerMissedReactions\(targetActor, actor\)/.test(src.atk));
-ok("S12 both permitted move paths offer the adjacency reactions",
-  (src.mv.match(/maybeOfferSwiftPursuit\(tokenDocument, movement\);\n\s+maybeOfferCreatureReactions\(tokenDocument, movement\);/g) ?? []).length === 2);
+ok("S12 every permitted move path offers the adjacency reactions (the armed move, the Stride, and Full Defence's dragged Move)",
+  (src.mv.match(/maybeOfferSwiftPursuit\(tokenDocument, movement\);\n\s+maybeOfferCreatureReactions\(tokenDocument, movement\);/g) ?? []).length === 3); // 3.721.34 (R-0091): Full Defence's dragged Move is the third
 ok("S13 the buttons are registered at boot",
   /registerCreatureReactionHooks\(\);/.test(src.boot));
 ok("S14 the toggle is a Codex action and attaches its light",

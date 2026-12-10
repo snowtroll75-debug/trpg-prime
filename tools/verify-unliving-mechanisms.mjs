@@ -159,7 +159,7 @@ equal("H2 within Speed a Long Jump needs no check and no action", [long.automati
 equal("H3 beyond reach it rolls, never doubled for the run-up", [far.automatic, far.dc, far.doubled], [false, 80, false]);
 equal("H4 a leaper is a declared flag or an owned Natural Leaper", [jp.isNaturalLeaper([], [fx({ naturalLeaper: true })]), jp.isNaturalLeaper([{ name: "Natural Leaper" }], []), jp.isNaturalLeaper([{ name: "Leap" }], [])], [true, true, false]);
 const act = read("module", "combat", "action-workflow.mjs");
-ok("H5 the jump resolves a leaper's automatic jump before any roll, spending the AP only for a High Jump", /if \(jumpSetup\.automatic\) \{\s*if \(!jumpSetup\.freeAction\) \{\s*const leapCost = leapApCost\(action\.apCost\);\s*if \(!\(await ensureActionPoints\(actor, leapCost, action\.name, \{ traits: action\.traits \}\)\)\) return null;/.test(act) && /landSpeed: speedValue\(actor\.system\?\.combat\?\.movement\?\.land\)/.test(act));
+ok("H5 the jump resolves a leaper's automatic jump before any roll, spending the AP only for a High Jump", /if \(jumpSetup\.automatic\) \{\s*if \(!jumpSetup\.freeAction\) \{\s*const leapCost = (?:fullDefenceMoveCost\()?leapApCost\(action\.apCost\)(?:, actorFullDefenceMoveIsFree\(actor, action\)\))?;\s*if \(!\(await ensureActionPoints\(actor, leapCost, action\.name, \{ traits: action\.traits \}\)\)\) return null;/.test(act) && /landSpeed: speedValue\(actor\.system\?\.combat\?\.movement\?\.land\)/.test(act));
 
 /* I. Granted uses, spell DC bonus, breathing */
 const gw = read("module", "grants-workflow.mjs");

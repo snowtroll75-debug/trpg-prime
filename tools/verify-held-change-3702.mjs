@@ -76,7 +76,7 @@ const aw = read("module", "combat", "action-workflow.mjs");
   ok("D2 Release drops the item chosen, without asking which",
     /if \(action\.key === "release" && heldChange\?\.item\) \{\s*releaseChoice = \{ item: heldChange\.item \};\s*\} else if \(action\.key === "release" && !skipDialog\(event\)\) \{/.test(aw));
   const apply = aw.indexOf('if (action.key === "interact" && heldChange?.item && heldChange.changes) {');
-  const paid = aw.indexOf("else await commitActionCost(actor, action, readied, action.apCost, action.name, { traits: action.traits });");
+  const paid = aw.indexOf("else await commitActionCost(actor, action, readied, plainApCost, action.name, { traits: action.traits });");
   const gate = aw.indexOf("if (!(await conditionCommitGate(actor, action))) return null;", paid);
   ok("D3 Interact changes the item", apply > 0 && /await heldChange\.item\.update\(heldChange\.changes\);/.test(aw.slice(apply, apply + 400)));
   ok("D4 ...only after it is paid for", paid > 0 && apply > paid);

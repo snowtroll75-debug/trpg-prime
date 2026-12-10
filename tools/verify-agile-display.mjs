@@ -411,7 +411,7 @@ const use = fw.FEAT_AUTOMATION["agile display"].use;
     && !/cancelStrike/.test(src.attack)
     && /await strikeTaken\(\);\n\s*return null;\n\s*\}\n\s*\}/.test(src.attack)
     && /if \(activeTakeCover\(actor\)\) \{\n(?:\s*\/\/[^\n]*\n)*\s*await basicActionTaken\(actor, action, \{ readied \}\);\n\s*await endTakeCover\(actor\);/.test(src.aw)
-    && /if \(jumpSetup\.automatic\) \{\n\s*if \(!jumpSetup\.freeAction\) \{\n(?:\s*\/\/[^\n]*\n)*(?:[^\n]*\n){2}\s*await commitActionCost\([^\n]*\n(?:\s*await noteFullDefenceMove\(actor, action\);\n)?\s*\} else \{\n(?:\s*\/\/[^\n]*\n)*\s*await basicActionTaken\(actor, action, \{ readied \}\);\n\s*\}\n\s*await postCard/.test(src.aw)
+    && /if \(jumpSetup\.automatic\) \{\n\s*if \(!jumpSetup\.freeAction\) \{\n(?:\s*\/\/[^\n]*\n)*(?:[^\n]*\n){2}\s*await commitActionCost\([^\n]*\n(?:(?:\s*\/\/[^\n]*\n)*\s*await noteFullDefenceMove\(actor, action\);\n)?\s*\} else \{\n(?:\s*\/\/[^\n]*\n)*\s*await basicActionTaken\(actor, action, \{ readied \}\);\n\s*\}\n\s*await postCard/.test(src.aw)
     && /\{ continuesSpend: true \}\);/.test(read("module", "magic", "cast-workflow.mjs"))
     && /await actor\.update\(\{ "system\.resources\.ap\.value": restored, \.\.\.grantBack \}, \{ trgPrimeNextActionDeferred: true \}\);\n(?:\s*\/\/[^\n]*\n)*\s*const \{ restoreNextActionLeg \} = await import\("\.\/movement-workflow\.mjs"\);\n\s*await restoreNextActionLeg\(actor\);/.test(src.apw),
     JSON.stringify({ commits, bare }));

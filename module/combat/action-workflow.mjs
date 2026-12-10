@@ -2214,11 +2214,11 @@ export async function resolveAction(actor, action, {
       jumpSetup = naturalLeaperJump(jumpSetup, { landSpeed: speedValue(actor.system?.combat?.movement?.land) });
       if (jumpSetup.automatic) {
         if (!jumpSetup.freeAction) {
-          // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): part of it, at 0 AP,
-          // and counted as that Move.
           const leapCost = fullDefenceMoveCost(leapApCost(action.apCost), actorFullDefenceMoveIsFree(actor, action));
           if (!(await ensureActionPoints(actor, leapCost, action.name, { traits: action.traits }))) return null;
           await commitActionCost(actor, action, readied, leapCost, action.name, { traits: action.traits });
+          // FULL DEFENCE'S ONE MOVE (3.721.34; R-0091): the leap above is part
+          // of it, at 0 AP, and is counted as that Move here.
           await noteFullDefenceMove(actor, action);
         } else {
           // THE JUMP THAT NEEDS NO ACTION STILL TAKES THE STEP'S PLACE (3.684.7).
