@@ -2096,7 +2096,7 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
   - The combat, both temporary actors and tokens, and their 10 cards were removed. Graham's own Full Defence card from 03:22 (Syn) was kept, so chat stands at 3,241.
 - **Delivered:** branch `fix/healing-channel-at-check`, with R-0090. Merged to `main` and published as v3.721.34 on 10 December 2026 (Graham: "merge push and publish").
 
-## R-0090 and R-0091: the readings confirmed (10 December 2026)
+## The readings of R-0090 and R-0091, confirmed (10 December 2026)
 
 Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendations are spot on so leave as is." They stand as built in 3.721.34.
 

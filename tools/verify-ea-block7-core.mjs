@@ -104,7 +104,7 @@ const src = {
     plain.rows.length === 0 && plain.duration === null && plain.areaFeet === 0 && C.casterLevelRows(rows, plain) === rows && plain.damageDice === "2d6");
   ok("H2e the cast hands the effect engine its stepped rows and duration, and the area step joins the warp's area growth",
     /effects: casterLevelRows\(\(wallDissipated \? [^\n]+\n\s+\.filter\(\(r\) => !\(selfShapeBlocked && r\?\.target === "self"\)\), clMods\),/.test(src.cw)
-    && /\? \{ durationOverride: casterLevelDuration\(spellData\.duration, clMods\.duration\) \}/.test(src.cw)
+    && /\? \{ durationOverride: (?:casterLevelDuration\(spellData\.duration, clMods\.duration\)|casterLevelSpellDuration\(spellData\.duration, clMods\)) \}/.test(src.cw)
     && /const clArea = applyCasterLevelMods\(spellData\?\.casterLevelMods, casterLevel\)\.areaFeet;\n\s+if \(clArea > 0\) warpMods\.areaGrowth = \(Number\(warpMods\.areaGrowth\) \|\| 0\) \+ clArea;/.test(src.cw));
 }
 
