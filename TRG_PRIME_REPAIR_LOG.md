@@ -2217,3 +2217,32 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - The temporary actor and its 7 cards were removed. Chat stands at 3,242, 19 actors, 0 items, time 122, paused, no combat.
 - **Delivered:** branch `fix/prep-gate-active` (from `main` 3ddd601). Not merged, not pushed, not published.
 
+## R-0095 — consumables and ammunition stack (3.721.38)
+
+- **Asked:** Graham, 10 December 2026: "Consumable item stacking – consumable items of the same type should have their quantities stack on the sheet" … "The above changes would need to be made to the party sheet as well."
+- **Rulings (10 December 2026, as recommended):** consumables and ammunition stack; existing duplicate rows are left as they are; released as 3.721.38 on top of 3.721.37, published together.
+- **Was:** both sheets used Foundry's own drop, and the picker created a new item every time, so every added elixir was its own row. Only party transfers merged into a stack (`findMergeTarget`, 3.708.1).
+- **Now:**
+  - New `module/item-stacking.mjs`: `findStackTarget` matches an incoming consumable or ammunition to a row that is the same item: name, type, every stored `system` field and every flag, with quantity, carry state (equipped, stowed, invested) and the picker's `addedFrom` flag set aside. Keys are compared in sorted order; documents by their stored data.
+  - New `module/item-add-workflow.mjs`: `addOrStackItem` raises the stack's quantity by what arrives, or creates the item. `dropItemOntoActor` is Foundry's `ActorSheetV2#_onDropItem` (same-actor re-sort, `fromCompendium`/`toObject`, `keepId`) with the stacking, and the level question of R-0096.
+  - The character sheet overrides `_onDropItem` with it. The party sheet's `_onDropItem` calls it after `planLootDrop`'s checks, which are unchanged. The party-loot drag guard (`dropActorSheetData`) still runs first.
+  - The picker's Add and Buy stack too.
+- **Not changed:** gear, weapons, armour and shields; party transfers (already merged); items created by spells, crafting, oils, thrown-weapon recovery and the magic item builder; existing duplicate rows.
+- **Files:** `module/item-stacking.mjs` (new), `module/item-add-workflow.mjs` (new), `module/sheets/actor-sheet.mjs`, `module/sheets/party-sheet.mjs`, `module/picker-workflow.mjs`; `tools/verify-fixes-3721-38.mjs`, `tools/mutate-fixes-3721-38.mjs`.
+- **Testing:** recorded when run.
+- **Delivered:** branch `feat/stack-and-alch-level` (from `fix/prep-gate-active`). Not merged, not pushed, not published.
+
+## R-0096 — an alchemical item is added at a level (3.721.38)
+
+- **Asked:** Graham, 10 December 2026: "When adding an alchemical item, the sheet only allows me to add the base level one. This can be amended afterwards but that does allow the item to be bought at its actual cost. So, for example, a Health Elixir is a level 1 item and heals 1d6+2 HP. For every additional 2 levels of the elixir, the amount healed increases by 1d6+2." Also for the party sheet.
+- **Ruling (10 December 2026, as recommended):** ask the level when the item is added, rather than a compendium entry per level; Buy charges that level's price.
+- **Was:** the picker and drops added the base level at the base price. "Craft at Level" (3.249.0, 3.577.0) then raised the level, and the price field, without charging anything.
+- **Now:**
+  - New `module/alchemical-levels.mjs` holds the ladder Craft at Level showed: `asksLevelOnAdd` (a consumable with `alchemical.scaling`, the same items that carry the Craft at Level button: 18 in the pack), `alchemicalLevelChoices` (each level from base to 20 at the cost table's price with its effect, or Speed's plans), `currentAlchemicalChoice`, `alchemicalChoiceFor`, `alchemicalLevelUpdate`, `withAlchemicalLevel` (for data not yet created).
+  - `chooseAlchemicalLevel` (alchemical-workflow) is Craft at Level's dialog, now shared. Craft at Level uses it and `alchemicalLevelUpdate`, so it is unchanged in what it offers and writes.
+  - The picker asks before charging: Buy deducts the chosen level's price, and the item is made at that level. Cancelling adds and charges nothing.
+  - A drop from a compendium or the Items sidebar onto a character or the party asks too (`dropItemOntoActor`). A drop from another actor keeps its level. Cancelling adds nothing. A drop charges nothing, as before.
+- **Not changed:** Craft at Level on an item already owned (it still re-levels the whole row without charging); the alchemical pack; items without a ladder.
+- **Files:** `module/alchemical-levels.mjs` (new), `module/alchemical-workflow.mjs`, `module/item-add-workflow.mjs`, `module/picker-workflow.mjs`; harnesses as R-0095.
+- **Testing:** recorded when run.
+- **Delivered:** with R-0095. Not merged, not pushed, not published.

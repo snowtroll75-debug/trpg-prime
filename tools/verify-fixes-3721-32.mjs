@@ -75,7 +75,7 @@ const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);
 const atLeast = (v, min) => { const a = numeric(v), b = numeric(min); for (let i = 0; i < 3; i += 1) { if (a[i] !== b[i]) return a[i] > b[i]; } return true; };
-ok("Z the version is 3.721.32 or later, in both files", atLeast(system.version, "3.721.37") && pkg.version === system.version, `${system.version} / ${pkg.version}`);
+ok("Z the version is 3.721.32 or later, in both files", atLeast(system.version, "3.721.38") && pkg.version === system.version, `${system.version} / ${pkg.version}`);
 
 if (failures.length) {
   process.stderr.write(`verify-fixes-3721-32: FAILED ${failures.length} of ${checks}\n  ${failures.join("\n  ")}\n`);

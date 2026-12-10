@@ -54,6 +54,7 @@ import {
 } from "../party-skills.mjs";
 import { TRGCheck, applyMessageMode } from "../dice/check.mjs";
 import { ACCOMPLISHMENT_AWARDS } from "../rewards.mjs";
+import { dropItemOntoActor } from "../item-add-workflow.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -926,7 +927,10 @@ export class TRGPartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ui.notifications?.warn(plan.reason);
       return null;
     }
-    return super._onDropItem(event, item);
+    // STACKED, AND ASKED ITS LEVEL (3.721.38, R-0095, R-0096): new loot
+    // joins a matching consumable or ammunition row, and an alchemical item
+    // from a compendium is asked which level it is, as on a character.
+    return dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));
   }
 
   /**

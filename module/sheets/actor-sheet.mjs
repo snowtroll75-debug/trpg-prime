@@ -171,6 +171,7 @@ import {
   abilityScoresOf, classItemOf, classMinimumShortfall, classMinimumWarning
 } from "../class-progression.mjs";
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
+import { dropItemOntoActor } from "../item-add-workflow.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -3046,6 +3047,17 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { label: "Initiative bonus", value: bonus, type: "untyped" }
       ]
     });
+  }
+
+  /**
+   * AN ITEM DROPPED ON THE SHEET (3.721.38, R-0095, R-0096). Foundry's own
+   * drop made a new row every time. A consumable or ammunition matching a
+   * row already here now joins its quantity, and an alchemical item with a
+   * "Higher Level" ladder, dragged in from a compendium or the sidebar, is
+   * asked which level it is. A drop within this sheet is still a re-sort.
+   */
+  async _onDropItem(event, item) {
+    return dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));
   }
 
   static async itemCreate(event, target) {

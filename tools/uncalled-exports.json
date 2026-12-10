@@ -215,7 +215,12 @@
     "module/combat/forced-movement-workflow.mjs#forcedMoveNegated": "3.721.33 (R-0089, seam C2): used inside its own module by applyForcedPush and forceMoveAway, and exported so verify-fixes-3721-33 can drive it with its own list of reactions.",
     "module/module-api.mjs#registeredForcedMoveReactions": "3.721.33 (R-0089, seam C2): read by forcedMoveNegated through a lazy import (module-api is loaded late there, as the other registries are), and by verify-fixes-3721-33.",
     "module/combat/reactions.mjs#fullDefenceMoveIsFree": "Full Defence's one Move at 0 AP (3.721.34, R-0091): used inside its own module by actorFullDefenceMoveIsFree, and exported so verify-fixes-3721-34 can test it directly and against fullDefenceBlockReason (F5).",
-    "module/magic/caster-level-mods.mjs#casterLevelDuration": "A caster-level step's lengthening (3.685.0, H2): since 3.721.35 (R-0092) called inside its own module by casterLevelSpellDuration, which adds a step's replacement first; exported because verify-ea-block7-core tests it directly."
+    "module/magic/caster-level-mods.mjs#casterLevelDuration": "A caster-level step's lengthening (3.685.0, H2): since 3.721.35 (R-0092) called inside its own module by casterLevelSpellDuration, which adds a step's replacement first; exported because verify-ea-block7-core tests it directly.",
+    "module/item-add-workflow.mjs#addOrStackItem": "Stack-or-create for item data (3.721.38, R-0095): called inside its own module by dropItemOntoActor; exported as the one way to put a consumable on an actor so it joins a matching stack.",
+    "module/item-stacking.mjs#STACKABLE_ITEM_TYPES": "Graham's ruling of which item types stack (3.721.38, R-0095): read inside its own module by isStackable; exported so verify-fixes-3721-38 can pin the ruled list (S10).",
+    "module/item-stacking.mjs#incomingQuantity": "How many an incoming item brings (3.721.38, R-0095): called inside its own module by stackedQuantity; exported so verify-fixes-3721-38 tests its floor directly (S14).",
+    "module/item-stacking.mjs#isStackable": "Does this item type stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported so verify-fixes-3721-38 tests it directly (S8).",
+    "module/item-stacking.mjs#stackFingerprint": "What must match for two items to be one stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported for the harness and for anything that needs to compare two items the same way."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",

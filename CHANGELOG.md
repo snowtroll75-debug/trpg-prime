@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.38 — 10 December 2026: consumables stack; alchemical items are added at a level
+
+Full notes in `release-notes-3.721.38.md` (R-0095, R-0096). Contains 3.721.37.
+
+- **Consumables and ammunition stack**: an identical one added to a character or the party joins the existing row's quantity. Existing duplicate rows are left alone.
+- **An alchemical item with a Higher Level ladder asks its level when added** (picker or drag, character or party), and Buy charges that level's price.
+
 ## 3.721.37 — 10 December 2026: Daily Preparation refuses an Active stretch, with a GM override
 
 Full notes in `release-notes-3.721.37.md` (R-0094). Contains 3.721.36.

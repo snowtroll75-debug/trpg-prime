@@ -31,8 +31,11 @@
  */
 
 import { attackCountOf, setAttackCount } from "./combat/turn-records.mjs";
-import { bombAt, isBomb, scalingAt, alchemicalPrice, ALCHEMICAL_COST_TABLE } from "./alchemical.mjs";
-import { alchemicalEffectOf, alchemicalLevelSummary, speedPlans } from "./elixirs.mjs";
+import { bombAt, isBomb, scalingAt } from "./alchemical.mjs";
+import { alchemicalEffectOf, alchemicalLevelSummary } from "./elixirs.mjs";
+import {
+  alchemicalBaseLevel, alchemicalChoiceFor, alchemicalLevelChoices, alchemicalLevelUpdate, currentAlchemicalChoice
+} from "./alchemical-levels.mjs";
 import { splashAmount, hasSplash, splashIsDice } from "./magic/splash.mjs";
 import { scatter, splashOnHit } from "./trait-rules.mjs";
 import { promptTargetSelection } from "./combat/targeting.mjs";
@@ -690,70 +693,17 @@ export async function craftAtLevel(actor, item) {
     ui.notifications.warn(`${item.name} is not an alchemical item.`);
     return null;
   }
-  const baseLevel = Number(alchemical.baseLevel ?? item.system.itemLevel ?? 1);
-  const current = Number(item.system.itemLevel ?? baseLevel);
   const scaling = alchemical.scaling;
   // THE LADDER IN THE NUMBERS IT WILL USE (3.577.0). An elixir that now has
   // its effect (elixirs.mjs) says what that effect is at each level; the
-  // Speed elixir, whose extra levels buy a choice, lists the choices.
+  // Speed elixir, whose extra levels buy a choice, lists the choices. The
+  // list itself is alchemical-levels.mjs (3.721.38), shared with adding an
+  // item at a level, so both offer the same choices at the same prices.
   const effectBlock = alchemicalEffectOf(item);
-  const speed = effectBlock?.plan === "speed";
-  const storedPlan = alchemical.plan ?? null;
-
-  const options = speed
-    ? speedPlans(baseLevel).map((plan) => {
-      const chosenNow = plan.level === current
-        && (!storedPlan || (storedPlan.bonus === plan.bonus && storedPlan.duration === plan.duration));
-      return `<option value="${plan.level}|${plan.bonus}|${plan.duration}"${chosenNow ? " selected" : ""}>Level ${
-        plan.level} — ${alchemicalPrice(plan.level)} gp — +${plan.bonus} ft for ${plan.duration}</option>`;
-    }).join("")
-    : ALCHEMICAL_COST_TABLE
-    .map((price, index) => index + 1)
-    .filter((level) => level >= baseLevel)
-    .map((level) => {
-      const bomb = alchemical.bomb ? bombAt(item, level) : null;
-      const other = scalingAt(item, level);
-      const effect = bomb
-        ? `${bomb.damage} ${bomb.damageType}${
-          String(bomb.splash) !== "0" ? `, splash ${bomb.splash}` : ""}`
-        : (effectBlock ? alchemicalLevelSummary(item, level) : "") || other?.summary || "as printed";
-      return `<option value="${level}"${level === current ? " selected" : ""}>Level ${level} — ${
-        alchemicalPrice(level)} gp — ${effect}</option>`;
-    })
-    .join("");
-
-  const chosen = await DialogV2.wait({
-    window: { title: `${item.name} — Craft at Level`, icon: "fa-solid fa-flask" },
-    classes: ["trg-prime", "trg-alchemical-level"],
-    position: { width: 480 },
-    content: `<div class="trg-prime trg-builder-body">
-      <p class="hint">${scaling?.text
-    ? scaling.text.replace(/^Higher Level /, "")
-    : "This item prints no scaling; only its price changes."}</p>
-      <div class="form-group"><label>Level</label>
-        <select class="trg-alchemical-level-select">${options}</select></div>
-      <p class="hint">Its base level is ${baseLevel}; a level below that is not a thing the chapter makes.</p>
-    </div>`,
-    buttons: [
-      { action: "apply", label: "Craft", icon: "fa-solid fa-check", default: true,
-        callback: (event, button) => String(
-          (button.form ?? button.closest("form")).querySelector(".trg-alchemical-level-select").value) },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
-    ],
-    rejectClose: false
-  });
-  if (!chosen || chosen === "cancel") return null;
-
-  // A SPEED CHOICE IS "level|bonus|duration"; anything else is a level.
-  const [levelText, planBonus, planDuration] = String(chosen).split("|");
-  const level = Number(levelText);
-  if (!Number.isFinite(level)) return null;
-  const price = alchemicalPrice(level);
-  await item.update({
-    "system.itemLevel": level,
-    "system.price": price,
-    ...(speed ? { [`flags.${SYSTEM_ID}.alchemical.plan`]: { bonus: Number(planBonus), duration: String(planDuration) } } : {})
-  });
+  const choice = await chooseAlchemicalLevel(item, { title: `${item.name} — Craft at Level`, confirmLabel: "Craft" });
+  if (!choice) return null;
+  const { level, price } = choice;
+  await item.update(alchemicalLevelUpdate(choice));
 
   const bomb = alchemical.bomb ? bombAt(item, level) : null;
   const other = scalingAt(item, level);
@@ -777,4 +727,46 @@ export async function craftAtLevel(actor, item) {
       : [])
   ]);
   return { level, price };
+}
+
+/**
+ * ASK WHICH LEVEL (3.721.38, R-0096). The dialog Craft at Level has always
+ * shown, now also asked when an alchemical item with a "Higher Level" ladder
+ * is added to a character or the party, so that it arrives, and is paid
+ * for, at the level it was made at.
+ *
+ * Works on the item about to be created as well as on one that exists.
+ *
+ * @returns {Promise<object|null>} the choice (alchemical-levels.mjs), or null if cancelled
+ */
+export async function chooseAlchemicalLevel(item, { title = null, confirmLabel = "Choose", intro = "" } = {}) {
+  const choices = alchemicalLevelChoices(item);
+  if (!choices.length) return null;
+  const current = currentAlchemicalChoice(item);
+  const scaling = item?.flags?.[SYSTEM_ID]?.alchemical?.scaling;
+  const options = choices.map((choice) => `<option value="${choice.value}"${
+    choice === current ? " selected" : ""}>${choice.label}</option>`).join("");
+  const chosen = await DialogV2.wait({
+    window: { title: title ?? `${item.name} — Level`, icon: "fa-solid fa-flask" },
+    classes: ["trg-prime", "trg-alchemical-level"],
+    position: { width: 480 },
+    content: `<div class="trg-prime trg-builder-body">
+      ${intro ? `<p>${intro}</p>` : ""}
+      <p class="hint">${scaling?.text
+    ? scaling.text.replace(/^Higher Level /, "")
+    : "This item prints no scaling; only its price changes."}</p>
+      <div class="form-group"><label>Level</label>
+        <select class="trg-alchemical-level-select">${options}</select></div>
+      <p class="hint">Its base level is ${alchemicalBaseLevel(item)}; a level below that is not a thing the chapter makes.</p>
+    </div>`,
+    buttons: [
+      { action: "apply", label: confirmLabel, icon: "fa-solid fa-check", default: true,
+        callback: (event, button) => String(
+          (button.form ?? button.closest("form")).querySelector(".trg-alchemical-level-select").value) },
+      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  });
+  if (!chosen || chosen === "cancel") return null;
+  return alchemicalChoiceFor(item, chosen);
 }

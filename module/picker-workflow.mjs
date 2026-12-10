@@ -6,6 +6,8 @@ import { computeFullCustomisation, pickerDisplayPrice } from "./item-quality.mjs
 import { escapeAttribute, facetOptionsHtml, sortFacetValues } from "./picker-filters.mjs";
 import { prerequisiteNameKey } from "./prerequisites.mjs";
 import { contentPack } from "./content-packs.mjs";
+import { asksLevelOnAdd, withAlchemicalLevel } from "./alchemical-levels.mjs";
+import { findStackTarget, stackedQuantity } from "./item-stacking.mjs";
 import { withSourcebookFacet } from "./sourcebooks.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -418,7 +420,20 @@ export async function addItemFromPicker(actor, packName, options = {}) {
     };
   }
 
-  const finalPrice = customisation?.price ?? Number(document.system?.price ?? 0);
+  // AT WHICH LEVEL (3.721.38, R-0096). An alchemical item with a "Higher
+  // Level" ladder is asked before it is bought, so Buy charges the price of
+  // the level it is actually made at, not the base level's.
+  let levelChoice = null;
+  if (asksLevelOnAdd(document)) {
+    const { chooseAlchemicalLevel } = await import("./alchemical-workflow.mjs");
+    levelChoice = await chooseAlchemicalLevel(document, {
+      title: `${document.name} — ${picked.action === "buy" ? "Buy" : "Add"} at Level`,
+      confirmLabel: picked.action === "buy" ? "Buy" : "Add"
+    });
+    if (!levelChoice) return null;
+  }
+
+  const finalPrice = customisation?.price ?? levelChoice?.price ?? Number(document.system?.price ?? 0);
 
   if (picked.action === "buy") {
     const result = deductCurrency(actor.system?.currency, finalPrice);
@@ -466,7 +481,15 @@ export async function addItemFromPicker(actor, packName, options = {}) {
     data.flags["trg-prime"].baseCustomisation = customisationBase;
   }
 
-  const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+  // STACKED (3.721.38, R-0095): a consumable or ammunition matching a row
+  // the character already has joins it. Nothing to grant on a stack.
+  const levelled = levelChoice ? withAlchemicalLevel(data, levelChoice) : data;
+  const stack = findStackTarget(Array.from(actor.items ?? []), levelled);
+  if (stack) {
+    await stack.update({ "system.quantity": stackedQuantity(stack, levelled) });
+    return stack;
+  }
+  const [created] = await actor.createEmbeddedDocuments("Item", [levelled]);
 
   if (applyGrants && GRANT_FIELDS[created.type]) {
     // QUIET IF THE WATCHER GOT THERE FIRST. `grant-autorun`'s `createItem`

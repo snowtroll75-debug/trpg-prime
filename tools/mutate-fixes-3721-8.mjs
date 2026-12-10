@@ -44,8 +44,8 @@ const MUTATIONS = [
   { file: AU, name: "the authoring tool would write another sentence", from: "export const NEW_SENTENCE = \"Both forms cost the same; the form chooses the numbers.\";", to: "export const NEW_SENTENCE = \"Both forms cost 2 AP; the form chooses the numbers.\";", breaks: "E6" },
   { file: MG, name: "the schema stamp stays where it was", from: "export const TRG_SCHEMA_VERSION = \"3.721.35\";", to: "export const TRG_SCHEMA_VERSION = \"3.721.7\";", breaks: "E7" },
   { file: MG, name: "the owned-copy pass is not re-gated", from: "  const packCopies = (await runIf(\"3.721.35\",", to: "  const packCopies = (await runIf(\"3.721.7\",", breaks: "E7" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.7\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.7\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.7\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.7\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

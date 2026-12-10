@@ -33,8 +33,8 @@ const MUTATIONS = [
   { file: WF, name: "a delete is sent even when nothing is doubled", from: "    if (doubled.length) await actor.deleteEmbeddedDocuments(", to: "    await actor.deleteEmbeddedDocuments(", breaks: "B1/B3" },
   { file: WF, name: "every GM's client runs the pass", from: "  if (!isActingGM() || !canvas?.ready) return;", to: "  if (!canvas?.ready) return;", breaks: "B4" },
   { file: WF, name: "the helper is not imported", from: "allyGrantEffectData, doubledAllyGrantIds, wantedAllyGrants }", to: "allyGrantEffectData, wantedAllyGrants }", breaks: "B5" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.1\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.37\"", to: "\"version\": \"3.721.1\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.1\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.38\"", to: "\"version\": \"3.721.1\"", breaks: "Z" }
 ];
 
 function run() {
