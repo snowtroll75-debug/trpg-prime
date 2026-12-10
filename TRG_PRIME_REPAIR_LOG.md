@@ -2258,4 +2258,10 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     7. Foundry's whole drop path (`_onDrop` with drag data, through the hooks): Acid asked its level; level 7 made it 525 gp.
     8. Craft at Level on the level 1 Health opened on level 1; level 5 wrote 215 gp and the card "Now heals 3d6+6".
   - The temporary actors, the 2 party rows added and the 1 card were removed. Chat stands at 3,242, 19 actors, 0 items, the party holds its 2 rows, time 122, paused, no combat.
+  - **After the improving-levels ruling** (commit 22341d2):
+    - Battery over the 67 harnesses that touch the alchemical code, the callers ratchet and the source-read check: 67 of 67 pass.
+    - Live in Test, with `alchemical-levels.mjs` installed and reloaded, temporary character "ZZ Levels Test":
+      - Health's dialog listed levels 1, 3, 5 … 19 only ("Level 1 — 25 gp — heals 1d6+2" … "Level 19 — 56875 gp — heals 10d6+20"); level 5 made Health at 215 gp.
+      - Acid's listed 1, 4, 7 … 19 ("Level 4 — 130 gp — 2d4 acid, splash 2"); level 7 made Acid at 525 gp.
+    - The actor was removed; the baseline stands as above.
 - **Delivered:** with R-0095. Not merged, not pushed, not published.
