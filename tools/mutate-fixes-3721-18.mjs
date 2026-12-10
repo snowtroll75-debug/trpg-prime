@@ -39,8 +39,8 @@ const MUTATIONS = [
   { file: ST, name: "stasis never asks the GM", from: "    if (gmMayBeAsked(globalThis.game?.user, updateMoveMethod(options, doc.id))) {", to: "    if (false) {", breaks: "D1" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.18", to: "## Added in 3.721.x", breaks: "R1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0071", to: "## R-XXXX", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.33\"", to: "\"version\": \"3.721.17\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.33\"", to: "\"version\": \"3.721.17\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.34\"", to: "\"version\": \"3.721.17\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.34\"", to: "\"version\": \"3.721.17\"", breaks: "Z" }
 ];
 
 function run() {

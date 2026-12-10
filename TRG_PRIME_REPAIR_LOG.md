@@ -2019,3 +2019,26 @@ Ruling: Graham, 22 November 2026. Branch `feature/party-sheet-v2-stage3`.
 - **Files:** `module/module-api.mjs`, `module/module-api-workflow.mjs`, `module/combat/forced-movement-workflow.mjs`, `module/combat/basic-action-at-total-workflow.mjs`, `module/combat/action-workflow.mjs`; `tools/verify-fixes-3721-33.mjs`, `tools/mutate-fixes-3721-33.mjs`.
 - **Testing:** verify-fixes-3721-33 18 checks, mutate-fixes-3721-33 21 mutations; the 337 files that read a changed module or pin the version pass (mutate-fixes-3685-3b stopped unfinished, as before). Live in the Test world, 9 December 2026, with Echoes of Steel 0.20.0: Brace Against negated a Shove; Quick Sheath read the held change.
 - **Delivered:** merged to `main` (fast-forward, 0de1d7b) and pushed on 9 December 2026 with Graham's approval ("Ok please merge push and publish"), with 3.721.3 to 3.721.32; the repository's release workflow published v3.721.33 (`trg-prime.zip`).
+
+## R-0090 — Healing Channel's PP and bonus were not asked at the Medicine check (3.721.34)
+
+- **Reported:** Graham, 10 December 2026, from the 9 December session: "Healing channel is not applying the bonus to the medicine check correctly and not deducting the PP."
+- **Was:**
+  - Only the feat's Use button spent the PP. It queued the bonus unticked, and the bonus was offered on every roll.
+  - Treat Wounds never asked. A cleric who rolled it directly spent nothing and gained nothing.
+  - A cleric who pressed the button but did not tick the row lost the bonus after paying.
+  - Reproduced in the Test world on 3.721.33: the row arrived unticked. Ticked, the +3 did reach the total.
+- **Now:**
+  - Treat Wounds and Treat Injury, rolled with Medicine by an actor with the feat, ask how many PP to spend. The prompt offers None up to the most: half the caster level rounded up, at most 5 and at most the pool.
+  - The prompt comes after every prompt that can call the action back, and Cancel calls the action back.
+  - The +1 class per PP goes into the roll. The PP is spent at commitment, after the AP, with a card.
+  - The button's row now arrives ticked, offered only on those two actions. While it waits, the check does not ask.
+- **Readings, for Graham to confirm:**
+  - Treat Wounds and Treat Injury are the checks (the Healing trait). First Aid, Treat Disease and Treat Toxin are not.
+  - Survival's Treat Wounds (Natural Medicine) is not offered.
+  - Nothing below zero is offered.
+- **Not changed:** the Cure half; every other pending row.
+- **Files:** `module/magic/healing-channel.mjs`, `module/combat/action-workflow.mjs`, `module/feats-workflow.mjs`; `tools/verify-fixes-3721-34.mjs`, `tools/mutate-fixes-3721-34.mjs`.
+- **Testing:** see below; recorded when run.
+- **Delivered:** branch `fix/healing-channel-at-check`. Not merged, not pushed, not published.
+

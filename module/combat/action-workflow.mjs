@@ -146,7 +146,7 @@ import {
 import { immuneToEffect, secretRollMode, hasTrait } from "../traits.mjs";
 import { ownedCreatureTypeSystem } from "../creature-type-rules.mjs";
 import { extractDurationRounds, extractModifier } from "../outcome-effects.mjs";
-import { addPendingModifier } from "../pending-modifiers.mjs";
+import { addPendingModifier, pendingModifiers } from "../pending-modifiers.mjs";
 import { readsGenericModifier, scopeNamesAction } from "./dedicated-rows.mjs";
 import {
   adjustableRows,
@@ -204,6 +204,9 @@ import { misreadFlagPatch, misreadModifier, withMisread } from "../sense-motive.
 import { deletionValue } from "../deletion.mjs";
 import { maxPPPerCast } from "../magic/casting.mjs";
 import { applyPowerPointCost } from "../power-points-workflow.mjs";
+import {
+  healingChannelMaxSpend, healingChannelOffered, healingChannelQueued, healingChannelRow
+} from "../magic/healing-channel.mjs";
 import { counteractModifier } from "../counteract.mjs";
 import { speedValue } from "./speed-pool.mjs";
 import { rechargeAmount, rechargeConsequence, FUMBLE_BLOCK_SECONDS } from "../recharge-item.mjs";
@@ -4185,6 +4188,28 @@ export async function resolveAction(actor, action, {
   // unread dice's degree above the outcome's.
   const exactDegree = exactFirst ? dailyFirstExactDegree(declarationCarriers(actor), action.key) : null;
 
+  // HEALING CHANNEL, ASKED AT THE CHECK (3.721.34; R-0090). "When using the
+  // Medicine skill to heal the injuries of a target, you may expend PP to
+  // grant yourself a bonus to the check." Asked HERE, after every prompt that
+  // can still cancel the action, and spent at commitment below — so an action
+  // called back costs no PP. Not asked when the feat's Use button already
+  // queued the bonus (that row arrives ticked), on a resumed roll, or with
+  // the dialogs skipped. See magic/healing-channel.mjs.
+  let healingChannelSpend = 0;
+  if (!presetDice && !skipDialog(event)
+      && healingChannelOffered(action.key,
+        readInvokedSkillKey(invokedSkillKey ?? "").key || action.skills?.[0] || "",
+        actorFeatNames.some((n) => String(n).trim().toLowerCase() === "healing channel"))
+      && !healingChannelQueued(pendingModifiers(actor))) {
+    const most = healingChannelMaxSpend(actor.system?.magic?.casterLevelValue, actor.system?.resources?.pp?.value);
+    if (most > 0) {
+      const asked = await promptHealingChannelSpend(action.name, most);
+      if (asked === null) return null;
+      healingChannelSpend = asked;
+    }
+  }
+  const healingChannelModifier = healingChannelRow(healingChannelSpend);
+
   // THE CHECK THIS ACTION WILL ROLL, built before anything is spent
   // (3.672.0): Foretell Failure's preview reads it below, and the roll uses it.
   const rollConfig = {
@@ -4286,7 +4311,8 @@ export async function resolveAction(actor, action, {
         ? [wordAftermathModifier(actor)] : []),
       ...(actionAttackTerms?.advantage
         ? [{ label: `Advantage — ${actionAttackTerms.advantage}`, value: 0, type: "untyped" }] : []),
-      ...(learnSpellSetup ? [learnSpellSetupModifier(learnSpellSetup)].filter(Boolean) : [])
+      ...(learnSpellSetup ? [learnSpellSetupModifier(learnSpellSetup)].filter(Boolean) : []),
+      ...(healingChannelModifier ? [healingChannelModifier] : [])
     ]
   };
 
@@ -4385,6 +4411,15 @@ export async function resolveAction(actor, action, {
   // D4). See `toolToSpend` in tools-requirement.mjs.
   if (TOOL_USE_ACTIONS.includes(action.key)) {
     await spendToolUse(actor, action.key);
+  }
+
+  // HEALING CHANNEL'S PP, SPENT AT COMMITMENT (3.721.34; R-0090) — asked
+  // before the roll was built, paid only now the action is going ahead.
+  if (healingChannelSpend > 0) {
+    await applyPowerPointCost(actor, healingChannelSpend, "Healing Channel");
+    await postCard(actor, "Healing Channel", [
+      line(`<strong>${healingChannelSpend} PP</strong> spent: +${healingChannelSpend} class bonus on this ${action.name} check.`)
+    ]);
   }
 
   const outcomeContext = {
@@ -6387,4 +6422,40 @@ export async function resumeActionOutcome(stored, rawDegree, margin = null) {
     actor, action, rawDegree, checkMargin: margin, lines: [], ctx
   });
   return true;
+}
+
+/**
+ * How many PP to spend on Healing Channel for this check (3.721.34; R-0090).
+ * 0 is "none" and the check goes ahead; Cancel calls the action back.
+ *
+ * @param {string} actionName
+ * @param {number} most from `healingChannelMaxSpend`
+ * @returns {Promise<number|null>}
+ */
+async function promptHealingChannelSpend(actionName, most) {
+  const options = Array.from({ length: most + 1 }, (_, n) =>
+    `<option value="${n}"${n === 0 ? " selected" : ""}>${n === 0 ? "None" : `${n} PP (+${n} class)`}</option>`).join("");
+  const { DialogV2 } = foundry.applications.api;
+  const result = await DialogV2.wait({
+    window: { title: `Healing Channel — ${actionName}`, icon: "fa-solid fa-hand-holding-medical" },
+    classes: ["trg-prime"],
+    position: { width: 420 },
+    content: `<div class="trg-prime trg-check-dialog"><div class="form-group stacked">
+      <label>Expend PP for a +1 class bonus per PP on this Medicine check (up to ${most}).</label>
+      <select name="spend">${options}</select></div></div>`,
+    buttons: [
+      {
+        action: "ok", label: "Continue", icon: "fa-solid fa-check", default: true,
+        callback: (event, button) =>
+          new (foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended)(
+            button.form ?? button.closest("form")
+          ).object
+      },
+      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  });
+  if (!result || result === "cancel") return null;
+  const n = Math.trunc(Number(result.spend) || 0);
+  return Math.max(0, Math.min(most, n));
 }

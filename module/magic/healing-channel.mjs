@@ -89,3 +89,69 @@ export function healingChannelFormula(formula, ranged) {
 export function healingChannelApplies(spellName, hasFeat) {
   return Boolean(hasFeat) && /^cure$/i.test(String(spellName ?? "").trim());
 }
+
+/*
+ * ─────────────────────────────────────────────────────────────────────
+ * THE MEDICINE HALF, ASKED AT THE CHECK (3.721.34).
+ *
+ *   "When using the Medicine skill to heal the injuries of a target, you
+ *    may expend PP to grant yourself a bonus to the check. You may expend
+ *    an amount of PP equal to half your caster level (round up) to a
+ *    maximum of 5 PP. Each PP grants you a +1-class bonus to the medicine
+ *    check."
+ *
+ * FOUND AT GRAHAM'S TABLE, 9 December 2026: the bonus was not applied and
+ * the PP was not spent. The only way in was the feat's own Use button,
+ * which spent the PP and queued the bonus UNTICKED in whatever dialog came
+ * next. A cleric who went straight to Treat Wounds was never asked; one who
+ * pressed the button and did not tick the row paid for nothing.
+ *
+ * "You may expend PP ... to the check" is a choice made AT the check, so
+ * it is asked there: after every prompt that can still cancel the action,
+ * spent where the action is committed, and added to the roll itself.
+ *
+ * WHICH CHECKS. "Heal the injuries of a target" is the Healing trait on a
+ * Medicine action: Treat Wounds and Treat Injury carry it. First Aid only
+ * slows bleeding and does not; Treat Disease and Treat Toxin cure an
+ * affliction. A Treat Wounds rolled with another skill (Natural Medicine's
+ * Survival) is not "using the Medicine skill", so it is not offered.
+ */
+
+/** The Medicine actions that heal a target's injuries. */
+export const HEALING_CHANNEL_ACTIONS = Object.freeze(["treatWounds", "treatInjury"]);
+
+/** The feat's own cap, before half the caster level. */
+export const HEALING_CHANNEL_CAP = 5;
+
+/**
+ * The most PP this check may take: half the caster level rounded up, at
+ * most 5, and no more than the pool holds. Overspending into Soul Drain is
+ * not offered — "you may expend" reads as spending what you have.
+ */
+export function healingChannelMaxSpend(casterLevel, ppValue) {
+  const half = Math.ceil(Math.max(0, Math.trunc(Number(casterLevel) || 0)) / 2);
+  const pool = Math.max(0, Math.trunc(Number(ppValue) || 0));
+  return Math.max(0, Math.min(HEALING_CHANNEL_CAP, half, pool));
+}
+
+/** Is this check one Healing Channel is offered on? */
+export function healingChannelOffered(actionKey, skillKey, hasFeat) {
+  return Boolean(hasFeat)
+    && HEALING_CHANNEL_ACTIONS.includes(String(actionKey ?? ""))
+    && String(skillKey ?? "").toLowerCase() === "medicine";
+}
+
+/** The roll's row for a spend: +1 class per PP. */
+export function healingChannelRow(spend) {
+  const n = Math.max(0, Math.trunc(Number(spend) || 0));
+  return n ? { label: `Healing Channel (${n} PP)`, value: n, type: "class" } : null;
+}
+
+/**
+ * Was the bonus already bought with the feat's Use button? Then the check
+ * does not ask again: the queued row is the spend, and it arrives ticked.
+ */
+export function healingChannelQueued(pendingEntries) {
+  return (Array.isArray(pendingEntries) ? pendingEntries : [])
+    .some((e) => /^healing channel\b/i.test(String(e?.label ?? "")));
+}

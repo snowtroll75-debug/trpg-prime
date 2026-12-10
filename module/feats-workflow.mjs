@@ -6318,7 +6318,7 @@ export const FEAT_AUTOMATION = {
   },
 
   "healing channel": {
-    hint: "Spend PP for +1 class per PP on a Medicine healing check (max half caster level, cap 5).",
+    hint: "Spend PP for +1 class per PP on a Medicine healing check (max half caster level, cap 5). Treat Wounds and Treat Injury also ask at the check.",
     async use(actor, item) {
       const cl = Math.max(0, Number(actor.system.magic?.casterLevelValue ?? 0));
       const maxSpend = Math.min(5, Math.ceil(cl / 2));
@@ -6332,12 +6332,19 @@ export const FEAT_AUTOMATION = {
       const spend = Math.min(Math.min(maxSpend, pp), Math.max(1, Number.parseInt(spendText ?? "", 10) || 0));
       if (!spend) return;
       await actor.update({ "system.resources.pp.value": pp - spend });
+      // PRE-TICKED, AND ONLY ON THE CHECKS IT IS FOR (3.721.34; R-0090). It
+      // was queued unticked and offered on every roll, so a cleric who paid
+      // and did not tick it lost the bonus. Its scope leaves no judgement:
+      // Treat Wounds or Treat Injury, the next one. The check itself now asks
+      // too, and does not ask again while this row is queued.
+      const { HEALING_CHANNEL_ACTIONS } = await import("./magic/healing-channel.mjs");
       await addPendingModifier(actor, {
         value: spend, type: "class", label: `Healing Channel (${spend} PP)`,
-        scope: "One Medicine check made to heal a target's injuries", oneShot: true
+        scope: "One Medicine check made to heal a target's injuries", oneShot: true,
+        auto: true, actions: [...HEALING_CHANNEL_ACTIONS]
       });
       await postCard(actor, "Healing Channel", [
-        line(`<strong>${spend} PP</strong> spent — a +${spend} class bonus is queued for your next healing Medicine check.`),
+        line(`<strong>${spend} PP</strong> spent — a +${spend} class bonus is queued, ticked, for your next Treat Wounds or Treat Injury check. (Those checks also offer the spend themselves.)`),
         line("<em>Casting Cure: the healing dice become d10s (+10 for ranged) — automatic in the cast.</em>")
       ]);
     }

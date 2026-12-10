@@ -43,8 +43,8 @@ const MUTATIONS = [
   { file: REF, name: "the API reference's table omits it", from: "| `registerCastTargetRefusal` | `key, refuse, moduleId = null` | A CASTING REFUSED FOR ITS TARGETS (3.721.25; Echoes of Steel's Armour Lock). |\n", to: "", breaks: "R2" },
   { file: REF, name: "the API reference has no section for it", from: "## Added in 3.721.25", to: "## Added later", breaks: "R2" },
   { file: RN, name: "the release notes do not name it", from: "`registerCastTargetRefusal(key, refuse, moduleId)`: `refuse(ctx)` is awaited once the target set is final", to: "A refusal is awaited once the target set is final", breaks: "R3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.33\"", to: "\"version\": \"3.721.24\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.33\"", to: "\"version\": \"3.721.24\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.34\"", to: "\"version\": \"3.721.24\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.34\"", to: "\"version\": \"3.721.24\"", breaks: "Z" }
 ];
 
 function run() {
