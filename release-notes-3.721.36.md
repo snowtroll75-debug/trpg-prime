@@ -21,6 +21,19 @@
 
 **Not changed:** the GM's Rest macro, the Party sheet's Rest, Daily Preparation itself, and every recovery rate.
 
+## Found in the live test, and fixed
+
+- A new rest kept the previous night's "used" mark, so "Daily Preparation only" never appeared after the GM's Rest macro. Fixed.
+- An 8-hour Active stretch was offered for "Daily Preparation only". The rest now records what it was, and Active is not offered.
+
+**Not changed (for Graham):** the Daily Preparation gate itself still counts Active hours as rest, as it has since 3.582.0.
+
 ## Testing
 
-See the repair log entry R-0093.
+- verify-fixes-3721-36: 39 checks. mutate-fixes-3721-36: 28 mutations.
+- **Live, in the Test world, 10 December 2026:**
+  - a short rest with both Meditation attempts;
+  - a full rest followed by Daily Preparation;
+  - "Daily Preparation only" after the GM's Rest macro;
+  - an untrained character's dialog and an Active stretch.
+- See the repair log entry R-0093 for the battery.

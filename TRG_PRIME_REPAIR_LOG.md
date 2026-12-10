@@ -2164,6 +2164,24 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Files:**
   - `module/rest/sheet-rest.mjs` (new, pure), `module/rest/rest-workflow.mjs` (`openActorRest`), `module/uses-workflow.mjs`, `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `module/combat/dying-workflow.mjs`, `module/magic/cast-workflow.mjs`, `module/config.mjs`;
   - `tools/verify-fixes-3721-36.mjs`, `tools/mutate-fixes-3721-36.mjs`. verify-block8b-core H15 and mutate-block8b-core now check that the old PP dialog is gone.
-- **Testing:** recorded when run.
+- **Found in the live test and fixed:**
+  1. `setFlag` merges an object into the flag, so a new rest kept the last night's `prepared` mark, and the sheet never offered "Daily Preparation only" after the party macro's night. The rest now writes `prepared: false`.
+  2. An 8-hour Active stretch was offered as a rest for "Daily Preparation only". The rest now records its `activity`, and an Active one is not offered.
+  3. **Not changed, for Graham:** the Daily Preparation gate itself (3.582.0) still counts an Active stretch's hours as rest, as it always has.
+- **Testing:**
+  - verify-fixes-3721-36: 39 checks. mutate-fixes-3721-36: 28 mutations.
+  - Battery: 567 files that read a changed file or pin the version.
+    - verify-block2-core H2's window was widened for the preparation's mark. verify-block8b-core H15 and mutate-block8b-core now check that the old PP dialog is gone.
+    - The files reading the rest workflow were re-run after the live-test fixes (50 files).
+    - `verify-checks-read-source` found B4 vacuous for two files (an absence alone passes on a blank file); B4 now also reads what each file still holds. The long pair is recorded below when re-run.
+  - **Live, in the Test world, 10 December 2026,** with temporary copies of Valmorius (trained in Meditation, caster level 8) and Character (untrained):
+    1. **The sheet:** no Natural Healing or PP Recovery button, and the sun button's tooltip names the rest.
+    2. **The rest dialog:** 8 hours by default, Sleeping first, safe environment, and Healing Trance and Power Recovery for the trained, hurt character.
+    3. **A short rest** (2 hours Resting, both attempted, a 19): one summary card. Healing Trance Critical (×3), HP to 70; Power Recovery +8 and resting +8, PP 10 → 26. No preparation offered.
+    4. **A full rest** (8 hours Sleeping): HP +40, PP +44, then "Perform Daily Preparation now?". The preparation ran (study, memorisation, the Staff of Cure recharged), and the rest was marked used.
+    5. **Pressed again:** straight to the rest dialog; Cancel changed nothing.
+    6. **After the party macro's 8-hour rest:** "Daily Preparation only / Rest again / Cancel". "only" prepared without resting again (HP stayed 30).
+    7. **The untrained character:** no Meditation options. 8 hours Active gave PP +2 and no Natural Healing, and offered no preparation. The next press went straight to the rest dialog (after fix 2). "Rest again" was also exercised.
+  - The temporary actors and their 14 cards were removed. Chat stands at 3,242.
 - **Delivered:** branch `feat/rest-daily-prep` (from `main` 77794d9). Not merged, not pushed, not published.
 
