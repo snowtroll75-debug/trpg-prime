@@ -7,7 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.38.md` (R-0095, R-0096). Contains 3.721.37.
 
 - **Consumables and ammunition stack**: an identical one added to a character or the party joins the existing row's quantity. Existing duplicate rows are left alone.
-- **An alchemical item with a Higher Level ladder asks its level when added** (picker or drag, character or party), and Buy charges that level's price.
+- **An alchemical item with a Higher Level ladder asks its level when added** (picker or drag, character or party), and Buy charges that level's price. Only the levels that improve the item are offered (Health 1, 3, 5 … 19).
 
 ## 3.721.37 — 10 December 2026: Daily Preparation refuses an Active stretch, with a GM override
 

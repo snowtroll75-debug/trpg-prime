@@ -67,7 +67,7 @@ export function alchemicalLevelChoices(item) {
     }));
   }
   const effectBlock = alchemicalEffectOf(item);
-  return ALCHEMICAL_COST_TABLE
+  const all = ALCHEMICAL_COST_TABLE
     .map((price, index) => index + 1)
     .filter((level) => level >= baseLevel)
     .map((level) => {
@@ -76,14 +76,45 @@ export function alchemicalLevelChoices(item) {
       const effect = bomb
         ? `${bomb.damage} ${bomb.damageType}${String(bomb.splash) !== "0" ? `, splash ${bomb.splash}` : ""}`
         : (effectBlock ? alchemicalLevelSummary(item, level) : "") || other?.summary || "as printed";
+      // WHAT THE LEVEL DOES, IN FULL, for telling one level from the next.
+      // A bomb's label shows its damage and splash; its recurring damage
+      // and bleed count too.
+      const does = bomb
+        ? JSON.stringify([bomb.damage, bomb.persistent, bomb.splash, bomb.bleed])
+        : effect;
       return {
         value: String(level),
         level,
         price: alchemicalPrice(level),
         plan: null,
+        does,
         label: `Level ${level} — ${alchemicalPrice(level)} gp — ${effect}`
       };
     });
+  return improvingLevels(all, Number(item?.system?.itemLevel ?? baseLevel)).map(({ does, ...choice }) => choice);
+}
+
+/**
+ * ONLY THE LEVELS THAT IMPROVE IT (3.721.38, Graham, 10 December 2026:
+ * "only list the levels that improve the item"). A Health elixir heals
+ * 1d6+2 at level 1 and level 2 alike, so level 2 was 50 gp for nothing.
+ * The list now keeps the base level and each level whose effect differs
+ * from the level below: Health 1, 3, 5 … 19; a bomb 1, 4, 7 …; Leaping
+ * Juice, which improves every level, all of them.
+ *
+ * Two exceptions keep a level the rule would drop:
+ *   - the level the item is already at, so Craft at Level opens on it even
+ *     if an earlier version made it at a level that buys nothing;
+ *   - an item whose effect this cannot read at any level ("as printed"
+ *     throughout) keeps every level, since there is no telling which
+ *     improve it and refusing a level the chapter allows would be worse.
+ */
+export function improvingLevels(all = [], keepLevel = null) {
+  if (!all.length) return [];
+  if (all.every((choice) => choice.does === all[0].does)) return all;
+  return all.filter((choice, index) => index === 0
+    || choice.does !== all[index - 1].does
+    || choice.level === keepLevel);
 }
 
 /** The choice that matches what the item is now, so the list opens on it. */

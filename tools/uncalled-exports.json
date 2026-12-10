@@ -220,7 +220,8 @@
     "module/item-stacking.mjs#STACKABLE_ITEM_TYPES": "Graham's ruling of which item types stack (3.721.38, R-0095): read inside its own module by isStackable; exported so verify-fixes-3721-38 can pin the ruled list (S10).",
     "module/item-stacking.mjs#incomingQuantity": "How many an incoming item brings (3.721.38, R-0095): called inside its own module by stackedQuantity; exported so verify-fixes-3721-38 tests its floor directly (S14).",
     "module/item-stacking.mjs#isStackable": "Does this item type stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported so verify-fixes-3721-38 tests it directly (S8).",
-    "module/item-stacking.mjs#stackFingerprint": "What must match for two items to be one stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported for the harness and for anything that needs to compare two items the same way."
+    "module/item-stacking.mjs#stackFingerprint": "What must match for two items to be one stack (3.721.38, R-0095): called inside its own module by findStackTarget; exported for the harness and for anything that needs to compare two items the same way.",
+    "module/alchemical-levels.mjs#improvingLevels": "Only the levels that improve an alchemical item (3.721.38, Graham's ruling): called inside its own module by alchemicalLevelChoices; exported so verify-fixes-3721-38 tests the rule directly (L6f, L6g)."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",

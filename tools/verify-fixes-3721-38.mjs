@@ -95,15 +95,39 @@ ok("L2 one without a ladder is not, nor a potion or gear",
   !lv.asksLevelOnAdd(A("Fist of Rock")) && !lv.asksLevelOnAdd(A("Arsenic")) && !lv.asksLevelOnAdd(rope)
   && !lv.asksLevelOnAdd({ type: "consumable", name: "Potion of Cure I", system: {}, flags: {} }));
 const hc = lv.alchemicalLevelChoices(health);
-ok("L3 Health offers levels 1 to 20 at the cost table's prices",
-  hc.length === 20 && hc.every((c, i) => c.level === i + 1 && c.price === ALCHEMICAL_COST_TABLE[i]));
-ok("L4 …saying what each heals: level 1 1d6+2, level 3 2d6+4, level 5 3d6+6, level 4 still 2d6+4",
-  /^Level 1 — 25 gp — heals 1d6\+2$/.test(hc[0].label) && /^Level 3 — 85 gp — heals 2d6\+4$/.test(hc[2].label)
-  && /heals 3d6\+6$/.test(hc[4].label) && /heals 2d6\+4$/.test(hc[3].label), `${hc[0].label} | ${hc[2].label} | ${hc[3].label} | ${hc[4].label}`);
+// ONLY THE LEVELS THAT IMPROVE IT (Graham, 10 December 2026): Health heals
+// the same at level 2 as at 1, so 1, 3, 5 … 19.
+const levels = (name) => lv.alchemicalLevelChoices(A(name)).map((c) => c.level).join(",");
+ok("L3 Health offers only the levels that heal more, 1, 3, 5 … 19, at the cost table's prices",
+  hc.map((c) => c.level).join(",") === "1,3,5,7,9,11,13,15,17,19" && hc.every((c) => c.price === ALCHEMICAL_COST_TABLE[c.level - 1]),
+  hc.map((c) => c.level).join(","));
+ok("L4 …saying what each heals: level 1 1d6+2, level 3 2d6+4, level 5 3d6+6",
+  /^Level 1 — 25 gp — heals 1d6\+2$/.test(hc[0].label) && /^Level 3 — 85 gp — heals 2d6\+4$/.test(hc[1].label)
+  && /^Level 5 — 215 gp — heals 3d6\+6$/.test(hc[2].label), `${hc[0].label} | ${hc[1].label} | ${hc[2].label}`);
 const acid = lv.alchemicalLevelChoices(A("Acid"));
-ok("L5 a bomb lists its damage at each level", acid.length === 20 && /^Level 4 — 130 gp — 2d\d+ /.test(acid[3].label), acid[3]?.label);
-const ts = lv.alchemicalLevelChoices(A("Toxic Gas"));
-ok("L6 an item based above level 1 starts at its base", ts[0].level === 2 && ts.length === 19);
+ok("L5 a bomb lists its damage at each level that raises it: 1, 4, 7 … 19",
+  levels("Acid") === "1,4,7,10,13,16,19" && /^Level 4 — 130 gp — 2d4 acid, splash 2$/.test(acid[1].label), `${levels("Acid")} ${acid[1]?.label}`);
+// A bomb whose recurring damage alone rises: its label (damage, splash) never
+// changes, but each step is still an improvement.
+const smoulder = { name: "Smoulder", type: "consumable", system: { itemLevel: 1 }, flags: { "trg-prime": { alchemical: {
+  baseLevel: 1, bomb: { damage: "1d4", damageType: "fire", persistent: "1", splash: "0", bleed: "0" },
+  scaling: { parsed: true, perLevels: 3, damage: "", persistent: "1", splash: "0", bleed: "0", text: "Higher Level …" } } } } };
+ok("L5b a bomb counts its recurring damage and bleed, not only what its label shows",
+  lv.alchemicalLevelChoices(smoulder).map((c) => c.level).join(",") === "1,4,7,10,13,16,19", lv.alchemicalLevelChoices(smoulder).map((c) => c.level).join(","));
+ok("L6 an item based above level 1 starts at its base: Toxic Gas 2, 5 … 20", levels("Toxic Gas") === "2,5,8,11,14,17,20", levels("Toxic Gas"));
+ok("L6b an item that improves every level lists every level (Leaping Juice)", levels("Leaping Juice") === Array.from({ length: 20 }, (_, i) => i + 1).join(","));
+ok("L6c a ladder with a cap stops at the cap (Soothe Syrup: max 5 hours, at level 9)", levels("Soothe Syrup") === "1,3,5,7,9", levels("Soothe Syrup"));
+ok("L6d the rest as read: Antitoxin, Anti-Plague, Armourguard, Blood-Block",
+  levels("Antitoxin") === "1,5,9,13,17" && levels("Anti-Plague") === "1,5,9,13,17" && levels("Armourguard") === "4,8,12,16,20"
+  && levels("Blood-Block") === "2,5,8,11,14,17,20", `${levels("Antitoxin")} | ${levels("Armourguard")} | ${levels("Blood-Block")}`);
+const madeAt2 = { ...clone(health), system: { ...clone(health.system), itemLevel: 2 } };
+ok("L6e the level an item is already at stays on offer, so Craft at Level opens on it",
+  lv.alchemicalLevelChoices(madeAt2).map((c) => c.level).join(",").startsWith("1,2,3,5") && lv.currentAlchemicalChoice(madeAt2).level === 2);
+const flat = [1, 2, 3].map((level) => ({ level, does: "as printed" }));
+ok("L6f an effect never read at any level keeps every level", lv.improvingLevels(flat).length === 3);
+const bombLike = [{ level: 1, does: "a" }, { level: 2, does: "a" }, { level: 3, does: "b" }, { level: 4, does: "b" }];
+ok("L6g the rule itself: the first, and each that differs from the one below", lv.improvingLevels(bombLike).map((c) => c.level).join(",") === "1,3"
+  && lv.improvingLevels(bombLike, 4).map((c) => c.level).join(",") === "1,3,4");
 const speed = A("Speed");
 const sc = lv.alchemicalLevelChoices(speed);
 ok("L7 Speed lists its plans, each with the bonus and duration it buys",
