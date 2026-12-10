@@ -2132,5 +2132,5 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     - A temporary caster at CL 1 cast it: "(until the start of your next turn)", one round, as before.
     - The temporary actors, tokens and two cast cards were removed. Chat stands at 3,242 with the migration's card.
     - Tame was not cast live: it needs a domesticated animal and a Will save. It runs through the same duration line (verify P4).
-- **Delivered:** branch `fix/cl-duration` (from `main` 6f38789). Not merged, not pushed, not published.
+- **Delivered:** branch `fix/cl-duration` (from `main` 6f38789). Merged to `main` and published as v3.721.35 on 10 December 2026 (Graham: "merge push and publish").
 
