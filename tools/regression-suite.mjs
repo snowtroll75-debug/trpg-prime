@@ -112,7 +112,12 @@ function fingerprint(roots) {
       continue;
     }
     h.update(git("ls-files", "-s", "--", ...UNDER_TEST));
-    h.update(git("diff", "HEAD", "--", ...UNDER_TEST));
+    // THE PACKS' COMMITTED STATE COUNTS; THEIR WORKING COPY DOES NOT (3.721.43).
+    // The harness opens the LevelDB packs, and opening compacts them: every
+    // run rewrote packs/*.ldb, so a resumed run never matched its own
+    // fingerprint and started over (found 11 Dec 2026, three restarts in a
+    // row). `ls-files -s` above still hashes the packs as committed.
+    h.update(git("diff", "HEAD", "--", ...UNDER_TEST, ":(exclude)packs"));
     h.update(git("ls-files", "--others", "--exclude-standard", "--", ...UNDER_TEST, ":(exclude)packs"));
   }
   return h.digest("hex");
