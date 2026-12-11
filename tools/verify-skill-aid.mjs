@@ -162,7 +162,8 @@ const skillsSrc = fs.readFileSync(path.join(SYSTEM_ROOT, "module/skills.mjs"), "
 
 // THE WHOLE POINT OF THE RELEASE.
 ok("D1 the aided ally actually receives the modifier",
-  /await addPendingModifier\(first, grant\);/.test(skillsSrc),
+  // 3.721.42: each recipient's own grant (the shared one plus its own boost, a Fruga's +1).
+  /const own = forAlly\(first\);\s*await addPendingModifier\(first, own\);/.test(skillsSrc),
   "this single line is the difference between the action and a calculator");
 // AN ORDERING CHECK MUST FAIL WHEN EITHER SIDE IS ABSENT. The first
 // version compared two indexOf results directly, and a mutation that
@@ -190,10 +191,11 @@ ok("D6 Innate Teamwork is gated on the grant, not merely on the feat",
 ok("D7 and extends to allies OTHER than the first",
   /pool\.candidates\.filter\(\(a\) => a\.id !== result\.allyId\)/.test(skillsSrc),
   "offering the first ally again would double their bonus");
-ok("D8 every extra recipient gets the same grant",
-  /await addPendingModifier\(ally, grant\);/.test(skillsSrc));
+ok("D8 every extra recipient gets the same grant (3.721.42: plus its own boost)",
+  /const own = forAlly\(ally\);\s*await addPendingModifier\(ally, own\);/.test(skillsSrc)
+  && /const forAlly = \(ally\) => grantForRecipient\(grant,/.test(skillsSrc));
 ok("D9 the card names who it went to",
-  /delivered\.join\(/.test(skillsSrc));
+  /delivered\.push\(\{ name: first\.name, grant: own \}\)/.test(skillsSrc) && /aidDeliveryLine\(grant, delivered\)/.test(skillsSrc));
 // The skill is passed as the check's subject so any conditional keyed to
 // that skill reaches the aider's own roll.
 ok("D10 the Aid roll is tagged with the skill it uses",

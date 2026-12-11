@@ -27,8 +27,9 @@ const MUTATIONS = [
   {
     name: "THE SHIPPED STATE: the bonus reaches nobody",
     file: SKILLS,
-    from: "    await addPendingModifier(first, grant);",
-    to: "    void grant;",
+    // RE-ANCHORED AT 3.721.42: each recipient's own grant.
+    from: "    await addPendingModifier(first, own);",
+    to: "    void own;",
     breaks: "D1 — a calculator again, exactly as before this release"
   },
   {

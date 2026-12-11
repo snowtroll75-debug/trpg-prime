@@ -4,7 +4,7 @@ import { SKILLS } from "./config.mjs";
 import { addPendingModifier } from "./pending-modifiers.mjs";
 import { sameSide } from "./combat/aid-bonus.mjs";
 import { activeToken } from "./combat/geometry.mjs";
-import { aidBoosts, aidGrant, aidReceivedBoost, grantForRecipient, aidRecipientPool, aidTickBlock, aidTickRows, aidTicksFor, innateTeamworkExtends } from "./skill-aid.mjs";
+import { aidBoosts, aidDeliveryLine, aidGrant, aidReceivedBoost, grantForRecipient, aidRecipientPool, aidTickBlock, aidTickRows, aidTicksFor, innateTeamworkExtends } from "./skill-aid.mjs";
 
 /**
  * Aid (Chapter 4, Skill Checks — "AID"): the general, non-combat form.
@@ -208,8 +208,9 @@ export async function rollAidAnother(actor, { extraModifiers = [] } = {}) {
   const degreeKey = check?.outcome?.degree?.key ?? "";
   const forAlly = (ally) => grantForRecipient(grant, { degree: degreeKey, boost: aidReceivedBoost(Array.from(ally.appliedEffects ?? ally.effects ?? [])) });
   if (first) {
-    await addPendingModifier(first, forAlly(first));
-    delivered.push(first.name);
+    const own = forAlly(first);
+    await addPendingModifier(first, own);
+    delivered.push({ name: first.name, grant: own });
   }
 
   // INNATE TEAMWORK extends a SUCCESSFUL aid to further allies. A fumbled
@@ -225,19 +226,16 @@ export async function rollAidAnother(actor, { extraModifiers = [] } = {}) {
       for (const id of extra) {
         const ally = aidRecipientActor(id);
         if (!ally) continue;
-        await addPendingModifier(ally, forAlly(ally));
-        delivered.push(ally.name);
+        const own = forAlly(ally);
+        await addPendingModifier(ally, own);
+        delivered.push({ name: ally.name, grant: own });
       }
     }
   }
 
-  const sign = grant.value > 0 ? `+${grant.value}` : String(grant.value);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="trg-prime"><p>`
-      + `<strong>${sign} circumstance</strong> ${grant.helpful ? "waiting for" : "hanging over"} `
-      + `<strong>${delivered.join("</strong>, <strong>")}</strong> — `
-      + `<em>${grant.scope}</em>.</p>`
+    content: `<div class="trg-prime"><p>${aidDeliveryLine(grant, delivered)}</p>`
       + (delivered.length > 1
         ? `<p><em>Innate Teamwork: the same help extends to every ally making that check this round.</em></p>`
         : "")

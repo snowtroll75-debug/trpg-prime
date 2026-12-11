@@ -55,8 +55,11 @@ const MUTATIONS = [
   { name: "a zero fall row is counted", file: FD, from: "      if (!value) continue;\n      feet += value;", to: "      feet += value;", breaks: "I2" },
   { name: "only the first fall reduction counts", file: FD, from: "      feet += value;", to: "      feet = Math.max(feet, value);", breaks: "I1" },
   { name: "an inactive ability adds carrying strength", file: FD, from: "    if (item?.type === \"ability\" && item?.system?.active === false) continue;\n    total += Math.max(0, Math.floor(Number(item?.flags?.[FLAG_SCOPE]?.carryStrength) || 0));", to: "    total += Math.max(0, Math.floor(Number(item?.flags?.[FLAG_SCOPE]?.carryStrength) || 0));", breaks: "I3" },
-  { name: "a fall can go negative", file: FW, from: "  const distance = Math.max(0, entered - fallCut.feet);", to: "  const distance = entered - fallCut.feet;", breaks: "I4" },
-  { name: "the card hides the reduction", file: FW, from: "  if (fallCut.feet > 0 && entered > 0) {", to: "  if (false) {", breaks: "I5" },
+  // RE-ANCHORED AT 3.721.42: the floor is in fallDistanceTreated; the card
+  // names a halving as well as a cut.
+  { name: "a fall can go negative", file: FD, from: "  return Math.max(0, halved - Math.max(0, Math.floor(Number(feet) || 0)));", to: "  return halved - Math.max(0, Math.floor(Number(feet) || 0));", breaks: "I4" },
+  { name: "the card hides the reduction", file: FW, from: "  if ((fallCut.feet > 0 || fallHalf.halves) && entered > 0) {", to: "  if (false) {", breaks: "I5" },
+  { name: "the halving is not applied", file: FD, from: "  const halved = halves ? Math.floor(start / 2) : start;", to: "  const halved = start;", breaks: "I7" },
   { name: "carrying strength ignores declarations", file: ST, from: "  return hauler + fromItems + declaredCarryStrength(items);", to: "  return hauler + fromItems;", breaks: "I6" },
   { name: "a single granted ability word is ignored", file: FD, from: "  if (typeof raw === \"string\") key = norm(raw);", to: "", breaks: "J1" },
   { name: "the grant table matches every spell", file: FD, from: "      if (norm(name) === wanted) { key = norm(ability); break; }", to: "      key = norm(ability); break;", breaks: "J2" },

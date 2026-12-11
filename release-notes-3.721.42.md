@@ -33,3 +33,9 @@ Graham approved `registerRacialHP` for the Korth's "+2 per level racial modifier
 
 - `verify-focus-declarations` 58 and `verify-feat-hooks-3625` 22: all pass.
 - The full battery (`npm run verify`): see `TRG_PRIME_REPAIR_LOG.md` R-0101.
+
+## Corrected after the live test (11 December 2026, before publication)
+
+- **The Aid card names each recipient's own bonus.** It had printed the shared grant ("+4 circumstance waiting for the Fruga") while the Fruga held +5. Now: "+4 circumstance waiting for X (+5: +1 Fruga)". `aidDeliveryLine` in `module/skill-aid.mjs`.
+- **Harness files re-anchored** that still described the code before this release: `verify-skill-aid` D1/D8/D9, `mutate-skill-aid`, `mutate-feat-hooks-3625`, `mutate-focus-declarations`. Three new mutations.
+- **Seen live in the Test world:** both halvings and the Immobilised exception; the Fruga's +5 from a Heroic Aid.

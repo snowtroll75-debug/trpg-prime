@@ -204,6 +204,26 @@ export function grantForRecipient(grant, { degree = "", boost = null } = {}) {
   return { ...grant, value: grant.value + boost.value, label: `${grant.label} +${boost.value} ${boost.label}` };
 }
 
+/**
+ * WHO RECEIVED WHAT, FOR THE CARD (3.721.42). Each recipient may hold its
+ * own value now (a Fruga's +1), and the card printed the shared grant: "+4
+ * circumstance waiting for the Fruga" while the Fruga held +5 (found live).
+ * `delivered` is `[{ name, grant }]`; a recipient whose value differs from
+ * the shared one is named with its own, and why.
+ * @returns {string} html
+ */
+export function aidDeliveryLine(grant, delivered = []) {
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  const signed = (v) => (v > 0 ? `+${v}` : String(v));
+  const names = delivered.map(({ name, grant: own }) => {
+    const mine = Number(own?.value ?? grant.value);
+    if (mine === Number(grant.value)) return `<strong>${esc(name)}</strong>`;
+    const why = String(own?.label ?? "").startsWith(String(grant.label ?? "")) ? String(own.label).slice(String(grant.label ?? "").length).trim() : "";
+    return `<strong>${esc(name)}</strong> (${signed(mine)}${why ? `: ${esc(why)}` : ""})`;
+  });
+  return `<strong>${signed(Number(grant.value))} circumstance</strong> ${grant.helpful ? "waiting for" : "hanging over"} ${names.join(", ")} — <em>${esc(grant.scope)}</em>.`;
+}
+
 /* ------------------------------------------------------------------ */
 /* The ticks Aid Another asks (3.669.2)                                 */
 /* ------------------------------------------------------------------ */

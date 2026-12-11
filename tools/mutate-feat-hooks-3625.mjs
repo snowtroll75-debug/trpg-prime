@@ -19,7 +19,11 @@ const MUTATIONS = [
   { name: "the variant applies regardless of the feat", file: F, from: "  const variant = variants.find((v) => v && owned.has(String(v.feat ?? \"\").trim().toLowerCase()));", to: "  const variant = variants[0];", breaks: "A1" },
   { name: "the variant mutates the entry", file: F, from: "  const out = { ...action, variantApplied: String(variant.feat) };", to: "  const out = action; out.variantApplied = String(variant.feat);", breaks: "A3" },
   { name: "the difference is read as a sum", file: C, from: "    return a === null || b === null ? null : a - b;", to: "    return a === null || b === null ? null : a + b;", breaks: "B2" }, // re-anchored at 3.668.0 (scaledFigure)
-  { name: "a Partial is boosted too", file: A, from: "  const success = [\"success\", \"critical\", \"heroic\"].includes(", to: "  const success = [\"partial\", \"success\", \"critical\", \"heroic\"].includes(", breaks: "C2" },
+  // RE-ANCHORED AT 3.721.42: grantForRecipient reads the same degrees, so the
+  // line alone matched twice; the next line makes each unique.
+  { name: "a Partial is boosted too", file: A, from: "  const success = [\"success\", \"critical\", \"heroic\"].includes(String(degree ?? \"\").trim().toLowerCase());\n  if (success && value > 0", to: "  const success = [\"partial\", \"success\", \"critical\", \"heroic\"].includes(String(degree ?? \"\").trim().toLowerCase());\n  if (success && value > 0", breaks: "C2" },
+  { name: "a recipient's boost is added to a Partial", file: A, from: "  const success = [\"success\", \"critical\", \"heroic\"].includes(String(degree ?? \"\").trim().toLowerCase());\n  if (!success || !(grant.value > 0)", to: "  const success = [\"partial\", \"success\", \"critical\", \"heroic\"].includes(String(degree ?? \"\").trim().toLowerCase());\n  if (!success || !(grant.value > 0)", breaks: "E4" },
+  { name: "the card prints the shared grant for everyone", file: A, from: "    if (mine === Number(grant.value)) return `<strong>${esc(name)}</strong>`;", to: "    return `<strong>${esc(name)}</strong>`;", breaks: "E6" },
   { name: "the boost is uncapped", file: A, from: "value = Math.min(boost.max, value + boost.value);", to: "value = value + boost.value;", breaks: "C2" },
   { name: "the hook is dropped", file: B, from: "      if (actor) Hooks.callAll(\"trgPrimeInitiativeRolled\", { actor, combatant: this.combatants.get(id), combat: this });\n", to: "", breaks: "D1" }
 ];

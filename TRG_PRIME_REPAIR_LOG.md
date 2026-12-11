@@ -2366,3 +2366,8 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Files:** `module/skill-aid.mjs`, `module/skills.mjs`, `tools/verify-feat-hooks-3625.mjs`.
 - **Testing:** `verify-feat-hooks-3625` 22 checks pass; the full battery on the branch.
 - **Delivered:** with R-0101.
+- **Corrected after the live test (11 Dec, still 3.721.42, unpublished):**
+  - The card printed the shared grant ("+4 circumstance waiting for the Fruga") while the Fruga held +5. `aidDeliveryLine(grant, delivered)` (pure) now names a recipient's own value and why: "+4 circumstance waiting for X (+5: +1 Fruga)". Seen live.
+  - Harness files written for the code before 3.721.42, which the battery had not yet reached, re-anchored: `verify-skill-aid` D1/D8/D9, `mutate-skill-aid`, `mutate-feat-hooks-3625` (an anchor now matching twice; two new mutations), `mutate-focus-declarations` (two anchors moved into `fallDistanceTreated` and the new card line; one new mutation).
+  - `verify-feat-hooks-3625` 25 checks (E6–E8 new); `verify-skill-aid` 61; `mutate-skill-aid` 17/17; `mutate-feat-hooks-3625` 8/8; `mutate-focus-declarations` 50/50.
+- **Live (11 Dec, Test world):** a Corveth fell 40 feet "treated as 20: Winged Descent (half)"; a Felinaris 25 as 12; an Immobilised Corveth the full 40. A Heroic Aid gave a Fruga +5, "+4 … +1 Fruga".
