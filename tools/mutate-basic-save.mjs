@@ -117,7 +117,7 @@ const MUTATIONS = [
     // from its damage formula; the rule this mutation pins — the tier
     // dice are the spell's own, never a fixed die — did not move.
     name: "E1 the tier dice stop using the spell's own die",
-    from: "      const saveCrit = criticalBonusDamage(spell.system, bs.criticalSeverity, bs.bonusBaseDamage);",
+    from: "      const saveCrit = criticalBonusDamage(criticalBase(spell.system, warpMods), bs.criticalSeverity, bs.bonusBaseDamage);",
     to: "      const saveCrit = bs.bonusBaseDamage ? `${bs.bonusBaseDamage}d6` : \"\";",
     breaks: "E1 — 'a die of BASE DAMAGE per tier', not a fixed d6"
   },

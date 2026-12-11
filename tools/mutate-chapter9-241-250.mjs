@@ -292,10 +292,10 @@ const MUTATIONS = [
 
   /* ── P: base damage as a gate (R18) ────────────────────────────── */
   { file: META, name: "P THE SHIPPED DEFECT: Empower adds the whole damage, not the base",
-    from: "        agg.extraDamageDice = addDice(agg.extraDamageDice, base);",
-    to: "        agg.extraDamageDice = addDice(agg.extraDamageDice, damageFormula);", breaks: "P3" },
+    from: "    for (let i = 0; i < agg.empowerTimes; i += 1) agg.extraDamageDice = addDice(agg.extraDamageDice, grown);",
+    to: "    for (let i = 0; i < agg.empowerTimes; i += 1) agg.extraDamageDice = addDice(agg.extraDamageDice, damageFormula);", breaks: "P3" },
   { file: META, name: "P: a spell with no base damage entry may be Empowered anyway",
-    from: '  if (has("empower spell") && baseDamage) {', to: '  if (has("empower spell") && damageFormula) {',
+    from: '  if (has("empower spell") && baseDamage && !hasDamageWarp(spellData)) {', to: '  if (has("empower spell") && damageFormula && !hasDamageWarp(spellData)) {',
     breaks: "P2" },
   { file: META, name: "P: and Intensified reads the wrong die",
     from: '  if (has("intensified spell") && firstDiceTerm(baseDamage)) {\n    const term = firstDiceTerm(baseDamage);',
@@ -323,7 +323,7 @@ const MUTATIONS = [
   { file: CASTWF, name: "R: the card stops naming the dice the critical added",
     from: "${critFormula ? ` + ${critFormula} critical` : \"\"}", to: "", breaks: "R11b" },
   { file: CASTWF, name: "R: the attack path stops adding the critical's base damage",
-    from: "  const critRaw = criticalBonusDamage(spell.system, outcome.critical?.severity ?? null);",
+    from: "  const critRaw = criticalBonusDamage(criticalBase(spell.system, warpMods), outcome.critical?.severity ?? null);",
     to: "  const critRaw = \"\";", breaks: "R11" },
 
   /* ── Q: the block's spell data ─────────────────────────────────── */

@@ -2385,3 +2385,26 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Testing:** `verify-fixes-3721-42` 11 checks; `verify-block3-core` 60; `verify-fixes-3721-38` 47 (W6 re-pinned).
 - **Live (Test world, 11 Dec):** the core Halfling dropped on a blank sheet arrived with Extremely Nimble, Foolhardy, Sure Shot and Halfling Lore; a Dreams & Shadows Goblin then Gharvok with Darkvision, Nimble Escape, Goblin Lore and Goblin Defiance. A copy of the whole actor arrived with no duplicates.
 - **Delivered:** in 3.721.42, before publication.
+
+## R-0104 — Empower Spell and Intensified Spell as ruled (3.721.43)
+
+- **Found by:** checking Graham's explanation of Base Damage (Eldritch Arts Block 12's Q12-6, 11 December 2026) against the core. Approved the same day: "Fix empower and option b is correct for Intensified. Also, 1 die per 4 PP should also be added as Empower."
+- **Was:**
+  - Empower Spell was offered once, on every spell with a base damage, including those with a damage warp.
+  - Intensified Spell was offered once. It added one die to the whole damage roll and none to a critical.
+- **Ruled:**
+  - **Empower:** one base die per +1 PP, only on a spell with no damage warping option.
+  - **Intensified:** one base die per +4 PP, bought as Empower is. The critical multiplies the grown base (option b: Fireball 2d6, 4d6, 6d6).
+- **Now:**
+  - Both options can be bought up to 20 times; the PP cap is the real limit.
+  - `hasDamageWarp` gates Empower.
+  - Intensified counts `baseDiceBonus`. The cast's criticals read `criticalBase(spell.system, warpMods)`.
+  - Empower adds the grown base once per purchase.
+- **Files:**
+  - `module/magic/metamagic.mjs`, `module/magic/cast-workflow.mjs`.
+  - `tools/verify-fixes-3721-43.mjs` and `tools/mutate-fixes-3721-43.mjs` (new).
+  - Re-pinned: `verify-chapter9-241-250` (P3, R11), `verify-basic-save` (E1), `verify-spell-metamagic-rulings` (R4i, label), `mutate-chapter9-241-250`, `mutate-basic-save`.
+- **Testing:** see the release notes.
+- **Live:** not yet tested in Foundry.
+- **Delivered:** on the branch; not merged or published.
+

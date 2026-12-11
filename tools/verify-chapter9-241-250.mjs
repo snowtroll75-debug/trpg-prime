@@ -607,8 +607,9 @@ ok("O15 the save path resolves a printed ladder before its own arithmetic",
 
   const agg = aggregateMetamagicSelection(withBase, { "mm-empower": 1, "mm-intensify": 1 },
     { damageFormula: "3d8", baseDamage: "1d8" });
-  eq("P3 Empower adds the BASE damage, not the whole damage", agg.extraDamageDice, "2d8",
-    "1d8 empowered + 1d8 intensified; adding 3d8 was the defect");
+  // R-0104 (3.721.43): Intensified grows the BASE (1d8 → 2d8), which Empower then adds; it adds nothing itself.
+  eq("P3 Empower adds the BASE damage, not the whole damage (as Intensified grew it, R-0104)", [agg.extraDamageDice, agg.baseDiceBonus], ["2d8", 1],
+    "1d8 intensified to 2d8, empowered once; adding 3d8 was the defect");
 }
 
 /* ================================================================== */
@@ -663,7 +664,7 @@ eq("R9 no severity is no critical", criticalBonusDamage({ baseDamage: "1d8" }, n
 eq("R10 the save path may name its own die count",
   criticalBonusDamage({ baseDamage: "1d6" }, "serious", 3), "3d6");
 ok("R11 the attack path adds it — a spell critical used to add no damage at all",
-  /const crit(Formula|Raw) = criticalBonusDamage\(spell\.system, outcome\.critical\?\.severity/.test(
+  /const crit(Formula|Raw) = criticalBonusDamage\(criticalBase\(spell\.system, warpMods\), outcome\.critical\?\.severity/.test(
     code("module", "magic", "cast-workflow.mjs")));
 ok("R11b and the card NAMES the dice it added",
   /\$\{critFormula \? ` \+ \$\{critFormula\} critical` : ""\}/.test(read("module", "magic", "cast-workflow.mjs")),

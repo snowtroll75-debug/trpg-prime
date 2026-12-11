@@ -124,6 +124,11 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.43
+
+- **`warpMods.baseDiceBonus`** (the cast's warp mods, and `trgPrimeSpellSettled`'s `warpMods`): the base-damage dice Intensified Spell added to this cast. `effectiveBaseDamage(base, n)` (`module/magic/metamagic.mjs`) gives the grown base. The core's criticals use it; a module that rolls a spell's damage later can too (R-0104).
+- **Empower Spell and Intensified Spell** are bought repeatedly. Empower is not offered on a spell with a damage warp (`hasDamageWarp`). Intensified no longer adds to `extraDamageDice`.
+
 ## Added in 3.721.42
 
 - **`fallHalving: { label, unless? }`** (declaration, on any declaration carrier: an item or an applied effect). The falling roll halves the distance (rounded down) before the flat `fallReduction` feet come off; two halving rows still halve once. `unless` lists condition ids under which the row does nothing. Dreams & Shadows' Winged Descent and Cat's Landing (R-0101).

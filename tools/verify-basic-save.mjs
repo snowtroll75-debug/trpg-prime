@@ -217,7 +217,8 @@ ok("D5 nor rolls a critical injury",
  * Damage from collecting bonus dice the page denies them.
  */
 ok("E1 the bonus dice come from the spell's own BASE DAMAGE entry",
-  has(saveBody, "criticalBonusDamage(spell.system, bs.criticalSeverity, bs.bonusBaseDamage)"),
+  // R-0104 (3.721.43): the base as Intensified Spell grew it for this cast.
+  has(saveBody, "criticalBonusDamage(criticalBase(spell.system, warpMods), bs.criticalSeverity, bs.bonusBaseDamage)"),
   '"a die of BASE DAMAGE per save tier failure" — the printed entry, not the damage formula');
 ok("E2 and only when that entry yields dice to roll",
   has(saveBody, "if (saveCrit) {"),

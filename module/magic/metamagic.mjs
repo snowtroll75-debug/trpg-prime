@@ -129,6 +129,59 @@ export function firstDiceTerm(formula) {
   return m ? { n: Number(m[1]), faces: Number(m[2]) } : null;
 }
 
+/*
+ * EMPOWER AND INTENSIFIED, AS GRAHAM RULED THEM (11 December 2026; R-0104).
+ *
+ * "Base damage is usually a single die. … the base damage is what is applied
+ * to critical and metamagic." Fireball: Base Damage 1d6, 6d6 printed; a Minor
+ * critical 7d6, Serious 8d6, Deadly 9d6.
+ *
+ *   EMPOWER SPELL: "If the spell has no damage warping option, Empower spell
+ *   may be used to add an additional die of base damage per +1 PP. So a
+ *   Fireball cast at 8 PP using Empower, would inflict 8d6." Repeatable, and
+ *   only on a spell with no damage warp.
+ *
+ *   INTENSIFIED SPELL: the base damage grows by one die per +4 PP, bought as
+ *   Empower is ("1 die per 4 PP should also be added as Empower"), and the
+ *   critical multiplies the grown base (option b: Fireball's tiers add 2d6,
+ *   4d6, 6d6). It adds nothing to the printed damage itself.
+ *
+ * Until 3.721.43 Empower was offered once, on every spell with a base, and
+ * Intensified added one die to the whole damage roll and none to a critical.
+ */
+
+/** No printed ceiling: the cast's PP cap is the limit. The dialog's number box stops here. */
+export const METAMAGIC_DIE_MAX = 20;
+
+/**
+ * The base damage with Intensified's dice added: "1d6" + 2 -> "3d6". A paired
+ * base ("1d10/1d4") grows its primary only, as `criticalBonusDamage` reads it.
+ */
+export function effectiveBaseDamage(base, extraDice = 0) {
+  const text = String(base ?? "").trim();
+  const n = Math.max(0, Math.floor(Number(extraDice) || 0));
+  if (!text || !n) return text;
+  const [primary, ...rest] = text.split("/");
+  const m = primary.trim().match(/^(\d*)d(\d+)$/i);
+  if (!m) return text;
+  const grown = `${Math.max(1, Number(m[1] || 1)) + n}d${m[2]}`;
+  return [grown, ...rest.map((r) => r.trim())].join("/");
+}
+
+/**
+ * Does the spell print a damage warping option? Empower is offered only on a
+ * spell that does not: a warp that adds damage dice (to the roll, or to a
+ * ladder's rungs), or whose printed text raises the damage.
+ */
+export function hasDamageWarp(spellData = {}) {
+  return Array.from(spellData?.warps ?? []).some((w) => {
+    const m = w?.mods ?? {};
+    if (String(m.damageDice ?? "").trim()) return true;
+    if (m.rungDice && Object.values(m.rungDice).some((d) => String(d ?? "").trim())) return true;
+    return /\bdamage\b/i.test(String(w?.text ?? "")) && /\b(increase|\+\s*\d*d\d+|additional)/i.test(String(w?.text ?? ""));
+  });
+}
+
 /**
  * Build the metamagic options this caster can apply to this spell.
  *
@@ -275,12 +328,12 @@ export function buildMetamagicOptions({
       });
     }
   }
-  if (has("empower spell") && baseDamage) {
+  if (has("empower spell") && baseDamage && !hasDamageWarp(spellData)) {
     options.push({
-      id: "empower", label: "Empower Spell — additional damage equal to base damage",
-      ppCost: 1, max: 1,
+      id: "empower", label: "Empower Spell — +1 die of base damage per +1 PP (no damage warp)",
+      ppCost: 1, max: METAMAGIC_DIE_MAX,
       kind: "empower",
-      note: () => `+${baseDamage} damage (Empowered)`
+      note: (times) => `+${times} × base damage (Empowered)`
     });
   }
   if (has("imposing will") && /\bmental\b/i.test(traits)) {
@@ -305,10 +358,10 @@ export function buildMetamagicOptions({
   if (has("intensified spell") && firstDiceTerm(baseDamage)) {
     const term = firstDiceTerm(baseDamage);
     options.push({
-      id: "intensify", label: `Intensified Spell — base damage +1d${term.faces}`,
-      ppCost: 4, max: 1,
+      id: "intensify", label: `Intensified Spell — base damage +1d${term.faces} per +4 PP (criticals and Empower)`,
+      ppCost: 4, max: METAMAGIC_DIE_MAX,
       kind: "intensify",
-      note: () => `+1d${term.faces} damage (Intensified)`
+      note: (times) => `base damage ${effectiveBaseDamage(baseDamage, times)} (Intensified ×${times}; criticals and Empower use it)`
     });
   }
   // "A spell must have a limited duration": not an unlimited or permanent one
@@ -496,6 +549,8 @@ export function aggregateMetamagicSelection(options, form, { damageFormula = "",
     ppSpent: 0, ppDelta: 0, dcDelta: 0, apDelta: 0,
     componentsOff: [], extend: false, temporalSteps: 0,
     heightenSave: false, elementalType: null, extraDamageDice: "",
+    // INTENSIFIED'S DICE ON THE BASE (R-0104): criticals and Empower read the grown base.
+    baseDiceBonus: 0, empowerTimes: 0,
     // THE OPTIONS THAT CHANGE WHAT THE CAST REACHES (26 Nov 2026): Reach's
     // and Widen's ×2, Distant's touch, Component Mastery's change, and
     // Lingering Performance's rounds. The cast reads each (cast-workflow).
@@ -580,13 +635,12 @@ export function aggregateMetamagicSelection(options, form, { damageFormula = "",
         agg.elementalType = o.elementalType;
         break;
       case "empower":
-        agg.extraDamageDice = addDice(agg.extraDamageDice, base);
+        // Added once every option is counted: Empower adds the base as Intensified leaves it.
+        agg.empowerTimes += times;
         break;
-      case "intensify": {
-        const term = firstDiceTerm(base);
-        if (term) agg.extraDamageDice = addDice(agg.extraDamageDice, `1d${term.faces}`);
+      case "intensify":
+        if (firstDiceTerm(base)) agg.baseDiceBonus += times;
         break;
-      }
       default:
         break;
     }
@@ -596,6 +650,11 @@ export function aggregateMetamagicSelection(options, form, { damageFormula = "",
       continue;
     }
     agg.notes.push(`+${o.ppCost * times} PP: ${o.note(times)}`);
+  }
+  // EMPOWER: one base damage per +1 PP, of the base Intensified grew (R-0104).
+  if (agg.empowerTimes) {
+    const grown = effectiveBaseDamage(base, agg.baseDiceBonus).split("/")[0].trim();
+    for (let i = 0; i < agg.empowerTimes; i += 1) agg.extraDamageDice = addDice(agg.extraDamageDice, grown);
   }
   return agg;
 }

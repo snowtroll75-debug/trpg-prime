@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.43 — 11 December 2026: Empower Spell and Intensified Spell as ruled
+
+Full notes in `release-notes-3.721.43.md` (R-0104). No migration.
+
+- **Empower Spell:** one base die per +1 PP, bought repeatedly. It is not offered on a spell with a damage warp.
+- **Intensified Spell:** one base die per +4 PP, bought repeatedly. It no longer adds to the damage roll. Criticals multiply the grown base (Fireball intensified once: 2d6, 4d6, 6d6), and Empower adds it.
+
 ## 3.721.42 — 11 December 2026: a halved fall, and a bonus received from Aid (for Dreams & Shadows)
 
 Full notes in `release-notes-3.721.42.md` (R-0101, R-0102). No migration.

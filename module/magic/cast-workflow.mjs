@@ -129,7 +129,13 @@ import { spellIsManeuver } from "./spell-maneuver.mjs";
 import { criticalBonusDamage, spellInflictsCriticalInjury } from "./spell-damage.mjs";
 import { effectiveSpellTradition, traditionGate } from "./tradition-gate.mjs";
 import { beneficialTraditionSave, benefitRecord } from "./beneficial-save.mjs";
-import { aggregateMetamagicSelection, buildMetamagicChooser, buildMetamagicOptions, emptyMetamagic, temporalDurationText } from "./metamagic.mjs";
+import { aggregateMetamagicSelection, buildMetamagicChooser, buildMetamagicOptions, emptyMetamagic, temporalDurationText, effectiveBaseDamage } from "./metamagic.mjs";
+
+/** The spell’s base damage as this cast grew it (Intensified Spell, R-0104), for its criticals. */
+function criticalBase(spellSystem, warpMods) {
+  const extra = Number(warpMods?.baseDiceBonus) || 0;
+  return extra ? { ...spellSystem, baseDamage: effectiveBaseDamage(spellSystem?.baseDamage, extra) } : spellSystem;
+}
 import { grantedSpellWarps, warpsWithGranted, warpedDamageRow } from "./granted-warps.mjs";
 import { SPELL_RIDERS_USED_FLAG, declaredSpellDamageRiders, spellDamageRidersFor, spellRidersBurnUpdate, spellRiderFormula, spellRiderLine } from "./caster-damage-riders.mjs";
 // THE PP A CAST IS CAST AT, AND THE SPELL'S OWN (3.684.0; Eldritch Arts Block 6, G12).
@@ -2165,6 +2171,9 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   if (mm.extraDamageDice) {
     warpMods.damageDice = addDice(warpMods.damageDice, mm.extraDamageDice);
   }
+  // INTENSIFIED'S DICE ON THE BASE (R-0104): the cast's criticals read the grown
+  // base (`criticalBase`), and the settled hook carries it to the modules.
+  if (mm.baseDiceBonus) warpMods.baseDiceBonus = (Number(warpMods.baseDiceBonus) || 0) + Number(mm.baseDiceBonus);
   if (mm.elementalType) warpMods.elementalType = mm.elementalType;
   if (mm.extend && !warpMods.durationText) {
     warpMods.durationText = `${spellData.duration} ×2 (Extended)`;
@@ -7865,7 +7874,7 @@ async function resolveSpellAttack(actor, spell, check, lines, clMods = null, war
   // STEPPED WITH THE HIT'S DIE UNDER SPLIT SPELL (3.717.1; the 3.717.0 live
   // test dealt "4d4 + 2d6 critical"): the critical's dice are the Base Damage
   // entry's, and Split steps "the damage die of the spell attack".
-  const critRaw = criticalBonusDamage(spell.system, outcome.critical?.severity ?? null);
+  const critRaw = criticalBonusDamage(criticalBase(spell.system, warpMods), outcome.critical?.severity ?? null);
   const critFormula = dieSteps > 0 && critRaw ? (splitDamageRow({ formula: critRaw }, dieSteps)?.formula ?? critRaw) : critRaw;
   if (critFormula) {
     const { offerCriticalGuard } = await import("../combat/critical-guard-workflow.mjs");
@@ -8958,7 +8967,7 @@ async function resolveSpellSave(actor, spell, { saveDC, clMods, warpMods, lines,
        * page says they do not get, and the source was wrong in
        * principle either way.
        */
-      const saveCrit = criticalBonusDamage(spell.system, bs.criticalSeverity, bs.bonusBaseDamage);
+      const saveCrit = criticalBonusDamage(criticalBase(spell.system, warpMods), bs.criticalSeverity, bs.bonusBaseDamage);
       if (saveCrit) {
         const bonusRoll = await new Roll(saveCrit).evaluate();
         rolls.push(bonusRoll);

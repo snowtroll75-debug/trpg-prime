@@ -122,7 +122,7 @@ ok("R4e Reach + a range warp", MM.metamagicWarpConflicts({ rangeFactor: 2 }, { r
 ok("R4f Distant + a range warp (Invisibility's own touch warp)", MM.metamagicWarpConflicts({ distant: true }, { rangeOverride: "touch" }).length === 1);
 ok("R4g Widen + an area growth", MM.metamagicWarpConflicts({ areaFactor: 2 }, { areaGrowth: 10 }).length === 1);
 ok("R4h Widen + an area override", MM.metamagicWarpConflicts({ areaFactor: 2 }, { areaOverride: "30-foot radius" }).length === 1);
-equal("R4i a damage warp beside Empower is not refused (not ruled)", MM.metamagicWarpConflicts({ extraDamageDice: "1d6" }, { damageDice: "1d6" }), []);
+equal("R4i the conflict check refuses no damage warp beside Empower (Empower is not offered on a spell with one, R-0104)", MM.metamagicWarpConflicts({ extraDamageDice: "1d6" }, { damageDice: "1d6" }), []);
 
 /* ================================================================== */
 /* R5 — the ×2s, through the module fold's own arithmetic              */
