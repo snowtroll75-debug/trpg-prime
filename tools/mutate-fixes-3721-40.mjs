@@ -41,8 +41,8 @@ const MUTATIONS = [
   { file: CSS, name: "a hidden panel shows", from: "  .trg-prime .skill-details[hidden] {\n    display: none;\n  }", to: "", breaks: "S4" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0100 ", to: "## R-9100 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.40 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.39\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.39\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.39\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.39\"", breaks: "Z" }
 ];
 
 

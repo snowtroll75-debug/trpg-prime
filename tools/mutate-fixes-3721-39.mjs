@@ -44,8 +44,8 @@ const MUTATIONS = [
   { file: HBS, name: "the item's own tooltip is ignored", from: '{{#if item.consumableTip}}{{item.consumableTip}}{{else}}', to: '{{#if false}}{{item.consumableTip}}{{else}}', breaks: "U5" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0099 ", to: "## R-9099 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.39 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.38\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.38\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.38\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.38\"", breaks: "Z" }
 ];
 
 

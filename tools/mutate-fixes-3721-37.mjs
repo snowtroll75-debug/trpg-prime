@@ -33,8 +33,8 @@ const MUTATIONS = [
   { file: RW, name: "the GM's button rests first", from: '  if (form === "prepareOnly") {\n    await performDailyPreparation(actor);', to: '  if (form === "prepareOnly") {\n    void 0;', breaks: "S2" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0094 ", to: "## R-9094 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.37 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.36\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.36\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.36\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.36\"", breaks: "Z" }
 ];
 
 function run() {
