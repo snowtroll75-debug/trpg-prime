@@ -2342,3 +2342,27 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     6. A class skill showing both its tick value and a flat class bonus ("+2 +1") fits the Class column.
   - The temporary actor was removed. 3.721.40 was then installed whole and Test restarted on it: no migration prompt, two columns on Valmorius 4. Chat stands at 3,243.
 - **Delivered:** branch `feat/skills-two-columns` (from `main` fd00d0f), merged to `main` (4a14c49) on 10 December 2026 (Graham: "merge push and publish"). The v3.721.40 release failed: GitHub returned HTTP 500 to the workflow's `gh release create`, leaving an empty draft v3.721.40 that this session may not delete, and a re-run then skipped as "already exists". **Published as v3.721.41** on 11 December 2026 at Graham's request ("Can you push it with a new version number"): the same code, with only the version raised.
+
+## R-0101 — a fall can be halved, before the flat reductions (3.721.42)
+
+- **Asked for by:** Dreams & Shadows Block 1, seam E1. Graham's ruling Q2 (11 December 2026): "Yes", meaning halve first, then take flat reductions off.
+- **Was:** `rollFalling` took only the declared flat `fallReduction` feet off what the table entered.
+- **Now:**
+  - `declaredFallHalving(carriers, hasCondition)` reads `fallHalving: { label, unless? }` rows. A row is skipped when the actor has any condition its `unless` lists.
+  - `fallDistanceTreated(entered, { halves, feet })` halves (rounded down), then subtracts, never below 0.
+  - `rollFalling` uses both and names the halving on the card.
+- **Files:** `module/focus-declarations.mjs`, `module/combat/falling-workflow.mjs`, `tools/verify-focus-declarations.mjs`.
+- **Testing:** `verify-focus-declarations` 58 checks pass; the full battery on the branch (see release notes).
+- **Delivered:** branch `fix/fall-halving-declaration` from `main` dcb3b33. Not merged; nothing pushed.
+
+## R-0102 — the recipient of Aid can declare a boost (3.721.42)
+
+- **Asked for by:** Dreams & Shadows Block 1, seam E3: the Fruga heritage's +1 to a successful Aid's bonus received, which does not stack.
+- **Was:** only the aider's `aidBoost` could raise a grant. One grant was handed to every recipient.
+- **Now:**
+  - `aidReceivedBoost(effects)` reads `aidReceivedBoost: { label, value }`; the largest wins.
+  - `grantForRecipient(grant, { degree, boost })` raises a Success-or-better positive grant by it.
+  - `rollAidAnother` hands each recipient (the first, and Innate Teamwork's extras) its own grant.
+- **Files:** `module/skill-aid.mjs`, `module/skills.mjs`, `tools/verify-feat-hooks-3625.mjs`.
+- **Testing:** `verify-feat-hooks-3625` 22 checks pass; the full battery on the branch.
+- **Delivered:** with R-0101.

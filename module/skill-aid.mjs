@@ -168,6 +168,42 @@ export function aidBoosts(effects = []) {
   return best;
 }
 
+/**
+ * A BOOST THE RECIPIENT DECLARES (3.721.42; Dreams & Shadows Block 1, seam
+ * E3). The Fruga heritage: "when another creature successfully uses Aid to
+ * assist one of your skill checks, increase the circumstance bonus you
+ * receive from that Aid by 1. This increase does not stack if multiple
+ * creatures Aid the same check." Declared on the RECIPIENT's effects:
+ *   flags["trg-prime"].aidReceivedBoost = { label: "Fruga", value: 1 }
+ * The largest wins; they do not stack. Uncapped: the Fruga prints no maximum.
+ * "Does not stack" needs nothing more: each Aid is a circumstance bonus to
+ * the same check, and circumstance bonuses already take the highest.
+ */
+export function aidReceivedBoost(effects = []) {
+  let best = null;
+  for (const effect of effects ?? []) {
+    if (!effect || effect.disabled) continue;
+    const raw = effect.flags?.["trg-prime"]?.aidReceivedBoost;
+    if (!raw || typeof raw !== "object") continue;
+    const value = Math.max(0, Math.floor(Number(raw.value) || 0));
+    if (!value) continue;
+    if (!best || value > best.value) best = { label: String(raw.label ?? effect.name ?? "Aid"), value };
+  }
+  return best;
+}
+
+/**
+ * The grant one recipient receives: a SUCCESSFUL Aid (Success or better,
+ * as Practical Counsel reads "successfully") grows by the recipient's own
+ * boost; a Partial, a fumble's penalty or no boost leave it as it was. Pure.
+ */
+export function grantForRecipient(grant, { degree = "", boost = null } = {}) {
+  if (!grant) return grant;
+  const success = ["success", "critical", "heroic"].includes(String(degree ?? "").trim().toLowerCase());
+  if (!success || !(grant.value > 0) || !boost || !(boost.value > 0)) return grant;
+  return { ...grant, value: grant.value + boost.value, label: `${grant.label} +${boost.value} ${boost.label}` };
+}
+
 /* ------------------------------------------------------------------ */
 /* The ticks Aid Another asks (3.669.2)                                 */
 /* ------------------------------------------------------------------ */

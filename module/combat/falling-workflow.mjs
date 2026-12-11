@@ -8,7 +8,7 @@ import { actorInCombat, spendActionPoints } from "./action-points-workflow.mjs";
 import { spendTemporaryHP } from "./temporary-hp.mjs";
 import { rollCriticalInjury } from "./attack-workflow.mjs";
 import { skyfeatherCatches } from "../codex-runes.mjs";
-import { declaredFallReduction } from "../focus-declarations.mjs";
+import { declaredFallReduction, declaredFallHalving, fallDistanceTreated } from "../focus-declarations.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -136,9 +136,13 @@ export async function rollFalling(actor, { distance: prefilled = 0, onto = undef
 
   // DECLARED REDUCTIONS (3.664.0): a Ren's "treat the distance fallen as
   // 20 feet shorter" and its kin, taken off what the table entered.
-  const fallCut = declaredFallReduction(declarationCarriers(actor));
+  const carriers = declarationCarriers(actor);
+  const fallCut = declaredFallReduction(carriers);
+  // DECLARED HALVING (3.721.42, seam E1): Winged Descent, Cat's Landing.
+  // Halved first, then the flat reductions (Graham, 11 December 2026).
+  const fallHalf = declaredFallHalving(carriers, (id) => Boolean(actor?.hasCondition?.(id)));
   const entered = Number(result.distance || 0);
-  const distance = Math.max(0, entered - fallCut.feet);
+  const distance = fallDistanceTreated(entered, { halves: fallHalf.halves, feet: fallCut.feet });
 
   // SKYFEATHER (Creature Codex, Chapter 3): "Trigger you are falling...
   // This acts as a Feather Fall spell." The spell, in this system's own
@@ -194,8 +198,8 @@ export async function rollFalling(actor, { distance: prefilled = 0, onto = undef
   // Fumble, "no time to use reactions", belongs on the card the fall
   // itself posts, beside the number it would otherwise have changed.
   if (String(note ?? "").trim()) lines.push(line(`<em>${String(note).trim()}</em>`));
-  if (fallCut.feet > 0 && entered > 0) {
-    lines.push(line(`<em>${entered} feet entered, treated as ${distance}: ${fallCut.labels.join(", ")}.</em>`));
+  if ((fallCut.feet > 0 || fallHalf.halves) && entered > 0) {
+    lines.push(line(`<em>${entered} feet entered, treated as ${distance}: ${[...fallHalf.labels, ...fallCut.labels].join(", ")}.</em>`));
   }
 
   if (rounds > 1) {

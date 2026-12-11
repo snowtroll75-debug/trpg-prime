@@ -125,8 +125,17 @@ equal("I1 fall reductions add up and name themselves", fd.declaredFallReduction(
 equal("I2 nothing declared is nothing taken off", fd.declaredFallReduction([carrier("x", { fallReduction: { value: 0 } })]), { feet: 0, labels: [] });
 equal("I3 carrying strength adds up; an inactive ability adds nothing", fd.declaredCarryStrength([{ type: "heritage", flags: { "trg-prime": { carryStrength: 5 } } }, { type: "ability", system: { active: false }, flags: { "trg-prime": { carryStrength: 3 } } }, { type: "feat" }]), 5);
 const fw = read("module", "combat", "falling-workflow.mjs");
-ok("I4 the fall takes the declared reduction off what was entered, never below zero", /const fallCut = declaredFallReduction\(declarationCarriers\(actor\)\);\s*const entered = Number\(result\.distance \|\| 0\);\s*const distance = Math\.max\(0, entered - fallCut\.feet\);/.test(fw));
-ok("I5 and says so on the card", /if \(fallCut\.feet > 0 && entered > 0\) \{\s*lines\.push\(line\(`<em>\$\{entered\} feet entered, treated as \$\{distance\}/.test(fw));
+ok("I4 the fall halves, then takes the declared reduction off what was entered, never below zero", /const fallCut = declaredFallReduction\(carriers\);[\s\S]*?const fallHalf = declaredFallHalving\(carriers, \(id\) => Boolean\(actor\?\.hasCondition\?\.\(id\)\)\);\s*const entered = Number\(result\.distance \|\| 0\);\s*const distance = fallDistanceTreated\(entered, \{ halves: fallHalf\.halves, feet: fallCut\.feet \}\);/.test(fw));
+ok("I5 and says so on the card, halving first", /if \(\(fallCut\.feet > 0 \|\| fallHalf\.halves\) && entered > 0\) \{\s*lines\.push\(line\(`<em>\$\{entered\} feet entered, treated as \$\{distance\}: \$\{\[\.\.\.fallHalf\.labels, \.\.\.fallCut\.labels\]/.test(fw));
+/* I7–I12 — fall halving (3.721.42, seam E1; Dreams & Shadows' Winged Descent and Cat's Landing) */
+const winged = carrier("Winged Descent", { fallHalving: { label: "Winged Descent", unless: ["immobilised", "unconscious"] } });
+const cats = carrier("Cat's Landing", { fallHalving: { label: "Cat's Landing" } });
+equal("I7 a halving row halves, and names itself", fd.declaredFallHalving([winged]), { halves: true, labels: ["Winged Descent (half)"] });
+equal("I8 an 'unless' condition switches the row off", fd.declaredFallHalving([winged], (id) => id === "unconscious"), { halves: false, labels: [] });
+equal("I9 nothing declared halves nothing", fd.declaredFallHalving([{}, carrier("x", {})]), { halves: false, labels: [] });
+equal("I10 the book's example: 40 feet halved is a 20-foot fall", fd.fallDistanceTreated(40, { halves: true }), 20);
+equal("I11 halve first, then the flat reduction: 60 → 30 − 20 = 10", fd.fallDistanceTreated(60, { halves: true, feet: 20 }), 10);
+equal("I12 two halving sources halve once; odd feet round down; never below 0", [fd.declaredFallHalving([winged, cats]).halves, fd.fallDistanceTreated(45, { halves: true }), fd.fallDistanceTreated(30, { halves: true, feet: 40 })], [true, 22, 0]);
 ok("I6 carrying strength joins Hauler and the Backpack", /return hauler \+ fromItems \+ declaredCarryStrength\(items\);/.test(read("module", "stowage.mjs")));
 
 /* J — a granted or chosen spell's own magical ability */
@@ -140,7 +149,7 @@ equal("J5 and the stamped spell is cast with it", fd.innateAbilityKey({ flags: {
 ok("J6 the grant stamps castingAbilityOverride from the granting item", /const ownAbility = grantedSpellAbilityFor\(sourceItem, data\.name\);\s*if \(ownAbility\) foundry\.utils\.setProperty\(data, "flags\.trg-prime\.castingAbilityOverride", ownAbility\);/.test(read("module", "grants-workflow.mjs")));
 ok("J7 the spell chooser passes the entry's ability as an extra flag", /extraFlags: spellChoiceExtraFlags\(spec\),\s*sourceItem: item/.test(read("module", "feats-workflow.mjs")));
 
-const EXPECTED = 52;
+const EXPECTED = 58;
 equal("Z the suite ran every check it is meant to", checks + 1, EXPECTED);
 if (failures.length) { console.log(`verify-focus-declarations: ${checks} checks — ${failures.length} FAILED\n`); for (const f of failures) console.log(`  ✗ ${f}`); process.exitCode = 1; }
 else console.log(`verify-focus-declarations: ${checks} checks — all green.`);

@@ -124,6 +124,11 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.42
+
+- **`fallHalving: { label, unless? }`** (declaration, on any declaration carrier: an item or an applied effect). The falling roll halves the distance (rounded down) before the flat `fallReduction` feet come off; two halving rows still halve once. `unless` lists condition ids under which the row does nothing. Dreams & Shadows' Winged Descent and Cat's Landing (R-0101).
+- **`aidReceivedBoost: { label, value }`** (declaration, on the recipient's effects). A skill Aid that is a Success or better gives that recipient its circumstance bonus raised by `value`; the largest boost wins. Dreams & Shadows' Fruga (R-0102).
+
 ## Changed in 3.721.33
 
 - **`registerForcedMoveReaction(key, react, moduleId)`** (new). `react(ctx)` is awaited before a push that a check made moves its target: the Shove card's push button (the card now stores `checkTotal` and `actionKey` in its `forcedMovement` flag), and a Shove resolved at another check's total (`forceMoveAway(source, target, feet, { checkTotal, actionKey })`). `ctx` is `{ source, target, total, feet, actionKey }`. Answer `{ negate: true, label, line }` to stop the push (nothing moves; the card says who stopped it, and why), or null. The first negating answer ends the asking. A push no check made (a spell's, a critical's) is never asked. Echoes of Steel's Brace Against (R-0089).

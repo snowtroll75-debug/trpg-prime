@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.42 — 11 December 2026: a halved fall, and a bonus received from Aid (for Dreams & Shadows)
+
+Full notes in `release-notes-3.721.42.md` (R-0101, R-0102). No migration.
+
+- **A fall can be halved** (`fallHalving` declaration), before the flat reductions come off (Graham's ruling). Corveth Winged Descent, Felinaris Cat's Landing.
+- **The recipient of Aid can declare a boost** (`aidReceivedBoost`): a successful Aid's circumstance bonus is raised for that recipient. The Fruga heritage's +1.
+
 ## 3.721.41 — 11 December 2026: re-release of 3.721.40
 
 3.721.40 under a new version number, because its release failed on GitHub (HTTP 500) and left an empty draft. No other change. Full notes in `release-notes-3.721.41.md`.

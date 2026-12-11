@@ -18,7 +18,7 @@ function equal(label, actual, expected) { ok(label, JSON.stringify(actual) === J
 
 const { applyActionVariant } = await import(new URL("../module/feats.mjs", import.meta.url));
 const { normaliseConditional, scalingFor } = await import(new URL("../module/conditionals.mjs", import.meta.url));
-const { aidGrant, aidBoosts } = await import(new URL("../module/skill-aid.mjs", import.meta.url));
+const { aidGrant, aidBoosts, aidReceivedBoost, grantForRecipient } = await import(new URL("../module/skill-aid.mjs", import.meta.url));
 
 const rites = { key: "performLastRites", apCost: "10 minutes", outcomes: { critical: "7 days", success: "24 hours", partial: "none", failure: "nothing" }, variants: [{ feat: "Guide the Last Road", apCost: "1 minute", outcomes: { critical: "1 month", success: "7 days", partial: "24 hours" }, note: "in 1 minute, one step longer" }] };
 equal("A1 without the feat the action is untouched (same object)", applyActionVariant(rites, ["Other"]) === rites, true);
@@ -49,7 +49,18 @@ ok("D2 STRUCTURAL: resolveAction applies the variant beside the other feat adjus
 const sk = fs.readFileSync(path.join(SYSTEM_ROOT, "module", "skills.mjs"), "utf8");
 ok("D3 STRUCTURAL: the Aid hands the aider's boost to aidGrant", /boost: aidBoosts\(Array\.from\(actor\.appliedEffects \?\? actor\.effects \?\? \[\]\)\)/.test(sk));
 
-const EXPECTED = 17;
+/* E — the recipient's own boost (3.721.42, seam E3; Dreams & Shadows' Fruga) */
+const fruga = aidReceivedBoost([{ id: "f", name: "Fruga", flags: { "trg-prime": { aidReceivedBoost: { label: "Fruga", value: 1 } } } }]);
+equal("E1 a recipient's boost is read off its effects", fruga, { label: "Fruga", value: 1 });
+equal("E2 nothing declared, or a disabled row, reads null", [aidReceivedBoost([{}]), aidReceivedBoost([{ disabled: true, flags: { "trg-prime": { aidReceivedBoost: { value: 1 } } } }])], [null, null]);
+const plain = aidGrant({ degree: "success", skillLabel: "Stealth", aiderName: "Vek" });
+equal("E3 a successful Aid grows by the recipient's boost, and says whose", [grantForRecipient(plain, { degree: "success", boost: fruga }).value, grantForRecipient(plain, { degree: "success", boost: fruga }).label], [plain.value + 1, `${plain.label} +1 Fruga`]);
+const partial = aidGrant({ degree: "partial", skillLabel: "Stealth", aiderName: "Vek" });
+const fumble = aidGrant({ degree: "fumble", skillLabel: "Stealth", aiderName: "Vek" });
+equal("E4 a Partial, a fumble's penalty, or no boost are left alone", [grantForRecipient(partial, { degree: "partial", boost: fruga }).value, grantForRecipient(fumble, { degree: "fumble", boost: fruga }).value, grantForRecipient(plain, { degree: "success", boost: null }).value], [partial.value, fumble.value, plain.value]);
+ok("E5 STRUCTURAL: each recipient's pending modifier is its own grant", /const forAlly = \(ally\) => grantForRecipient\(grant, \{ degree: degreeKey, boost: aidReceivedBoost\(Array\.from\(ally\.appliedEffects \?\? ally\.effects \?\? \[\]\)\) \}\);[\s\S]*?await addPendingModifier\(first, forAlly\(first\)\);[\s\S]*?await addPendingModifier\(ally, forAlly\(ally\)\);/.test(sk));
+
+const EXPECTED = 22;
 equal("Z the suite ran every check it is meant to", checks + 1, EXPECTED);
 if (failures.length) { console.log(`verify-feat-hooks-3625: ${checks} checks — ${failures.length} FAILED\n`); for (const f of failures) console.log(`  ✗ ${f}`); process.exitCode = 1; }
 else console.log(`verify-feat-hooks-3625: ${checks} checks — all green.`);

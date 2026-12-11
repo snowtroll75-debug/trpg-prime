@@ -58,8 +58,8 @@ const MUTATIONS = [
   { file: AW, name: "Craft at Level writes its own update", from: "  await item.update(alchemicalLevelUpdate(choice, item));", to: '  await item.update({ "system.itemLevel": level });', breaks: "W9" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0096 ", to: "## R-9096 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.38 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.41\"", to: "\"version\": \"3.721.37\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.41\"", to: "\"version\": \"3.721.37\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.37\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.42\"", to: "\"version\": \"3.721.37\"", breaks: "Z" }
 ];
 
 

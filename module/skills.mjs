@@ -4,7 +4,7 @@ import { SKILLS } from "./config.mjs";
 import { addPendingModifier } from "./pending-modifiers.mjs";
 import { sameSide } from "./combat/aid-bonus.mjs";
 import { activeToken } from "./combat/geometry.mjs";
-import { aidBoosts, aidGrant, aidRecipientPool, aidTickBlock, aidTickRows, aidTicksFor, innateTeamworkExtends } from "./skill-aid.mjs";
+import { aidBoosts, aidGrant, aidReceivedBoost, grantForRecipient, aidRecipientPool, aidTickBlock, aidTickRows, aidTicksFor, innateTeamworkExtends } from "./skill-aid.mjs";
 
 /**
  * Aid (Chapter 4, Skill Checks — "AID"): the general, non-combat form.
@@ -204,8 +204,11 @@ export async function rollAidAnother(actor, { extraModifiers = [] } = {}) {
 
   const first = aidRecipientActor(result.allyId);
   const delivered = [];
+  // THE RECIPIENT'S OWN BOOST (3.721.42, seam E3): the Fruga's +1.
+  const degreeKey = check?.outcome?.degree?.key ?? "";
+  const forAlly = (ally) => grantForRecipient(grant, { degree: degreeKey, boost: aidReceivedBoost(Array.from(ally.appliedEffects ?? ally.effects ?? [])) });
   if (first) {
-    await addPendingModifier(first, grant);
+    await addPendingModifier(first, forAlly(first));
     delivered.push(first.name);
   }
 
@@ -222,7 +225,7 @@ export async function rollAidAnother(actor, { extraModifiers = [] } = {}) {
       for (const id of extra) {
         const ally = aidRecipientActor(id);
         if (!ally) continue;
-        await addPendingModifier(ally, grant);
+        await addPendingModifier(ally, forAlly(ally));
         delivered.push(ally.name);
       }
     }

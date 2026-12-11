@@ -347,6 +347,45 @@ export function declaredFallReduction(carriers = []) {
 }
 
 /**
+ * DECLARED FALL HALVING (3.721.42; Dreams & Shadows Block 1, seam E1).
+ * Corveth Winged Descent and Felinaris Cat's Landing: "treat the distance
+ * fallen as half its actual distance". A row `fallHalving: {label, unless}`
+ * on a carrier halves the distance before any flat `fallReduction` comes
+ * off (Graham, 11 December 2026: "halve first, then take flat reductions
+ * off", the order the book's own example implies). Two halving sources
+ * still halve once: each says "treat the fall as half", not "halve again".
+ * `unless` lists condition ids under which the row does nothing: Winged
+ * Descent "cannot [be used] while Immobilised, unconscious or otherwise
+ * unable to spread your wings".
+ *
+ * @param {Array<object>} carriers
+ * @param {(id: string) => boolean} [hasCondition]
+ * @returns {{halves: boolean, labels: string[]}}
+ */
+export function declaredFallHalving(carriers = [], hasCondition = () => false) {
+  const labels = [];
+  for (const carrier of carriers ?? []) {
+    for (const row of rowsOn(carrier, "fallHalving")) {
+      const unless = Array.isArray(row.unless) ? row.unless.map((c) => String(c).trim()).filter(Boolean) : [];
+      if (unless.some((c) => hasCondition(c))) continue;
+      labels.push(`${String(row.label ?? carrier?.name ?? "").trim()} (half)`.trim());
+    }
+  }
+  return { halves: labels.length > 0, labels };
+}
+
+/**
+ * The distance a fall is treated as, from what was entered: halved (rounded
+ * down) when a halving is declared, then less the flat reductions, never
+ * below zero. Pure.
+ */
+export function fallDistanceTreated(entered, { halves = false, feet = 0 } = {}) {
+  const start = Math.max(0, Math.floor(Number(entered) || 0));
+  const halved = halves ? Math.floor(start / 2) : start;
+  return Math.max(0, halved - Math.max(0, Math.floor(Number(feet) || 0)));
+}
+
+/**
  * DECLARED CARRYING STRENGTH (3.664.0). Kabuto: "you may increase your
  * weight allowance by 50". Weight Allowance is 50 + Strength × 10, so 50 lb
  * is 5 points of carrying Strength — declared as `carryStrength: 5` on any
