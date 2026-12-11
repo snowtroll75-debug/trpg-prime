@@ -2,6 +2,10 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.41 — 11 December 2026: re-release of 3.721.40
+
+3.721.40 under a new version number, because its release failed on GitHub (HTTP 500) and left an empty draft. No other change. Full notes in `release-notes-3.721.41.md`.
+
 ## 3.721.40 — 10 December 2026: the Skills tab in two columns, details on demand
 
 Full notes in `release-notes-3.721.40.md` (R-0100). Contains 3.721.39.

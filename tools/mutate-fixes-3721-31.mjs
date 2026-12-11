@@ -33,8 +33,8 @@ const MUTATIONS = [
   { file: REF, name: "the API reference has no heading", from: "## Changed in 3.721.31", to: "## Changed later", breaks: "R1" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0087 ", to: "## R-9087 ", breaks: "R2" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.31 — 8 December 2026", to: "## Later", breaks: "R3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.40\"", to: "\"version\": \"3.721.30\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.40\"", to: "\"version\": \"3.721.30\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.41\"", to: "\"version\": \"3.721.30\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.41\"", to: "\"version\": \"3.721.30\"", breaks: "Z" }
 ];
 
 function run() {
