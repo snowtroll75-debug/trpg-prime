@@ -19,6 +19,7 @@
  */
 
 import { findStackTarget, stackedQuantity } from "./item-stacking.mjs";
+import { SHEET_DROP } from "./creation-origin.mjs";
 import { asksLevelOnAdd, withAlchemicalLevel } from "./alchemical-levels.mjs";
 
 /**
@@ -72,7 +73,9 @@ export async function dropItemOntoActor(actor, item, foundryDrop) {
     data = withAlchemicalLevel(data, choice);
   }
 
-  const { item: result, stacked } = await addOrStackItem(actor, data, { keepId });
+  // A SHEET DROP SAYS SO (3.721.42, F1): Foundry's `keepId` alone reads as an
+  // import to the createItem hooks, which then apply no grants.
+  const { item: result, stacked } = await addOrStackItem(actor, data, { keepId, [SHEET_DROP]: true });
   if (stacked) {
     ui.notifications?.info(`${result.name} added to the stack on ${actor.name} (now ${result.system?.quantity}).`);
   }

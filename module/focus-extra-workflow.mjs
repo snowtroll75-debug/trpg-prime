@@ -10,14 +10,17 @@
  *
  * One acting client writes the top-up. A user id does not identify a
  * browser connection: two tabs belonging to the creator see the same
- * createItem event. Imports and duplicates (`keepId`) already have counts.
+ * createItem event. Imports and duplicates (`keepId`) already have counts;
+ * a sheet drop passes `keepId` too and is not one (3.721.42, F1;
+ * creation-origin.mjs).
  */
 import { focusExtraTopUps } from "./focus-declarations.mjs";
 import { isActingClientFor } from "./acting-gm.mjs";
+import { isImportOrCopy } from "./creation-origin.mjs";
 
 export function registerFocusExtraTopUps() {
   Hooks.on("createItem", async (item, options) => {
-    if (options?.keepId) return;
+    if (isImportOrCopy(options)) return;
     const actor = item?.parent;
     if (!actor || actor.documentName !== "Actor") return;
     if (!isActingClientFor(actor)) return;

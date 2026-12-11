@@ -195,7 +195,9 @@ const few = read("module", "focus-extra-workflow.mjs");
 // (`isActingClientFor` the actor), not the creating user — a user id names
 // an account, and two tabs of it both saw the createItem.
 ok("H6 the top-up runs on the actor's one acting client, not for an import, and writes the updates",
-  /if \(!isActingClientFor\(actor\)\) return;/.test(few) && !/userId !== game\.user/.test(few) && /if \(options\?\.keepId\) return;/.test(few)
+  /if \(!isActingClientFor\(actor\)\) return;/.test(few) && !/userId !== game\.user/.test(few)
+  // RE-PINNED 3.721.42 (R-0103): an import or a copy, not keepId alone, which a sheet drop also passes.
+  && /if \(isImportOrCopy\(options\)\) return;/.test(few)
   && /const updates = focusExtraTopUps\(item, Array\.from\(actor\.items \?\? \[\]\)\.filter\(\(i\) => i\.id !== item\.id\)\);\s*if \(updates\.length\) await actor\.updateEmbeddedDocuments\("Item", updates\);/.test(few)
   && /registerFocusExtraTopUps\(\);/.test(read("scripts", "trg-prime.mjs")));
 

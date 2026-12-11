@@ -167,7 +167,8 @@ ok("W5 only an item from outside play is asked its level; cancelling adds nothin
   && /if \(!choice\) return null;\s*data = withAlchemicalLevel\(data, choice\);/.test(add));
 ok("W6 then it stacks or is created", /const target = findStackTarget\(Array\.from\(actor\?\.items \?\? \[\]\), data\);\s*if \(target\) \{\s*await target\.update\(\{ "system\.quantity": stackedQuantity\(target, data\) \}\);/.test(add)
   && /Item\.implementation\.create\(data, \{ \.\.\.options, parent: actor \}\)/.test(add)
-  && /addOrStackItem\(actor, data, \{ keepId \}\)/.test(add));
+  // RE-PINNED 3.721.42 (R-0103): the drop also marks itself a sheet drop.
+  && /addOrStackItem\(actor, data, \{ keepId, \[SHEET_DROP\]: true \}\)/.test(add));
 const picker = strip(read("module", "picker-workflow.mjs"));
 const pfn = picker.slice(picker.indexOf("export async function addItemFromPicker("));
 ok("W7 the picker asks the level before it charges, and charges that level's price",

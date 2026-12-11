@@ -35,6 +35,7 @@
  */
 
 import { FOUNDATION_ITEM_TYPES } from "./config.mjs";
+import { isImportOrCopy } from "./creation-origin.mjs";
 import { declaresSpecialistSkills } from "./specialist-grants.mjs";
 import { owesConvictionPoint } from "./focus-declarations.mjs";
 
@@ -222,7 +223,12 @@ export function registerGrantAutorun() {
     // Ascendan on a blank sheet produced `race:Ascendan` and nothing else.
     // The harness asserted that this guard existed, which is to say it
     // asserted the thing that broke it.
-    if (options?.keepId) return;
+    //
+    // AND `keepId` ALONE WAS NOT ENOUGH EITHER (3.721.42, F1): Foundry V14's
+    // sheet drop passes it for any item the actor does not already hold, so
+    // a race dropped from a compendium applied nothing. The core's drop marks
+    // itself; see creation-origin.mjs.
+    if (isImportOrCopy(options)) return;
 
     // ALREADY DONE IS A FACT ABOUT THE ACTOR, not about the call. An actor
     // duplicated or imported whole arrives carrying both the source item and

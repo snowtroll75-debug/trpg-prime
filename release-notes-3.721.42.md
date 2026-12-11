@@ -39,3 +39,10 @@ Graham approved `registerRacialHP` for the Korth's "+2 per level racial modifier
 - **The Aid card names each recipient's own bonus.** It had printed the shared grant ("+4 circumstance waiting for the Fruga") while the Fruga held +5. Now: "+4 circumstance waiting for X (+5: +1 Fruga)". `aidDeliveryLine` in `module/skill-aid.mjs`.
 - **Harness files re-anchored** that still described the code before this release: `verify-skill-aid` D1/D8/D9, `mutate-skill-aid`, `mutate-feat-hooks-3625`, `mutate-focus-declarations`. Three new mutations.
 - **Seen live in the Test world:** both halvings and the Immobilised exception; the Fruga's +5 from a Heroic Aid.
+
+## R-0103 — a dropped race applies its grants (found in the same live test)
+
+- **Was:** a race, heritage, class or feat dropped from a compendium onto a character applied none of its grants until someone pressed its Apply Grants button. Foundry V14 marks such a drop `keepId`, and the grant hook took that for a compendium import. The core's own Halfling showed it as well as every Dreams & Shadows race.
+- **Now:** the core's sheet drop says it is one, and the grant hook (and Deep Focus's top-up) stand down only for a real import or copy.
+- **Files:** `module/creation-origin.mjs` (new), `module/item-add-workflow.mjs`, `module/grant-autorun.mjs`, `module/focus-extra-workflow.mjs`.
+

@@ -2371,3 +2371,17 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - Harness files written for the code before 3.721.42, which the battery had not yet reached, re-anchored: `verify-skill-aid` D1/D8/D9, `mutate-skill-aid`, `mutate-feat-hooks-3625` (an anchor now matching twice; two new mutations), `mutate-focus-declarations` (two anchors moved into `fallDistanceTreated` and the new card line; one new mutation).
   - `verify-feat-hooks-3625` 25 checks (E6–E8 new); `verify-skill-aid` 61; `mutate-skill-aid` 17/17; `mutate-feat-hooks-3625` 8/8; `mutate-focus-declarations` 50/50.
 - **Live (11 Dec, Test world):** a Corveth fell 40 feet "treated as 20: Winged Descent (half)"; a Felinaris 25 as 12; an Immobilised Corveth the full 40. A Heroic Aid gave a Fruga +5, "+4 … +1 Fruga".
+
+## R-0103 — a sheet drop applies the item's grants (3.721.42)
+
+- **Found by:** the Dreams & Shadows live test, 11 December 2026 (core finding F1). Approved by Graham the same day ("Fix in the core").
+- **Was:** a race, heritage, class or feat dropped on a sheet from a compendium (or the sidebar) applied none of its grants until Apply Grants was pressed. Seen with the core's own Halfling as well as every Dreams & Shadows race.
+- **Why:** Foundry V14's sheet drop passes `keepId: true` for any item the actor does not already hold, and the core's `dropItemOntoActor` (3.721.38) does as Foundry does. `grant-autorun.mjs` stood down on `keepId`, reading it as a compendium import. Deep Focus's top-up (`focus-extra-workflow.mjs`) did the same.
+- **Now:**
+  - `module/creation-origin.mjs` (new, pure): `SHEET_DROP` and `isImportOrCopy(options)`, true only for `keepId` without the sheet-drop mark.
+  - `dropItemOntoActor` passes `{ keepId, trgPrimeSheetDrop: true }`.
+  - The grant pass and Deep Focus's top-up stand down only for an import or a copy.
+- **Files:** `module/creation-origin.mjs`, `module/item-add-workflow.mjs`, `module/grant-autorun.mjs`, `module/focus-extra-workflow.mjs`; `tools/verify-fixes-3721-42.mjs` (new), `tools/mutate-fixes-3721-42.mjs` (new), `tools/verify-block3-core.mjs` H6 re-pinned.
+- **Testing:** `verify-fixes-3721-42` 11 checks; `verify-block3-core` 60; `verify-fixes-3721-38` 47 (W6 re-pinned).
+- **Live (Test world, 11 Dec):** the core Halfling dropped on a blank sheet arrived with Extremely Nimble, Foolhardy, Sure Shot and Halfling Lore; a Dreams & Shadows Goblin then Gharvok with Darkvision, Nimble Escape, Goblin Lore and Goblin Defiance. A copy of the whole actor arrived with no duplicates.
+- **Delivered:** in 3.721.42, before publication.

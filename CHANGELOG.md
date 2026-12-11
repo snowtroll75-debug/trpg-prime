@@ -8,6 +8,7 @@ Full notes in `release-notes-3.721.42.md` (R-0101, R-0102). No migration.
 
 - **A fall can be halved** (`fallHalving` declaration), before the flat reductions come off (Graham's ruling). Corveth Winged Descent, Felinaris Cat's Landing.
 - **The recipient of Aid can declare a boost** (`aidReceivedBoost`): a successful Aid's circumstance bonus is raised for that recipient. The Fruga heritage's +1. The Aid card names each recipient's own bonus.
+- **A dropped race, heritage, class or feat applies its grants again** (R-0103): Foundry V14's drop looked like an import to the grant hook.
 
 ## 3.721.41 — 11 December 2026: re-release of 3.721.40
 
