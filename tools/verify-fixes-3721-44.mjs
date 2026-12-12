@@ -119,10 +119,20 @@ ok("H7 the toggle writes the character's own flag", /setFlag\("trg-prime", HIDDE
   eq("Q16 Escape while Immobilised", Q.requirementRefusal("escape", { conditions: ["immobilised"] }), null);
   eq("Q17 Shove's push stays manual: no requirement checked", Q.requirementRefusal("shoveAttack", { freeHand: false }), null);
   const aw = strip(read("module", "combat", "action-workflow.mjs"));
+  // FOUND LIVE (12 December 2026): the gate first sat in the branch for
+  // actions with no check, which Trip, Disarm, Grapple and Escape never reach.
+  // It must come before Escape's own question and before the two branches split.
   const gate = aw.indexOf("if (REQUIREMENT_KEYS.includes(action.key)) {");
-  const coup = aw.indexOf('if (action.key === "coupDeGrace") {\n      if (!targetActor)');
-  ok("Q18 the gate runs in the pre-cost checks (beside Coup de Grace's)", gate > 0 && coup > gate && coup - gate < 2000);
-  ok("Q19 and refuses before anything is spent", /if \(refusal\) \{\s*ui\.notifications\.warn\([^)]*\);\s*return null;\s*\}/.test(aw.slice(gate, coup)));
+  const escapeAsk = aw.indexOf('if (action.key === "escape" && !skipDialog(event)) {');
+  const noCheck = aw.indexOf("if (!config) {");
+  ok("Q18 the gate runs before Escape's question and before the check / no-check split", gate > 0 && escapeAsk > gate && noCheck > gate);
+  ok("Q19 and refuses before anything is spent", /if \(refusal\) \{\s*ui\.notifications\.warn\([^)]*\);\s*return null;\s*\}/.test(aw.slice(gate, escapeAsk)));
+  // The only spends above the gate are the Jump's (leapCost) and a Pick
+  // Pocket that fails outright: their own branches, which return before it.
+  const before = aw.slice(aw.indexOf("export async function resolveAction("), gate)
+    .replace(/ensureActionPoints\(actor, leapCost,/g, "").replace(/commitActionCost\(actor, action, readied, leapCost,/g, "")
+    .replace(/if \(pickPocketSetup\.autoFail\) \{\s*await commitActionCost\(/, "");
+  ok("Q20 and no other action's AP is spent above it", !/ensureActionPoints\(|commitActionCost\(/.test(before));
 }
 
 /* G — Coup de Grace */

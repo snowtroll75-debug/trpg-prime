@@ -2648,6 +2648,27 @@ export async function resolveAction(actor, action, {
     }
   }
 
+  // THE REQUIREMENTS LINES (3.721.44; Graham's ruling of 12 December 2026:
+  // "Please enforce requirement lines for aim, crawl, Grapple/Trip/Disarm &
+  // escape"). Checked here, before any AP is spent, as reach is. See
+  // `action-requirements.mjs` for the lines and the readings.
+  if (REQUIREMENT_KEYS.includes(action.key)) {
+    const conditionsOf = (a) => new Set(["prone", "grabbed", "immobilised"].filter((k) => a?.hasCondition?.(k)));
+    const { hasFreeHandAvailable } = await import("../held-items.mjs");
+    const { speedValue } = await import("./speed-pool.mjs");
+    const refusal = requirementRefusal(action.key, {
+      items: Array.from(actor.items ?? []),
+      freeHand: hasFreeHandAvailable(Array.from(actor.items ?? []), actor.system?.identity?.size ?? "medium"),
+      conditions: conditionsOf(actor),
+      targetConditions: conditionsOf(targetActor),
+      speed: speedValue(actor.system?.combat?.movement?.land)
+    });
+    if (refusal) {
+      ui.notifications.warn(`${action.name}: ${refusal}.`);
+      return null;
+    }
+  }
+
   if (action.key === "escape" && !skipDialog(event)) {
     const route = await promptEscapeRoute();
     if (!route) return null;
@@ -2705,33 +2726,9 @@ export async function resolveAction(actor, action, {
       if (!takeCoverLevel) return null;
     }
 
-    // Coup de Grace (Chapter 4): needs a target (the adjacent
-    // helpless opponent — "helpless" itself is never defined as a
-    // mechanical condition anywhere in this rulebook, so it stays a
-    // GM-adjudicated prerequisite like other requirements text), and
-    // the critical-immunity question is asked up front since it
-    // changes everything that follows. Both before AP is spent.
-    // THE REQUIREMENTS LINES (3.721.44; Graham's ruling of 12 December 2026:
-    // "Please enforce requirement lines for aim, crawl, Grapple/Trip/Disarm &
-    // escape"). Checked here, before any AP is spent, as reach is. See
-    // `action-requirements.mjs` for the lines and the readings.
-    if (REQUIREMENT_KEYS.includes(action.key)) {
-      const conditionsOf = (a) => new Set(["prone", "grabbed", "immobilised"].filter((k) => a?.hasCondition?.(k)));
-      const { hasFreeHandAvailable } = await import("../held-items.mjs");
-      const { speedValue } = await import("./speed-pool.mjs");
-      const refusal = requirementRefusal(action.key, {
-        items: Array.from(actor.items ?? []),
-        freeHand: hasFreeHandAvailable(Array.from(actor.items ?? []), actor.system?.identity?.size ?? "medium"),
-        conditions: conditionsOf(actor),
-        targetConditions: conditionsOf(targetActor),
-        speed: speedValue(actor.system?.combat?.movement?.land)
-      });
-      if (refusal) {
-        ui.notifications.warn(`${action.name}: ${refusal}.`);
-        return null;
-      }
-    }
-
+    // Coup de Grace (Chapter 4): needs a target, the adjacent helpless
+    // opponent, and since 3.721.44 a helpless one and a melee weapon to
+    // make its Strike with. All before AP is spent.
     let coupWeapon = null;
     if (action.key === "coupDeGrace") {
       if (!targetActor) {
