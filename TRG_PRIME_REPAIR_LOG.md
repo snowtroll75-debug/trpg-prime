@@ -2395,6 +2395,7 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Ruled:**
   - **Empower:** one base die per +1 PP, only on a spell with no damage warping option.
   - **Intensified:** one base die per +4 PP, bought as Empower is. The critical multiplies the grown base (option b: Fireball 2d6, 4d6, 6d6).
+  - Each Empower die is the grown base; Intensified alone leaves the printed roll unchanged. Confirmed by Graham after the live test on 12 December 2026: "You have it right" (Fireball Intensified ×1 + Empower ×2: 10d6, minor critical +2d6, serious +4d6).
 - **Now:**
   - Both options can be bought up to 20 times; the PP cap is the real limit.
   - `hasDamageWarp` gates Empower.
