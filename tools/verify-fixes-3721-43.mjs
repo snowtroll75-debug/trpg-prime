@@ -82,7 +82,8 @@ ok("W3 a basic save's critical reads the grown base", /criticalBonusDamage\(crit
 ok("W4 no critical reads the bare spell base any more", !/criticalBonusDamage\(spell\.system,/.test(cast));
 ok("W5 criticalBase grows the base by the cast's dice", /function criticalBase\(spellSystem, warpMods\) \{\s*const extra = Number\(warpMods\?\.baseDiceBonus\) \|\| 0;\s*return extra \? \{ \.\.\.spellSystem, baseDamage: effectiveBaseDamage\(spellSystem\?\.baseDamage, extra\) \} : spellSystem;/.test(cast));
 const mm = strip(read("module", "magic", "metamagic.mjs"));
-ok("W6 Intensified no longer adds to the damage roll", !/case "intensify":[^}]*extraDamageDice/.test(mm));
+ok("W6 Intensified grows the base by its count, and adds no die to the roll of its own", /case "intensify":\s*if \(firstDiceTerm\(base\)\) agg\.baseDiceBonus \+= times;\s*break;/.test(mm)
+  && !/case "intensify":[^}]*extraDamageDice/.test(mm));
 
 /* R — the records */
 ok("R1 the repair log names it", /R-0104/.test(read("TRG_PRIME_REPAIR_LOG.md")));
