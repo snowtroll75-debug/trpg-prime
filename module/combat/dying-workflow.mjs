@@ -92,7 +92,9 @@ export async function applyDamageAndCheckDying(
   if (actor && taken > 0) {
     // `context` says what the blow was, where the caller knows: a Strike's
     // {kind: "strike", melee, damageType, weaponName}, a spell's {kind: "spell"}.
-    Hooks.callAll("trgPrimeDamageApplied", { actor, amount: taken, isCritical, nonlethal, damageTypes, sourceUuid: String(sourceUuid ?? ""), sourceName, context: context ?? null });
+    // The token hit, and whether a module's route answered for it (3.721.46,
+    // D1): a Dreamscape tells a blow to the sleeping body from one to the dream.
+    Hooks.callAll("trgPrimeDamageApplied", { actor, amount: taken, isCritical, nonlethal, damageTypes, sourceUuid: String(sourceUuid ?? ""), sourceName, context: context ?? null, tokenUuid: String(tokenUuid ?? ""), routed: Boolean(result?.routed) });
   }
   return result;
 }

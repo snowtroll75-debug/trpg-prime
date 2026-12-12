@@ -79,6 +79,7 @@ const H = await load("module", "sheets", "hidden-actions.mjs");
   ok("D6 the token is worked out once, on the applying client", /if \(tokenUuid === undefined\) \{\s*const \{ hitTokenUuid \} = await import\("\.\/damage-routes\.mjs"\);\s*tokenUuid = hitTokenUuid\(actor\);/.test(dying));
   ok("D7 and crosses the relay", /sourceName: String\(options\?\.sourceName \?\? ""\),\s*\/\/[^\n]*\n\s*tokenUuid: String\(options\?\.tokenUuid \?\? ""\)\s*\}\);\s*if \(reply\.ok\) return reply\.result;/.test(read("module", "combat", "target-relay-workflow.mjs"))
     && /tokenUuid: String\(payload\.tokenUuid \?\? ""\)\s*\}\);\s*return \{ ok: true, result \};/.test(read("module", "combat", "target-relay.mjs")));
+  ok("D8b the damage hook says which token and whether a route took it", /tokenUuid: String\(tokenUuid \?\? ""\), routed: Boolean\(result\?\.routed\) \}\);/.test(dying));
   ok("D8 a routed blow skips the heal-after-damage and kill hooks", /if \(result\?\.routed\) return result;/.test(dying));
   const heal = strip(read("module", "magic", "spell-effects.mjs"));
   const healBody = heal.slice(heal.indexOf("export async function healActor("));

@@ -147,7 +147,7 @@ ok("E3 casting passes the spell's own allowance to the gate", /actorType: actor\
 const dw = read("module", "combat", "dying-workflow.mjs");
 ok("F1 applied damage is announced after it lands, only when some was taken, with its source and context",
   /const result = await applyDamageAndCheckDyingInner\(actor, damage, \{/.test(dw)
-  && /if \(actor && taken > 0\) \{[\s\S]{0,300}Hooks\.callAll\("trgPrimeDamageApplied", \{ actor, amount: taken, isCritical, nonlethal, damageTypes, sourceUuid: String\(sourceUuid \?\? ""\), sourceName, context: context \?\? null \}\);/.test(dw)
+  && /if \(actor && taken > 0\) \{[\s\S]{0,600}Hooks\.callAll\("trgPrimeDamageApplied", \{ actor, amount: taken, isCritical, nonlethal, damageTypes, sourceUuid: String\(sourceUuid \?\? ""\), sourceName, context: context \?\? null(?:, tokenUuid: String\(tokenUuid \?\? ""\), routed: Boolean\(result\?\.routed\))? \}\);/.test(dw)
   && dw.indexOf("applyDamageAndCheckDyingInner(actor, damage") < dw.indexOf("Hooks.callAll(\"trgPrimeDamageApplied\""));
 ok("F2 a Strike says what it was: its attacker, melee or not, its type", /sourceUuid: actor\.uuid \?\? "",\s*context: \{ kind: "strike", melee: isMelee, damageType: String\(effectiveDamageType \?\? ""\), weaponName: weapon\?\.name \?\? "" \}/.test(aw));
 // 3.684.0 (G23): three more packets name the caster — the vs-trait half, the attack's second pool, the immune alternate.
