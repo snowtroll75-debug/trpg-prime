@@ -1503,14 +1503,19 @@
         <div class="card-heading">
           <h2>Basic Actions</h2>
           {{#if editable}}
-            <button type="button" class="gold-button" data-action="chooseActions"
-              data-tooltip="{{#if choosingActions}}Finish choosing{{else}}Choose which Basic Actions this sheet shows{{/if}}">
-              {{#if choosingActions}}<i class="fa-solid fa-check"></i> Done{{else}}<i class="fa-solid fa-eye-slash"></i> Choose actions{{/if}}
-            </button>
+            {{!-- In a button group, as every other heading's text buttons are
+                  (3.721.45): a heading's bare button is the 28 px round icon
+                  button, which squeezed "Choose actions" into a circle. --}}
+            <div class="button-group compact">
+              <button type="button" data-action="chooseActions"
+                data-tooltip="{{#if choosingActions}}Finish choosing{{else}}Choose which Basic Actions this sheet shows{{/if}}">
+                {{#if choosingActions}}<i class="fa-solid fa-check"></i> Done{{else}}<i class="fa-solid fa-eye-slash"></i> Choose actions{{/if}}
+              </button>
+            </div>
           {{/if}}
         </div>
         {{#if choosingActions}}
-          <p class="hint">Click an action to hide it from this sheet, or to show it again. Hidden actions still work wherever else they are offered.</p>
+          <p class="hint">Click an action to hide it from this sheet, or to show it again. Firearm actions start hidden: click one to show it. Hidden actions still work wherever else they are offered.</p>
         {{else if hiddenActionCount}}
           <p class="hint">{{hiddenActionCount}} hidden on this sheet.</p>
         {{/if}}

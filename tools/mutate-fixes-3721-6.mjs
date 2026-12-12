@@ -45,8 +45,8 @@ const MUTATIONS = [
   { file: WF, name: "the lasting warning reads the creature's level", from: "  const fit = selected?.actor ? conjuredFit(effectiveLevelOf(selected.actor.system), level) : null;", to: "  const fit = selected?.actor ? conjuredFit(Number(selected.actor.system?.identity?.level), level) : null;", breaks: "E4b" },
   { file: WF, name: "a creature above the ceiling is refused", from: "  if (fit && !fit.fits) {\n    ui.notifications.warn(", to: "  if (fit && !fit.fits) {\n    return null; ui.notifications.warn(", breaks: "E4b" },
   { file: WF, name: "no lasting warning", from: "  if (fit && !fit.fits) {\n    ui.notifications.warn(", to: "  if (false) {\n    ui.notifications.warn(", breaks: "E4b" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.44\"", to: "\"version\": \"3.721.5\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.44\"", to: "\"version\": \"3.721.5\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.45\"", to: "\"version\": \"3.721.5\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.45\"", to: "\"version\": \"3.721.5\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 

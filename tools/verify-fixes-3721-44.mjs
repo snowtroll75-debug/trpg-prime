@@ -77,7 +77,8 @@ eq("H3 the flag is read clean", H.hiddenActionKeys({ flags: { "trg-prime": { hid
 eq("H4 no flag, nothing hidden", H.hiddenActionKeys({}), []);
 ok("H5 the sheet leaves hidden actions out unless choosing", /context\.basicActions = choosing \? allBasic : allBasic\.filter\(\(a\) => !a\.hidden\)/.test(sheet));
 ok("H6 the Choose actions button and the toggle are wired", /chooseActions: TRGActorSheet\.chooseActions/.test(sheet) && /toggleActionHidden: TRGActorSheet\.toggleActionHidden/.test(sheet) && /data-action="chooseActions"/.test(hbs) && /data-action="toggleActionHidden"/.test(hbs));
-ok("H7 the toggle writes the character's own flag", /setFlag\("trg-prime", HIDDEN_ACTIONS_FLAG, toggledHiddenActions\(/.test(sheet));
+// RE-PINNED 3.721.45: the toggle writes the shown list for a hidden-by-default action, the hidden list otherwise.
+ok("H7 the toggle writes the character's own flag", /await this\.actor\.setFlag\("trg-prime", flag, toggledHiddenActions\(current, key\)\);/.test(sheet));
 
 /* D — Double Slice refuses before it spends (the Basic Actions audit) */
 {

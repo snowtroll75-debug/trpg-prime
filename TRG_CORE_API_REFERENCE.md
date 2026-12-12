@@ -71,7 +71,7 @@
 | `registerReactionStep` | `name, run, moduleId = null` | A REACTION'S OWN WORK, ON THE REACTOR'S CLIENT (3.681.0, Block 3b). |
 | `registerWeaponTraitRule` | `trait, spec, moduleId = null` | A WEAPON TRAIT THAT CHANGES THE CATEGORY FOR A CLASS TYPE (3.675.0, C8). |
 | `registerGripChangeRule` | `key, spec, moduleId = null` | A SOURCEBOOK'S OWN CHANGE OF GRIP (3.721.4, R-0057). `spec.label` names the module's action; Release then stops offering the grip change. |
-| `registerBasicActions` | `actions, moduleId = null` | A SOURCEBOOK'S BASIC ACTIONS (3.721.5, D15): no skill; `checkType` "none" or "attack". |
+| `registerBasicActions` | `actions, moduleId = null` | A SOURCEBOOK'S BASIC ACTIONS (3.721.5, D15): no skill; `checkType` "none" or "attack". `hiddenByDefault: true` (3.721.45) keeps an action off every character sheet until that character shows it with Choose actions. |
 | `registerMetamagic` | `key, spec, moduleId = null` | A MODULE'S METAMAGIC (3.684.0; Eldritch Arts Block 6, G1 — the audit's D2, Appendix D's S-M1, S-M3, S-M4 and S-M11; Graham's Q93–Q96, Q126, as proposed). |
 | `registerCastPPSource` | `key, spec, moduleId = null` | ANOTHER WAY TO PAY A CAST'S PP (3.684.0; Eldritch Arts Block 6, G2 — the rod draw generalised, Appendix A's S-8; Bloodmage's "Bleed in place of PP"). |
 | `registerMetamagicPayment` | `key, spec, moduleId = null` | A METAMAGIC OPTION PAID IN AP (3.684.0; Eldritch Arts Block 6, G3 — Appendix D's S-M2, Appendix F's n7; Metamagic Adept: "by expending an additional AP instead of increasing PP cost … the DC to cast the spell is still in |
@@ -123,6 +123,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Changed in 3.721.45
+
+- `registerBasicActions` accepts `hiddenByDefault: true`. Such an action is off the Actions tab until the character shows it (Choose actions); the choice is kept in `flags["trg-prime"].shownActions`, apart from `hiddenActions` (the actions a character hid). It is display only: the action still runs from anywhere else it is offered. Echoes of Steel marks its firearm actions this way.
 
 ## Changed in 3.721.43
 

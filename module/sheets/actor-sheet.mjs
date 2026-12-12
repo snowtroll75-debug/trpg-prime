@@ -8,7 +8,7 @@ import { effectDeletion, effectGroup, isMechanical } from "../effect-grouping.mj
 import { matrixEffectsRow, rollOnlyNotes } from "./combat-matrix-view.mjs";
 import { collectConditionals, scalingFor } from "../conditionals.mjs";
 import { activeStanceEffects } from "../stance-declarations.mjs";
-import { HIDDEN_ACTIONS_FLAG, hiddenActionKeys, toggledHiddenActions } from "./hidden-actions.mjs";
+import { SHOWN_ACTIONS_FLAG, hiddenActionKeys, isActionHidden, shownActionKeys, toggleFlagFor, toggledHiddenActions } from "./hidden-actions.mjs";
 import { promptConditionValue } from "../conditions/manager.mjs";
 import { promptAddEffect } from "../effects/add-effect-dialog.mjs";
 import { promptSpecialistSkill } from "../specialist-skill-table-workflow.mjs";
@@ -1205,12 +1205,15 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // character's own flag, a list of action keys; a hidden action is still
     // the system's and still works from anywhere else that offers it. While
     // the player is choosing, every action is shown with its state.
+    // An action registered `hiddenByDefault` (Echoes of Steel's firearm
+    // actions, 3.721.45) is hidden until this character shows it.
     const hidden = new Set(hiddenActionKeys(this.actor));
+    const shown = new Set(shownActionKeys(this.actor));
     const choosing = Boolean(this._choosingActions) && this.isEditable;
     const allBasic = allBasicActions().map((action) => ({
       ...action,
       badge: actionBadge(action),
-      hidden: hidden.has(action.key)
+      hidden: isActionHidden(action, hidden, shown)
     }));
     context.basicActions = choosing ? allBasic : allBasic.filter((a) => !a.hidden);
     context.choosingActions = choosing;
@@ -2358,7 +2361,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     event?.preventDefault?.();
     const key = String(target.dataset.actionKey ?? "");
     if (!key) return;
-    await this.actor.setFlag("trg-prime", HIDDEN_ACTIONS_FLAG, toggledHiddenActions(hiddenActionKeys(this.actor), key));
+    // A hidden-by-default action is shown by adding it to the shown list;
+    // any other is hidden by adding it to the hidden list (3.721.45).
+    const action = allBasicActions().find((a) => a.key === key);
+    const flag = toggleFlagFor(action);
+    const current = flag === SHOWN_ACTIONS_FLAG ? shownActionKeys(this.actor) : hiddenActionKeys(this.actor);
+    await this.actor.setFlag("trg-prime", flag, toggledHiddenActions(current, key));
   }
 
   static async manageStudiedTargets() {

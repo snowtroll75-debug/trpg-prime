@@ -2428,4 +2428,17 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
     - A Critical Trip rolls and applies a Tiny Unarmed attack (reading: 1d2 subdual, the Unarmed Strike stepped to Tiny).
     - Aim, Crawl, Grapple, Trip, Disarm and Escape refuse, before the AP, when their Requirements line is not met (`action-requirements.mjs`).
 - **Files:** `module/sheets/combat-matrix-view.mjs` (new), `module/sheets/hidden-actions.mjs` (new), `module/combat/action-requirements.mjs` (new), `module/combat/action-damage.mjs` (new), `module/combat/trip-fall.mjs` (new), `module/combat/coup-de-grace.mjs`, `module/combat/charge-workflow.mjs`, `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `styles/trg-prime.css`, `module/effect-grouping.mjs`, `module/feats-workflow.mjs` (the stance card's wording), `module/combat/action-workflow.mjs` (Double Slice), `tools/verify-fixes-3721-44.mjs`, `tools/mutate-fixes-3721-44.mjs`.
-- **Delivered:** on branch `fix/sheet-todo-2026-12-12`; not merged or published.
+- **Delivered:** published as v3.721.44 on 12 December 2026.
+
+## R-0106 — The Choose actions button, and firearm actions hidden by default (3.721.45)
+
+- **Found by:** Graham, 12 December 2026, on 3.721.44's Actions tab: "The Choose Actions button is hardly visible and pushed too far to the right of the sheet, can you please fix this. Also, any basic action that involves firearms should be hidden by default and only show if the character selects it to."
+- **The button:**
+  - **Cause:** a card heading's bare button is styled as the 28 px round icon button (`.card-heading > button`), so "Choose actions" was squeezed into a circle at the heading's edge.
+  - **Fix:** it sits in a `button-group compact`, as every other heading's text buttons do.
+- **Hidden by default:**
+  - `registerBasicActions` accepts `hiddenByDefault: true`. Such an action is off the Actions tab until the character shows it with Choose actions.
+  - The choice is kept in `flags["trg-prime"].shownActions`, apart from `hiddenActions`, so a default is never mistaken for a player's choice.
+  - Echoes of Steel 0.21.2 marks Clear Jam, Cycle the Action, Scatter Shot and Firearm Repaired. Change Damage Type (Adaptive) is for Adaptive weapons, not firearms, and stays shown.
+- **Files:** `templates/actor/actor-sheet.hbs`, `module/sheets/hidden-actions.mjs`, `module/sheets/actor-sheet.mjs`, `TRG_CORE_API_REFERENCE.md`, `tools/verify-fixes-3721-45.mjs`, `tools/mutate-fixes-3721-45.mjs`; `verify-fixes-3721-44` H7 re-pinned.
+- **Delivered:** on branch `fix/actions-heading-and-firearm-defaults`.

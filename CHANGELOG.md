@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.45 — 12 December 2026: Choose actions, visible; firearm actions hidden by default
+
+Full notes in `release-notes-3.721.45.md` (R-0106). No migration.
+
+- **Choose actions** sits in a button group, readable and inside the heading.
+- **Hidden by default:** a module can register a basic action with `hiddenByDefault: true`; it stays off a character's Actions tab until that character shows it. Echoes of Steel's firearm actions use it.
+
 ## 3.721.44 — 12 December 2026: the sheet's to-do
 
 Full notes in `release-notes-3.721.44.md` (R-0105). No migration.

@@ -11,12 +11,49 @@
  * offered, and a key the system no longer has is harmless.
  */
 
-export const HIDDEN_ACTIONS_FLAG = "hiddenActions";
+const HIDDEN_ACTIONS_FLAG = "hiddenActions";
+
+/*
+ * HIDDEN UNTIL CHOSEN (3.721.45; Graham, 12 December 2026: "any basic action
+ * that involves firearms should be hidden by default and only show if the
+ * character selects it to"). A basic action can be registered with
+ * `hiddenByDefault: true` (Echoes of Steel's firearm actions). Such an action
+ * is off every sheet until that character shows it, and the choice is kept
+ * in a second list, `flags["trg-prime"].shownActions`, so the default can
+ * never be confused with a choice the player made.
+ */
+export const SHOWN_ACTIONS_FLAG = "shownActions";
+
+function keysOf(actor, flag) {
+  const raw = actor?.flags?.["trg-prime"]?.[flag];
+  return Array.isArray(raw) ? [...new Set(raw.map((k) => String(k ?? "").trim()).filter(Boolean))] : [];
+}
 
 /** The hidden keys on this actor, cleaned. */
 export function hiddenActionKeys(actor) {
-  const raw = actor?.flags?.["trg-prime"]?.[HIDDEN_ACTIONS_FLAG];
-  return Array.isArray(raw) ? [...new Set(raw.map((k) => String(k ?? "").trim()).filter(Boolean))] : [];
+  return keysOf(actor, HIDDEN_ACTIONS_FLAG);
+}
+
+/** The hidden-by-default keys this actor has chosen to show, cleaned. */
+export function shownActionKeys(actor) {
+  return keysOf(actor, SHOWN_ACTIONS_FLAG);
+}
+
+/**
+ * Whether this action is off this character's sheet.
+ *
+ * @param {{key: string, hiddenByDefault?: boolean}} action
+ * @param {Set<string>} hidden the character's hidden keys
+ * @param {Set<string>} shown the character's shown keys
+ */
+export function isActionHidden(action, hidden, shown) {
+  const key = String(action?.key ?? "");
+  return action?.hiddenByDefault === true ? !shown.has(key) : hidden.has(key);
+}
+
+/** The flag a toggle of this action writes: shown for a hidden-by-default action, hidden otherwise. */
+export function toggleFlagFor(action) {
+  return action?.hiddenByDefault === true ? SHOWN_ACTIONS_FLAG : HIDDEN_ACTIONS_FLAG;
 }
 
 /** The list with this key hidden if it was shown, shown if it was hidden. */
