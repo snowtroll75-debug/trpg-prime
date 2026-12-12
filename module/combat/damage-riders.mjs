@@ -51,7 +51,7 @@ export const RIDERS_USED_FLAG = "damageRidersUsed";
  * @param {Array<{id, name, disabled, flags}>} effects `actor.appliedEffects`.
  * @returns {Array<{id, dice, count, faces, label, targetUuids, oncePerRound}>}
  */
-export function declaredDamageRiders(effects = []) {
+export function declaredDamageRiders(effects = [], resolveFlat = null) {
   const out = [];
   for (const effect of effects ?? []) {
     if (!effect || effect.disabled) continue;
@@ -62,6 +62,24 @@ export function declaredDamageRiders(effects = []) {
     // critical injury" adds no dice. It declares `onCritical` and no `dice`;
     // it reaches criticalRiders only — damageRidersFor never offers it.
     const critOnly = !match && raw.onCritical && typeof raw.onCritical === "object" && !String(raw.dice ?? "").trim();
+    /*
+     * A FLAT AMOUNT (3.721.48, E3; Dreams & Shadows' Veiled Strike: "additional
+     * precision damage equal to your Dexterity modifier + your Class Bonus").
+     * `flat: n`, or `flatFrom: "dexterity+classBonus"` resolved by the caller,
+     * who knows the attacker. No dice: the amount joins the formula as it is.
+     */
+    if (!match && !String(raw.dice ?? "").trim() && (raw.flat !== undefined || raw.flatFrom)) {
+      const amount = Math.trunc(Number(raw.flat ?? (typeof resolveFlat === "function" ? resolveFlat(String(raw.flatFrom)) : 0)) || 0);
+      if (amount > 0) {
+        const flatRow = {
+          id: String(effect.id ?? ""), dice: String(amount), count: amount, faces: 1, flat: amount,
+          label: String(raw.label ?? effect.name ?? "Rider"), targetUuids: [], oncePerRound: Boolean(raw.oncePerRound), lowHalfExtraDice: "",
+          precision: raw.precision === true, targetFlatFooted: raw.targetFlatFooted === true
+        };
+        out.push(flatRow);
+      }
+      continue;
+    }
     if (!match && !critOnly) continue;
     const count = critOnly ? 0 : Number(match[1]);
     const faces = critOnly ? 0 : Number(match[2]);
@@ -148,8 +166,10 @@ export function spellCastingClasses(spellSystem = {}, casterClasses = []) {
   return (casterClasses ?? []).map((c) => String(c ?? "")).filter(Boolean);
 }
 
-function riderAdmits(rider, { weaponName = "", living = true, spell = false, targetUuid = "", spellClass = "" } = {}) {
+function riderAdmits(rider, { weaponName = "", living = true, spell = false, targetUuid = "", spellClass = "", targetFlatFooted = false } = {}) {
   if (!rider) return false;
+  // ONLY AGAINST A FLAT-FOOTED CREATURE (3.721.48, E3).
+  if (rider.targetFlatFooted && !targetFlatFooted) return false;
   const uuid = String(targetUuid ?? "").trim();
   if ((rider.targetUuids ?? []).length && (!uuid || !rider.targetUuids.includes(uuid))) return false;
   if (spell && !rider.spells) return false;
@@ -181,7 +201,7 @@ export function criticalRiders(riders = [], ctx = {}) {
  * @param {string} [ctx.targetUuid] The struck creature's actor uuid.
  * @param {object} [ctx.used] The actor's marker map (effect id → true).
  */
-export function damageRidersFor(riders = [], { targetUuid = "", used = {}, targetHp = NaN, targetMax = 0, targetTypes = [], targetTraits = [], weaponName = "", living = true, spell = false, spellClass = "" } = {}) {
+export function damageRidersFor(riders = [], { targetUuid = "", used = {}, targetHp = NaN, targetMax = 0, targetTypes = [], targetTraits = [], weaponName = "", living = true, spell = false, spellClass = "", targetFlatFooted = false } = {}) {
   const types = (targetTypes ?? []).map((t) => String(t).toLowerCase());
   const traits = (targetTraits ?? []).map((t) => String(t).toLowerCase());
   const uuid = String(targetUuid ?? "").trim();
@@ -194,7 +214,7 @@ export function damageRidersFor(riders = [], { targetUuid = "", used = {}, targe
     // The named-target filter lives in riderAdmits (3.696.0).
     if (r.oncePerRound && used?.[r.id]) return false;
     // THE 3.696.0 FILTERS: the weapon, a living target, a spell's damage.
-    if (!riderAdmits(r, { weaponName, living, spell, targetUuid: uuid, spellClass })) return false;
+    if (!riderAdmits(r, { weaponName, living, spell, targetUuid: uuid, spellClass, targetFlatFooted })) return false;
     return true;
   }).map((r) => (r.lowHalfExtraDice && low
     // The rider grows for this strike only; the stored rider is untouched.
@@ -211,7 +231,28 @@ export function damageRidersFor(riders = [], { targetUuid = "", used = {}, targe
 
 /** The formula fragment the damage roll appends: " + 1d6 + 2d6". A typed rider (3.696.0) is its own packet, not here. */
 export function riderFormula(riders = []) {
-  return (riders ?? []).filter((r) => !r.damageType).map((r) => ` + ${r.dice}`).join("");
+  // A PRECISION rider (3.721.48, E3) is not here: `riderPrecisionFormula`
+  // adds it, once the target's precision defences are known.
+  return (riders ?? []).filter((r) => !r.damageType && !r.precision).map((r) => ` + ${r.dice}`).join("");
+}
+
+/**
+ * THE PRECISION RIDERS' PART OF THE FORMULA (3.721.48, E3): none against a
+ * creature immune to precision damage, half (rounded down) against one that
+ * resists it, as the precision dice are.
+ */
+export function riderPrecisionFormula(riders = [], { precisionImmune = false, precisionResisted = false } = {}) {
+  return (riders ?? []).filter((r) => !r.damageType && r.precision).map((r) => {
+    const amount = riderPrecisionAmount(r, { precisionImmune, precisionResisted });
+    return amount > 0 ? ` + ${amount}` : "";
+  }).join("");
+}
+
+/** A flat precision rider's amount against this target. */
+export function riderPrecisionAmount(rider, { precisionImmune = false, precisionResisted = false } = {}) {
+  if (!rider?.precision || precisionImmune) return 0;
+  const amount = Math.max(0, Math.trunc(Number(rider.flat) || 0));
+  return precisionResisted ? Math.floor(amount / 2) : amount;
 }
 
 /**

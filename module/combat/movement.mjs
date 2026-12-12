@@ -473,3 +473,17 @@ export function movementThisTurnFrom(pools = {}, record = null, turn = {}) {
   if (same) ap += Math.max(0, Number(record.ap) || 0);
   return { feet, apOnMovement: ap };
 }
+
+/**
+ * THE FEET STRIDDEN THIS TURN (3.721.48, E3; Dreams & Shadows' Mobile Strike,
+ * "If you Stride at least 10 feet"; Graham, 12 December 2026: "Stride only").
+ * The Stride pools alone (`stride:<speed>`), at any Speed: not a Step, a
+ * Crawl, a Charge or any other armed action's pool.
+ */
+export function strideFeetThisTurnFrom(pools = {}) {
+  let feet = 0;
+  for (const [key, pool] of Object.entries(pools ?? {})) {
+    if (String(key).startsWith("stride:")) feet += Math.max(0, Number(pool?.movedFeet) || 0);
+  }
+  return feet;
+}

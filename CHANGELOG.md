@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.48 — 12 December 2026: the Explorer's and the Vexblade's seams
+
+Full notes in `release-notes-3.721.48.md` (R-0109). No migration.
+
+- **For Dreams & Shadows Block 3:** bonus AP for the surprise round that buys no Attack (`surpriseRoundBonusAP`), a release path for every charged item (`registerItemReleasePath`), Flat-Footed after a Stride (`flatFootedAfterStride`), a flat precision damage rider against a Flat-Footed creature, and `targetFlatFooted` on the Strike hook. Nothing changes without a module that declares one.
+
 ## 3.721.47 — 12 December 2026: module check modifiers
 
 Full notes in `release-notes-3.721.47.md` (R-0108). No migration.

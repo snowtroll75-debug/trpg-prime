@@ -181,11 +181,11 @@ const eff = (flags, extra = {}) => ({ name: "e", disabled: false, flags: { "trg-
     equal("C6 an unknown difficulty is medium", (await moduleReleaseOptions("scroll", { spellPPCost: 0 })).find((o) => o.key === "o")?.difficulty, "medium");
   } else {
     // The workflow imports Foundry-side modules; read it as source instead.
-    ok("C6 the workflow builds module options for scrolls", /export async function moduleReleaseOptions\(kind, ctx = \{\}\) \{\n\s+if \(String\(kind \?\? ""\) !== "scroll"\) return \[\];/.test(ciw));
+    ok("C6 the workflow builds module options for scrolls", /export async function moduleReleaseOptions\(kind, ctx = \{\}\) \{\n[\s\S]{0,500}?const paths = \[\.\.\.\(String\(kind \?\? ""\) === "scroll" \? registeredReleasePaths\(\) : \[\]\), \.\.\.registeredItemReleasePaths\(\)\];/.test(ciw));
     ok("C6 an unknown difficulty is medium", /RELEASE_DIFFICULTIES\.includes\(String\(option\.difficulty \?\? ""\)\.trim\(\)\) \? String\(option\.difficulty\)\.trim\(\) : "medium"/.test(ciw));
   }
   api.resetModuleRegistry();
-  ok("C6 the release ladder adds the module's options", /\.\.\.\(await moduleReleaseOptions\(kind, \{ spellPPCost: cost, spellTradition, spellName, \.\.\.context \}\)\)/.test(ciw));
+  ok("C6 the release ladder adds the module's options", /\.\.\.\(await moduleReleaseOptions\(kind, \{ spellPPCost: cost, spellTradition, spellName, \.\.\.context, actor, chargedKind \}\)\)/.test(ciw));
   ok("C6 reading a scroll says it is one", /kind: "scroll",/.test(cuw));
   ok("C6 the API offers registerReleasePath", /registerReleasePath: \(key, path, moduleId\) => registerReleasePath\(key, path, moduleId\)/.test(apiw));
 }

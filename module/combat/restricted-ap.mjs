@@ -36,9 +36,15 @@ export const SYSTEM_ID = "trg-prime";
 export const AP_GRANT_FLAG = "apGrant";
 
 /** The action kinds a restricted point can be spent on. */
-const USE_KINDS = Object.freeze(["strike", "stride", "step", "move"]);
+/*
+ * "nonattack" (3.721.48; Dreams & Shadows Block 3, seam D5): the Explorer's
+ * Danger Sense, "The bonus AP cannot be used to pay for an action possessing
+ * the Attack trait." The one kind that says what a point may NOT buy: any
+ * action that is not a Strike and whose traits do not include Attack.
+ */
+const USE_KINDS = Object.freeze(["strike", "stride", "step", "move", "nonattack"]);
 
-const LABEL = { strike: "Strike", stride: "Stride", step: "Step", move: "Move" };
+const LABEL = { strike: "Strike", stride: "Stride", step: "Step", move: "Move", nonattack: "an action without the Attack trait" };
 
 /**
  * What each printed source of Quickened allows its point to buy, by the
@@ -93,6 +99,9 @@ export function useKindsOf(actionName, { use = null, traits = "" } = {}) {
   // only" could pay for none of them. "Move" is still read, as movement.mjs's
   // `countsAsMovementAp` reads both.
   if (/\bmove(?:ment)?\b/i.test(traitText)) add("move");
+  // NOT AN ATTACK (3.721.48, D5): a Strike is one by its name, anything else
+  // by its Attack trait (Grapple, Trip, a spell attack).
+  if (!kinds.has("strike") && !/\battack\b/i.test(traitText)) add("nonattack");
   return USE_KINDS.filter((k) => kinds.has(k));
 }
 

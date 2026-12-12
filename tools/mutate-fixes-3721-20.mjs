@@ -36,7 +36,7 @@ const MUTATIONS = [
   { file: SUR, name: "declared AP above what the turn gives", from: "  return Math.min(normal, Math.max(declared, aware));", to: "  return Math.max(declared, aware);", breaks: "A3" },
   { file: SUR, name: "a creature not surprised is capped at the declaration", from: "  if (!surprised) return apForTurn(normal, true, ambushAwareness);", to: "  if (!surprised && !declaredAP) return apForTurn(normal, true, ambushAwareness);", breaks: "A4" },
   { file: SUR, name: "the declaration replaces Ambush Awareness", from: "  const aware = ambushAwareness ? FULL_DEFENCE_AP : 0;", to: "  const aware = ambushAwareness && !declaredAP ? FULL_DEFENCE_AP : 0;", breaks: "A5" },
-  { file: COMBAT, name: "the turn start does not ask for declared AP", from: "      && TRGCombat.#surpriseRoundAP(combatant.actor) <= 0\n    ) return;", to: "    ) return;", breaks: "A6" },
+  { file: COMBAT, name: "the turn start does not ask for declared AP", from: "      && TRGCombat.#surprisedActsWith(combatant.actor) <= 0\n    ) return;", to: "    ) return;", breaks: "A6" },
   { file: COMBAT, name: "the grant ignores surprise", from: "        surprised: Boolean(combatant.getFlag(SYSTEM_ID, \"surprised\")),", to: "        surprised: false,", breaks: "A6" },
   { file: RANGED, name: "waived for every ranged attack", from: "    if (kinds.includes(\"ranged\") || kinds.includes(thrown ? \"thrown\" : \"missile\")) {\n      return { waived: true,", to: "    if (kinds.length) {\n      return { waived: true,", breaks: "B1" }, // re-anchored at 3.721.22 (R-0075): `rangedStrikeProvokes` reads its kinds the same way
   { file: RANGED, name: "thrown and missile swapped", from: "kinds.includes(thrown ? \"thrown\" : \"missile\")) {\n      return { waived: true,", to: "kinds.includes(thrown ? \"missile\" : \"thrown\")) {\n      return { waived: true,", breaks: "B1" }, // re-anchored at 3.721.22 (R-0075)
@@ -73,8 +73,8 @@ const MUTATIONS = [
   { file: CM, name: "a feat's classMagic is not read", from: "    (item?.type === \"ability\" || item?.type === \"feat\") &&", to: "    (item?.type === \"ability\") &&", breaks: "F1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0073", to: "## R-XXXX", breaks: "R1" },
   { file: API, name: "the API reference omits an opening", from: "**`flags.trg-prime.improvisedAsGroup", to: "**`flags.trg-prime.improvisedGroup", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.47\"", to: "\"version\": \"3.721.19\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.47\"", to: "\"version\": \"3.721.19\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.48\"", to: "\"version\": \"3.721.19\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.48\"", to: "\"version\": \"3.721.19\"", breaks: "Z" }
 ];
 
 function run() {

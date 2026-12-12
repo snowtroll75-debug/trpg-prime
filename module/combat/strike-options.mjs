@@ -196,3 +196,38 @@ export function declaredFlatFootedTo(effects, targetUuid) {
   }
   return "";
 }
+
+/**
+ * FLAT-FOOTED AFTER A STRIDE, DECLARED (3.721.48, E3; Dreams & Shadows Block
+ * 3, the Explorer's Mobile Strike): "If you Stride at least 10 feet before
+ * making a melee Strike, the target is treated as Flat-Footed against the
+ * first melee Strike you make before the end of that turn."
+ *
+ *   flags.trg-prime.flatFootedAfterStride = { feet: 10, label }
+ *
+ * on a declaration carrier of the attacker. Decided for one Strike: a melee
+ * one, with at least `feet` Stridden this turn, and the turn's marker (the
+ * first melee Strike) not yet burnt.
+ *
+ * @returns {string} the declaring label ("" when it does not apply)
+ */
+export function flatFootedAfterStride(carriers, { melee = false, strideFeet = 0, usedThisTurn = false } = {}) {
+  if (!melee || usedThisTurn) return "";
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const spec = carrier.flags?.["trg-prime"]?.flatFootedAfterStride;
+    const need = Math.trunc(Number(spec?.feet) || 0);
+    if (need > 0 && Number(strideFeet) >= need) return String(spec.label ?? "").trim() || String(carrier.name ?? "").trim() || "a special rule";
+  }
+  return "";
+}
+
+/** Does any carrier declare it at all? (The turn's first melee Strike burns the marker whether or not it applied.) */
+export function declaresFlatFootedAfterStride(carriers) {
+  return Array.from(carriers ?? []).some((c) => c && !c.disabled && Math.trunc(Number(c.flags?.["trg-prime"]?.flatFootedAfterStride?.feet) || 0) > 0);
+}
+
+/** The turn a marker belongs to: the same combat, round and turn. */
+export function sameTurn(marker, turn) {
+  return Boolean(marker && turn && marker.combatId === turn.combatId && marker.round === turn.round && marker.turn === turn.turn);
+}

@@ -85,8 +85,8 @@ const MUTATIONS = [
   { name: "the feat's name is matched case-sensitively", file: GSO, from: "  const owned = new Set((featNames ?? []).map((n) => String(n ?? \"\").trim().toLowerCase()));", to: "  const owned = new Set((featNames ?? []).map((n) => String(n ?? \"\").trim()));", breaks: "C5" },
   { name: "any feat's ladder is given", file: GSO, from: "    if (!owned.has(String(feat).trim().toLowerCase())) continue;", to: "", breaks: "C5" },
   // C6
-  { name: "THE GAP: the ladder adds no module path", file: CIW, from: "    ...(await moduleReleaseOptions(kind, { spellPPCost: cost, spellTradition, spellName, ...context }))", to: "", breaks: "C6" },
-  { name: "a wand is offered the scroll's path", file: CIW, from: "  if (String(kind ?? \"\") !== \"scroll\") return [];", to: "", breaks: "C6" },
+  { name: "THE GAP: the ladder adds no module path", file: CIW, from: "    ...(await moduleReleaseOptions(kind, { spellPPCost: cost, spellTradition, spellName, ...context, actor, chargedKind }))", to: "", breaks: "C6" },
+  { name: "a wand is offered the scroll's path", file: CIW, from: "...(String(kind ?? \"\") === \"scroll\" ? registeredReleasePaths() : [])", to: "...registeredReleasePaths()", breaks: "C6" },
   { name: "the scroll read does not say it is one", file: CUW, from: "    kind: \"scroll\",", to: "", breaks: "C6" },
   { name: "the API does not register release paths", file: APIW, from: "    registerReleasePath: (key, path, moduleId) => registerReleasePath(key, path, moduleId),\n", to: "", breaks: "C6" },
   // C7, C8
@@ -103,7 +103,7 @@ const MUTATIONS = [
   { name: "the caster-level step is not added", file: CAST, from: "      const flat = Math.max(0, Math.floor(Number(clMods?.secondary ?? 0)));", to: "      const flat = 0;", breaks: "C9" },
   { name: "the caster-level step is not counted", file: CLM, from: "    if (mod?.secondary) out.secondary += Number(mod.secondary) * steps;", to: "", breaks: "C9" },
   // Z
-  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.47\"", to: "\"version\": \"3.674.2\"", breaks: "Z" }
+  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.48\"", to: "\"version\": \"3.674.2\"", breaks: "Z" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-ea-block1-core.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 const guard = guardFiles([...new Set(MUTATIONS.map((x) => x.file))]);

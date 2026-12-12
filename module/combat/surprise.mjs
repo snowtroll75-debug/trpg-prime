@@ -204,6 +204,46 @@ export function declaredSurpriseRoundAP(carriers = []) {
   return { value: best, label };
 }
 
+/**
+ * BONUS AP IN THE SURPRISE ROUND, DECLARED (3.721.48; Dreams & Shadows Block
+ * 3, seam D5; Graham's Q1, 12 December 2026). The Explorer's Danger Sense:
+ * "At the beginning of combat, you gain 1 bonus AP that may be used only
+ * during the Surprise Round. This bonus AP is additional to any AP you would
+ * normally possess … The bonus AP cannot be used to pay for an action
+ * possessing the Attack trait … If you would normally be unable to act during
+ * the Surprise Round, you may nevertheless act using the 1 bonus AP."
+ *
+ *   flags.trg-prime.surpriseRoundBonusAP = { value: n, label, notAttack: true }
+ *
+ * The largest declared holds. Unlike `surpriseRoundAP` it is ADDED to what
+ * the round gives, and a surprised creature acts with it alone.
+ */
+export function declaredSurpriseBonusAP(carriers = []) {
+  let best = { value: 0, label: "", notAttack: false };
+  for (const carrier of carriers ?? []) {
+    if (!carrier || carrier.disabled) continue;
+    const raw = carrier.flags?.["trg-prime"]?.surpriseRoundBonusAP;
+    if (raw === undefined || raw === null) continue;
+    const n = Math.trunc(Number(typeof raw === "object" ? raw.value : raw) || 0);
+    if (n > best.value) {
+      best = { value: n, label: String((typeof raw === "object" ? raw.label : "") ?? "").trim() || String(carrier.name ?? "").trim(), notAttack: typeof raw === "object" && raw.notAttack === true };
+    }
+  }
+  return best;
+}
+
+/**
+ * The AP a turn starts with once the bonus is added: only in the surprise
+ * round, and only to a creature whose turn regained any AP at all (a creature
+ * that cannot act, or that Stunned emptied, gains nothing).
+ */
+export function withSurpriseBonusAP(turnAP, bonus, { surpriseRoundActive = false, regained = 0 } = {}) {
+  const base = Math.max(0, Number(turnAP) || 0);
+  const add = Math.max(0, Math.trunc(Number(bonus) || 0));
+  if (!surpriseRoundActive || !add || !(Number(regained) > 0)) return { ap: base, added: 0 };
+  return { ap: base + add, added: add };
+}
+
 /** Is a surprised creature's turn skipped in the surprise round? Not with Ambush Awareness, nor with declared AP. */
 export function shouldSkipSurprisedTurn(isSurprised, surpriseRoundActive, { ambushAwareness = false, declaredAP = 0 } = {}) {
   if (Math.trunc(Number(declaredAP) || 0) > 0) return false;

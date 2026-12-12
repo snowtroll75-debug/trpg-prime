@@ -28,7 +28,7 @@ import { rollItemDepletion } from "./magic-items-workflow.mjs";
 import { castingDC, castingOutcome } from "./magic/casting.mjs";
 import { TRGCheck } from "./dice/check.mjs";
 import { contentPack } from "./content-packs.mjs";
-import { registeredChargedKind, registeredReleasePaths } from "./module-api.mjs";
+import { registeredChargedKind, registeredReleasePaths, registeredItemReleasePaths } from "./module-api.mjs";
 import { effectiveSpellTradition } from "./magic/tradition-gate.mjs";
 import { highMagicCast } from "./magic/high-magic.mjs";
 import {
@@ -188,9 +188,13 @@ export async function spellTraditionFor(actor, spellName) {
 const RELEASE_DIFFICULTIES = Object.freeze(["incrediblyEasy", "veryEasy", "easy", "medium", "hard", "veryHard", "incrediblyHard"]);
 
 export async function moduleReleaseOptions(kind, ctx = {}) {
-  if (String(kind ?? "") !== "scroll") return [];
+  // A SCROLL'S PATHS (3.675.0) ARE ASKED FOR A SCROLL ONLY; an ITEM release
+  // path (3.721.48, E2; Dreams & Shadows' Artifact Expert: "When activating a
+  // charged magical item, you may use Linguistics in place of the tradition
+  // skill") is asked for every release — wand, staff, rod and scroll.
+  const paths = [...(String(kind ?? "") === "scroll" ? registeredReleasePaths() : []), ...registeredItemReleasePaths()];
   const out = [];
-  for (const path of registeredReleasePaths()) {
+  for (const path of paths) {
     try {
       const option = await path({ kind, ...ctx });
       if (!option || typeof option !== "object") continue;
@@ -346,7 +350,7 @@ export async function rollReleaseCheck(actor, {
   });
   const options = kindOptions.length ? kindOptions : [
     ...castFromItemOptions({ spellPPCost: cost, spellTradition, highMagicCaster, ...context }),
-    ...(await moduleReleaseOptions(kind, { spellPPCost: cost, spellTradition, spellName, ...context }))
+    ...(await moduleReleaseOptions(kind, { spellPPCost: cost, spellTradition, spellName, ...context, actor, chargedKind }))
   ];
   const rows = options.map((option, i) =>
     `<option value="${i}">${esc(option.label)} — ${option.difficulty}${

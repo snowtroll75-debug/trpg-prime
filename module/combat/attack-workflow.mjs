@@ -45,7 +45,7 @@ import { lineOfEffectBlocked } from "../magic/spell-template.mjs";
 import { isFatalPersistence, splitPersistenceTags } from "../injuries.mjs";
 import { meleeFromHere } from "./space.mjs";
 import { markFatalInjury, recordPersistence, fatalBlockNote, persistenceConditions } from "../injury-workflow.mjs";
-import { declaredDamageRiders, damageRidersFor, riderFormula, ridersBurnUpdate, RIDERS_USED_FLAG } from "./damage-riders.mjs";
+import { declaredDamageRiders, damageRidersFor, riderFormula, riderPrecisionFormula, riderPrecisionAmount, ridersBurnUpdate, RIDERS_USED_FLAG } from "./damage-riders.mjs";
 import { declaredMagicalAttacks, magicalAttackSource } from "./magical-attacks.mjs";
 import { weaponDamageBonusFor } from "../magic/weapon-damage-bonus.mjs";
 import { weaponDamageBonusesOn } from "../magic/weapon-damage-bonus-workflow.mjs";
@@ -2062,6 +2062,29 @@ export async function rollWeaponAttack(actor, weapon, {
       flatFootedBy = declared;
     }
   }
+  // …OR AFTER A STRIDE (3.721.48, E3; Dreams & Shadows' Mobile Strike): the
+  // first melee Strike of a turn in which the attacker has Stridden the
+  // declared distance. The turn's marker is burnt once the Strike is rolled,
+  // whether or not this applied: "the first melee Strike you make".
+  const meleeStrikeHere = !thrownAttack && String(weaponData.attackMode ?? "melee") !== "missile";
+  let strideMarkerTurn = null;
+  if (meleeStrikeHere && game.combat?.started) {
+    const { flatFootedAfterStride, declaresFlatFootedAfterStride, sameTurn } = await import("./strike-options.mjs");
+    const strideCarriers = declarationCarriersOf(actor);
+    if (declaresFlatFootedAfterStride(strideCarriers)) {
+      const turnNow = { combatId: game.combat.id, round: game.combat.round, turn: game.combat.turn };
+      const usedThisTurn = sameTurn(actor.getFlag?.(SYSTEM_ID, "strideFlatFootedUsed"), turnNow);
+      if (!usedThisTurn) strideMarkerTurn = turnNow;
+      if (!treatAsFlatFooted && targetActor) {
+        const { strideFeetThisTurn } = await import("./movement-workflow.mjs");
+        const declared = flatFootedAfterStride(strideCarriers, { melee: true, strideFeet: strideFeetThisTurn(actor), usedThisTurn });
+        if (declared) {
+          treatAsFlatFooted = true;
+          flatFootedBy = declared;
+        }
+      }
+    }
+  }
   if (treatAsFlatFooted && targetActor) {
     const { flatFootedLoss, treatedFlatFootedRow } = await import("./strike-options.mjs");
     const row = treatedFlatFootedRow({
@@ -2550,9 +2573,17 @@ export async function rollWeaponAttack(actor, weapon, {
   // first-damage window Precision Hunter has, read off any effect that
   // declares `strikeDamageRider` — Pillars of Faith's Judgement is the
   // first. Decided here, where the target is known; burnt on the hit.
+  const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
+  // A FLAT RIDER'S AMOUNT (3.721.48, E3): "dexterity+classBonus" is the
+  // attacker's ability modifiers and Class Bonus, summed.
+  const flatRiderAmount = (from) => String(from ?? "").split("+").map((t) => t.trim()).filter(Boolean)
+    .reduce((sum, key) => sum + Number(key === "classBonus" ? system.identity?.classBonus ?? 0 : system.attributes?.[key]?.total ?? 0), 0);
   const damageRiders = damageRidersFor(
-    declaredDamageRiders(Array.from(actor.appliedEffects ?? actor.effects ?? [])),
+    declaredDamageRiders(Array.from(actor.appliedEffects ?? actor.effects ?? []), flatRiderAmount),
     {
+      // FLAT-FOOTED, BY ANY CAUSE (3.721.48, E3; Graham's Q4): the condition,
+      // flat-footed to this attacker, a surprise attack, or treated so.
+      targetFlatFooted: targetWasFlatFooted,
       targetUuid: targetActor?.uuid ?? "", used: actor.getFlag?.(SYSTEM_ID, RIDERS_USED_FLAG) ?? {},
       // THE TARGET'S HIT POINTS BEFORE THE BLOW (3.625.0), for a rider that grows against a wounded creature.
       targetHp: Number(targetActor?.system?.resources?.hp?.value ?? NaN),
@@ -3205,6 +3236,8 @@ export async function rollWeaponAttack(actor, weapon, {
 
   // A STRIKE WAS MADE (3.632.0): Aligned Control's hostile-action re-save
   // listens (aligned-control-workflow.mjs).
+  // THE TURN'S FIRST MELEE STRIKE IS MADE (3.721.48, E3): Mobile Strike's marker.
+  if (strideMarkerTurn) await actor.setFlag?.(SYSTEM_ID, "strideFlatFootedUsed", strideMarkerTurn);
   if (targetActor) Hooks.callAll("trgPrimeStrikeRolled", { attacker: actor, target: targetActor, weapon });
 
   // THE OUTCOME, AS A FUNCTION OF THE CHECK (3.681.0): read again when a
@@ -4291,6 +4324,8 @@ export async function rollWeaponAttack(actor, weapon, {
       // 3.721.15 (D50): a thrown Strike that takes the bearer's melee benefits.
       meleeBenefits: !isRanged || Boolean(thrownAsMeleeLabel), thrownAsMelee: thrownAsMeleeLabel,
       isReaction: Boolean(isReaction), mapFrozen: Boolean(mapFrozen), optionLabel: String(optionLabel ?? ""),
+      // 3.721.48 (E3): the target was Flat-Footed to this Strike, by any cause.
+      targetFlatFooted: Boolean(targetWasFlatFooted),
       // A CHARGE'S STRIKE (3.721.12, D34).
       charge: Boolean(charge),
       // A DECLARED OPPORTUNITY RULE'S STRIKE (3.721.14, D41): its label, and
@@ -6418,6 +6453,7 @@ async function resolveWeaponDamageInScope(
   // Declared riders (3.564.0) — secondary damage of the weapon's own
   // type, so it rides the same formula and the same pipeline.
   formula += riderFormula(damageRiders);
+  formula += riderPrecisionFormula(damageRiders, { precisionImmune, precisionResisted });
   // Whether any precision dice were actually taken away, for the card
   // line further down — `lines` does not exist yet at this point.
   const precisionSuppressed = precisionImmune
@@ -6639,6 +6675,11 @@ async function resolveWeaponDamageInScope(
   // A TYPED RIDER (3.696.1) is its own packet, said below with its type —
   // found live: "+1d6 secondary damage" here read as added to the weapon's.
   for (const rider of replacingFlat ? [] : damageRiders ?? []) {
+    if (rider.precision) {
+      const amount = riderPrecisionAmount(rider, { precisionImmune, precisionResisted });
+      lines.push(line(`<strong>${rider.label}</strong> — ${amount > 0 ? `+${amount} precision damage` : "no precision damage (the target is immune to it)"}${amount > 0 && amount < rider.flat ? " (halved: the target resists precision)" : ""}${rider.oncePerRound ? " (once per round)" : ""}.`));
+      continue;
+    }
     lines.push(line(`<strong>${rider.label}</strong> — +${rider.dice} secondary damage${rider.grownBy ? ` (with ${rider.grownBy})` : ""}${rider.oncePerRound ? " (first damage this round)" : ""}${rider.damageType ? ` — ${rider.damageType}, rolled as its own packet` : ""}.`));
   }
   // WITH NOBODY TARGETED, the typed extras are said rather than lost.

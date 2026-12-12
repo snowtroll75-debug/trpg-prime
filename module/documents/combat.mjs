@@ -55,7 +55,7 @@ import { resolveTurnEndFall } from "../combat/fly-workflow.mjs";
 import { deletionValue } from "../deletion.mjs";
 import {
   surpriseRoundApplies,
-  shouldSkipSurprisedTurn, apForSurpriseTurn, declaredSurpriseRoundAP,
+  shouldSkipSurprisedTurn, apForSurpriseTurn, declaredSurpriseRoundAP, declaredSurpriseBonusAP, withSurpriseBonusAP,
   surpriseRoundInEffect
 } from "../combat/surprise.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
@@ -497,7 +497,7 @@ export class TRGCombat extends Combat {
     if (needsSurpriseRound && this.combatant?.getFlag(SYSTEM_ID, "surprised")
       && !TRGCombat.#hasAmbushAwareness(this.combatant?.actor)
       // AP DECLARED FOR A SURPRISE ROUND (3.721.20, S1): not stepped past.
-      && TRGCombat.#surpriseRoundAP(this.combatant?.actor) <= 0) {
+      && TRGCombat.#surprisedActsWith(this.combatant?.actor) <= 0) {
       await this.nextTurn();
     }
 
@@ -569,7 +569,7 @@ export class TRGCombat extends Combat {
         // initiative count in the surprise round, but only to take the
         // Full Defence action." Expressed by not skipping them.
         // AND NOT ONE WITH AP DECLARED FOR THE ROUND (3.721.20, S1).
-        { ambushAwareness: TRGCombat.#hasAmbushAwareness(this.combatant?.actor), declaredAP: TRGCombat.#surpriseRoundAP(this.combatant?.actor) }
+        { ambushAwareness: TRGCombat.#hasAmbushAwareness(this.combatant?.actor), declaredAP: TRGCombat.#surprisedActsWith(this.combatant?.actor) }
       )
     ) {
       result = await super.nextTurn();
@@ -600,6 +600,16 @@ export class TRGCombat extends Combat {
   /** AP this actor declares for a surprise round it is surprised in (3.721.20, S1). */
   static #surpriseRoundAP(actor) {
     return declaredSurpriseRoundAP(declarationCarriers(actor)).value;
+  }
+
+  /** Bonus AP this actor declares for the surprise round (3.721.48, D5). */
+  static #surpriseBonusAP(actor) {
+    return declaredSurpriseBonusAP(declarationCarriers(actor));
+  }
+
+  /** AP a SURPRISED actor acts with in the surprise round, from either declaration: 0 means its turn is skipped. */
+  static #surprisedActsWith(actor) {
+    return Math.max(TRGCombat.#surpriseRoundAP(actor), TRGCombat.#surpriseBonusAP(actor).value);
   }
 
   static #hasAmbushAwareness(actor) {
@@ -694,7 +704,7 @@ export class TRGCombat extends Combat {
       surpriseRoundInEffect(this.getFlag(SYSTEM_ID, "surpriseRoundActive"), this.round)
       && combatant.getFlag(SYSTEM_ID, "surprised")
       && !TRGCombat.#hasAmbushAwareness(combatant.actor)
-      && TRGCombat.#surpriseRoundAP(combatant.actor) <= 0
+      && TRGCombat.#surprisedActsWith(combatant.actor) <= 0
     ) return;
 
     const actor = combatant.actor;
@@ -1159,13 +1169,18 @@ export class TRGCombat extends Combat {
     // in a way that reading the flag alone is not.
     const flag = this.getFlag(SYSTEM_ID, "surpriseRoundActive");
     const surpriseRoundActive = surpriseRoundInEffect(flag, this.round);
-    const finalAP = acting.canAct
+    const roundAP = acting.canAct
       ? apForSurpriseTurn(regain.ap, surpriseRoundActive, {
         surprised: Boolean(combatant.getFlag(SYSTEM_ID, "surprised")),
         ambushAwareness: TRGCombat.#hasAmbushAwareness(actor),
         declaredAP: TRGCombat.#surpriseRoundAP(actor)
       })
       : 0;
+    // DANGER SENSE (3.721.48, D5): bonus AP for the surprise round, on top of
+    // what the round gives; a surprised creature acts with it alone.
+    const surpriseBonus = TRGCombat.#surpriseBonusAP(actor);
+    const bonused = withSurpriseBonusAP(roundAP, surpriseBonus.value, { surpriseRoundActive, regained: acting.canAct ? regain.ap : 0 });
+    const finalAP = bonused.ap;
 
     // IMPROVED COMBAT REFLEXES (3.378.0): "at the start of each of your
     // turns when you regain your actions, you gain an additional amount of
@@ -1185,7 +1200,11 @@ export class TRGCombat extends Combat {
     // AP LOST AT THE GRANT COMES OUT OF THE RESTRICTED POINTS FIRST: Haste
     // and Slow 1 leave three ordinary AP, not two and a Strike-or-Stride.
     const grossPool = (Number(dualBase.base ?? 3) || 0) + grant.bonus;
-    const grantEntries = acting.canAct ? loseFromRestricted(grant.entries, Math.max(0, grossPool - finalAP)) : [];
+    const grantEntries = acting.canAct ? loseFromRestricted(grant.entries, Math.max(0, grossPool - roundAP)) : [];
+    // "The bonus AP cannot be used to pay for an action possessing the Attack
+    // trait": its own restricted entry, added after the losses above so a
+    // surprise round's cap never eats it.
+    if (bonused.added && surpriseBonus.notAttack) grantEntries.push({ key: "surpriseBonus", label: surpriseBonus.label || "Surprise Round", actions: ["nonattack"], value: bonused.added });
 
     await actor.update({
       "system.resources.ap.value": finalAP,
@@ -1196,7 +1215,7 @@ export class TRGCombat extends Combat {
       // is only true once the turn's AP has been regained. A Stunned laid on
       // in Phase 1, before this write, is spent by the regain above instead.
       [`flags.${SYSTEM_ID}.apGrantedTurn`]: { combatId: this.id, round: this.round, turn: this.turn },
-      [`flags.${SYSTEM_ID}.${AP_GRANT_FLAG}`]: { combatId: this.id, bonus: acting.canAct ? grant.bonus : 0, entries: grantEntries },
+      [`flags.${SYSTEM_ID}.${AP_GRANT_FLAG}`]: { combatId: this.id, bonus: acting.canAct ? grant.bonus + bonused.added : 0, entries: grantEntries },
       // IMPROVED COMBAT REFLEXES' REACTIONS STAND ABOVE THE MAXIMUM (3.663.5;
       // found live on the Balor, F&F Prime 0.45.0). They were granted here and
       // clamped straight back to the maximum by prepareResourcePercentages, so

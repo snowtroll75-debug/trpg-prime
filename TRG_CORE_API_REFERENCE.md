@@ -32,6 +32,7 @@
 | `registerItemAutomation` | `name, spec, moduleId = null` | What a wondrous item's `{ kind: "use", automation }` ability runs (3.626.0): the same `{ hint, use(actor, item) }` shape as a feat automation, keyed by the name the item's data gives. |
 | `registerPerilAutomation` | `name, spec, moduleId = null` | What a peril's Trigger, or a peril's routine action, runs in place of the generic save-and-apply (3.629.0): `trigger(peril, {spec, helpers})` and/or `use(peril, item, {spec, helpers})`, each returning card lines. |
 | `registerFeatPickBonus` | `key, picks, moduleId = null` | Extra feat picks a module grants (3.630.0): `picks(actor)` returns `{ label, racial?, class?, general?, archetype? }` or null, and is asked every time the sheet draws its feat banner, so a world setting it reads takes ef |
+| `registerItemReleasePath` | `key, path, moduleId = null` | A release path asked for every charged item and scroll (3.721.48); see `registerReleasePath`. |
 | `registerCheckModifier` | `key, fn, moduleId = null` | A module adds modifiers to a check (3.721.47): `fn({ actor, type, subject, traits, label })`, traits being the roller's own action's. |
 | `registerDamageRoute` | `key, route, moduleId = null` | A module answers for a blow, heal or Death critical meant for one of its tokens (3.721.46): `{ claims, damage, heal, death }`, asked before temporary HP. |
 | `registerItemUseRefusal` | `key, refuse, moduleId = null` | A module refuses a consumable, an item activation or a goods use (3.721.46): `refuse(actor, item, { kind })` returns a reason. |
@@ -126,6 +127,14 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Changed in 3.721.48
+
+- **`flags.trg-prime.surpriseRoundBonusAP = { value, label, notAttack }`** (or a bare number): bonus AP in the surprise round, added to what the round gives; a surprised creature acts with it alone. `notAttack: true` makes it a restricted point (`nonattack`) that pays for no Strike and no action with the Attack trait. On any declaration carrier (an owned item or an effect).
+- **`registerItemReleasePath(key, path, moduleId)`**: as `registerReleasePath`, asked for every release from an item. `path({ kind, chargedKind, actor, spellPPCost, spellTradition, spellName, casterLevel, casterTradition, skillRanks, skillTotals, hasUseMagicDevice })` returns an option `{ key, label, skill, difficulty, dcAdjustment, available, reason }` or null.
+- **`flags.trg-prime.flatFootedAfterStride = { feet, label }`**: the target is treated as Flat-Footed against the first melee Strike of a turn in which the attacker has Stridden at least `feet` (Stride pools only).
+- **`strikeDamageRider`** may declare `flat: n` or `flatFrom: "dexterity+classBonus"` (ability keys and `classBonus`, summed) in place of `dice`; `precision: true`; `targetFlatFooted: true`. `oncePerRound` as before.
+- **`trgPrimeStrikeResolved`** carries `targetFlatFooted` (the condition, flat-footed to this attacker, a surprise attack, or treated so).
 
 ## Changed in 3.721.47
 

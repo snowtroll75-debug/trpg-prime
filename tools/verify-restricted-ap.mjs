@@ -62,7 +62,8 @@ equal("P10 a restricted point is never more than the pool holds",
 equal("P11 what an action counts as",
   [R.useKindsOf("Longsword — Strike"), R.useKindsOf("Stride"), R.useKindsOf("Step"), R.useKindsOf("Climb", { traits: "Move" }),
     R.useKindsOf("Fireball"), R.useKindsOf("Charge", { use: "move" })],
-  [["strike"], ["stride", "move"], ["step", "move"], ["move"], [], ["move"]]);
+  // "nonattack" since 3.721.48 (D5): every action that is not a Strike and has no Attack trait.
+  [["strike"], ["stride", "move", "nonattack"], ["step", "move", "nonattack"], ["move", "nonattack"], ["nonattack"], ["move", "nonattack"]]);
 equal("P12 the printed sources and their limits",
   ["Haste", "Speed", "Swift Sonata", "Channel The Aspect", "Temporal Distortion"].map(R.quickenedActionsFor),
   [["strike", "stride"], ["strike", "stride"], ["strike", "stride", "step"], ["move", "strike"], null]);
@@ -98,8 +99,8 @@ ok("S3 the sheet no longer clamps away the turn's bonus AP",
 ok("S4 Phase 1 grants Fast Attack's point and records the turn's restricted points",
   /extra: fastAttack \? 1 : 0/.test(src.cmb)
   && /const grant = turnGrant\(\{ quickened, quickenedSources, fastAttack \}\);/.test(src.cmb)
-  && /loseFromRestricted\(grant\.entries, Math\.max\(0, grossPool - finalAP\)\)/.test(src.cmb)
-  && /\[`flags\.\$\{SYSTEM_ID\}\.\$\{AP_GRANT_FLAG\}`\]: \{ combatId: this\.id, bonus: acting\.canAct \? grant\.bonus : 0, entries: grantEntries \}/.test(src.cmb));
+  && /loseFromRestricted\(grant\.entries, Math\.max\(0, grossPool - (?:finalAP|roundAP)\)\)/.test(src.cmb)
+  && /\[`flags\.\$\{SYSTEM_ID\}\.\$\{AP_GRANT_FLAG\}`\]: \{ combatId: this\.id, bonus: acting\.canAct \? grant\.bonus(?: \+ bonused\.added)? : 0, entries: grantEntries \}/.test(src.cmb));
 ok("S5 a Strike and a Stride say what they are, and movement measures what it may draw on",
   /await spendActionPoints\(actor, "1", `\$\{weapon\.name\} — Strike`, \{ use: "strike"(?:, deferNextAction: true)? \}\);/.test(src.atk)
   && /await spendActionPoints\(actor, String\(due\.apDue\), "Stride", \{ use: "stride" \}\);/.test(src.mov)

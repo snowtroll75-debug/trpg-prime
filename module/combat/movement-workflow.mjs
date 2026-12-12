@@ -53,6 +53,7 @@ import {
   validateCompoundLeg,
   MOVEMENT_TRAIT_AP_FLAG,
   movementThisTurnFrom,
+  strideFeetThisTurnFrom,
   pathSquaresOf,
   crossedSquares
 } from "./movement.mjs";
@@ -144,6 +145,13 @@ export function movementThisTurn(actor) {
     actor?.getFlag?.(SYSTEM_ID, MOVEMENT_TRAIT_AP_FLAG) ?? null,
     { combatId: combat.id, round: combat.round, turn: combat.turn }
   );
+}
+
+/** The feet this creature has Stridden on its turn (3.721.48, E3). Zero outside a running combat. */
+export function strideFeetThisTurn(actor) {
+  const combat = globalThis.game?.combat;
+  if (!actor || !combat?.started) return 0;
+  return strideFeetThisTurnFrom(movementState(actor).pools);
 }
 
 /** Clears the per-turn movement tally. Called at the start of a turn. */

@@ -165,6 +165,7 @@ function emptyRegistry() {
      * [Linguistics] check"). See charged-items.mjs `castFromItemOptions`.
      */
     releasePaths: new Map(),
+    itemReleasePaths: new Map(),
     /**
      * Key → async (ctx) => reason|null (3.678.0; Eldritch Arts Block 2, D7):
      * a casting refused before anything is spent — an antimagic zone ("No
@@ -1356,6 +1357,24 @@ export function registerReleasePath(key, path, moduleId = null) {
 
 export function registeredReleasePaths() {
   return Array.from(registry.releasePaths.values());
+}
+
+/**
+ * ANOTHER WAY TO RELEASE A SPELL FROM ANY ITEM (3.721.48, E2; Dreams &
+ * Shadows Block 3, the Explorer's Artifact Expert). As `registerReleasePath`,
+ * but asked for every release (wand, staff, rod, scroll), and its ctx also
+ * carries `actor` and `chargedKind`.
+ */
+export function registerItemReleasePath(key, path, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof path !== "function") { problem(`registerItemReleasePath: "${key}" needs a key and a path(ctx) function`); return false; }
+  registry.itemReleasePaths.set(k, path);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredItemReleasePaths() {
+  return Array.from(registry.itemReleasePaths.values());
 }
 
 /**

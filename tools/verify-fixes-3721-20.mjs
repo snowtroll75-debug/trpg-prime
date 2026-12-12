@@ -45,7 +45,7 @@ ok("A5 Ambush Awareness keeps its Full Defence cost beside a declaration", S.apF
   && S.apForSurpriseTurn(3, true, { surprised: true, ambushAwareness: true }) === S.apForTurn(3, true, true));
 const combat = read("module", "documents", "combat.mjs");
 ok("A6 the combat asks it at the three places a surprised turn is decided, and when AP is granted",
-  (combat.match(/TRGCombat\.#surpriseRoundAP\(/g) ?? []).length === 4 && /shouldSkipSurprisedTurn\(/.test(combat) && /\? apForSurpriseTurn\(regain\.ap, surpriseRoundActive, \{\n        surprised: Boolean\(combatant\.getFlag\(SYSTEM_ID, "surprised"\)\),/.test(combat)
+  (combat.match(/TRGCombat\.#surpriseRoundAP\(/g) ?? []).length === 2 && (combat.match(/TRGCombat\.#surprisedActsWith\(/g) ?? []).length === 3 && /shouldSkipSurprisedTurn\(/.test(combat) && /\? apForSurpriseTurn\(regain\.ap, surpriseRoundActive, \{\n        surprised: Boolean\(combatant\.getFlag\(SYSTEM_ID, "surprised"\)\),/.test(combat)
   && /return declaredSurpriseRoundAP\(declarationCarriers\(actor\)\)\.value;/.test(combat));
 
 /* B — S2 */
