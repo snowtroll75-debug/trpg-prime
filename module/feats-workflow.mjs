@@ -1894,7 +1894,7 @@ async function enterFeatStance(actor, item, { name, apCost = 1, description, cha
   }]);
 
   await postCard(actor, name, [
-    line(`<strong>${name}</strong> entered${game.combat?.started && apCost ? ` (${apCost} AP)` : ""} — its effect stays until you leave the stance (delete the effect) or enter another.`),
+    line(`<strong>${name}</strong> entered${game.combat?.started && apCost ? ` (${apCost} AP)` : ""} — its effect stays until you leave the stance (<em>Leave</em> on the Actions tab) or enter another.`),
     ...(mastery && existing.length ? [line("<em>Stance Mastery: a second stance is running alongside — make an Exhaustion check each round beyond the first that both are maintained (both drop on a failure).</em>")] : []),
     ...extraLines
   ]);

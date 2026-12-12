@@ -46,7 +46,7 @@ const MUTATIONS = [
   { file: MAW, name: "the skill actions' keys are not held against them", from: "addBasicActions(pendingBasic, SKILL_ACTIONS.map((a) => a.key));", to: "addBasicActions(pendingBasic);", breaks: "C2" },
   { file: MAW, name: "basic actions are pushed on every pass", from: "    for (const key of [...added, ...skipped]) flushed.basicActions.add(key);\n", to: "", breaks: "C2" },
   { file: MAW, name: "a clash is silent", from: "      console.warn(`TRG Prime | module basic action \"${key}\" clashes with an action that exists and was not added.`);\n", to: "", breaks: "C3" },
-  { file: SHEET, name: "the sheet lists only the core's", from: "    context.basicActions = allBasicActions().map((action) => ({", to: "    context.basicActions = BASIC_ACTIONS.map((action) => ({", breaks: "D1" },
+  { file: SHEET, name: "the sheet lists only the core's", from: "    const allBasic = allBasicActions().map((action) => ({", to: "    const allBasic = BASIC_ACTIONS.map((action) => ({", breaks: "D1" },
   { file: SHEET, name: "the sheet's button cannot find a module's action", from: "const registry = source === \"special\" ? SPECIAL_ACTIONS : allBasicActions();", to: "const registry = source === \"special\" ? SPECIAL_ACTIONS : BASIC_ACTIONS;", breaks: "D2" },
   { file: AW, name: "Ready's prompt leaves a module's actions out", from: "    ...allBasicActions().map((a) => ({ ...a, invokedSkillKey: null })),\n    ...SKILL_ACTIONS.flatMap", to: "    ...BASIC_ACTIONS.map((a) => ({ ...a, invokedSkillKey: null })),\n    ...SKILL_ACTIONS.flatMap", breaks: "D3" },
   { file: AW, name: "a held card cannot find a module's action", from: "? [...allBasicActions(), ...SKILL_ACTIONS].find(", to: "? [...BASIC_ACTIONS, ...SKILL_ACTIONS].find(", breaks: "D4" },
@@ -62,8 +62,8 @@ const MUTATIONS = [
   { file: AW, name: "a held card forgets the rung", from: "    timeOption: ctx.timeOption ?? null,\n", to: "", breaks: "E8" },
   { file: AW, name: "a resumed card does not restore the rung", from: "      timeOption: stored?.timeOption ?? null,\n", to: "", breaks: "E8" },
   { file: AW, name: "the result hook does not hand the rung on", from: "total: checkTotal, timeOption: chosenTimeOption });", to: "total: checkTotal });", breaks: "E9" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.4\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.43\"", to: "\"version\": \"3.721.4\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.44\"", to: "\"version\": \"3.721.4\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.44\"", to: "\"version\": \"3.721.4\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {

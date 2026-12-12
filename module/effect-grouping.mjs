@@ -85,7 +85,15 @@ const MECHANICAL_FLAGS = Object.freeze([
  * happened rather than to who the character is.
  */
 const TRANSIENT_FLAGS = Object.freeze([
-  "spellBuff", "castId", "expiresOnDailyPrep", "conditionExpiresRound"
+  "spellBuff", "castId", "expiresOnDailyPrep", "conditionExpiresRound",
+  // A STANCE IS TEMPORARY (3.721.44; Graham's to-do, 12 December 2026:
+  // "Defensive Stance and Offensive Stance from Echoes of Steel have no way
+  // of being turned off"). Every stance carries `featSource` as well — the
+  // feat or ability it was entered from — and that alone filed it under the
+  // collapsed Permanent group with a "may not come back" warning on its bin.
+  // A stance lasts "until replaced or ended", so it belongs with the effects
+  // that end, and it comes back the way it came: by taking the action again.
+  "featStance"
 ]);
 
 const SYSTEM_ID = "trg-prime";
@@ -181,6 +189,8 @@ export function effectDeletion(effect, parentItem = null, sourceName = null) {
     };
   }
   const flags = flagsOf(effect);
+  // A stance is left by deleting it, and entered again by its action.
+  if (flags.featStance) return { deletable: true, warn: false, reason: null };
   if (flags.grantedBy || flags.featSource) {
     const named = String(sourceName ?? "").trim();
     return {

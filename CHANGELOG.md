@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.44 — 12 December 2026: the sheet's to-do
+
+Full notes in `release-notes-3.721.44.md` (R-0105). No migration.
+
+- **Attack & Defence table:** a "from effects" line names what Full Defence, stances and other effects add to each column; roll-only bonuses such as Offensive Stance are named under the table.
+- **Choose actions:** hide Basic Actions a character does not need; saved per character.
+- **Leaving a stance:** stances are Temporary effects now, and the Actions tab's Current Stance has a Leave button for each.
+- **Basic Actions audit:** all 32 run live. Double Slice no longer spends its AP before refusing a character with one weapon; the other gaps are listed for a ruling.
+
 ## 3.721.43 — 11 December 2026: Empower Spell and Intensified Spell as ruled
 
 Full notes in `release-notes-3.721.43.md` (R-0104). No migration.

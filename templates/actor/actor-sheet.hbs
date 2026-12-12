@@ -1002,8 +1002,23 @@
                 value="{{system.combat.attack.circumstance}}"
               >
               <input type="number" name="system.combat.attack.other" value="{{system.combat.attack.other}}">
-              <output>{{system.combat.attack.total}}</output>
+              <output data-tooltip="{{system.combat.attack.tooltip}}">{{system.combat.attack.total}}</output>
             </div>
+            {{#if combatMatrix.attack.any}}
+            <div class="matrix-row matrix-effects">
+              <em>↳ from effects</em>
+              <span></span>
+              <span></span>
+              {{#each combatMatrix.attack.columns as |cell|}}
+                {{#if cell}}
+                  <span class="matrix-effect{{#unless cell.applied}} not-counted{{/unless}}" data-tooltip="{{cell.tooltip}}">{{cell.text}}</span>
+                {{else}}
+                  <span></span>
+                {{/if}}
+              {{/each}}
+              <span></span>
+            </div>
+            {{/if}}
             {{/unless}}
             <div class="matrix-row">
               <strong>Defence Bonus</strong>
@@ -1018,9 +1033,29 @@
                 value="{{system.combat.defence.circumstance}}"
               >
               <input type="number" name="system.combat.defence.other" value="{{system.combat.defence.other}}">
-              <output>{{system.combat.defence.total}}</output>
+              <output data-tooltip="{{system.combat.defence.tooltip}}">{{system.combat.defence.total}}</output>
             </div>
+            {{#if combatMatrix.defence.any}}
+            <div class="matrix-row matrix-effects">
+              <em>↳ from effects</em>
+              <span></span>
+              <span></span>
+              {{#each combatMatrix.defence.columns as |cell|}}
+                {{#if cell}}
+                  <span class="matrix-effect{{#unless cell.applied}} not-counted{{/unless}}" data-tooltip="{{cell.tooltip}}">{{cell.text}}</span>
+                {{else}}
+                  <span></span>
+                {{/if}}
+              {{/each}}
+              <span></span>
+            </div>
+            {{/if}}
           </div>
+          {{#unless isVehicle}}
+            {{#if combatMatrix.attackRollOnly.length}}
+              <p class="hint matrix-roll-only">Also added when you roll an attack: {{#each combatMatrix.attackRollOnly as |note|}}{{#if @index}}; {{/if}}{{note}}{{/each}}.</p>
+            {{/if}}
+          {{/unless}}
 
           {{#unless isVehicle}}
           <div class="field-grid four-column compact-fields">
@@ -1443,10 +1478,56 @@
         </div>
       </div>
 
+      {{#if activeStances.length}}
+        {{!-- THE STANCES THAT ARE UP (3.721.44), with the way out of each. --}}
+        <article class="ornate-card item-section active-stances">
+          <h2>Current Stance</h2>
+          <div class="action-grid">
+            {{#each activeStances as |stance|}}
+              <span class="active-stance">
+                <img src="{{stance.img}}" alt="" width="20" height="20">
+                <strong>{{stance.name}}</strong>
+                {{#if @root.editable}}
+                  <button type="button" class="gold-button" data-action="leaveStance" data-effect-id="{{stance.id}}"
+                    data-tooltip="End this stance. Leaving costs no AP; enter it again with its action.">
+                    <i class="fa-solid fa-right-from-bracket"></i> Leave
+                  </button>
+                {{/if}}
+              </span>
+            {{/each}}
+          </div>
+        </article>
+      {{/if}}
+
       <article class="ornate-card item-section">
-        <h2>Basic Actions</h2>
+        <div class="card-heading">
+          <h2>Basic Actions</h2>
+          {{#if editable}}
+            <button type="button" class="gold-button" data-action="chooseActions"
+              data-tooltip="{{#if choosingActions}}Finish choosing{{else}}Choose which Basic Actions this sheet shows{{/if}}">
+              {{#if choosingActions}}<i class="fa-solid fa-check"></i> Done{{else}}<i class="fa-solid fa-eye-slash"></i> Choose actions{{/if}}
+            </button>
+          {{/if}}
+        </div>
+        {{#if choosingActions}}
+          <p class="hint">Click an action to hide it from this sheet, or to show it again. Hidden actions still work wherever else they are offered.</p>
+        {{else if hiddenActionCount}}
+          <p class="hint">{{hiddenActionCount}} hidden on this sheet.</p>
+        {{/if}}
         <div class="action-grid">
           {{#each basicActions as |action|}}
+            {{#if @root.choosingActions}}
+              <button
+                type="button"
+                class="action-pill {{action.badge.colorClass}} {{#if action.hidden}}action-hidden{{/if}}"
+                data-action="toggleActionHidden"
+                data-action-key="{{action.key}}"
+                data-tooltip="{{#if action.hidden}}Hidden: click to show {{action.name}}{{else}}Shown: click to hide {{action.name}}{{/if}}"
+              >
+                <span class="action-pill-badge"><i class="fa-solid {{#if action.hidden}}fa-eye-slash{{else}}fa-eye{{/if}}"></i></span>
+                <span class="action-pill-name">{{action.name}}</span>
+              </button>
+            {{else}}
             <button
               type="button"
               class="action-pill {{action.badge.colorClass}}"
@@ -1458,6 +1539,7 @@
               <span class="action-pill-badge">{{action.badge.label}}</span>
               <span class="action-pill-name">{{action.name}}</span>
             </button>
+            {{/if}}
           {{/each}}
         </div>
       </article>

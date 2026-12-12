@@ -2934,6 +2934,20 @@ export async function resolveAction(actor, action, {
     // both — so it resolves as a pair rather than posting a card that
     // describes two attacks the player then makes by hand.
     if (action.key === "doubleSlice") {
+      // THE TWO WEAPONS ARE ASKED FOR BEFORE ANYTHING IS SPENT (3.721.44;
+      // found by the Basic Actions audit of 12 December 2026). The
+      // requirement was checked inside `runDoubleSlice`, after the 3 AP and
+      // the trait usage had been committed, so a character holding one
+      // weapon lost the AP to a warning. Every other refusal in this file
+      // comes before the spend; this one now does too.
+      {
+        const { doubleSliceRequirement } = await import("./double-slice.mjs");
+        const { allowed, reason } = doubleSliceRequirement(Array.from(actor?.items ?? []), actor?.system?.identity?.size ?? "medium");
+        if (!allowed) {
+          ui.notifications.warn(`${action.name}: ${reason}.`);
+          return null;
+        }
+      }
       if (!(await ensureActionPoints(actor, action.apCost, action.name, { traits: action.traits }))) return null;
       await commitActionCost(actor, action, readied, action.apCost, action.name, { traits: action.traits });
       await recordTraitUsage(actor, action);

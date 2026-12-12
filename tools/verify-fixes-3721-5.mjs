@@ -59,7 +59,9 @@ ok("C3 a clash is reported", /module basic action "\$\{key\}" clashes with an ac
 
 /* ---- D. the readers ------------------------------------------------- */
 const sheet = read("module", "sheets", "actor-sheet.mjs");
-ok("D1 the sheet's Basic Actions grid lists every basic action", /context\.basicActions = allBasicActions\(\)\.map\(\(action\) => \(\{/.test(sheet));
+// RE-PINNED 3.721.44 (R-0105): the grid is built from every basic action and
+// then leaves out the ones this character chose to hide.
+ok("D1 the sheet's Basic Actions grid lists every basic action", /const allBasic = allBasicActions\(\)\.map\(\(action\) => \(\{/.test(sheet) && /context\.basicActions = choosing \? allBasic : allBasic\.filter/.test(sheet));
 ok("D2 the sheet's button finds a module's action", /const registry = source === "special" \? SPECIAL_ACTIONS : allBasicActions\(\);/.test(sheet));
 const aw = read("module", "combat", "action-workflow.mjs");
 ok("D3 Ready offers a module's basic actions, in both places", (aw.match(/\.\.\.allBasicActions\(\)\.map\(\(a\) => \(\{ \.\.\.a, invokedSkillKey: null \}\)\),/g) ?? []).length === 2);

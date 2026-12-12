@@ -5,6 +5,10 @@ import { coinValueInGP } from "../items.mjs";
 import { describeDefenceField } from "../defences.mjs";
 import { CONDITIONS } from "../conditions/registry.mjs";
 import { effectDeletion, effectGroup, isMechanical } from "../effect-grouping.mjs";
+import { matrixEffectsRow, rollOnlyNotes } from "./combat-matrix-view.mjs";
+import { collectConditionals, scalingFor } from "../conditionals.mjs";
+import { activeStanceEffects } from "../stance-declarations.mjs";
+import { HIDDEN_ACTIONS_FLAG, hiddenActionKeys, toggledHiddenActions } from "./hidden-actions.mjs";
 import { promptConditionValue } from "../conditions/manager.mjs";
 import { promptAddEffect } from "../effects/add-effect-dialog.mjs";
 import { promptSpecialistSkill } from "../specialist-skill-table-workflow.mjs";
@@ -326,6 +330,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setItemUses: TRGActorSheet.setItemUses,
       toggleShieldArm: TRGActorSheet.toggleShieldArm,
       useStaticAction: TRGActorSheet.useStaticAction,
+      leaveStance: TRGActorSheet.leaveStance,
+      chooseActions: TRGActorSheet.chooseActions,
+      toggleActionHidden: TRGActorSheet.toggleActionHidden,
       rollExhaustionCheck: TRGActorSheet.rollExhaustionCheck,
       rollFatigueRecovery: TRGActorSheet.rollFatigueRecovery,
       conditionValueStep: TRGActorSheet.conditionValueStep,
@@ -1167,11 +1174,47 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       && String(system.details?.creatureType ?? "").trim().toLowerCase() === "animal"
       ? { military: Boolean(this.actor.getFlag?.("trg-prime", MILITARY_MOUNT_FLAG)) }
       : null;
+    // WHAT THE EFFECTS ADD TO THE ATTACK & DEFENCE TABLE (3.721.44): Full
+    // Defence, a stance, a spell — each named under the column of its bonus
+    // type, read from the breakdown the total was summed from. And the
+    // bonuses only a roll adds (Offensive Stance), named under the table.
+    {
+      let rollOnly = [];
+      try {
+        rollOnly = rollOnlyNotes(collectConditionals(
+          Array.from(this.actor.items ?? []),
+          Array.from(this.actor.appliedEffects ?? this.actor.effects ?? []),
+          [], scalingFor(this.actor)
+        ), "attack");
+      } catch (err) {
+        console.warn("TRG Prime | the attack-roll bonuses for the Attack & Defence table", err);
+      }
+      context.combatMatrix = {
+        attack: matrixEffectsRow(system.combat?.attack?.breakdown),
+        defence: matrixEffectsRow(system.combat?.defence?.breakdown),
+        attackRollOnly: rollOnly
+      };
+    }
+    // THE STANCES THAT ARE UP, each with a Leave button (3.721.44).
+    context.activeStances = activeStanceEffects(Array.from(this.actor.effects ?? []))
+      .map((e) => ({ id: e.id, name: e.name, img: e.img }));
     // The core's, then any a sourcebook added (3.721.5, D15).
-    context.basicActions = allBasicActions().map((action) => ({
+    // AND THE ONES THIS CHARACTER HAS HIDDEN (3.721.44; Graham's to-do, 12
+    // December 2026: "a number of actions … apply only to firearms users. I
+    // need an option on here to hide certain actions"). The choice is the
+    // character's own flag, a list of action keys; a hidden action is still
+    // the system's and still works from anywhere else that offers it. While
+    // the player is choosing, every action is shown with its state.
+    const hidden = new Set(hiddenActionKeys(this.actor));
+    const choosing = Boolean(this._choosingActions) && this.isEditable;
+    const allBasic = allBasicActions().map((action) => ({
       ...action,
-      badge: actionBadge(action)
+      badge: actionBadge(action),
+      hidden: hidden.has(action.key)
     }));
+    context.basicActions = choosing ? allBasic : allBasic.filter((a) => !a.hidden);
+    context.choosingActions = choosing;
+    context.hiddenActionCount = allBasic.filter((a) => a.hidden).length;
     // THE SENSES LINE, as the Codex's stat block prints it —
     // "Darkvision 120 ft." Built from the derived list rather than
     // recomputed, so the sheet and anything else asking agree.
@@ -2280,6 +2323,42 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       invokedSkillKey: actionNeedsSkillChoice(action) ? null : (action.skills?.[0] ?? null),
       event
     });
+  }
+
+  /**
+   * LEAVE A STANCE (3.721.44; Graham's to-do, 12 December 2026).
+   *
+   * A stance "stays until you leave the stance or enter another", and until
+   * now leaving it meant finding its effect — filed, wrongly, under the
+   * collapsed Permanent effects — and deleting it. Leaving costs nothing and
+   * is not an action: no rule charges for it, and the core never has. The
+   * stance's own end rules (Echoes of Steel's "or when you are Stunned")
+   * still run as before; this is only the player's way out.
+   */
+  static async leaveStance(event, target) {
+    const effect = this.actor.effects.get(target.dataset.effectId);
+    if (!effect) return;
+    const name = effect.name;
+    await effect.delete();
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      content: `<div class="trg-prime trg-check-card"><h3 style="margin:0 0 4px 0">${name}</h3><p style="margin:2px 0"><strong>${name}</strong> ended: ${this.actor.name} leaves the stance.</p></div>`
+    });
+  }
+
+  /** Start or finish choosing which Basic Actions this sheet shows (3.721.44). */
+  static chooseActions(event) {
+    event?.preventDefault?.();
+    this._choosingActions = !this._choosingActions;
+    this.render();
+  }
+
+  /** Hide or show one Basic Action on this character's sheet (3.721.44). */
+  static async toggleActionHidden(event, target) {
+    event?.preventDefault?.();
+    const key = String(target.dataset.actionKey ?? "");
+    if (!key) return;
+    await this.actor.setFlag("trg-prime", HIDDEN_ACTIONS_FLAG, toggledHiddenActions(hiddenActionKeys(this.actor), key));
   }
 
   static async manageStudiedTargets() {

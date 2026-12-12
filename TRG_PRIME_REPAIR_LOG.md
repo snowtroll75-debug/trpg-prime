@@ -2406,6 +2406,22 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - `tools/verify-fixes-3721-43.mjs` and `tools/mutate-fixes-3721-43.mjs` (new).
   - Re-pinned: `verify-chapter9-241-250` (P3, R11), `verify-basic-save` (E1), `verify-spell-metamagic-rulings` (R4i, label), `mutate-chapter9-241-250`, `mutate-basic-save`.
 - **Testing:** see the release notes.
-- **Live:** not yet tested in Foundry.
-- **Delivered:** on the branch; not merged or published.
+- **Live:** tested 12 December 2026 in the Test world (Fireball, each d6 fixed at 3): Empower ×2 rolled 8d6 = 24; Intensified ×1 with Empower ×2 rolled 10d6 = 30, a minor critical 36 and a serious 42. Graham: "You have it right".
+- **Delivered:** published as v3.721.43 on 12 December 2026.
 
+## R-0105 — The sheet's to-do of 12 December 2026 (3.721.44)
+
+- **Found by:** Graham's "Foundry To Do" list (12 December 2026), and the Basic Actions audit it asked for.
+- **1. "Attack & Defence Table – modifiers applied from various options such as Full Defence from Core and Defensive Stance from Echoes of Steel do not show their modifier here (just add to the total)."**
+  - **Was:** the table's columns are the sheet's own typed inputs. An effect's bonus joins the bonus pool and reaches only the total.
+  - **Now:** under each row, a line "from effects" puts every effect's bonus under the column of its type (Class, Item, Status, Circ.), and any other type (dodge, untyped, racial…) under Other, naming each source and type on hover. A bonus the stacking rules set aside is shown struck through, "not counted". The totals carry the breakdown as a tooltip. Bonuses added only when an attack is rolled, such as Offensive Stance, are named under the table.
+- **2. "I need an option on here to hide certain actions."**
+  - **Now:** **Choose actions** on the Basic Actions heading. Each action becomes a show/hide toggle; the choice is the character's own flag (`flags.trg-prime.hiddenActions`). A hidden action still works wherever else it is offered.
+- **3 and 4. "Defensive Stance and Offensive Stance … have no way of being turned off." "Can other Stances be ended in any way?"**
+  - **Cause:** every stance's effect also carries `featSource`, which filed it under the collapsed **Permanent** effects, with a "may not come back" warning on its bin. The card said "delete the effect".
+  - **Now:** a stance is filed as **Temporary**, deletable without the warning, and the Actions tab shows **Current Stance** with a **Leave** button for each stance that is up. Leaving costs no AP. This covers every stance: the core's feat stances, Shadow Stance, and every module stance (Inner Tempest, Echoes of Steel, Eldritch Arts), since all are entered through `enterFeatStance`.
+- **5. "Basic Actions from the core rulebook – do they all work?"** All 32 were run live in combat (see the release notes for the table). One defect fixed here:
+  - **Double Slice spent its 3 AP before checking for two weapons**, so a character with one weapon lost the AP to a warning. The requirement is now checked first.
+  - The gaps the audit found that change a rule's automation (Shield Bash damage not applied, Coup de Grace's helpless check and damage, Shove's push, Trip's critical damage, unchecked "Requirements" lines) are listed for Graham, not changed.
+- **Files:** `module/sheets/combat-matrix-view.mjs` (new), `module/sheets/hidden-actions.mjs` (new), `module/sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`, `styles/trg-prime.css`, `module/effect-grouping.mjs`, `module/feats-workflow.mjs` (the stance card's wording), `module/combat/action-workflow.mjs` (Double Slice), `tools/verify-fixes-3721-44.mjs`, `tools/mutate-fixes-3721-44.mjs`.
+- **Delivered:** on branch `fix/sheet-todo-2026-12-12`; not merged or published.
