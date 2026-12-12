@@ -158,15 +158,18 @@ export function chargeWeapons(actor) {
   );
 }
 
-/** Which weapon finishes the charge? Skipped when there is only one. */
-async function promptChargeWeapon(weapons) {
+/**
+ * Which weapon finishes the charge? Skipped when there is only one. Coup de
+ * Grace asks the same question (3.721.44), under its own title.
+ */
+export async function promptChargeWeapon(weapons, title = "Charge — finish with which weapon?") {
   if (weapons.length === 1) return weapons[0];
   const { DialogV2 } = foundry.applications.api;
   const options = weapons
     .map((w) => `<option value="${w.id}">${w.name}</option>`)
     .join("");
   const result = await DialogV2.wait({
-    window: { title: "Charge — finish with which weapon?", icon: "fa-solid fa-person-running" },
+    window: { title, icon: "fa-solid fa-person-running" },
     classes: ["trg-prime"],
     position: { width: 360 },
     content: `<div class="trg-prime trg-check-dialog"><div class="form-group">

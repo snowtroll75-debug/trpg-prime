@@ -20,6 +20,10 @@ const AW = M("module", "combat", "action-workflow.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const NOTES = M("release-notes-3.721.44.md");
 const CHECK = M("tools", "verify-fixes-3721-44.mjs");
+const REQ = M("module", "combat", "action-requirements.mjs");
+const CDG = M("module", "combat", "coup-de-grace.mjs");
+const DMG = M("module", "combat", "action-damage.mjs");
+const TRIP = M("module", "combat", "trip-fall.mjs");
 
 const MUTATIONS = [
   { file: VIEW, name: "THE OLD WAY: effects shown nowhere", from: "    if (!entry || entry.source === \"sheet\") continue;", to: "    if (!entry || entry.source !== \"sheet\") continue;", breaks: "M1-M3" },
@@ -39,6 +43,23 @@ const MUTATIONS = [
   { file: HID, name: "duplicates kept", from: "  return Array.isArray(raw) ? [...new Set(raw.map((k) => String(k ?? \"\").trim()).filter(Boolean))] : [];", to: "  return Array.isArray(raw) ? raw.map((k) => String(k ?? \"\").trim()).filter(Boolean) : [];", breaks: "H3" },
   { file: SHEET, name: "hidden actions still shown", from: "context.basicActions = choosing ? allBasic : allBasic.filter((a) => !a.hidden);", to: "context.basicActions = allBasic;", breaks: "H5" },
   { file: AW, name: "THE OLD WAY: Double Slice spends, then refuses", edit: (t) => t.replace(/      \{\n        const \{ doubleSliceRequirement \} = await import\("\.\/double-slice\.mjs"\);[\s\S]*?\n      \}\n      if \(!\(await ensureActionPoints\(actor, action\.apCost, action\.name/, "      if (!(await ensureActionPoints(actor, action.apCost, action.name"), breaks: "D1-D3" },
+  { file: REQ, name: "Aim takes a thrown weapon", from: '=== "missile")', to: '!== "melee")', breaks: "Q3" },
+  { file: REQ, name: "Crawl standing", from: '      if (!has(conditions, "prone")) return', to: '      if (false) return', breaks: "Q5" },
+  { file: REQ, name: "Crawl at any Speed", from: "      if (Number(speed) < 10) return", to: "      if (false) return", breaks: "Q7" },
+  { file: REQ, name: "no hand needed", from: "      if (freeHand) return null;", to: "      return null;", breaks: "Q8, Q11" },
+  { file: REQ, name: "a trait weapon still needs a hand", from: "      if (equippedWeapons(items).some((w) => traitList(w).includes(trait))) return null;\n", to: "", breaks: "Q10" },
+  { file: REQ, name: "Grapple ignores the held target", from: '      if (key === "grappleAttack" && (has(targetConditions, "grabbed") || has(targetConditions, "immobilised"))) return null;\n', to: "", breaks: "Q12, Q13" },
+  { file: REQ, name: "Escape from nothing", from: '      return has(conditions, "grabbed") || has(conditions, "immobilised")\n        ? null', to: '      return true\n        ? null', breaks: "Q14" },
+  { file: AW, name: "THE OLD WAY: the Requirements unchecked", from: "      if (refusal) {", to: "      if (false) {", breaks: "Q19" },
+  { file: CDG, name: "Stunned counts as helpless", from: 'Object.freeze(["unconscious", "paralyzed", "petrified", "dying"])', to: 'Object.freeze(["unconscious", "paralyzed", "petrified", "dying", "stunned"])', breaks: "G2" },
+  { file: CDG, name: "the immune target saves", from: "  if (critical?.injuryImmune) return { immune: true, save: false, reason: null };\n", to: "", breaks: "G5, G6" },
+  { file: CDG, name: "the dead save", from: '  if (dead) return { immune: false, save: false, reason: "{target} does not survive the attack." };\n', to: "", breaks: "G7" },
+  { file: AW, name: "THE OLD WAY: any target", from: "      if (!isHelpless(targetActor)) {", to: "      if (false) {", breaks: "G9" },
+  { file: AW, name: "the Strike rolled, not preset", from: "        presetDice: COUP_DE_GRACE_DICE\n", to: "", breaks: "G11" },
+  { file: DMG, name: "no DR met", from: "    dr: null,\n    naturalArmourDr: null,", to: "    dr: 0,\n    naturalArmourDr: 0,", breaks: "B1" },
+  { file: AW, name: "THE OLD WAY: the bash rolled and not applied", edit: (t) => t.replace(/          if \(targetActor && bashType\) \{\n            const applied = await applyActionDamage\(actor, targetActor, \{\n              amount: damageResult\.total, type: bashType, isCritical, traits: \["attack"\]\n            \}\);\n            if \(applied\) lines\.push\(line\(applied\)\);\n          \} else /, "          "), breaks: "B5" },
+  { file: TRIP, name: "the fall not stepped to Tiny", from: 'resizedNaturalDamage(unarmed.damage, unarmed.size, "tiny")', to: "null", breaks: "T1" },
+  { file: AW, name: "THE OLD WAY: the critical trip deals nothing", from: '      if (action.key === "tripAttack" && targetActor && (degree === "critical" || degree === "heroic")) {', to: '      if (false) {', breaks: "T2" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0105 ", to: "## R-9105 ", breaks: "R1" },
   { file: NOTES, name: "the release notes are silent on Leave", edit: (t) => t.replaceAll("Leave", "Exit"), breaks: "R2" }
 ];

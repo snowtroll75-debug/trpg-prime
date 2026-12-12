@@ -1,3 +1,5 @@
+import { REQUIREMENT_KEYS, requirementRefusal } from "./action-requirements.mjs";
+import { applyActionDamage, pickDamageType } from "./action-damage.mjs";
 import { knownDegreeShift } from "../dice/degree-shift.mjs";
 import { attackCountOf, setAttackCount } from "./turn-records.mjs";
 import { BIAS, TRGCheck } from "../dice/check.mjs";
@@ -81,8 +83,10 @@ import {
   loseShieldBonusUntilNextTurn
 } from "./shield-bash.mjs";
 import {
-  coupDeGraceAttackOutcome,
-  coupDeGraceHitLine,
+  COUP_DE_GRACE_DICE,
+  coupDeGraceDamagePlan,
+  HELPLESS_CONDITIONS_TEXT,
+  isHelpless,
   coupDeGraceSaveDC,
   coupDeGraceSaveResult
 } from "./coup-de-grace.mjs";
@@ -576,57 +580,6 @@ async function promptTakeCoverLevel(actionName) {
   });
   if (!result || result === "cancel") return null;
   return result;
-}
-
-/**
- * Coup de Grace (Chapter 4): "if the target is immune to critical
- * hits, the coup de grace does not deal critical damage or effects,
- * nor does it force the target to succeed at a saving throw or die."
- * This system has no tracked field for critical immunity anywhere
- * (it exists as a supported parameter in attackOutcome but was never
- * actually wired to any data source before this), so asked directly
- * rather than guessed.
- */
-async function promptCriticalImmune(targetName) {
-  const { DialogV2 } = foundry.applications.api;
-  const result = await DialogV2.wait({
-    window: { title: "Coup de Grace", icon: "fa-solid fa-skull" },
-    classes: ["trg-prime"],
-    position: { width: 360 },
-    content: `<div class="trg-prime trg-check-dialog"><p class="hint">Is ${targetName} immune to critical hits?</p></div>`,
-    buttons: [
-      { action: "yes", label: "Yes — Immune", icon: "fa-solid fa-shield" },
-      { action: "no", label: "No", icon: "fa-solid fa-xmark", default: true },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-ban" }
-    ],
-    rejectClose: false
-  });
-  if (!result || result === "cancel") return null;
-  return result === "yes";
-}
-
-/**
- * "If the target survives the attack" — this workflow doesn't roll
- * or apply the actual weapon damage itself (that's this system's
- * existing, separate Apply Damage step), so it asks directly once
- * that's been resolved at the table.
- */
-async function promptTargetSurvived(targetName) {
-  const { DialogV2 } = foundry.applications.api;
-  const result = await DialogV2.wait({
-    window: { title: "Coup de Grace", icon: "fa-solid fa-skull" },
-    classes: ["trg-prime"],
-    position: { width: 360 },
-    content: `<div class="trg-prime trg-check-dialog"><p class="hint">Once damage has been applied, did ${targetName} survive?</p></div>`,
-    buttons: [
-      { action: "yes", label: "Yes — Survived", icon: "fa-solid fa-heart-pulse", default: true },
-      { action: "no", label: "No — Already Dead", icon: "fa-solid fa-skull-crossbones" },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-ban" }
-    ],
-    rejectClose: false
-  });
-  if (!result || result === "cancel") return null;
-  return result === "yes";
 }
 
 function firstTargetActor() {
@@ -2758,14 +2711,51 @@ export async function resolveAction(actor, action, {
     // GM-adjudicated prerequisite like other requirements text), and
     // the critical-immunity question is asked up front since it
     // changes everything that follows. Both before AP is spent.
-    let coupImmune = null;
+    // THE REQUIREMENTS LINES (3.721.44; Graham's ruling of 12 December 2026:
+    // "Please enforce requirement lines for aim, crawl, Grapple/Trip/Disarm &
+    // escape"). Checked here, before any AP is spent, as reach is. See
+    // `action-requirements.mjs` for the lines and the readings.
+    if (REQUIREMENT_KEYS.includes(action.key)) {
+      const conditionsOf = (a) => new Set(["prone", "grabbed", "immobilised"].filter((k) => a?.hasCondition?.(k)));
+      const { hasFreeHandAvailable } = await import("../held-items.mjs");
+      const { speedValue } = await import("./speed-pool.mjs");
+      const refusal = requirementRefusal(action.key, {
+        items: Array.from(actor.items ?? []),
+        freeHand: hasFreeHandAvailable(Array.from(actor.items ?? []), actor.system?.identity?.size ?? "medium"),
+        conditions: conditionsOf(actor),
+        targetConditions: conditionsOf(targetActor),
+        speed: speedValue(actor.system?.combat?.movement?.land)
+      });
+      if (refusal) {
+        ui.notifications.warn(`${action.name}: ${refusal}.`);
+        return null;
+      }
+    }
+
+    let coupWeapon = null;
     if (action.key === "coupDeGrace") {
       if (!targetActor) {
         ui.notifications.warn("Coup de Grace needs a target — select the helpless opponent's token first.");
         return null;
       }
-      coupImmune = await promptCriticalImmune(targetActor.name);
-      if (coupImmune === null) return null;
+      // THE TARGET MUST BE HELPLESS (3.721.44; Graham's ruling of 12 December
+      // 2026, "Fix … coup de grace"). The rulebook never lists what helpless
+      // is; read as a creature that cannot act or defend at all: Unconscious,
+      // Paralyzed, Petrified or Dying (see `coup-de-grace.mjs`).
+      if (!isHelpless(targetActor)) {
+        ui.notifications.warn(`Coup de Grace: ${targetActor.name} is not helpless (${HELPLESS_CONDITIONS_TEXT}).`);
+        return null;
+      }
+      // THE WEAPON'S OWN STRIKE (3.721.44): "Roll and apply the weapon's
+      // damage as normal". Chosen now, before the AP, so a cancel costs nothing.
+      const { chargeWeapons, promptChargeWeapon } = await import("./charge-workflow.mjs");
+      const weapons = chargeWeapons(actor);
+      if (!weapons.length) {
+        ui.notifications.warn("Coup de Grace needs an equipped melee weapon.");
+        return null;
+      }
+      coupWeapon = await promptChargeWeapon(weapons, "Coup de Grace — which weapon?");
+      if (!coupWeapon) return null;
     }
 
     // Release (Chapter 4): prompt for which held item to drop, if
@@ -3258,27 +3248,46 @@ export async function resolveAction(actor, action, {
         ? `<em>${releaseChoice.grip.name} is now held <strong>${regrip.grip}</strong>${regrip.twoHanded ? " (die one size larger, ×1.5 Strength to melee damage)" : ""}.</em>`
         : `<em>The grip is not changed: ${regrip.reason}</em>`));
     }
-    if (action.key === "coupDeGrace" && targetActor) {
-      const attackTotal = 20 + Number(actor.system?.combat?.attack?.total ?? 0);
-      const targetDB = Number(targetActor.system?.combat?.defence?.total ?? 10);
-      const result = coupDeGraceAttackOutcome(attackTotal, targetDB, {
-        criticalImmune: Boolean(coupImmune)
-      });
-      // THE SEVERITY, NOT THE OBJECT (3.705.2) — see `coupDeGraceHitLine`.
-      lines.push(line(coupDeGraceHitLine(result, Boolean(coupImmune))));
-      lines.push(
-        line(
-          "<em>Roll and apply the weapon's damage via its own Damage button / Apply Damage as normal.</em>"
-        )
-      );
+    if (action.key === "coupDeGrace" && targetActor && coupWeapon) {
+      /*
+       * COUP DE GRACE IS THE WEAPON'S STRIKE AT AN UNMODIFIED 20 (3.721.44;
+       * Graham's ruling of 12 December 2026, "Fix … coup de grace").
+       *
+       * "You automatically hit scoring the maximum result for your attack
+       * (treat as 20 rolled)." Until now the card computed the hit and its
+       * critical from the actor's bare Attack Bonus and told the player to
+       * roll and apply the damage by hand, then asked the GM whether the
+       * target was immune to criticals and whether it survived. The Strike
+       * pipeline answers all three: its d20 is preset to an unmodified 20
+       * (it hits, and its critical is read at the AV that 20 gives against
+       * this target's DB), its damage meets DR, resistance and immunity and
+       * is applied, its critical injury is rolled, and its critical is
+       * marked injury-immune for a creature immune to criticals. The
+       * Fortitude save follows only for a creature that took a critical and
+       * is still alive. Coup de Grace's 3 AP bought the Strike.
+       */
       await postCard(actor, action.name, lines);
-
-      // "If the target survives the attack, they must make a Level
-      // based Fortitude Saving Throw or die" — waived entirely for a
-      // critical-immune target, per the rulebook's own exception.
-      if (!coupImmune) {
-        const survived = await promptTargetSurvived(targetActor.name);
-        if (survived) {
+      const { rollWeaponAttack } = await import("./attack-workflow.mjs");
+      const strike = await rollWeaponAttack(actor, coupWeapon, {
+        apPaid: true,
+        skipTargetPrompt: true,
+        reachAlreadyEstablished: true,
+        mapFrozen: true,
+        presetDice: COUP_DE_GRACE_DICE
+      });
+      const plan = coupDeGraceDamagePlan(strike?.attackOutcome ?? null, {
+        dead: Boolean(targetActor.hasCondition?.("dead"))
+      });
+      if (plan.immune) {
+        await postCard(actor, "Coup de Grace — Result", [
+          line(`${targetActor.name} is immune to critical hits: the coup de grace deals no critical damage or effects, and forces no save.`)
+        ]);
+      } else if (!plan.save) {
+        if (plan.reason) await postCard(actor, "Coup de Grace — Result", [line(plan.reason.replace("{target}", targetActor.name))]);
+      } else {
+        // "If the target survives the attack, they must make a Level based
+        // Fortitude Saving Throw or die".
+        {
           const attackerLevel = Number(actor.system?.identity?.level ?? 1);
           const saveDC = coupDeGraceSaveDC(attackerLevel);
           const fortitude = Number(
@@ -5789,6 +5798,21 @@ async function applyActionOutcome({
           }
         }
       }
+      // A CRITICAL TRIP HURTS (3.721.44; Graham's ruling of 12 December 2026,
+      // "Fix … trip damage"). "The target falls and lands prone, taking the
+      // result of the attack as a Tiny Unarmed attack": the Unarmed Strike's
+      // damage stepped to Tiny on the Codex's size ladder (1d4 → 1d2,
+      // subdual), with no ability modifier — the fall, not the tripper's arm.
+      // Rolled and applied through the target's DR and defences. A Heroic
+      // result is a Critical and more.
+      if (action.key === "tripAttack" && targetActor && (degree === "critical" || degree === "heroic")) {
+        const { tripFallDamage } = await import("./trip-fall.mjs");
+        const fall = tripFallDamage();
+        const roll = await new Roll(fall.formula).evaluate();
+        lines.push(line(`<strong>Tiny Unarmed attack:</strong> ${roll.total} ${fall.type} (${fall.formula}).`));
+        const applied = await applyActionDamage(actor, targetActor, { amount: roll.total, type: fall.type, traits: ["attack", "unarmed"] });
+        if (applied) lines.push(line(applied));
+      }
       if (bashShield) {
         // THROWN (3.721.30, R-0086): said on the card, with where the shield
         // goes; and a ranged attack made within an enemy's reach provokes,
@@ -5819,16 +5843,30 @@ async function applyActionOutcome({
             bashShield,
             isCritical ? "minor" : null
           );
+          // THE DAMAGE REACHES THE TARGET (3.721.44; Graham's ruling of 12
+          // December 2026, "Fix shield bash"). It was rolled and printed and
+          // nothing applied it. Now the type is asked when there is a choice
+          // (Spikes, or a Versatile bash: "the choice is the attacker's"),
+          // and the damage meets the target's DR and defences as any blow's.
+          // With no target, the card says what was rolled, as before.
+          const why = damageResult.versatile && !damageResult.spikes ? bashShield.name : "Spikes";
+          const bashType = targetActor
+            ? await pickDamageType(damageResult.types, `${action.name} — ${why}: which damage type?`)
+            : null;
           lines.push(
             line(
-              `<strong>Damage:</strong> ${damageResult.total} ${damageResult.types.join(" or ")} (${damageResult.formula})`
+              `<strong>Damage:</strong> ${damageResult.total} ${bashType ?? damageResult.types.join(" or ")} (${damageResult.formula})`
             )
           );
-          // SPIKES: "the versatile (piercing) weapon trait" — the choice is
-          // the attacker's, and the card says it is theirs to make.
-          if (damageResult.types.length > 1) {
+          if (targetActor && bashType) {
+            const applied = await applyActionDamage(actor, targetActor, {
+              amount: damageResult.total, type: bashType, isCritical, traits: ["attack"]
+            });
+            if (applied) lines.push(line(applied));
+          } else if (damageResult.types.length > 1) {
+            // SPIKES: "the versatile (piercing) weapon trait" — the choice is
+            // the attacker's, and the card says it is theirs to make.
             // …or the shield's own Versatile bash (3.721.26, R-0079), named when Spikes is not the reason.
-            const why = damageResult.versatile && !damageResult.spikes ? bashShield.name : "Spikes";
             lines.push(line(`<em>${why}: choose ${damageResult.types.join(" or ")} damage (Versatile).</em>`));
           }
         }

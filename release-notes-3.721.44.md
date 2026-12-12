@@ -34,35 +34,71 @@ All 32 core Basic Actions were run live in the Test world, in combat, as the GM,
 | Action | Result | Notes |
 |---|---|---|
 | Aid Defensive, Aid Offensive | Works | Attack check, ally chosen, the bonus applied to the ally against that target |
-| Aim | Works | Aim stacks and Flat-Footed applied. Its "wielding a missile weapon" requirement is not checked |
+| Aim | Works; requirement now checked | Aim stacks and Flat-Footed applied |
 | Attack of Opportunity | Works | Strike made, reaction spent |
 | Avert Gaze | Works | Effect applied |
 | Charge | Works | Arms the move; the Strike is offered on arrival |
-| Coup de Grace | **Gap** | Does not check that the target is helpless. Asks whether it is immune to criticals and whether it survived, and rolls the Fortitude save, but rolls and applies no damage |
-| Crawl | Works | Arms the move. "You are prone" is not checked |
+| Coup de Grace | **Fixed** (ruling) | Did not check that the target was helpless, and rolled and applied no damage. Now the weapon's Strike at an unmodified 20; see below |
+| Crawl | Works; requirement now checked | Arms the move |
 | Delay | Works | Leaves and returns to the initiative order |
-| Disarm Attack | Works (check) | The outcome is described; the item is not unequipped automatically |
+| Disarm Attack | Works (check); requirement now checked | The outcome is described; the item is not unequipped automatically |
 | Double Slice | **Fixed** | Spent its 3 AP before checking for two weapons. Now refuses first |
 | Drop Prone, Stand | Work | Prone applied and removed |
-| Escape | Works | Asks how; the GM sets the DC. Runs with nothing to escape from |
+| Escape | Works; requirement now checked | Asks how; the GM sets the DC |
 | Fight Defensively | Works | Effect applied; the attack is made with the weapon's button |
 | Flowing Movement | Works | Check rolled; the GM sets the DC |
 | Full Defence | Works | +4 dodge applied |
-| Grapple Attack | Works | Grabbed applied. "A free hand" is not checked |
+| Grapple Attack | Works; requirement now checked | Grabbed applied |
 | Interact | Works | Provokes where it should |
 | Prepare | Works | Reaction chosen and prepared |
 | Ready | Works | Action and trigger recorded, 2 AP |
 | Release | Works | Drops (unequips) the chosen item |
 | Reposition, Step, Stride | Work | Arm or confirm the move; a Stride click and its drag are charged once |
 | Shield Block | Works | DR applied to the damage entered, reaction spent |
-| Shield Bash | **Gap** | The check and the damage roll work, but the damage is shown on the card and not applied to the target |
+| Shield Bash | **Fixed** (ruling) | The damage was shown on the card and not applied to the target. Now applied; see below |
 | Shove Attack | Works (check) | The push on a success is moved by hand |
 | Strike | Works | Full weapon pipeline |
 | Improvised Attack | Works | Refuses with a notice when nothing improvisable is held |
 | Take Cover | Works | Cover level chosen, effect applied |
-| Trip Attack | Works | Prone applied. A Critical's "Tiny Unarmed attack" damage is not rolled |
+| Trip Attack | **Fixed** (ruling) | Prone applied; a Critical's "Tiny Unarmed attack" damage was not rolled. Now rolled and applied |
 
-The gaps marked above, and the unchecked "Requirements" lines, change how a rule is automated, so they are listed for Graham's decision rather than changed here.
+## Graham's rulings on the audit (12 December 2026)
+
+"Fix shield bash, coup de grace, trip damage. Please enforce requirement lines for aim, crawl, Grapple/Trip/Disarm & escape. Leave the push on shove as manual."
+
+### Shield Bash applies its damage
+
+- On a hit, the rolled damage is applied to the target through its DR (armour and natural, scaled by type), resistances, weaknesses and immunities, then its hit points, Massive Damage and Dying, as any blow's. For a player who does not own the target, the GM's client applies it.
+- When the bash has a choice of type (Spikes, or a Versatile shield), the attacker picks it first.
+- The card shows what was taken and the HP left. With no target, it shows the roll, as before.
+
+### Coup de Grace is the weapon's Strike at an unmodified 20
+
+- **The target must be helpless.** The rulebook never lists what helpless is. **Reading:** a creature that can neither act nor defend: **Unconscious, Paralyzed, Petrified or Dying**. Any other target is refused, with the reason, before the AP is spent.
+- **The weapon** is chosen before the AP (asked only when more than one melee weapon is equipped). With none equipped, the action is refused.
+- **The Strike** is the weapon's own, with its d20 preset to an unmodified 20: it hits, its critical is read at the AV that 20 gives against this target, its damage is rolled and applied through DR and defences, and its critical injury is rolled. Coup de Grace's 3 AP pays for it.
+- **The save** follows the Strike's outcome. A creature immune to critical hits forces no save (the card says so), a creature the blow killed makes none, and any other makes the attacker's level-based Fortitude save or dies.
+- The GM is no longer asked whether the target is immune or whether it survived.
+
+### A Critical Trip deals damage
+
+- "The target falls and lands prone, taking the result of the attack as a Tiny Unarmed attack." **Reading:** the core Unarmed Strike (1d4 subdual, at Medium) stepped to Tiny on the Creature Codex's size ladder, **1d2 subdual**, with no ability modifier, since the fall does the hurting. Rolled and applied through the target's DR and defences on a Critical or Heroic Trip.
+
+### The Requirements lines are checked
+
+Each is refused, with the reason, before any AP is spent:
+
+| Action | Requirement | Reading |
+|---|---|---|
+| Aim | "You are wielding a missile weapon and can see a target." | An equipped missile weapon (bow, crossbow, sling, firearm); a thrown weapon is not one. "Can see a target" is left to the table. |
+| Crawl | "You are prone and your Speed is at least 10 feet." | Both checked. |
+| Grapple | "At least one free hand or have your target grappled or immobilised." | A free hand, or the targeted creature Grabbed or Immobilised, or a held weapon with the Grapple trait. |
+| Trip, Disarm | "At least one hand free." | A free hand, or a held weapon with the action's own trait (Trip, Disarm), which is the hand making the attempt, as 3.705.0 reads it for reach. |
+| Escape | Breaks Grabbed and Immobilised. | Refused when the character is neither. |
+
+Shove's push stays manual.
+
+Not changed: Disarm still describes the dropped item rather than unequipping it.
 
 ## Files
 
@@ -73,4 +109,9 @@ The gaps marked above, and the unchecked "Requirements" lines, change how a rule
 - `module/effect-grouping.mjs`: a stance is temporary, and deletable without the warning.
 - `module/feats-workflow.mjs`: the stance card points to Leave.
 - `module/combat/action-workflow.mjs`: Double Slice checks its two weapons before spending.
-- `tools/verify-fixes-3721-44.mjs`, `tools/mutate-fixes-3721-44.mjs` (new).
+- `module/combat/action-requirements.mjs` (new): the Requirements lines, pure.
+- `module/combat/action-damage.mjs` (new): an action's damage applied through the target's DR and defences.
+- `module/combat/trip-fall.mjs` (new): a Critical Trip's Tiny Unarmed damage, pure.
+- `module/combat/coup-de-grace.mjs`: helpless, the preset 20, what follows the Strike. The old hit-line helpers are removed.
+- `module/combat/charge-workflow.mjs`: the weapon picker is exported, with a title.
+- `tools/verify-fixes-3721-44.mjs`, `tools/mutate-fixes-3721-44.mjs` (new). `verify-live-findings-3705-2` re-pinned: Coup de Grace no longer prints a hit line of its own.

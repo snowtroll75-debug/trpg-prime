@@ -45,7 +45,6 @@ function block(src, start, end) {
 }
 
 const { struckOrNull } = await mod("combat", "action-feats-workflow.mjs");
-const { coupDeGraceAttackOutcome, coupDeGraceHitLine } = await mod("combat", "coup-de-grace.mjs");
 const { reactiveDisarmTaken } = await mod("combat", "reactive-disarm-workflow.mjs");
 const af = await mod("combat", "action-feats.mjs");
 
@@ -60,12 +59,10 @@ const RF = read("module", "combat", "reaction-feats-workflow.mjs");
   // a handler ending in `await card(...)` returns undefined.
   const handlerEndingInCard = async () => { await Promise.resolve("card"); };
   ok("R1 a handler that only awaits its card returns undefined", (await handlerEndingInCard()) === undefined);
-  // B: the critical is an object, and a template prints an object as this.
-  const out = coupDeGraceAttackOutcome(40, 10, {});
-  ok("R2 the outcome's critical is an object", typeof out.critical === "object" && out.critical !== null);
-  ok("R3 so the old template printed [object Object]", `${out.critical} critical` === "[object Object] critical");
-  ok("R4 and an immune target still has one (3.548.0's ruling for a Strike)",
-    coupDeGraceAttackOutcome(40, 10, { criticalImmune: true }).critical?.injuryImmune === true);
+  // B (RE-PINNED 3.721.44, R-0105): Coup de Grace no longer prints a hit line
+  // of its own. It is the weapon's Strike at an unmodified 20, whose card
+  // prints the hit and its severity; the template that printed the object is
+  // gone with the line.
 }
 
 /* A — a feat's Lunge card ---------------------------------------------------- */
@@ -95,20 +92,12 @@ const RF = read("module", "combat", "reaction-feats-workflow.mjs");
   ok("A7 runLunge's card still waits on a result", /if \(result === null \|\| result === undefined\) return result;\n\s+await card\(/.test(run));
 }
 
-/* B — Coup de Grace's line ---------------------------------------------------- */
+/* B — Coup de Grace's line (RE-PINNED 3.721.44, R-0105) ----------------------- */
 {
-  const hit = coupDeGraceAttackOutcome(40, 10, {});
-  const line = coupDeGraceHitLine(hit, false);
-  ok("B1 the severity is printed", line.includes(`<strong>${hit.critical.severity} critical</strong>`), line);
-  ok("B2 never an object", !line.includes("[object Object]"));
-  const immune = coupDeGraceHitLine(coupDeGraceAttackOutcome(40, 10, { criticalImmune: true }), true);
-  ok("B3 immune: no critical, said", immune.includes("no critical (target is immune)") && !/critical<\/strong>/.test(immune), immune);
-  const none = coupDeGraceHitLine({ av: 1, critical: null }, false);
-  equal("B4 no critical and not immune: the AV alone", none, "<strong>Automatic hit</strong> (treated as an unmodified 20): AV 1.");
-  ok("B5 the AV is the outcome's", line.includes(`AV ${hit.av}`));
-  ok("B6 the card uses it", /lines\.push\(line\(coupDeGraceHitLine\(result, Boolean\(coupImmune\)\)\)\);/.test(AW)
-    && /coupDeGraceHitLine,\n/.test(AW));
-  ok("B7 and no longer prints the critical itself", !/\$\{result\.critical\}/.test(AW));
+  // The card's own hit line, and the critical printed in it, are gone: the
+  // Strike's card prints the hit, at the unmodified 20 it is preset to.
+  ok("B1 Coup de Grace makes the weapon's Strike at a preset unmodified 20", /presetDice: COUP_DE_GRACE_DICE/.test(AW));
+  ok("B2 and prints no critical of its own", !/\$\{result\.critical\}/.test(AW) && !/coupDeGraceHitLine/.test(AW));
 }
 
 /* C — Reactive Disarm --------------------------------------------------------- */
@@ -140,7 +129,7 @@ const RF = read("module", "combat", "reaction-feats-workflow.mjs");
   ok("D3 the card no longer says it is grabbing before it has", !/turns the blow and grabs for the weapon/.test(body));
 }
 
-const EXPECTED = 32;
+const EXPECTED = 24; // RE-PINNED 3.721.44 (R-0105): B1-B7 and R2-R4 became B1-B2.
 checks += 1;
 if (checks !== EXPECTED) failures.push(`Z the suite ran ${checks} checks, expected ${EXPECTED}`);
 if (failures.length) {

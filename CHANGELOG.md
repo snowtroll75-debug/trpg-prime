@@ -9,7 +9,8 @@ Full notes in `release-notes-3.721.44.md` (R-0105). No migration.
 - **Attack & Defence table:** a "from effects" line names what Full Defence, stances and other effects add to each column; roll-only bonuses such as Offensive Stance are named under the table.
 - **Choose actions:** hide Basic Actions a character does not need; saved per character.
 - **Leaving a stance:** stances are Temporary effects now, and the Actions tab's Current Stance has a Leave button for each.
-- **Basic Actions audit:** all 32 run live. Double Slice no longer spends its AP before refusing a character with one weapon; the other gaps are listed for a ruling.
+- **Basic Actions audit:** all 32 run live. Double Slice no longer spends its AP before refusing a character with one weapon.
+- **Graham's rulings on the audit:** Shield Bash applies its damage; Coup de Grace needs a helpless target and is the weapon's Strike at an unmodified 20; a Critical Trip deals a Tiny Unarmed attack (1d2 subdual); Aim, Crawl, Grapple, Trip, Disarm and Escape check their Requirements lines.
 
 ## 3.721.43 — 11 December 2026: Empower Spell and Intensified Spell as ruled
 

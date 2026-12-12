@@ -6,20 +6,21 @@
  * the coup de grace does not deal critical damage or effects, nor
  * does it force the target to succeed at a saving throw or die."
  *
- * Deliberately scoped: the auto-hit/critical determination and the
- * save-or-die are both genuinely automated here, reusing this
- * system's existing attackOutcome (unmodified: 20 already means
- * "always hits" in that function, without needing a special case)
- * and its existing Dying/death-state mechanics directly rather than
- * re-implementing them. Actual weapon damage is NOT rolled here —
- * this system's existing "Apply Damage" workflow already handles
- * damage-then-HP application as its own deliberate step for exactly
- * this kind of manually-confirmed hit, and Coup de Grace isn't tied
- * to any specific weapon in its own action data. "Helpless" itself
- * is never defined as a mechanical condition anywhere in this
- * system's rulebook, so it isn't checked here either — the same
- * GM-adjudicated prerequisite this system already leaves to the
- * table for plenty of other requirements text.
+ * THE WEAPON'S STRIKE AT AN UNMODIFIED 20 (3.721.44; Graham's ruling of
+ * 12 December 2026, "Fix … coup de grace"). Until 3.721.44 the hit and its
+ * critical were computed here from the actor's bare Attack Bonus, the damage
+ * was left to the player to roll and apply, and the GM was asked whether the
+ * target was immune to criticals and whether it survived. The action now
+ * makes the chosen weapon's own Strike with its d20 preset to an unmodified
+ * 20 (`COUP_DE_GRACE_DICE`): the Strike pipeline hits, reads the critical at
+ * the AV against this target, applies the damage through DR, resistance and
+ * immunity, rolls the critical injury, and marks the critical injury-immune
+ * for a creature immune to criticals. `coupDeGraceDamagePlan` then reads that
+ * outcome for the save.
+ *
+ * HELPLESS. The rulebook never lists what "helpless" is. Read as a creature
+ * that can neither act nor defend: Unconscious, Paralyzed, Petrified, or
+ * Dying (which is unconscious). Stated for Graham in the release notes.
  *
  * "A Level based Fortitude Saving Throw" doesn't state whose level —
  * read here as the attacker's, matching the standard convention for
@@ -28,32 +29,52 @@
  * other ambiguous rules from this project's own audit history.
  */
 
-import { attackOutcome } from "./attack.mjs";
 import { levelDC } from "../dice/resolution.mjs";
 import { effectiveDeathState } from "./turn-economy.mjs";
 
+/** The conditions that make a creature helpless (see the header). */
+const HELPLESS_CONDITIONS = Object.freeze(["unconscious", "paralyzed", "petrified", "dying"]);
+
+/** The same, as a reader says it. */
+export const HELPLESS_CONDITIONS_TEXT = "Unconscious, Paralyzed, Petrified or Dying";
+
 /**
- * Coup de Grace's auto-hit/critical determination against the
- * target's actual DB — "treat as 20 rolled" is simply an unmodified
- * face of 20 fed into this system's own existing attack resolution,
- * not a special case.
+ * Whether a creature is helpless.
  *
- * @param {number} attackTotal The attacker's attack total (as if a
- *   natural 20 were rolled — i.e. 20 + every other modifier).
- * @param {number} targetDB
- * @param {object} [options]
- * @param {number} [options.criticalResistance]
- * @param {boolean} [options.criticalImmune]
- * @returns {object} The same shape attackOutcome always returns.
+ * @param {{hasCondition?: Function}} actor
+ * @returns {boolean}
  */
-export function coupDeGraceAttackOutcome(attackTotal, targetDB, options = {}) {
-  return attackOutcome({
-    unmodified: 20,
-    total: attackTotal,
-    db: targetDB,
-    proficient: true,
-    ...options
-  });
+export function isHelpless(actor) {
+  return HELPLESS_CONDITIONS.some((key) => Boolean(actor?.hasCondition?.(key)));
+}
+
+/**
+ * The d20 a coup de grace's Strike is made with: "treat as 20 rolled". A
+ * single face of 20, not an exploding chain: "the maximum result for your
+ * attack", which the Strike reads as an unmodified 20 (always a hit).
+ */
+export const COUP_DE_GRACE_DICE = Object.freeze({
+  kind: "d20",
+  chains: Object.freeze([Object.freeze({ faces: Object.freeze([20]), total: 20, chaos: false, exploded: false })]),
+  chosen: Object.freeze({ faces: Object.freeze([20]), total: 20, chaos: false, exploded: false }),
+  total: 20,
+  chaos: false,
+  unmodified: 20
+});
+
+/**
+ * What follows the Strike: the save, or why there is none.
+ *
+ * @param {object|null} outcome the Strike's `attackOutcome`
+ * @param {{dead: boolean}} state the target after the Strike's damage
+ * @returns {{immune: boolean, save: boolean, reason: string|null}}
+ */
+export function coupDeGraceDamagePlan(outcome, { dead = false } = {}) {
+  if (!outcome) return { immune: false, save: false, reason: "The Strike was not made, so there is no save." };
+  const critical = outcome.critical ?? null;
+  if (critical?.injuryImmune) return { immune: true, save: false, reason: null };
+  if (dead) return { immune: false, save: false, reason: "{target} does not survive the attack." };
+  return { immune: false, save: true, reason: null };
 }
 
 /**
@@ -64,31 +85,6 @@ export function coupDeGraceAttackOutcome(attackTotal, targetDB, options = {}) {
  */
 export function coupDeGraceSaveDC(attackerLevel) {
   return levelDC(attackerLevel);
-}
-
-/**
- * The card's "Automatic hit" line (3.705.2).
- *
- * Found in the player-perspective live test of 3.705.1: the card read "AV 11
- * — [object Object] critical". `attackOutcome`'s critical has been an object
- * (`{severity, bonusDice, diceBias, injuryImmune}`) since 3.548.0, and the
- * card still printed it as the severity string it used to be. The same
- * change had kept the critical for a critical-immune target (for a Strike,
- * Graham's 10 September 2026 ruling), so an immune target's line said
- * "[object Object] critical" instead of "no critical". Coup de Grace has its
- * own sentence for that case: "the coup de grace does not deal critical
- * damage or effects".
- *
- * @param {{av: number, critical: ({severity: string}|null)}} result from `coupDeGraceAttackOutcome`
- * @param {boolean} immune the GM's answer: the target is immune to critical hits
- * @returns {string} HTML
- */
-export function coupDeGraceHitLine(result, immune) {
-  const severity = immune ? null : (result?.critical?.severity ?? null);
-  const tail = severity
-    ? ` — <strong>${severity} critical</strong>`
-    : immune ? " — no critical (target is immune)" : "";
-  return `<strong>Automatic hit</strong> (treated as an unmodified 20): AV ${result?.av ?? 0}${tail}.`;
 }
 
 /**
