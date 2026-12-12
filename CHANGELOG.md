@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.46 — 12 December 2026: the Dreamscape seams
+
+Full notes in `release-notes-3.721.46.md` (R-0107). No migration.
+
+- **`registerDamageRoute`:** a module answers for damage, healing and a Death critical meant for one of its tokens, before temporary HP. The token hit crosses the GM relay. For Dreams & Shadows' dream forms.
+- **`registerItemUseRefusal`:** a module can refuse a consumable, an item activation or a goods use.
+- **`shownWhen`** on a registered action keeps it off the sheet where it cannot be taken.
+- **No rest benefit:** an effect flagged `restDenied` makes the next rest recover nothing, and says why.
+
 ## 3.721.45 — 12 December 2026: Choose actions, visible; firearm actions hidden by default
 
 Full notes in `release-notes-3.721.45.md` (R-0106). No migration.

@@ -74,14 +74,15 @@ ok("H3 AND IT CARRIES WHETHER IT WAS MAGICAL",
 const effects = strip(read("module", "magic", "spell-effects.mjs"));
 ok("H4 healActor asks the relay when the target is not ours",
   // Death's Defiance's no-fatigue recovery rides along since 3.611.0.
-  effects.includes("if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf }, null);"));
+  // RE-PINNED 3.721.46: the token healed rides along (D&S Block 2a, D2).
+  effects.includes("if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf, tokenUuid }, null);"));
 /*
  * H5 IS THE LOOP-STOPPER. The relay handler calls `healActor` again on
  * the GM's client. Without a flag saying so it would ask the relay a
  * second time and the request would bounce for ever.
  */
 ok("H5 AND THE GM'S RE-ENTRY DOES NOT ASK AGAIN",
-  effects.includes("export async function healActor(actor, amount, { magical = true, direct = false, noDyingFatigue = false, dyingHalf = false } = {}) {")
+  effects.includes("export async function healActor(actor, amount, { magical = true, direct = false, noDyingFatigue = false, dyingHalf = false, tokenUuid = undefined } = {}) {")
   && effects.includes("if (!direct) {"),
   "the handler re-enters healActor on the GM's client");
 const flow = strip(read("module", "combat", "target-relay-workflow.mjs"));

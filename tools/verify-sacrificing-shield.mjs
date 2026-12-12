@@ -211,7 +211,8 @@ ok("L2 the guard is what gates the whole block",
   DYING.includes("if (!redirected) {"),
   "a flag nothing reads is not a guard");
 ok("L3 the option survives the permission relay",
-  DYING.includes("relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName }"),
+  // RE-PINNED 3.721.46: the token hit rides along (D&S Block 2a, D1).
+  DYING.includes("relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid }"),
   "a redirect onto a target this user does not own goes through the socket, and an option "
   + "dropped there would loop on somebody else's client");
 

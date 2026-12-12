@@ -376,6 +376,13 @@ async function anchorGrapplingHook(actor, item) {
  * @param {Item} item
  */
 export async function useGoodsItem(actor, item) {
+  // A MODULE'S REFUSAL (3.721.46; Dreams & Shadows Block 2a, D10): a dream
+  // form "cannot use" consumables, charged items or limited-use activations.
+  {
+    const { itemUseRefusal } = await import("./module-api.mjs");
+    const refused = await itemUseRefusal(actor, item, { kind: "goods" });
+    if (refused) { ui.notifications.warn(`${item.name} cannot be used: ${refused}.`); return null; }
+  }
   const use = String(item?.flags?.[SYSTEM_ID]?.[GOODS_USE_FLAG] ?? "").trim();
   if (use === "caltrops") return scatterCaltrops(actor, item);
   if (use === "oil") return prepareOrThrowOil(actor, item);

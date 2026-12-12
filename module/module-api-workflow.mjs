@@ -47,7 +47,7 @@ import {
   registerSkillSubstitution,
   registerDegreeUpgrades,
   registerSpellWarps,
-  registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare,
+  registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare, registerDamageRoute, registerItemUseRefusal,
   registerSpellCheckGate,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
   registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
@@ -171,6 +171,8 @@ export function buildModuleApi() {
     registerFeatPickBonus: (key, picks, moduleId) => registerFeatPickBonus(key, picks, moduleId),
     // A share of an ally's HP damage taken elsewhere (3.630.0).
     registerDamageShare: (key, share, moduleId) => registerDamageShare(key, share, moduleId),
+    registerDamageRoute: (key, route, moduleId) => registerDamageRoute(key, route, moduleId),
+    registerItemUseRefusal: (key, refuse, moduleId) => registerItemUseRefusal(key, refuse, moduleId),
     // An answer to a casting before its check is rolled (3.672.0): rows and card lines.
     registerSpellCheckGate: (key, gate, moduleId) => registerSpellCheckGate(key, gate, moduleId),
     // ELDRITCH ARTS BLOCK 1 (3.675.0): a casting's surcharge (C3), another way

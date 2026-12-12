@@ -36,8 +36,8 @@ const MUTATIONS = [
   { file: MG, name: "the schema is not raised", from: 'export const TRG_SCHEMA_VERSION = "3.721.39";', to: 'export const TRG_SCHEMA_VERSION = "3.721.8";', breaks: "P6" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0092 ", to: "## R-9092 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.35 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.45\"", to: "\"version\": \"3.721.34\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.45\"", to: "\"version\": \"3.721.34\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.46\"", to: "\"version\": \"3.721.34\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.46\"", to: "\"version\": \"3.721.34\"", breaks: "Z" }
 ];
 
 function run() {

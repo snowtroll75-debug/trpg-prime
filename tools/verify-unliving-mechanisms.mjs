@@ -44,7 +44,7 @@ ok("A11 the guard is asked after subdual and before destruction, massive damage 
     // …and a held guard's answer is the blow's result, not a remark beside it.
     && /const guarded = await tryDeathGuards\(actor, \{\s*damageTypes, sourceLevel, sourceName,[\s\S]{0,300}?\}\);\s*if \(guarded\) return guarded;/.test(dw);
 })());
-ok("A12 the blow's type and source reach the primitive and cross the relay", /applyDamageDirect\(actor, damage, \{ isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName \}\)/.test(dw)
+ok("A12 the blow's type and source reach the primitive and cross the relay", /applyDamageDirect\(actor, damage, \{ isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName(?:, tokenUuid)? \}\)/.test(dw)
   && /damageTypes: Array\.isArray\(payload\.damageTypes\)/.test(read("module", "combat", "target-relay.mjs"))
   && /damageTypes: Array\.isArray\(options\?\.damageTypes\)/.test(read("module", "combat", "target-relay-workflow.mjs")));
 const aw = read("module", "combat", "attack-workflow.mjs");

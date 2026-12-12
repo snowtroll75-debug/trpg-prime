@@ -87,7 +87,9 @@ export async function relayDamage(target, amount, options, applyDirect) {
     // What a death guard asks of the blow (3.627.0): plain data, so it crosses the socket.
     damageTypes: Array.isArray(options?.damageTypes) ? options.damageTypes.map(String) : [],
     sourceLevel: options?.sourceLevel ?? null,
-    sourceName: String(options?.sourceName ?? "")
+    sourceName: String(options?.sourceName ?? ""),
+    // The token hit (3.721.46, D1): worked out on the asker's client.
+    tokenUuid: String(options?.tokenUuid ?? "")
   });
   if (reply.ok) return reply.result;
 
@@ -180,7 +182,9 @@ export async function relayHeal(target, amount, options, applyDirect) {
   const reply = await ask(RELAY_ACTIONS.HEAL, target, {
     amount, magical: options?.magical !== false, noDyingFatigue: options?.noDyingFatigue === true,
     // Resurgent Healing (3.625.0): half the heal to a Dying creature, across the relay.
-    dyingHalf: options?.dyingHalf === true
+    dyingHalf: options?.dyingHalf === true,
+    // The token healed (3.721.46, D2): worked out on the asker's client.
+    tokenUuid: String(options?.tokenUuid ?? "")
   });
   return reply?.ok ? Number(reply.healed) || 0 : 0;
 }
@@ -325,7 +329,9 @@ export async function relayMedicine(target, raw, applyDirect) {
   const reply = await ask(RELAY_ACTIONS.MEDICINE, target, {
     kind: raw?.kind ?? "heal",
     conditionKey: raw?.conditionKey ?? "",
-    amount: raw?.amount ?? 0
+    amount: raw?.amount ?? 0,
+    // The token healed (3.721.46, D2): worked out on the asker's client.
+    tokenUuid: raw?.tokenUuid ?? (await import("./damage-routes.mjs")).hitTokenUuid(target)
   });
   if (reply.ok) return true;
   // NAMED FOR WHAT IT WAS (3.549.0). This channel carries Resuscitation's

@@ -4898,7 +4898,17 @@ export async function rollCriticalInjury(
       )
     );
 
+    // A ROUTE ANSWERS FOR THE DEATH (3.721.46; Dreams & Shadows Block 2a): "If
+    // an effect would kill the dream form outright, it is instead reduced to
+    // 0 Dream HP and suffers Dream Defeat." No save, no 0 HP on the body: the
+    // dream form is expelled. See combat/damage-routes.mjs.
+    let routedDeath = null;
     if (targetActor) {
+      const { routeDeath, hitTokenUuid } = await import("./damage-routes.mjs");
+      routedDeath = await routeDeath(targetActor, { tokenUuid: hitTokenUuid(targetActor), damageType, descriptor: save.descriptor });
+      if (routedDeath?.line) lines.push(line(routedDeath.line));
+    }
+    if (targetActor && !routedDeath) {
       const currentHP = Number(targetActor.system?.resources?.hp?.value ?? 0);
       if (currentHP > 0) {
         await applyDamageAndCheckDying(targetActor, currentHP, { isCritical: true });

@@ -63,3 +63,20 @@ export function toggledHiddenActions(keys = [], key = "") {
   if (!k) return list;
   return list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
 }
+
+/**
+ * AN ACTION OFFERED ONLY WHERE IT CAN BE TAKEN (3.721.46; Dreams & Shadows
+ * Block 2a, D9): a registered action may carry `shownWhen(actor)`, and is left
+ * off the Actions tab and the skill chooser while it answers false — Test the
+ * Dream outside a Dreamscape. Not hidden by the player, so not counted or
+ * offered in Choose actions. A predicate that throws shows the action.
+ */
+export function actionShownFor(action, actor) {
+  if (typeof action?.shownWhen !== "function") return true;
+  try {
+    return action.shownWhen(actor) !== false;
+  } catch (err) {
+    console.warn("TRG Prime | an action's shownWhen failed", err);
+    return true;
+  }
+}

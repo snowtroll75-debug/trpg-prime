@@ -2441,4 +2441,20 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
   - The choice is kept in `flags["trg-prime"].shownActions`, apart from `hiddenActions`, so a default is never mistaken for a player's choice.
   - Echoes of Steel 0.21.2 marks Clear Jam, Cycle the Action, Scatter Shot and Firearm Repaired. Change Damage Type (Adaptive) is for Adaptive weapons, not firearms, and stays shown.
 - **Files:** `templates/actor/actor-sheet.hbs`, `module/sheets/hidden-actions.mjs`, `module/sheets/actor-sheet.mjs`, `TRG_CORE_API_REFERENCE.md`, `tools/verify-fixes-3721-45.mjs`, `tools/mutate-fixes-3721-45.mjs`; `verify-fixes-3721-44` H7 re-pinned.
-- **Delivered:** on branch `fix/actions-heading-and-firearm-defaults`.
+- **Delivered:** in 3.721.45, published 12 December 2026 (`main` 789c36b0).
+
+## R-0107 — The Dreamscape seams for Dreams & Shadows Block 2a (3.721.46)
+
+- **Asked by:** Dreams & Shadows Block 2a (Chapter 7, Dreamscapes). Graham's rulings of 12 December 2026: the dream form is a **linked** token of the character with Dream HP (seams D1 and D2); Dream Defeat or Nightmare Backlash denies that night's rest (Q6); a dream form may not use consumables, charged items or limited-use activations (Q7); the Dream actions show only in a Dreamscape.
+- **What the core lacked:**
+  - A dream form and its sleeping body are one linked actor, and the damage primitive took an actor, not a token. Nothing could tell a blow to the dream form from a blow to the body.
+  - The damage share (`registerDamageShare`) runs after temporary HP, so a dream blow would have spent the body's temporary HP. Chapter 7 gives the dream form its own copy.
+  - Healing had no module register; a Death critical always zeroed the body and rolled the save.
+- **Added:**
+  - `registerDamageRoute(key, { claims, damage, heal, death })` (`module/combat/damage-routes.mjs`). The core asks it after a declared reduction and before temporary HP; in `healActor` and Medicine's healing; and for a Death or Fatal critical before the target is zeroed. A claimed blow skips everything below it (temporary HP, Sacrificing Shield, shares, Dying, Massive Damage, the regeneration record).
+  - The token hit (`hitTokenUuid`): the targeted token, else the creature's token on the viewed scene. Worked out on the applying client and carried across the damage, heal and Medicine relays.
+  - `registerItemUseRefusal(key, refuse)`: asked by `useConsumable`, `activateItem` (charged and wondrous items) and `useGoodsItem` before anything is spent.
+  - `shownWhen(actor)` on registered basic and skill actions: the Actions tab and the skill chooser leave an action off while it answers false.
+  - The rest reads an effect with `flags["trg-prime"].restDenied` (the reason): no hours give benefit, the card says why, and the effect is spent. The table's clock still moves.
+- **Files:** `module/combat/damage-routes.mjs` (new), `module/combat/dying-workflow.mjs`, `module/combat/target-relay.mjs`, `module/combat/target-relay-workflow.mjs`, `module/magic/spell-effects.mjs`, `module/dice/check-card-interactions.mjs`, `module/combat/attack-workflow.mjs`, `module/module-api.mjs`, `module/module-api-workflow.mjs`, `module/consumable-use-workflow.mjs`, `module/magic-items-workflow.mjs`, `module/goods-workflow.mjs`, `module/sheets/hidden-actions.mjs`, `module/sheets/actor-sheet.mjs`, `module/rest/rest-workflow.mjs`, `TRG_CORE_API_REFERENCE.md`; `tools/verify-fixes-3721-46.mjs`, `tools/mutate-fixes-3721-46.mjs`. Re-pinned: `verify-block34` J13, `verify-sacrificing-shield` L3, `verify-target-permission` H4 and H5, `verify-unliving-mechanisms` A12, `verify-fixes-3721-5` D1.
+- **Delivered:** on branch `fix/dreamscape-seams`.

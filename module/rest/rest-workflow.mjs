@@ -78,8 +78,17 @@ export async function performRestForActor(actor, {
    */
   const { findMarker } = await import("../magic/markers.mjs");
   const haunted = Boolean(findMarker(actor, "haunted"));
+  // NO REST THIS NIGHT (3.721.46; Dreams & Shadows Block 2a, Graham's Q6):
+  // "A creature that suffers Dream Defeat or Nightmare Backlash during a rest
+  // does not gain the benefits of that rest." A module lays an effect with
+  // `flags.trg-prime.restDenied` (the reason); this rest finds it, gives
+  // nothing, says why, and spends it.
+  const deniedEffect = Array.from(actor?.effects ?? []).find((e) => !e.disabled && e.flags?.["trg-prime"]?.restDenied);
+  const restDenied = deniedEffect ? String(deniedEffect.flags["trg-prime"].restDenied === true ? deniedEffect.name : deniedEffect.flags["trg-prime"].restDenied) : "";
+  if (deniedEffect && actor?.effects?.get?.(deniedEffect.id)) await deniedEffect.delete();
   const tableHours = Math.max(0, Math.floor(Number(hours) || 0));
   const realHours = haunted ? 0 : tableHours;
+  const benefitHoursBase = restDenied ? 0 : realHours;
   // TRANCE (Chapter 2, the Elf's Immortal): "You don't need to sleep and
   // will gain the benefits of a night's rest simply by entering a trance
   // state for 4 hours."
@@ -97,7 +106,7 @@ export async function performRestForActor(actor, {
   const trance = activity === "sleeping" && restHours > 0 && restHours < FULL_NIGHT_HOURS
     ? FULL_NIGHT_HOURS / restHours
     : 1;
-  const wholeHours = Math.floor(realHours * trance);
+  const wholeHours = Math.floor(benefitHoursBase * trance);
   const maxHP = Number(actor.system?.resources?.hp?.max ?? 0);
   const maxPP = Number(actor.system?.resources?.pp?.max ?? 0);
   // Extended-duration PP locking + "no recovery while sustaining" (Chapter 9):
@@ -351,14 +360,14 @@ export async function performRestForActor(actor, {
   const persistenceCleared = await settlePersistence(actor, {
     fullHP: Number(newHPValue) >= Number(actor.system?.resources?.hp?.max ?? 0)
       && Number(actor.system?.resources?.hp?.max ?? 0) > 0,
-    restMinutes: activity === "active" ? 0 : realHours * 60,
+    restMinutes: activity === "active" ? 0 : benefitHoursBase * 60,
     sleepHours: activity === "sleeping" ? wholeHours : 0
   });
 
   const { advanceInjuryRest } = await import("../injury-workflow.mjs");
   const injuryProgress = activity === "active"
     ? []
-    : await advanceInjuryRest(actor, { hours: realHours });
+    : await advanceInjuryRest(actor, { hours: benefitHoursBase });
 
   /*
    * THE REST IS RECORDED, so Daily Preparation can ask whether one
@@ -412,6 +421,7 @@ export async function performRestForActor(actor, {
     hours: tableHours,
     benefitHours: wholeHours,
     haunted,
+    restDenied,
     tranced: trance > 1,
     restHours,
     activity,
@@ -634,6 +644,11 @@ export async function postRestSummaryCard(summary) {
     lines.push(summaryLine(
       "<strong>Haunted</strong>: a spirit torments them through every hour of it — no rest or "
       + "respite, and <strong>nothing is recovered</strong> (Speak With Dead)."
+    ));
+  }
+  if (summary.restDenied) {
+    lines.push(summaryLine(
+      `<strong>No rest benefit</strong>: ${summary.restDenied} — <strong>nothing is recovered</strong> from this rest.`
     ));
   }
   // A RATE FROM AN EFFECT (3.687.0, H15), said before what it changed.

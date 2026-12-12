@@ -269,7 +269,7 @@ ok("I5 no row in the block reads a warp-unlock nobody sells", Object.entries(PLA
     && /const state = noFatigue \? \{ \.\.\.recovered, fatigued: current \} : recovered;/.test(death)
     && /noDyingFatigue: payload\.noDyingFatigue === true/.test(relay)
     && /noDyingFatigue: options\?\.noDyingFatigue === true/.test(relayFlow)
-    && /relayHeal\(actor, amount, \{ magical, noDyingFatigue, dyingHalf \}, null\)/.test(effects));
+    && /relayHeal\(actor, amount, \{ magical, noDyingFatigue, dyingHalf(?:, tokenUuid)? \}, null\)/.test(effects));
 }
 
 if (failures.length) {

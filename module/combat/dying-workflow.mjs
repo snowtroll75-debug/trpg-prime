@@ -58,7 +58,7 @@ async function postCard(actor, title, lines) {
  * this system separates mechanics from presentation.
  */
 export async function applyDamageAndCheckDying(
-  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "", sourceUuid = "", context = null } = {}
+  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "", sourceUuid = "", context = null, tokenUuid = undefined } = {}
 ) {
   // WHO IS ABOUT TO HURT THIS CREATURE (3.684.0; Eldritch Arts Block 6, G26):
   // noted before the hit points move, so an extra-casting-time window the
@@ -68,7 +68,15 @@ export async function applyDamageAndCheckDying(
     const { noteDamageSource } = await import("../magic/pending-cast-steps.mjs");
     noteDamageSource(actor, { sourceUuid, sourceName, context });
   }
-  const result = await applyDamageAndCheckDyingInner(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName });
+  // THE TOKEN HIT (3.721.46; Dreams & Shadows Block 2a, D1): worked out HERE,
+  // on the client applying the blow, and carried across the relay — the GM
+  // may be viewing another scene. A dream form and its sleeping body are one
+  // linked actor; the token is what tells them apart. See damage-routes.mjs.
+  if (tokenUuid === undefined) {
+    const { hitTokenUuid } = await import("./damage-routes.mjs");
+    tokenUuid = hitTokenUuid(actor);
+  }
+  const result = await applyDamageAndCheckDyingInner(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid: String(tokenUuid ?? "") });
   // A ONE-BLOW DEFENCE A REACTION GRANTED ENDS WITH THE BLOW (3.681.0; Phase
   // Familiar's "this applies only against the triggering damage").
   {
@@ -90,7 +98,7 @@ export async function applyDamageAndCheckDying(
 }
 
 async function applyDamageAndCheckDyingInner(
-  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "" } = {}
+  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "", tokenUuid = "" } = {}
 ) {
   // THE PERMISSION BOUNDARY (3.339.4). Writing HP to a target the current
   // user does not own is refused by Foundry, and the exception unwinds
@@ -105,13 +113,14 @@ async function applyDamageAndCheckDyingInner(
   // directly: `relayDamage` only reaches for the socket when it must.
   if (actor && !actor.isOwner) {
     const { relayDamage } = await import("./target-relay-workflow.mjs");
-    return relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName }, () =>
-      applyDamageDirect(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName }));
+    return relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid }, () =>
+      applyDamageDirect(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid }));
   }
   // A HEAL THAT ANSWERS THE BLOW (3.614.0, R9 — Wellspring Of Valour). Asked
   // after the blow lands, on whichever client wrote it.
   const hpBefore = Number(actor?.system?.resources?.hp?.value ?? 0);
-  const result = await applyDamageDirect(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName });
+  const result = await applyDamageDirect(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid });
+  if (result?.routed) return result;
   await healAfterDamage(actor, hpBefore);
   // A KILL, FOR WHOEVER LISTENS (3.631.0): Souldrinker — "Trigger The
   // creature kills a living creature". The case names the death; the
@@ -251,7 +260,7 @@ async function redirectWithShield(actor, damage) {
 
 /** The application itself, once the permission question is settled. */
 async function applyDamageDirect(
-  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "" } = {}
+  actor, damage, { isCritical = false, nonlethal = false, redirected = false, damageTypes = [], sourceLevel = null, sourceName = "", tokenUuid = "" } = {}
 ) {
   // EVERY PATH RETURNS newHP. Five of them did not, and all five were
   // cases where the target had just reached 0 — so the damage card read
@@ -279,6 +288,20 @@ async function applyDamageDirect(
       incoming = split.remaining;
       if (!incoming) return { case: "reduced", reduced: split.reduced, newHP: Number(actor.system?.resources?.hp?.value ?? 0) };
     }
+  }
+  /*
+   * A ROUTE ANSWERS FOR THE BLOW (3.721.46; Dreams & Shadows Block 2a, D1):
+   * a dream form's Dream HP. Asked after the declared reduction ("after all
+   * normal damage mitigation") and BEFORE temporary HP: the dream form's
+   * Dream Temporary HP absorb first, the body's own are untouched, and none
+   * of the machinery below — Sacrificing Shield, shares, Dying, Massive
+   * Damage, the regeneration record — sees a blow that never reached the
+   * body. See combat/damage-routes.mjs.
+   */
+  if (!redirected) {
+    const { routeDamage } = await import("./damage-routes.mjs");
+    const routed = await routeDamage(actor, incoming, { tokenUuid, damageTypes, sourceName, sourceLevel, isCritical, nonlethal });
+    if (routed) return routed;
   }
   // DAMAGE SINCE ITS LAST TURN (3.631.0): what Regeneration's lockout reads
   // — "damage of an amount equal to or greater than its regeneration in a

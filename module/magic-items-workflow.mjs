@@ -150,6 +150,13 @@ export async function investItem(actor, item) {
  */
 export async function activateItem(actor, item) {
   const system = item.system ?? {};
+  // A MODULE'S REFUSAL (3.721.46; Dreams & Shadows Block 2a, D10): a dream
+  // form "cannot use" consumables, charged items or limited-use activations.
+  {
+    const { itemUseRefusal } = await import("./module-api.mjs");
+    const refused = await itemUseRefusal(actor, item, { kind: "activate" });
+    if (refused) { ui.notifications.warn(`${item.name} cannot be used: ${refused}.`); return null; }
+  }
   // REFUSED, NOT WARNED (3.622.0; Graham's R12 of block 39): an item with
   // the Invested trait "must be invested using the Invest Item action before
   // its abilities can be fully utilised".

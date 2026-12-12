@@ -484,7 +484,8 @@ export async function performRelay(request, deps) {
         nonlethal: Boolean(payload.nonlethal),
         damageTypes: Array.isArray(payload.damageTypes) ? payload.damageTypes.map(String) : [],
         sourceLevel: Number.isFinite(Number(payload.sourceLevel)) && payload.sourceLevel !== null ? Number(payload.sourceLevel) : null,
-        sourceName: String(payload.sourceName ?? "")
+        sourceName: String(payload.sourceName ?? ""),
+        tokenUuid: String(payload.tokenUuid ?? "")
       });
       return { ok: true, result };
     }
@@ -625,7 +626,8 @@ export async function performRelay(request, deps) {
         // Death's Defiance (3.611.0): a recovery from Dying that costs no
         // Fatigued, carried across the relay like `magical`.
         noDyingFatigue: payload.noDyingFatigue === true,
-        dyingHalf: payload.dyingHalf === true
+        dyingHalf: payload.dyingHalf === true,
+        tokenUuid: String(payload.tokenUuid ?? "")
       });
       return { ok: true, healed };
     }
@@ -654,7 +656,8 @@ export async function performRelay(request, deps) {
       const outcome = await deps.applyMedicine(target, {
         kind: String(payload.kind ?? ""),
         conditionKey: String(payload.conditionKey ?? ""),
-        amount: Math.max(0, Math.floor(Number(payload.amount) || 0))
+        amount: Math.max(0, Math.floor(Number(payload.amount) || 0)),
+        tokenUuid: String(payload.tokenUuid ?? "")
       });
       return { ok: true, result: outcome ?? null };
     }

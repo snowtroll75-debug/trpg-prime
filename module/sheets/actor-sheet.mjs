@@ -8,7 +8,7 @@ import { effectDeletion, effectGroup, isMechanical } from "../effect-grouping.mj
 import { matrixEffectsRow, rollOnlyNotes } from "./combat-matrix-view.mjs";
 import { collectConditionals, scalingFor } from "../conditionals.mjs";
 import { activeStanceEffects } from "../stance-declarations.mjs";
-import { SHOWN_ACTIONS_FLAG, hiddenActionKeys, isActionHidden, shownActionKeys, toggleFlagFor, toggledHiddenActions } from "./hidden-actions.mjs";
+import { SHOWN_ACTIONS_FLAG, actionShownFor, hiddenActionKeys, isActionHidden, shownActionKeys, toggleFlagFor, toggledHiddenActions } from "./hidden-actions.mjs";
 import { promptConditionValue } from "../conditions/manager.mjs";
 import { promptAddEffect } from "../effects/add-effect-dialog.mjs";
 import { promptSpecialistSkill } from "../specialist-skill-table-workflow.mjs";
@@ -1210,7 +1210,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const hidden = new Set(hiddenActionKeys(this.actor));
     const shown = new Set(shownActionKeys(this.actor));
     const choosing = Boolean(this._choosingActions) && this.isEditable;
-    const allBasic = allBasicActions().map((action) => ({
+    // Not offered where it cannot be taken (3.721.46, D9): `shownWhen`.
+    const allBasic = allBasicActions().filter((action) => actionShownFor(action, this.actor)).map((action) => ({
       ...action,
       badge: actionBadge(action),
       hidden: isActionHidden(action, hidden, shown)
@@ -2001,7 +2002,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * included) are deliberately excluded here — they're already reachable
    * from the Actions tab, and offering the same action through two
    * different menus would be confusing, not additive. */
-  static #actionsForSkillKey(key, actorSystem, featNames = [], abilityNames = []) {
+  static #actionsForSkillKey(key, actorSystem, featNames = [], abilityNames = [], actor = null) {
     // Feat substitutions first (Impressive Performance opens Make an
     // Impression from Perform), then Bardic Performance's own six
     // (use-gated, so kept in a separate registry — see bard.mjs), then
@@ -2011,7 +2012,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...substituteSkillActions(key, featNames, SKILL_ACTIONS),
       ...bardicPerformanceActions(key, abilityNames, SKILL_ACTIONS)
     ].filter((action) =>
-      meetsActionRequirement(action.requirement, actorSystem)
+      // Not offered where it cannot be taken (3.721.46, D9): `shownWhen`.
+      actionShownFor(action, actor)
+      && meetsActionRequirement(action.requirement, actorSystem)
       // AN ACTION A FEAT GRANTS IS OFFERED ONLY TO ITS OWNERS (3.360.0).
       // Survey Wildlife is the first — a General feat whose whole content
       // is "you can do this thing", so the action exists on the table and
@@ -2034,8 +2037,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * @returns {Promise<"generic"|object|null>} "generic" for the plain
    *   roll, an action definition to resolve instead, or null if cancelled.
    */
-  static async #chooseSkillAction(event, key, label, skill, actorSystem, featNames = [], abilityNames = []) {
-    const applicable = TRGActorSheet.#actionsForSkillKey(key, actorSystem, featNames, abilityNames);
+  static async #chooseSkillAction(event, key, label, skill, actorSystem, featNames = [], abilityNames = [], actor = null) {
+    const applicable = TRGActorSheet.#actionsForSkillKey(key, actorSystem, featNames, abilityNames, actor);
 
     let autoCheckEligible = false;
     try {
@@ -2128,7 +2131,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .filter((i) => i.type === "feat")
       .map((i) => i.name)
       .concat(abilityNames);
-    const choice = await TRGActorSheet.#chooseSkillAction(event, key, label, skill, this.actor.system, featNames, abilityNames);
+    const choice = await TRGActorSheet.#chooseSkillAction(event, key, label, skill, this.actor.system, featNames, abilityNames, this.actor);
     if (choice === null) return null;
     if (choice === "autoCheck") {
       return rollAutoCheck(this.actor, key);

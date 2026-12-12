@@ -32,6 +32,8 @@
 | `registerItemAutomation` | `name, spec, moduleId = null` | What a wondrous item's `{ kind: "use", automation }` ability runs (3.626.0): the same `{ hint, use(actor, item) }` shape as a feat automation, keyed by the name the item's data gives. |
 | `registerPerilAutomation` | `name, spec, moduleId = null` | What a peril's Trigger, or a peril's routine action, runs in place of the generic save-and-apply (3.629.0): `trigger(peril, {spec, helpers})` and/or `use(peril, item, {spec, helpers})`, each returning card lines. |
 | `registerFeatPickBonus` | `key, picks, moduleId = null` | Extra feat picks a module grants (3.630.0): `picks(actor)` returns `{ label, racial?, class?, general?, archetype? }` or null, and is asked every time the sheet draws its feat banner, so a world setting it reads takes ef |
+| `registerDamageRoute` | `key, route, moduleId = null` | A module answers for a blow, heal or Death critical meant for one of its tokens (3.721.46): `{ claims, damage, heal, death }`, asked before temporary HP. |
+| `registerItemUseRefusal` | `key, refuse, moduleId = null` | A module refuses a consumable, an item activation or a goods use (3.721.46): `refuse(actor, item, { kind })` returns a reason. |
 | `registerDamageShare` | `key, share, moduleId = null` | A module's share of incoming HP damage (3.630.0): `share(actor, amount, ctx)` is asked, after temporary HP and Sacrificing Shield and before the dying machinery, and returns `{ taken }` — the part it moved elsewhere. |
 | `registerSpellCheckGate` | `key, gate, moduleId = null` | A module's answer to a casting before its check is rolled (3.672.0; Block 8's C5): `gate(ctx)` is awaited with `{ actor, spell, spellData, innate, itemCast, attack, rollsCheck }` and may return `{ modifiers, lines }` — r |
 | `registerCastSurcharge` | `key, surcharge, moduleId = null` | EXTRA PP A CASTING MUST PAY (3.675.0; Eldritch Arts Block 1, C3). |
@@ -123,6 +125,13 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Changed in 3.721.46
+
+- **`registerDamageRoute(key, route, moduleId)`**: a module answers for a blow, a heal or a Death critical meant for one of its tokens (Dreams & Shadows' dream forms, whose Dream HP are their own). `route` is `{ claims(actor, ctx), damage(actor, amount, ctx) → { newHP, case }, heal(actor, amount, ctx) → HP healed, death(actor, ctx) → { handled, line } }`; ctx carries `tokenUuid` (the token hit, worked out on the applying client and carried across the GM relay), and for damage `damageTypes`, `sourceName`, `sourceLevel`, `isCritical`, `nonlethal`. Asked after a declared reduction and before temporary HP; in `healActor` and Medicine's healing; and for a Death or Fatal critical before the target is zeroed and its save rolled. A claimed blow skips temporary HP, Sacrificing Shield, damage shares, Dying and Massive Damage. `applyDamageAndCheckDying` and `healActor` accept `tokenUuid`.
+- **`registerItemUseRefusal(key, refuse, moduleId)`**: `refuse(actor, item, { kind })` returns a reason to refuse, or nothing; kind is `"consumable"`, `"activate"` (charged and wondrous items) or `"goods"`. Asked before anything is spent.
+- **`shownWhen(actor)`** on an action given to `registerBasicActions` or `registerSkillActions`: while it answers false, the Actions tab and the skill chooser leave the action off. Not a player's choice, so not shown in Choose actions.
+- **No rest benefit:** an effect with `flags["trg-prime"].restDenied` (a reason string, or `true` to use the effect's name) makes the creature's next rest recover nothing; the rest card says why and the effect is spent.
 
 ## Changed in 3.721.45
 

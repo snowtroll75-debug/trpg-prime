@@ -462,9 +462,15 @@ export function spellEffectDurationLabel(effect, worldTime = null) {
  * @param {number} amount
  * @returns {Promise<number>}
  */
-export async function healActor(actor, amount, { magical = true, direct = false, noDyingFatigue = false, dyingHalf = false } = {}) {
+export async function healActor(actor, amount, { magical = true, direct = false, noDyingFatigue = false, dyingHalf = false, tokenUuid = undefined } = {}) {
   const hp = actor.system?.resources?.hp;
   if (!hp) return 0;
+  // THE TOKEN HEALED (3.721.46; Dreams & Shadows Block 2a, D2): worked out on
+  // the client giving the heal, as damage's is, and carried across the relay.
+  if (tokenUuid === undefined) {
+    const { hitTokenUuid } = await import("../combat/damage-routes.mjs");
+    tokenUuid = direct ? "" : hitTokenUuid(actor);
+  }
 
   /*
    * SOMEBODY ELSE'S CHARACTER IS HEALED THROUGH THE GM (3.474.0).
@@ -483,7 +489,16 @@ export async function healActor(actor, amount, { magical = true, direct = false,
   if (!direct) {
     const { relayHeal } = await import("../combat/target-relay-workflow.mjs");
     const { needsRelay } = await import("../combat/target-relay.mjs");
-    if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf }, null);
+    if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf, tokenUuid }, null);
+  }
+
+  // A ROUTE ANSWERS FOR THE HEAL (3.721.46, D2): "Healing received within a
+  // Dreamscape restores Dream HP". Before the Dying rules, which belong to
+  // the body. See combat/damage-routes.mjs.
+  {
+    const { routeHeal } = await import("../combat/damage-routes.mjs");
+    const routed = await routeHeal(actor, amount, { tokenUuid: String(tokenUuid ?? ""), magical });
+    if (routed !== null) return routed;
   }
 
   // HEALING WHILE DYING (Graham, 13 Aug 2026). "If a character receives the

@@ -686,6 +686,14 @@ export async function applyMedicineOutcome(target, raw) {
   } else {
     const hp = target.system?.resources?.hp;
     if (!hp) return;
+    // A ROUTE ANSWERS FOR THE HEAL (3.721.46; Dreams & Shadows Block 2a, D2):
+    // Medicine on a dream form restores Dream HP. See combat/damage-routes.mjs.
+    {
+      const { routeHeal, hitTokenUuid } = await import("../combat/damage-routes.mjs");
+      const tokenUuid = typeof raw.tokenUuid === "string" ? raw.tokenUuid : hitTokenUuid(target);
+      const routed = await routeHeal(target, Math.max(0, Number(raw.amount ?? 0)), { tokenUuid, magical: false });
+      if (routed !== null) return;
+    }
     // Treat Wounds, First Aid, Battle Medic — the Medicine skill, which is
     // NON-MAGICAL healing and so "has no effect on you" while the target is
     // Dying. Resuscitation is the named exception, and it does not come

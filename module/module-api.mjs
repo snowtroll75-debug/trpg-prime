@@ -143,6 +143,8 @@ function emptyRegistry() {
     featPickBonus: new Map(),
     /** Key → async (actor, amount, ctx) => {taken} (3.630.0): Martyr's Aegis. See dying-workflow.mjs. */
     damageShare: new Map(),
+    damageRoute: new Map(),
+    itemUseRefusal: new Map(),
     /**
      * Key → async (ctx) => {modifiers?, lines?} (3.672.0): asked before a
      * casting's check is rolled — Inner Tempest's Spiritual Distraction. See
@@ -1216,6 +1218,54 @@ export function registerDamageShare(key, share, moduleId = null) {
 
 export function registeredDamageShares() {
   return Array.from(registry.damageShare.values());
+}
+
+/**
+ * A DAMAGE ROUTE (3.721.46; Dreams & Shadows Block 2a, seams D1 and D2): a
+ * module that answers for a blow, a heal or a Death critical meant for one of
+ * its tokens — a Dreamscape's dream form, whose Dream HP are its own.
+ * `route` is `{ claims(actor, ctx), damage(actor, amount, ctx), heal(actor,
+ * amount, ctx), death(actor, ctx) }`; ctx carries `tokenUuid`, the token hit.
+ * See combat/damage-routes.mjs.
+ */
+export function registerDamageRoute(key, route, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || !route || typeof route.claims !== "function") { problem(`registerDamageRoute: "${key}" needs a key and a route with claims(actor, ctx)`); return false; }
+  registry.damageRoute.set(k, route);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredDamageRoutes() {
+  return Array.from(registry.damageRoute.values());
+}
+
+/**
+ * AN ITEM USE REFUSED (3.721.46; Dreams & Shadows Block 2a, seam D10): a dream
+ * form "cannot use" a consumable, a charged item or a limited-use activation.
+ * `refuse(actor, item, { kind })` returns a reason string to refuse, or a
+ * falsy value; kind is "consumable", "activate" or "goods". Asked before the
+ * use spends anything.
+ */
+export function registerItemUseRefusal(key, refuse, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof refuse !== "function") { problem(`registerItemUseRefusal: "${key}" needs a key and a refuse(actor, item, ctx) function`); return false; }
+  registry.itemUseRefusal.set(k, refuse);
+  noteContributor(moduleId);
+  return true;
+}
+
+/** The first refusal reason for this use, or "". */
+export async function itemUseRefusal(actor, item, ctx = {}) {
+  for (const refuse of registry.itemUseRefusal.values()) {
+    try {
+      const reason = await refuse(actor, item, ctx);
+      if (reason) return String(reason);
+    } catch (err) {
+      console.warn("TRG Prime | a module's item-use refusal failed", err);
+    }
+  }
+  return "";
 }
 
 /**

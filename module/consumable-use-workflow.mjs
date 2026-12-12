@@ -373,6 +373,13 @@ async function readScrollCheck(actor, item, ref) {
  * @returns {Promise<{used:boolean, cast:boolean, remaining:number}|null>}
  */
 export async function useConsumable(actor, item) {
+  // A MODULE'S REFUSAL (3.721.46; Dreams & Shadows Block 2a, D10): a dream
+  // form "cannot use" consumables, charged items or limited-use activations.
+  {
+    const { itemUseRefusal } = await import("./module-api.mjs");
+    const refused = await itemUseRefusal(actor, item, { kind: "consumable" });
+    if (refused) { ui.notifications.warn(`${item.name} cannot be used: ${refused}.`); return null; }
+  }
   const { usable, reason } = consumableUsable(item);
   if (!usable) {
     ui.notifications.warn(`${item.name} cannot be used: ${reason}.`);
