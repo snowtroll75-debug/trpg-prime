@@ -145,6 +145,7 @@ function emptyRegistry() {
     damageShare: new Map(),
     damageRoute: new Map(),
     itemUseRefusal: new Map(),
+    checkModifier: new Map(),
     /**
      * Key → async (ctx) => {modifiers?, lines?} (3.672.0): asked before a
      * casting's check is rolled — Inner Tempest's Spiritual Distraction. See
@@ -1253,6 +1254,25 @@ export function registerItemUseRefusal(key, refuse, moduleId = null) {
   registry.itemUseRefusal.set(k, refuse);
   noteContributor(moduleId);
   return true;
+}
+
+/**
+ * A CHECK MODIFIER (3.721.47; Dreams & Shadows Block 2b, E1): `fn({ actor,
+ * type, subject, traits, label })` returns modifiers to add to a check — the
+ * Quiet Room's -2 circumstance to Concentrate and Mental actions in its area.
+ * `traits` are the roller's own action's. See dice/module-check-modifiers.mjs.
+ */
+export function registerCheckModifier(key, fn, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof fn !== "function") { problem(`registerCheckModifier: "${key}" needs a key and a function`); return false; }
+  registry.checkModifier.set(k, fn);
+  noteContributor(moduleId);
+  return true;
+}
+
+/** [key, fn] pairs, in registration order. */
+export function registeredCheckModifiers() {
+  return Array.from(registry.checkModifier.entries());
 }
 
 /** The first refusal reason for this use, or "". */

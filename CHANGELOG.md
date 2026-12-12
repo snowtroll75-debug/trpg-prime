@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.47 — 12 December 2026: module check modifiers
+
+Full notes in `release-notes-3.721.47.md` (R-0108). No migration.
+
+- **`registerCheckModifier`:** a module can add a modifier to a check, for example the Quiet Room's −2 to Concentrate and Mental actions in its area. Casting checks now carry their spell's traits for it.
+
 ## 3.721.46 — 12 December 2026: the Dreamscape seams
 
 Full notes in `release-notes-3.721.46.md` (R-0107). No migration.

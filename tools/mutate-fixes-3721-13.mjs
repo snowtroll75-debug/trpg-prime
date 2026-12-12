@@ -48,8 +48,8 @@ const MUTATIONS = [
   { file: CMB, name: "the combatant is never stamped", from: "      await combatant.setFlag(SYSTEM_ID, ACTED_IN_COMBAT_FLAG, true);", to: "", breaks: "B6" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.13", to: "## Added later", breaks: "F1" },
   { file: LOG, name: "the repair log is silent", from: "## R-0066", to: "## R-XXXX", breaks: "F2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.46\"", to: "\"version\": \"3.721.12\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.46\"", to: "\"version\": \"3.721.12\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.47\"", to: "\"version\": \"3.721.12\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.47\"", to: "\"version\": \"3.721.12\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 function run() {

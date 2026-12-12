@@ -236,6 +236,13 @@ export class TRGCheck {
     // from a flag long after the action object is gone.
     this.declaredOutcomes = Array.isArray(config.declaredOutcomes) ? config.declaredOutcomes : [];
     this.traits = config.traits ?? "";
+    // THE TRAITS OF WHAT THE ROLLER IS DOING (3.721.47, E1). `traits` above
+    // are what PROVOKED a check, which for a save is the attacker's spell.
+    // `actionTraits` are the roller's own action's: a skill action's (from
+    // `traits`, which an action check already sets to its own), a spell
+    // attack's spell. Read only by registered check modifiers, so no
+    // trait-scoped conditional changes.
+    this.actionTraits = String(config.actionTraits ?? (this.type === "save" ? "" : this.traits) ?? "");
     // `traditions` is the same idea for magic's own vocabulary — the
     // tradition of the spell that forced this save. Kept separate from
     // `traits` deliberately: 3.315.0 spent a release on what happens when
@@ -651,6 +658,21 @@ export class TRGCheck {
     return this.subtitle ? `${this.subtitle} — ${said}` : said;
   }
 
+  /**
+   * Registered check modifiers (3.721.47, E1). Each is asked with the roller,
+   * the check's type, subject and action traits; what it returns is added,
+   * marked with its key so a reroll replaces rather than doubles it. Never
+   * for a flat check or one whose modifiers are another check's whole result.
+   */
+  async #takeModuleModifiers() {
+    if (this.flat || this.presetModifiers || !this.actor) return;
+    const { checkModifiersFor } = await import("./module-check-modifiers.mjs");
+    const added = await checkModifiersFor({ actor: this.actor, type: this.type, subject: this.subject, traits: this.actionTraits, label: this.label });
+    if (!added.length) return;
+    const keys = new Set(added.map((m) => m.moduleModifier));
+    this.modifiers = [...this.modifiers.filter((m) => !keys.has(m.moduleModifier)), ...added];
+  }
+
   async evaluate() {
     // A WAITING CUTTING WORDS PENALTY IS TAKEN HERE (3.432.0).
     //
@@ -672,6 +694,11 @@ export class TRGCheck {
     await this.#takeCounterPerform();
     await this.#takeInspireCompetence();
     await this.#takeSeersVision();
+    // A MODULE'S MODIFIER (3.721.47; Dreams & Shadows Block 2b, E1): The
+    // Quiet Room's -2 to Concentrate and Mental actions within it. Here, in
+    // the window every check passes through, before buildOutcome reads
+    // `this.modifiers`.
+    await this.#takeModuleModifiers();
 
     this.dice = this.presetDice
       ? this.presetDice

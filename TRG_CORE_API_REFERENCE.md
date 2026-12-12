@@ -32,6 +32,7 @@
 | `registerItemAutomation` | `name, spec, moduleId = null` | What a wondrous item's `{ kind: "use", automation }` ability runs (3.626.0): the same `{ hint, use(actor, item) }` shape as a feat automation, keyed by the name the item's data gives. |
 | `registerPerilAutomation` | `name, spec, moduleId = null` | What a peril's Trigger, or a peril's routine action, runs in place of the generic save-and-apply (3.629.0): `trigger(peril, {spec, helpers})` and/or `use(peril, item, {spec, helpers})`, each returning card lines. |
 | `registerFeatPickBonus` | `key, picks, moduleId = null` | Extra feat picks a module grants (3.630.0): `picks(actor)` returns `{ label, racial?, class?, general?, archetype? }` or null, and is asked every time the sheet draws its feat banner, so a world setting it reads takes ef |
+| `registerCheckModifier` | `key, fn, moduleId = null` | A module adds modifiers to a check (3.721.47): `fn({ actor, type, subject, traits, label })`, traits being the roller's own action's. |
 | `registerDamageRoute` | `key, route, moduleId = null` | A module answers for a blow, heal or Death critical meant for one of its tokens (3.721.46): `{ claims, damage, heal, death }`, asked before temporary HP. |
 | `registerItemUseRefusal` | `key, refuse, moduleId = null` | A module refuses a consumable, an item activation or a goods use (3.721.46): `refuse(actor, item, { kind })` returns a reason. |
 | `registerDamageShare` | `key, share, moduleId = null` | A module's share of incoming HP damage (3.630.0): `share(actor, amount, ctx)` is asked, after temporary HP and Sacrificing Shield and before the dying machinery, and returns `{ taken }` — the part it moved elsewhere. |
@@ -125,6 +126,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Changed in 3.721.47
+
+- **`registerCheckModifier(key, fn, moduleId)`**: `fn({ actor, type, subject, traits, label })` returns a modifier `{ label, value, type }` (type defaults to circumstance), a list of them, or nothing; asked by every non-flat check before its dice. `traits` are the check's **`actionTraits`**: the roller's own action's (a skill action's; a spell's on every casting check), never what provoked a save. For Dreams & Shadows' Quiet Room.
 
 ## Changed in 3.721.46
 

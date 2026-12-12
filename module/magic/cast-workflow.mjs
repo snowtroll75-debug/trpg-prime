@@ -3858,6 +3858,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     ? (isAttack
       ? (itemCheck ?? await TRGCheck.roll({
         actor,
+        actionTraits: String(spell.system?.traits ?? ""),
         label: `${spell.name} — Item Attack`,
         subtitle: `${itemCast.itemName ? `${itemCast.itemName} — ` : ""}released from an item at ${itemCast.pp ?? 0} PP${tradition ? `, ${tradition}` : ""}. Your own Spellcraft — the item aims nothing for you`,
         type: "spellcraft",
@@ -3872,6 +3873,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       ? (isAttack
         ? await TRGCheck.roll({
           actor,
+          actionTraits: String(spell.system?.traits ?? ""),
           label: `${spell.name} — Innate Attack`,
           // AN INNATE SPELL'S ATTACK, BY NAME (3.669.0), for a conditional
           // scoped to innate spells (Inner Tempest's Elemental Attunement).
@@ -3914,6 +3916,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     : strikeCheck?.dice
     ? await TRGCheck.roll({
       actor,
+      actionTraits: String(spell.system?.traits ?? ""),
       label: `${spell.name} — Cast a Spell (the Strike's roll)`,
       subtitle: `${tradition ? `${tradition} — ` : ""}${totalPP} PP, Casting DC ${dc}. The Strike's total, ${Number(strikeCheck.outcome?.total ?? 0)}, is the casting check` +
         (isSpecialist ? " (Specialist Spell — Very Easy)" : ""),
@@ -3927,6 +3930,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     })
     : await TRGCheck.roll({
       actor,
+      actionTraits: String(spell.system?.traits ?? ""),
       label: `${spell.name} — Cast a Spell`,
       subtitle:
       `${tradition ? `${tradition} — ` : ""}${totalPP} PP${warpPP || metamagicPP ? ` (${basePP} base${warpPP ? ` + ${warpPP} warp` : ""}${metamagicPP ? ` + ${metamagicPP} metamagic` : ""})` : ""}, Casting DC ${dc}` +
@@ -3986,6 +3990,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     const zone = innateZoneCheck({ pp: Math.max(0, Number(spellData.ppCost ?? 0)) + Number(warpPP ?? 0), ability: innateAbility, level: innateLevel });
     const zoneCheck = await TRGCheck.roll({
       actor,
+      actionTraits: String(spell.system?.traits ?? ""),
       label: `${spell.name} — Spellcraft (innate)`,
       subtitle: `An innate spell in a zone that makes it roll — DC ${zone.dc} (its normal casting DC)`,
       type: "spellcraft",
@@ -4674,6 +4679,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     } else {
       const touch = await TRGCheck.roll({
         actor,
+        actionTraits: String(spell.system?.traits ?? ""),
         label: `${spell.name} — Touch Attack`,
         subtitle: `Spellcraft against ${mark.name}'s Defence — page 240`,
         type: "attack",

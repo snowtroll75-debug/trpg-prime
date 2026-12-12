@@ -226,7 +226,8 @@
     "module/alchemical-levels.mjs#plainAlchemicalName": "The name without a level bracket this system added (3.721.39, R-0097): called inside its own module by alchemicalLevelName; exported so verify-fixes-3721-39 tests what it strips and what it leaves (N6).",
     "module/magic/metamagic.mjs#METAMAGIC_DIE_MAX": "Metamagic dice (3.721.43, R-0104): used inside its own module, and exported so verify-fixes-3721-43 can test it directly; its behaviour is also covered through the Empower and Intensified options that read it.",
     "module/magic/metamagic.mjs#hasDamageWarp": "Metamagic dice (3.721.43, R-0104): used inside its own module, and exported so verify-fixes-3721-43 can test it directly; its behaviour is also covered through the Empower and Intensified options that read it.",
-    "module/combat/action-damage.mjs#actionDamageLine": "An action's damage line (3.721.44, R-0105): called by applyActionDamage in its own module, and exported so verify-fixes-3721-44 can test the wording without Foundry."
+    "module/combat/action-damage.mjs#actionDamageLine": "An action's damage line (3.721.44, R-0105): called by applyActionDamage in its own module, and exported so verify-fixes-3721-44 can test the wording without Foundry.",
+    "module/dice/module-check-modifiers.mjs#normaliseModuleModifiers": "3.721.47 (R-0108): called by checkModifiersFor in its own file; exported so verify-fixes-3721-47 can hold the shape a module's return is cleaned into."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",
