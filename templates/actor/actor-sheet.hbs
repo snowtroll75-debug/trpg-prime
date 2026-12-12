@@ -1515,9 +1515,9 @@
           {{/if}}
         </div>
         {{#if choosingActions}}
-          <p class="hint">Click an action to hide it from this sheet, or to show it again. Firearm actions start hidden: click one to show it. Hidden actions still work wherever else they are offered.</p>
+          <p class="hint actions-hint">Click an action to hide it from this sheet, or to show it again. Firearm actions start hidden: click one to show it. Hidden actions still work wherever else they are offered.</p>
         {{else if hiddenActionCount}}
-          <p class="hint">{{hiddenActionCount}} hidden on this sheet.</p>
+          <p class="hint actions-hint">{{hiddenActionCount}} hidden on this sheet.</p>
         {{/if}}
         <div class="action-grid">
           {{#each basicActions as |action|}}

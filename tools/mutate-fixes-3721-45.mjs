@@ -19,6 +19,7 @@ const CHECK = M("tools", "verify-fixes-3721-45.mjs");
 
 const MUTATIONS = [
   { file: HBS, name: "THE OLD WAY: the bare round button", edit: (t) => t.replace(/            <div class="button-group compact">\n              <button type="button" data-action="chooseActions"/, "            <button type=\"button\" data-action=\"chooseActions\""), breaks: "B1, B2" },
+  { file: M("styles", "trg-prime.css"), name: "the hint flush to the edge", from: "    margin: 6px 11px 0;\n", to: "", breaks: "B4" },
   { file: HID, name: "THE OLD WAY: no default", from: "  return action?.hiddenByDefault === true ? !shown.has(key) : hidden.has(key);", to: "  return hidden.has(key);", breaks: "D1" },
   { file: HID, name: "a shown firearm action stays hidden", from: "? !shown.has(key)", to: "? true", breaks: "D2" },
   { file: HID, name: "the hidden list governs a default", from: "  return action?.hiddenByDefault === true ? !shown.has(key) : hidden.has(key);", to: "  return hidden.has(key) || (action?.hiddenByDefault === true && !shown.has(key));", breaks: "D4" },

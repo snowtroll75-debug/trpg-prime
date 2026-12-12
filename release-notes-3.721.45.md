@@ -8,6 +8,7 @@ Graham, on 3.721.44's Actions tab: "The Choose Actions button is hardly visible 
 
 - **Cause:** a card heading styles its bare buttons as the 28 px round icon button, so "Choose actions" was squeezed into a circle at the heading's edge, its text wrapped and clipped.
 - **Fix:** it sits in a button group, as the other headings' text buttons (Add Race, Add Weapon…) do, so it reads as a normal labelled button.
+- The hint under the heading ("4 hidden on this sheet.", and the instructions while choosing) is indented to line up with the heading's text; it sat flush against the card's edge.
 
 ## Firearm actions hidden by default
 

@@ -1245,6 +1245,11 @@
     border-radius: 4px;
   }
 
+  /* The Basic Actions hint lines up with the heading's text (3.721.45). */
+  .trg-prime .actions-hint {
+    margin: 6px 11px 0;
+  }
+
   .trg-prime .action-pill.action-hidden {
     opacity: 0.45;
     text-decoration: line-through;

@@ -33,6 +33,8 @@ const hbs = read("templates", "actor", "actor-sheet.hbs");
     /<div class="button-group compact">\s*<button type="button" data-action="chooseActions"/.test(heading), heading.slice(0, 300));
   ok("B2 not a bare heading button (the 28 px round icon button)", !/<\/h2>\s*\{\{#if editable\}\}\s*<button/.test(heading));
   const css = read("styles", "trg-prime.css");
+  ok("B4 the hint lines up with the heading's text", /<p class="hint actions-hint">\{\{hiddenActionCount\}\} hidden on this sheet\.<\/p>/.test(hbs)
+    && /\.trg-prime \.actions-hint \{\s*margin: 6px 11px 0;/.test(read("styles", "trg-prime.css")));
   ok("B3 a heading's bare button is still the round icon button, which is why", /\.trg-prime \.card-heading > button \{\s*width: 28px;/.test(css));
 }
 
