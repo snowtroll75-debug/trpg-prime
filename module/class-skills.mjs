@@ -276,10 +276,18 @@ export function adjustedClassBonus(classBonus, adjustments = [], skillKey = "") 
 /**
  * A one-line explanation for the sheet: who made this a class skill.
  */
-export function classSkillTooltip(sources = [], classBonus = 0) {
+export function classSkillTooltip(sources = [], classBonus = 0, classAdjusted = null) {
   if (!sources.length) return "";
   const names = sources.map((source) => source.label);
   const value = Number(classBonus) || 0;
+  // THE CLASS'S OWN SOURCE, REDUCED (3.721.49, D4b; found live): the tooltip
+  // says what the total says, "+1 (Jack of All Trades -1)", not the full bonus.
+  if (classAdjusted && sources.some((s) => String(s.id ?? "").startsWith("class:"))) {
+    const parts = sources.map((s) => String(s.id ?? "").startsWith("class:")
+      ? `${s.label} +${classAdjusted.value}${classAdjusted.labels.length ? ` (${classAdjusted.labels.join(", ")})` : ""}`
+      : `${s.label} +${value}`);
+    return `Class skill from ${parts.join(" and ")}.`;
+  }
   return `Class skill from ${names.join(" and ")} — +${value}${
     names.length > 1 ? ` each, ${value * names.length} in total` : ""
   }.`;

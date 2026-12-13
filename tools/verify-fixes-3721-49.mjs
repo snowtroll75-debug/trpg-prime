@@ -124,6 +124,18 @@ eq("T4 an item's Spellcraft path reads a list of the caster's traditions", [opt(
   ok("M5 Fixated or raging bars it", /const barred = Boolean\(actor\?\.hasCondition\?\.\("fixated"\)\) \|\| isRaging\(actor\);/.test(read("module", "magic", "casting-restriction-workflow.mjs")));
 }
 
+/* K — the sheet's tooltip says the reduced bonus (found live) */
+{
+  const src = [{ id: "class:c", label: "Dilettante" }];
+  const adj = [{ value: -1, min: 0, exempt: ["survival"], label: "Jack of All Trades" }];
+  eq("K1 the tooltip matches the total; an exempt skill and no adjustment read as before", [
+    CS.classSkillTooltip(src, 2, CS.adjustedClassBonus(2, adj, "stealth")),
+    CS.classSkillTooltip(src, 2, CS.adjustedClassBonus(2, adj, "survival")),
+    CS.classSkillTooltip(src, 2)
+  ], ["Class skill from Dilettante +1 (Jack of All Trades -1).", "Class skill from Dilettante +2.", "Class skill from Dilettante — +2."]);
+  ok("K2 the sheet passes the adjustment", /skill\.classSkillTooltip = classSkillTooltip\(sources, classBonus, tipAdjustments\.length \? adjustedClassBonus\(classBonus, tipAdjustments, key\) : null\);/.test(read("module", "documents", "actor.mjs")));
+}
+
 /* R — records */
 ok("R1 repair log", /## R-0110 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("R2 notes", ["perTradition", "traditionPerSpell", "classSkillBonusAdjust", "untrainedActions", "precisionDice", "mindComponent"].every((w) => read("release-notes-3.721.49.md").includes(w)));

@@ -69,6 +69,8 @@ const MUTATIONS = [
   { file: CRW, name: "the lockout ignores the Mind component", from: " && !isInnate && !actorMindComponent(actor, spellData, isInnate)) {", to: " && !isInnate) {", breaks: "M3" },
   { file: CRW, name: "Fixated does not bar it", from: "const barred = Boolean(actor?.hasCondition?.(\"fixated\")) || isRaging(actor);", to: "const barred = isRaging(actor);", breaks: "M3" },
   { file: CW, name: "held breath lost anyway", from: "if (spellData?.components?.verbal && !isInnate && !actorMindComponent(actor, spellData, isInnate)) {\n    const { loseAirToEvent }", to: "if (spellData?.components?.verbal && !isInnate) {\n    const { loseAirToEvent }", breaks: "M4" },
+  { file: CS, name: "the tooltip ignores the reduction", from: "if (classAdjusted && sources.some(", to: "if (false && sources.some(", breaks: "K1" },
+  { file: ACT, name: "the sheet does not pass it", from: "classSkillTooltip(sources, classBonus, tipAdjustments.length ? adjustedClassBonus(classBonus, tipAdjustments, key) : null)", to: "classSkillTooltip(sources, classBonus, null)", breaks: "K2" },
   { file: LOG, name: "no repair log", from: "## R-0110 ", to: "## R-9110 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("classSkillBonusAdjust", "classBonusAdjust"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("precisionDice", "precDice"), breaks: "R3" },

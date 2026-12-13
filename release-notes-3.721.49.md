@@ -46,9 +46,13 @@ The audit said the core never gates a verbal component; it does, in two places, 
 
 With a declared Mind component, neither stops nor costs a spell of that tradition, while the caster can take Concentrate and Mental actions (not Fixated, not raging). The Casting Conditions option itself (Graham's Q7) is the module's.
 
+## Found in the live test (13 December 2026)
+
+- **The class-skill tooltip** said "Class skill from Dilettante — +2." under a +1 total. It now reads the adjusted bonus: "Class skill from Dilettante +1 (Jack of All Trades -1)." (`classSkillTooltip(sources, classBonus, classAdjusted)`; `actor.mjs` passes the adjustment).
+
 ## Verification
 
-- Full core battery: 465 of 465 (`verify-fixes-3721-49`: 50 checks; `mutate-fixes-3721-49`: 45 of 45 caught).
+- Full core battery: 465 of 465 (`verify-fixes-3721-49`: 52 checks; `mutate-fixes-3721-49`: 47 of 47 caught).
 - Re-anchored, same behaviour: `verify-block4-core` E6, `verify-ff30-block34` F1/F1d, `verify-metamagic-targets` W14 (the new per-spell tradition). The Warmage's A10 pin (`verify-fixes-3721-10`) and Strike-order B3 (`verify-fixes-3721-31`) and `verify-damage-riders` C2 hold unchanged, by placing the new lines around them.
 - Eldritch Arts 63/63, Inner Tempest 24/24, Pillars of Faith 12/12; Echoes of Steel's 11 runnable suites pass (9 need its book text, not available here).
 - Dreams & Shadows 0.5.0's suites on this core: all green.

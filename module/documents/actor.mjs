@@ -2269,7 +2269,8 @@ function prepareSkills(system, actor) {
     // Ticked and LOCKED when something other than the player says so —
     // unticking it would do nothing, so the sheet should not offer to.
     skill.classSkillLocked = sources.some((source) => source.id !== "manual");
-    skill.classSkillTooltip = classSkillTooltip(sources, classBonus);
+    const tipAdjustments = declaredClassBonusAdjustments(actor?.items ?? []);
+    skill.classSkillTooltip = classSkillTooltip(sources, classBonus, tipAdjustments.length ? adjustedClassBonus(classBonus, tipAdjustments, key) : null);
 
     const resolved = applyTarget(skill, {
       actor,
