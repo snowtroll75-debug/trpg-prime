@@ -40,6 +40,14 @@ eq("P4 a Stride is a stride, a move and a nonattack", R.useKindsOf("Stride"), ["
   ok("P7 the sheet can say what it buys", /without the Attack trait/.test(R.actionsText(["nonattack"])));
 }
 
+/* B — a Strike, where only points that cannot buy it are left (found live, 13 December 2026) */
+eq("B1 barred only by a restriction", [R.barredByRestriction(1, 0), R.barredByRestriction(3, 0), R.barredByRestriction(2, 1), R.barredByRestriction(0, 0), R.barredByRestriction(1, 1), R.barredByRestriction(1, 0, 0)], [true, true, false, false, false, false]);
+{
+  const apw = read("module", "combat", "action-points-workflow.mjs");
+  ok("B2 the Strike's gate asks only then, with the same refusal as any action", /export async function ensureStrikeAP\(actor, actionName\) \{\s*if \(!actorInCombat\(actor\)\) return true;\s*const kinds = useKindsOf\(actionName, \{ use: "strike" \}\);\s*const pool = Number\(actor\.system\?\.resources\?\.ap\?\.value \?\? 0\);\s*if \(!barredByRestriction\(pool, apAvailable\(actor, kinds\), 1\)\) return true;\s*return ensureActionPoints\(actor, "1", actionName, \{ use: "strike" \}\);/.test(apw));
+  ok("B3 and the Strike asks it before it spends", /if \(!\(await ensureStrikeAP\(actor, `\$\{weapon\.name\} — Strike`\)\)\) return null;\s*await spendActionPoints\(actor, "1", `\$\{weapon\.name\} — Strike`, \{ use: "strike", deferNextAction: true \}\);/.test(read("module", "combat", "attack-workflow.mjs")));
+}
+
 /* S — the declaration */
 eq("S1 declared as an object", S.declaredSurpriseBonusAP([carrier({ surpriseRoundBonusAP: { value: 1, label: "Danger Sense", notAttack: true } })]), { value: 1, label: "Danger Sense", notAttack: true });
 eq("S2 a bare number, named for its carrier, buys anything", S.declaredSurpriseBonusAP([carrier({ surpriseRoundBonusAP: 2 })]), { value: 2, label: "Carrier", notAttack: false });

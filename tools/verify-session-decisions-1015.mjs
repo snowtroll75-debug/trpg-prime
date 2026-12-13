@@ -45,7 +45,7 @@ ok("D1c ...and so does a readied cast",
 // D2
 ok("D2a an off-turn swing that is neither a reaction nor paid for asks the GM, and stops on a no",
   /const offTurnFree = offTurn && !isReaction && !apPaid;\n  if \(offTurnFree\) \{[\s\S]{0,300}if \(!\(await requestGMAuthorisation\(actor, what\)\)\) return null;/.test(src.at));
-ok("D2b ...and costs no AP", /\} else if \(!isReaction && !apPaid && !offTurnFree\) \{\n    await spendActionPoints\(actor, "1"/.test(src.at)
+ok("D2b ...and costs no AP", /\} else if \(!isReaction && !apPaid && !offTurnFree\) \{\n(?:    \/\/[^\n]*\n)*(?:    if \(!\(await ensureStrikeAP\(actor, [^\n]*\)\)\) return null;\n)?    await spendActionPoints\(actor, "1"/.test(src.at)
   && /\) && !isReaction && !apPaid && !offTurnFree;/.test(src.at));
 ok("D2c a player's ask waits for the GM's answer; none connected is a no",
   // RE-PINNED 3.714.0: the ask may carry its own title and question (the

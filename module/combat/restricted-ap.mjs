@@ -273,6 +273,21 @@ export function restrictedHeld(actor) {
 }
 
 /** AP the actor may spend on an action of these kinds (all of it, if none are restricted). */
+/**
+ * BARRED ONLY BY A RESTRICTION (3.721.48, D5): the pool holds the cost, but
+ * the points that may pay for this action do not. A Strike asks this, as it
+ * has no AP gate of its own: with Danger Sense's point as the whole pool, the
+ * Strike used to spend it, although the point "cannot be used to pay for an
+ * action possessing the Attack trait". An empty pool is not this case, and is
+ * left as it was.
+ *
+ * Pure.
+ */
+export function barredByRestriction(pool, available, cost = 1) {
+  const need = Math.max(0, Number(cost) || 0);
+  return need > 0 && Number(pool) >= need && Number(available) < need;
+}
+
 export function apAvailable(actor, kinds = []) {
   const g = grantOf(actor);
   const value = Number(actor?.system?.resources?.ap?.value ?? 0);

@@ -15,7 +15,7 @@ import { parseApCost, computeApSpend, canAffordAP } from "./action-points.mjs";
 import { MOVEMENT_TRAIT_AP_FLAG, countsAsMovementAp, nextMovementTraitRecord } from "./movement.mjs";
 import { battleReadinessBonus, battleReadinessSpendBlock, reactionQualifies } from "../fighter.mjs";
 import {
-  AP_GRANT_FLAG, actionsText, apAvailable, cappedEntries, grantOf, restrictedGivenBack, restrictedHeld, restrictedTaken, spendPlan, useKindsOf
+  AP_GRANT_FLAG, actionsText, apAvailable, barredByRestriction, cappedEntries, grantOf, restrictedGivenBack, restrictedHeld, restrictedTaken, spendPlan, useKindsOf
 } from "./restricted-ap.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -103,6 +103,23 @@ export async function ensureActionPoints(actor, apCost, actionName = "This actio
     rejectClose: false
   });
   return Boolean(proceed);
+}
+
+/**
+ * A STRIKE'S AP, WHERE A RESTRICTED POINT IS ALL THAT IS LEFT (3.721.48, D5).
+ * A Strike has never been gated on AP, and that is unchanged; but when the
+ * pool's points are all ones that may not pay for a Strike (Danger Sense's,
+ * a move-only Quickened point), it is asked as any other action is, with the
+ * same "Not Enough AP" refusal and GM override.
+ *
+ * @returns {Promise<boolean>} whether the Strike goes ahead
+ */
+export async function ensureStrikeAP(actor, actionName) {
+  if (!actorInCombat(actor)) return true;
+  const kinds = useKindsOf(actionName, { use: "strike" });
+  const pool = Number(actor.system?.resources?.ap?.value ?? 0);
+  if (!barredByRestriction(pool, apAvailable(actor, kinds), 1)) return true;
+  return ensureActionPoints(actor, "1", actionName, { use: "strike" });
 }
 
 /**

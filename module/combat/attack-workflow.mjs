@@ -90,7 +90,7 @@ import { consumeAmmunition, selectAmmunition } from "./ammunition-workflow.mjs";
 import { consumeThrownWeapon, declaredThrownReturn } from "./thrown-weapons.mjs";
 import { damageCardSummary } from "./damage-summary.mjs";
 import { skipDialog } from "../apps/check-dialog.mjs";
-import { spendActionPoints } from "./action-points-workflow.mjs";
+import { ensureStrikeAP, spendActionPoints } from "./action-points-workflow.mjs";
 import { recordInflictedBy } from "./basic-action-conditions.mjs";
 import { clearAimIfOtherAction } from "./aim.mjs";
 import { needsReloading, extractLoadValue, extractMagazine, loadsEachShot } from "./reload.mjs";
@@ -1459,6 +1459,9 @@ export async function rollWeaponAttack(actor, weapon, {
       Number(actor.getFlag(SYSTEM_ID, FIGHT_DEFENSIVELY_ATTACK_FLAG) ?? 0) + 1
     );
   } else if (!isReaction && !apPaid && !offTurnFree) {
+    // A POINT THAT BUYS NO STRIKE (3.721.48, D5): refused here, before
+    // anything is spent, if such points are all the pool holds.
+    if (!(await ensureStrikeAP(actor, `${weapon.name} — Strike`))) return null;
     await spendActionPoints(actor, "1", `${weapon.name} — Strike`, { use: "strike", deferNextAction: true });
     // ITS STEP LAPSE WAITS FOR THE ROLL (3.684.6, `deferNextAction`): a Strike
     // stopped before it is rolled (Sanctuary) keeps Agile Display's Step.

@@ -7,6 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.48.md` (R-0109). No migration.
 
 - **For Dreams & Shadows Block 3:** bonus AP for the surprise round that buys no Attack (`surpriseRoundBonusAP`), a release path for every charged item (`registerItemReleasePath`), Flat-Footed after a Stride (`flatFootedAfterStride`), a flat precision damage rider against a Flat-Footed creature, and `targetFlatFooted` on the Strike hook. Nothing changes without a module that declares one.
+- **A Strike refuses points that cannot buy it** (found in the live test, 13 December 2026): when every point left is one that may not pay for a Strike (Danger Sense's, a move-only Quickened point), the Strike asks the standard "Not Enough AP" question before anything is spent. A Strike with an empty pool behaves as before.
 
 ## 3.721.47 — 12 December 2026: module check modifiers
 

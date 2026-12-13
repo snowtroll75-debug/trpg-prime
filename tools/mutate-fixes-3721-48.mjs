@@ -16,6 +16,7 @@ const DRI = M("module", "combat", "damage-riders.mjs");
 const ATK = M("module", "combat", "attack-workflow.mjs");
 const CIW = M("module", "charged-items-workflow.mjs");
 const API = M("module", "module-api.mjs");
+const APW = M("module", "combat", "action-points-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-48.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const NOTES = M("release-notes-3.721.48.md");
@@ -23,6 +24,10 @@ const APIREF = M("TRG_CORE_API_REFERENCE.md");
 const SYS = M("system.json");
 
 const MUTATIONS = [
+  { file: RAP, name: "an empty pool barred", from: "return need > 0 && Number(pool) >= need && Number(available) < need;", to: "return need > 0 && Number(available) < need;", breaks: "B1" },
+  { file: RAP, name: "never barred", from: "return need > 0 && Number(pool) >= need && Number(available) < need;", to: "return false;", breaks: "B1" },
+  { file: APW, name: "the Strike's gate never asks", from: "  if (!barredByRestriction(pool, apAvailable(actor, kinds), 1)) return true;\n", to: "  return true;\n", breaks: "B2" },
+  { file: ATK, name: "the Strike never asks its gate", from: "    if (!(await ensureStrikeAP(actor, `${weapon.name} — Strike`))) return null;\n", to: "", breaks: "B3" },
   { file: RAP, name: "an Attack-trait action buys with it", from: 'if (!kinds.has("strike") && !/\\battack\\b/i.test(traitText)) add("nonattack");', to: 'if (!kinds.has("strike")) add("nonattack");', breaks: "P3" },
   { file: RAP, name: "a Strike buys with it", from: 'if (!kinds.has("strike") && !/\\battack\\b/i.test(traitText)) add("nonattack");', to: 'if (!/\\battack\\b/i.test(traitText)) add("nonattack");', breaks: "P2" },
   { file: RAP, name: "the kind is unknown", from: '"strike", "stride", "step", "move", "nonattack"]', to: '"strike", "stride", "step", "move"]', breaks: "P1" },
