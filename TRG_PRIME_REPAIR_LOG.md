@@ -15,7 +15,7 @@
   - "X Caster" prerequisites stay unread by the core.
   - Declared precision dice are not in the manual damage dialog.
   - The core has no cantrip exchange: a Dilettante removes a cantrip and picks again, and the picker keeps them different.
-- **Delivered:** built on `fix/eclectic-shadow-seams`; not merged or published until Graham says so.
+- **Delivered:** in 3.721.49, installed and live tested in the Test world on 13 December 2026, then merged and published the same day (Graham: "Yes please, merge and publish").
 
 # TRG Prime — Repair Log
 
@@ -2497,5 +2497,5 @@ Graham, on the five readings (R-0090's three, R-0091's two): "Your recommendatio
 - **Known limit, stated:** `nonattack` reads the Attack trait from the traits a spend passes. Strikes are known by name; basic and skill actions pass their traits. No core spell carries the Attack trait, so a spell is never barred.
 - **Files:** `module/combat/restricted-ap.mjs`, `surprise.mjs`, `movement.mjs`, `movement-workflow.mjs`, `strike-options.mjs`, `damage-riders.mjs`, `attack-workflow.mjs`, `module/documents/combat.mjs`, `module/charged-items-workflow.mjs`, `module/module-api.mjs`, `module/module-api-workflow.mjs`, `TRG_CORE_API_REFERENCE.md`; `tools/verify-fixes-3721-48.mjs`, `tools/mutate-fixes-3721-48.mjs`; re-pins in `verify-chapter6-gear-181-190` I2, `verify-fixes-3721-20` A6, `verify-damage-riders` C1/C3/C4, `verify-ea-block1-core` C6 and three mutation anchors.
 - **Live test, 13 December 2026** (Test world, restored exactly afterwards): Danger Sense surprised (1 AP, Strike refused, Hide paid) and unsurprised (3 AP, gone in round 2); Mobile Strike's row on the card and its once-a-turn marker; Veiled Strike's +5 precision once per round; Artifact Expert's Linguistics path on a wand. Re-pinned `verify-session-decisions-1015` D2b for the Strike's gate.
-- **Delivered:** built on `fix/danger-sense-seams`; not merged or published until Graham says so.
+- **Delivered:** in 3.721.48, published 13 December 2026 (`main` 63aa1ae9; Graham: "merge and publish please").
 
