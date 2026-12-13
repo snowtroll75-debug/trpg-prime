@@ -6366,8 +6366,10 @@ async function resolveWeaponDamageInScope(
   // Weakened, which are about Strength, then leave it alone.
   let declaredDamageAbility = null;
   if (isMelee) {
-    const { declaredMeleeAbilities, bestMeleeAbility } = await import("./melee-ability.mjs");
-    const declared = declaredMeleeAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], "damage");
+    const { declaredMeleeAbilities, bestMeleeAbility, weaponDamageAbility } = await import("./melee-ability.mjs");
+    // THE WEAPON'S OWN, FIRST (3.721.50, D11): not "may" — that ability, always.
+    declaredDamageAbility = weaponDamageAbility(weapon, system.attributes ?? {});
+    const declared = declaredDamageAbility ? [] : declaredMeleeAbilities([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? [])], "damage");
     if (declared.length) declaredDamageAbility = bestMeleeAbility(declared, system.attributes ?? {}, weaponFinesseDamage ? dexterityMod : hardmanStrength);
   }
   let strengthMod = declaredDamageAbility ? declaredDamageAbility.value : weaponFinesseDamage ? dexterityMod : hardmanStrength;

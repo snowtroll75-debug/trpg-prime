@@ -170,7 +170,10 @@ export async function offerConditionalsOnRoll(check, entries, context, bias) {
   else return;
   check.conditionalChoices = ids;
   if (!ids.length) return;
-  const taken = applyConditionalSelections(rows, ids);
+  // PAID ROWS (3.721.50, D9): within the PP the character has, then paid.
+  const { payConditionalCosts, ppAvailable } = await import("./conditional-costs.mjs");
+  const taken = applyConditionalSelections(rows, ids, { pp: ppAvailable(check.actor) });
+  await payConditionalCosts(check.actor, taken);
   check.modifiers.push(...taken.modifiers);
   if (taken.kinds.length) check.bias = resolveBias(check.bias, taken.kinds, bias);
   // A one-shot spent when used, exactly as the dialog and the automatic

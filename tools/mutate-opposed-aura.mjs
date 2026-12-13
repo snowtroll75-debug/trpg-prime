@@ -267,8 +267,9 @@ const MUTATIONS = [
   {
     file: E2,
     name: "V5 the ordinary applier grows its own copy of the arithmetic",
-    from: "          const value = warpedBonusValue(Number(effect.value) || 0, warpBonus, warpBonusMax);",
-    to: "          const value = (Number(effect.value) || 0) + warpBonus;",
+    // RE-ANCHORED AT 3.721.50 (D13): the value is read through scaledBonusValue.
+    from: "          const value = warpedBonusValue(scaledBonusValue(effect, caster?.system?.attributes ?? {}), warpBonus, warpBonusMax);",
+    to: "          const value = scaledBonusValue(effect, caster?.system?.attributes ?? {}) + warpBonus;",
     breaks: "F6b — two places doing one sum, and the sign rule is what drifts"
   },
 

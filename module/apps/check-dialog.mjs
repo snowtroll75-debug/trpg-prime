@@ -565,7 +565,10 @@ export async function promptCheckConfiguration({
       result.conditional === undefined
         ? []
         : [result.conditional].flat().filter(Boolean).map(String);
-    const selection = applyConditionalSelections(conditionals, tickedConditionals);
+    // PAID ROWS (3.721.50, D9): within the PP the character has, then paid.
+    const { payConditionalCosts, ppAvailable } = await import("../dice/conditional-costs.mjs");
+    const selection = applyConditionalSelections(conditionals, tickedConditionals, { pp: ppAvailable(actor) });
+    await payConditionalCosts(actor, selection);
     modifiers.push(...selection.modifiers);
     conditionalKinds = selection.kinds;
 

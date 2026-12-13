@@ -1469,7 +1469,10 @@ export function registeredCastDegreeRemaps() {
  * NO RESONANCE EVENT HERE (3.678.0, D6). `suppress(ctx)` is awaited with
  * `{ actor, reason }` before a Resonance event is rolled, and returns a
  * reason (a string) or null. Any reason means no event is rolled; the card
- * says why.
+ * says why. Since 3.721.50 (E5; Dreams & Shadows' Wild Psion) the context
+ * also has `trigger` ("chaos" for a Chaos result), `pp` (the cast's total
+ * after warps), `cast` (its facts: spellName, spellUuid, innate, itemCast …)
+ * and `highMagic`.
  */
 export function registerResonanceSuppressor(key, suppress, moduleId = null) {
   const k = registryKey(key);

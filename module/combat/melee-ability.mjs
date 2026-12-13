@@ -111,3 +111,19 @@ export function declaredRangedAbilities(docs = [], weaponSystem = {}) {
   }
   return out;
 }
+
+/**
+ * A WEAPON'S OWN DAMAGE ABILITY (3.721.50, D11; Dreams & Shadows'
+ * Metamorphosis: the claw or bite "ha[s] [its] damage bonus based upon
+ * Charisma rather than Strength"). Unlike a declared melee ability this is
+ * not "may": the weapon's damage uses that ability, higher or lower.
+ *
+ *   flags.trg-prime.damageAbility = "charisma"   (on the weapon)
+ *
+ * @returns {{ability: string, value: number, label: string}|null}
+ */
+export function weaponDamageAbility(weapon, attributes = {}) {
+  const ability = String(weapon?.flags?.[SYSTEM_ID]?.damageAbility ?? "").trim().toLowerCase();
+  if (!ABILITIES.includes(ability)) return null;
+  return { ability, value: Math.trunc(Number(attributes?.[ability]?.total ?? 0)) || 0, label: String(weapon?.name ?? "").trim() || "Weapon" };
+}

@@ -440,7 +440,9 @@ ok("F6g the emanation record is built from the warped rows",
   ok("F6b0 the bonus case was found", bonusCase.length > 0);
   ok("F6b and the ordinary applier asks the same function",
     // ITS OWN LINE (3.685.1): the bonus group's branch calls it too, so the bare call no longer proves the ordinary applier does.
-    bonusCase.includes("const value = warpedBonusValue(Number(effect.value) || 0, warpBonus, warpBonusMax);"),
+    // RE-ANCHORED AT 3.721.50 (D13): the value is read through scaledBonusValue (a row's own `value` unless it
+    // declares `valueFrom`), still warped by the same function.
+    bonusCase.includes("const value = warpedBonusValue(scaledBonusValue(effect, caster?.system?.attributes ?? {}), warpBonus, warpBonusMax);"),
     "two copies of this arithmetic would drift, and the sign rule is what drifts");
 }
 

@@ -1,3 +1,19 @@
+## R-0111 — The Mindweaver's seams, D7, D9–D13 and E5 (3.721.50)
+
+- **Reported:** Dreams & Shadows Block 5 audit (13 December 2026), Graham's rulings Q1–Q12 the same day.
+- **Rules:** the Undying Mindweaver's table replaces the class's BAB, BDB, BSB and PP; Undying may spend 1 PP to use Charisma for a Strength or Dexterity skill check; Undying gains martial weapon proficiency; Metamorphosis' natural attack adds Charisma to damage; Wild Psion replaces a Mindweaver spell's Chaos Resonance event.
+- **Root cause:** a class's table came only from its class item; a check could not charge for a tickbox; proficiency grants were keyed by feat name; a weapon's damage ability was always Strength (or a declared "may"); the Resonance suppressor knew only the actor and a reason.
+- **Fix:**
+  - **D7** (`progression-override.mjs`, new; `class-derive.mjs`): `flags.trg-prime.progressionOverride` on a feature replaces the columns it names.
+  - **D9** (`conditionals.mjs`, `dice/conditional-costs.mjs` new, `apps/check-dialog.mjs`, `dice/offered-conditionals.mjs`): a conditional's `cost: { pp }`, never automatic, paid when ticked, refused when unaffordable.
+  - **D10** (`proficiency-rules.mjs`): `flags.trg-prime.proficiencyGrant` on a feat, live ability or enabled effect.
+  - **D11** (`combat/melee-ability.mjs`, `combat/attack-workflow.mjs`): `flags.trg-prime.damageAbility` on a weapon.
+  - **E5** (`magic/cast-workflow.mjs`, `magic/cast-hooks.mjs`, `module-api.mjs`): the suppressor's context gains `trigger`, `pp`, `cast` and `highMagic`; both Chaos calls pass `trigger: "chaos"`.
+  - **D12** (`magic/slot-choice.mjs`): `chooseFrom: "physical"` (Body).
+  - **D13** (`magic/scaled-bonus.mjs`, `magic/spell-effects.mjs`): a bonus row's `valueFrom: { ability, times }` (Precognition).
+- **Tests:** `verify-fixes-3721-50`, `mutate-fixes-3721-50`.
+- **Delivered:** built on `fix/mindweaver-seams`; not merged or published until Graham says so.
+
 ## R-0110 — The Nightblade's and the Dilettante's seams, D3, D4, D6 and E4 (3.721.49)
 
 - **Asked by:** Dreams & Shadows Block 4 (docs/blocks/BLOCK4_AUDIT.md in that module). Graham's rulings Q1–Q8, 13 December 2026.

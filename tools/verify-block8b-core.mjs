@@ -284,8 +284,8 @@ const ritualFn = cw.slice(cw.indexOf("export async function rollMagicRitual("), 
 /* ================================================================== Z */
 {
   equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download],
-    ["3.721.49", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.49/trg-prime.zip"]);
-  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.49");
+    ["3.721.50", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.50/trg-prime.zip"]);
+  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.50");
 }
 
 const EXPECTED = 60;

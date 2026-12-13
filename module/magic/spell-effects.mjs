@@ -157,6 +157,7 @@ import {
   conjuredItemRecipients
 } from "./conjured-item.mjs";
 import { contentPack } from "../content-packs.mjs";
+import { scaledBonusValue } from "./scaled-bonus.mjs";
 // The damage pipeline is imported lazily inside applyDamageEffect (below): those
 // combat modules touch Foundry globals at load, and pulling them at module-eval
 // would make this file unimportable outside Foundry (e.g. the node harnesses).
@@ -6040,7 +6041,9 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
           // THE ARITHMETIC MOVED TO spell-warp.mjs AT 3.446.1, unchanged,
           // because a live emanation needs the same answer and was
           // getting the unwarped pack row instead.
-          const value = warpedBonusValue(Number(effect.value) || 0, warpBonus, warpBonusMax);
+          // SIZED BY THE CASTER (3.721.50, D13): Precognition's "Charisma ability
+          // score x5". A row without `valueFrom` reads its own `value`.
+          const value = warpedBonusValue(scaledBonusValue(effect, caster?.system?.attributes ?? {}), warpBonus, warpBonusMax);
           const bonusResult = await applyBonusEffect(
             target, spell, { ...effect, value }, parsedDuration, castId, casterOpposes, registersCast);
           // THE CARD MUST NOT ANNOUNCE WHAT DID NOT HAPPEN.

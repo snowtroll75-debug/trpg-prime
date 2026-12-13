@@ -108,7 +108,9 @@ export async function remapCastDegree(ctx) {
 
 /**
  * Why no Resonance event is rolled here, or "".
- * @param {{actor: object, reason: string}} ctx
+ * @param {{actor: object, reason: string, trigger: string, pp: number, cast: object|null, highMagic: boolean}} ctx
+ *   `trigger` "chaos" for a Chaos result, else ""; `cast` the cast's facts
+ *   (spellName, spellUuid, innate, itemCast, …) — 3.721.50, E5.
  * @returns {Promise<string>}
  */
 export async function resonanceSuppressedBy(ctx) {

@@ -5068,7 +5068,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       // check, and its chaos or named natural, is rolled when it is stored.
       // Its release rolls none (`heldCheck` carries no chaos; the named
       // natural is skipped below for a held release).
-      if (chaos) await rollResonanceEvent(actor, { reason: "Chaos on the casting check", modifiers: resonanceContext });
+      if (chaos) await rollResonanceEvent(actor, { reason: "Chaos on the casting check", modifiers: resonanceContext, trigger: "chaos" });
       {
         const resonanceFace = Math.trunc(Number(spellData?.resonanceOnNatural) || 0);
         if (resonanceFace > 0 && Number(check?.dice?.unmodified ?? 0) === resonanceFace) {
@@ -6881,7 +6881,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   }
 
   if (chaos) {
-    await rollResonanceEvent(actor, { reason: "Chaos on the casting check", modifiers: resonanceContext });
+    await rollResonanceEvent(actor, { reason: "Chaos on the casting check", modifiers: resonanceContext, trigger: "chaos" });
   }
 
   /*
@@ -9375,14 +9375,24 @@ export async function rollSpellFumble(actor, {
  * correct open-ended pattern exactly, plus the modifiers this was
  * missing entirely.
  */
-export async function rollResonanceEvent(actor, { reason = "", modifiers = {}, disadvantage = false } = {}) {
+export async function rollResonanceEvent(actor, { reason = "", modifiers = {}, disadvantage = false, trigger = "" } = {}) {
   // NO RESONANCE HERE (3.678.0; Eldritch Arts Block 2, D6): "Magical
   // Resonance events simply do not exist in areas of suppression, so no
   // rolls on this table should be made." Asked before anything is rolled,
   // and said, so the table knows an event was due and why it is not.
   {
     const { resonanceSuppressedBy } = await import("./cast-hooks.mjs");
-    const suppressed = await resonanceSuppressedBy({ actor, reason });
+    // WHAT CAUSED IT, AND BY WHICH CAST (3.721.50, E5; Dreams & Shadows' Wild
+    // Psion: "Whenever your Cast a Spell check with a PP 2 or greater
+    // Mindweaver spell produces a Chaos result, replace the normal Resonance
+    // event with a roll on the Psychic Surge table"). `trigger` is "chaos" for
+    // a Chaos result; `pp` the total after warps; `cast` the spell's facts.
+    const suppressed = await resonanceSuppressedBy({
+      actor, reason, trigger: String(trigger ?? ""),
+      pp: Math.trunc(Number(modifiers?.pp ?? 0)) || 0,
+      cast: modifiers?.cast ?? null,
+      highMagic: Boolean(modifiers?.highMagic)
+    });
     if (suppressed) {
       await postCard(actor, "Magical Resonance Event", [
         ...(reason ? [line(`<em>${reason}</em>`)] : []),

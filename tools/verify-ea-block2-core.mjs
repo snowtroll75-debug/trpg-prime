@@ -112,7 +112,7 @@ const chronoweave = { traits: "Highmagic, Uncommon", tradition: "" };
     && /if \(!worse \|\| drawn\+\+ > 0\) return first;\n\s*const second = percentileValue\(await draw\(10\), await draw\(10\)\);\n\s*firstPair\.push\(first, second\);\n\s*return keptPercentile\(first, second, rollBias\);/.test(cw));
   ok("D6 Absolute Chaos's two rolls keep the disadvantage", /reason: "Absolute Chaos — first roll", modifiers, disadvantage \}/.test(cw));
   ok("D6 a suppressed event is said and not rolled",
-    /const suppressed = await resonanceSuppressedBy\(\{ actor, reason \}\);\n\s*if \(suppressed\) \{/.test(cw));
+    /const suppressed = await resonanceSuppressedBy\(\{\s*actor, reason[\s\S]{0,260}?\}\);\n\s*if \(suppressed\) \{/.test(cw) /* re-anchored at 3.721.50: E5 adds the trigger and the cast */);
   api.resetModuleRegistry();
   equal("D6 nobody suppresses: no reason", await hooks.resonanceSuppressedBy({ actor: {} }), "");
   api.registerResonanceSuppressor("boom", () => { throw new Error("x"); });

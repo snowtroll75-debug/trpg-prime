@@ -43,12 +43,19 @@ export const SAVE_SLOTS = Object.freeze(["fortitude", "reflex", "will"]);
  */
 const MENTAL_ATTRIBUTE_SLOTS = Object.freeze(["intelligence", "wisdom", "charisma"]);
 
+/**
+ * The physical ability scores (3.721.50, D12) — Dreams & Shadows' Body:
+ * "a +1-status bonus to any one physical ability score (Str, Dex or Con),
+ * selected when casting". Mind is Wits' mental list.
+ */
+const PHYSICAL_ATTRIBUTE_SLOTS = Object.freeze(["strength", "dexterity", "constitution"]);
+
 /** The lists a `chooseFrom` row may name. */
 // THE SAVES, OR A SKILL THE CASTER KNOWS (3.630.0) — Pillars of Faith's
 // Exemplar's Grace: "Fortitude; Reflex; Will; or one skill in which you
 // possess at least 1 rank". The skills are the CASTER's, read at the cast
 // (`withRankedSkills`); the list here is the part every cast shares.
-const CHOOSABLE = Object.freeze({ saves: SAVE_SLOTS, mental: MENTAL_ATTRIBUTE_SLOTS, savesorrankedskills: SAVE_SLOTS });
+const CHOOSABLE = Object.freeze({ saves: SAVE_SLOTS, mental: MENTAL_ATTRIBUTE_SLOTS, physical: PHYSICAL_ATTRIBUTE_SLOTS, savesorrankedskills: SAVE_SLOTS });
 
 const text = (v) => String(v ?? "").trim().toLowerCase();
 const int = (v) => Math.trunc(Number(v) || 0);

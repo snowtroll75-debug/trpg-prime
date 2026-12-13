@@ -504,7 +504,13 @@ export function normaliseConditional(raw, source = {}, index = 0, scaling = {}) 
     // Pre-ticked when the check's own identity settles the whole scope.
     // Authors set this; it is not inferred, because "does the wording
     // add a condition the dice can't see" is a reading decision.
-    auto: Boolean(raw.auto),
+    // A PAID ROW IS ALWAYS ASKED (3.721.50, D9): nobody is charged unasked.
+    auto: Boolean(raw.auto) && !conditionalCost(raw),
+    // WHAT TICKING IT COSTS (3.721.50, D9; Dreams & Shadows' Undying Training:
+    // "you may spend 1 PP before rolling to use Charisma in place of the
+    // normal ability score for that check"). `cost: { pp: 1 }`, paid when
+    // the row is taken; a row the character cannot pay for is not applied.
+    ...(conditionalCost(raw) ? { cost: conditionalCost(raw) } : {}),
     // Spent when it is used (3.587.0). "Advantage on the NEXT mental
     // saving throw made within the duration" has two bounds, not one:
     // the duration, which the effect carrying it already tracks, and
@@ -1005,8 +1011,20 @@ export function biasWithKinds(chosen, kinds = [], bias) {
  * @param {string[]} tickedIds
  * @returns {{modifiers: object[], kinds: string[]}}
  */
-export function applyConditionalSelections(rows = [], tickedIds = []) {
-  const ticked = rows.filter((row) => tickedIds.includes(row.id));
+export function applyConditionalSelections(rows = [], tickedIds = [], { pp = null } = {}) {
+  // PAID ROWS (3.721.50, D9): taken in order while the budget lasts; `pp` null
+  // means the caller does not know it, and every paid row is taken.
+  let budget = pp === null || pp === undefined ? Infinity : Math.max(0, Math.trunc(Number(pp) || 0));
+  let paid = 0;
+  const refused = [];
+  const ticked = rows.filter((row) => tickedIds.includes(row.id)).filter((row) => {
+    const cost = Math.max(0, Math.trunc(Number(row?.cost?.pp ?? 0)) || 0);
+    if (!cost) return true;
+    if (cost > budget) { refused.push({ label: String(row.label ?? ""), pp: cost }); return false; }
+    budget -= cost;
+    paid += cost;
+    return true;
+  });
   const modifiers = [];
   const kinds = [];
 
@@ -1018,7 +1036,13 @@ export function applyConditionalSelections(rows = [], tickedIds = []) {
     }
   }
 
-  return { modifiers, kinds, spent: spentConditionalSources(ticked) };
+  return { modifiers, kinds, spent: spentConditionalSources(ticked), paid, refused };
+}
+
+/** A conditional's declared cost, `{ pp }`, or null (3.721.50, D9). */
+export function conditionalCost(raw) {
+  const pp = Math.trunc(Number(raw?.cost?.pp ?? 0)) || 0;
+  return pp > 0 ? { pp } : null;
 }
 
 /**

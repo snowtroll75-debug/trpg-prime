@@ -30,6 +30,7 @@ import { aspectsOf } from "./divine-aspect.mjs";
 import { skillPointBonuses } from "./feats.mjs";
 import { skillPointBudget } from "./skill-points.mjs";
 import { applyClassMagic, classMagicOf } from "./magic/class-magic.mjs";
+import { applyProgressionOverride, declaredProgressionOverride } from "./progression-override.mjs";
 
 /**
  * Resolve the character's row of their class's printed table.
@@ -42,6 +43,12 @@ export function prepareClassProgression(system, actor) {
     classItem,
     system.identity?.level ?? 1
   );
+  // A FEATURE THAT REPLACES THE CLASS'S COLUMNS (3.721.50, D7; the Undying
+  // Mindweaver's table). Before class magic and everything else reads it.
+  {
+    const override = declaredProgressionOverride(actor?.items ?? [], classItem?.name ?? "");
+    if (override && system.progression) system.progression = applyProgressionOverride(system.progression, override, system.identity?.level ?? 1);
+  }
   // A CLASS'S OWN MAGIC (3.680.0; Eldritch Arts Block 3a, D4): the traditions
   // it learns from, and a subclass's magical ability and home tradition ("Your
   // magical ability score is determined by your birthright"). Folded in HERE,

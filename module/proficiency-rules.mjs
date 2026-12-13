@@ -925,7 +925,53 @@ export function proficiencyProfile(actor) {
     }
   }
 
+  // A FEATURE'S OWN GRANT (3.721.50, D10; Dreams & Shadows' Undying Training:
+  // "You gain proficiency with all martial weapons"). FEAT_GRANTS is keyed by
+  // feat name and the choice above by one archetype's answer; neither reaches
+  // an ability. Declared instead, on a feat, a live ability or an applied
+  // effect. See declaredProficiencyGrants.
+  for (const grant of declaredProficiencyGrants([...items, ...Array.from(actor?.appliedEffects ?? actor?.effects ?? [])])) {
+    for (const value of grant.armourCategories) {
+      profile.armourCategories.add(value);
+      profile.armourCategoryBy[value] ??= grant.label;
+    }
+    for (const value of grant.otherTiers) profile.otherTiers.add(value);
+    for (const value of grant.shieldCategories) profile.shieldCategories.add(value);
+    for (const value of grant.weaponCategories) profile.weaponCategories.add(value);
+    for (const value of grant.weaponNames) profile.weaponNames.add(value);
+    for (const value of grant.weaponGroups) {
+      profile.weaponGroups.add(norm(value));
+      profile.labels.weapon.push({ label: `${value} group`, source: grant.label });
+    }
+    profile.sources.push({ label: grant.label, kind: "feature" });
+  }
+
   return profile;
+}
+
+/**
+ * Proficiencies a feature declares (3.721.50, D10). Pure.
+ *
+ *   flags.trg-prime.proficiencyGrant = { label, weaponCategories: ["Martial"],
+ *     weaponNames, weaponGroups, armourCategories, otherTiers, shieldCategories }
+ *
+ * Read on a feat, a live ability or an enabled effect.
+ */
+export function declaredProficiencyGrants(docs = []) {
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => String(x ?? "").trim()).filter(Boolean);
+  const out = [];
+  for (const doc of Array.from(docs ?? [])) {
+    if (!doc || doc.disabled) continue;
+    if (doc.type === "ability" && doc.system?.active === false) continue;
+    const raw = doc.flags?.[SYSTEM_ID]?.proficiencyGrant;
+    if (!raw || typeof raw !== "object") continue;
+    out.push({
+      label: String(raw.label ?? doc.name ?? "").trim() || "Proficiency",
+      weaponCategories: list(raw.weaponCategories), weaponNames: list(raw.weaponNames), weaponGroups: list(raw.weaponGroups),
+      armourCategories: list(raw.armourCategories), otherTiers: list(raw.otherTiers), shieldCategories: list(raw.shieldCategories)
+    });
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ */

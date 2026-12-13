@@ -2,6 +2,18 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.50 — 13 December 2026: the Mindweaver's seams
+
+Full notes in `release-notes-3.721.50.md` (R-0111). No migration.
+
+- **For Dreams & Shadows Block 5:**
+  - A feature may replace its class's table columns (the Undying Mindweaver).
+  - A tickbox may cost PP, paid when ticked (Undying's Charisma for Strength or Dexterity).
+  - A feature may grant proficiency (Undying's martial weapons).
+  - A weapon may name its damage ability (Metamorphosis' Charisma).
+  - The Resonance suppressor is told the trigger and the cast (Wild Psion).
+  - A spell may let the caster choose a physical ability score (Body), and size a bonus by an ability score (Precognition's Charisma × 5).
+
 ## 3.721.49 — 13 December 2026: the Nightblade's and the Dilettante's seams
 
 Full notes in `release-notes-3.721.49.md` (R-0110). No migration.
