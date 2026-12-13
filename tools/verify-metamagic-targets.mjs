@@ -211,7 +211,7 @@ const opt = (spellData, id, more) => opts(spellData, more).find((o) => o.id === 
   ok("W13 a warp's save is the save the cast rolls", /const castDefence = effDefence \?\? warpDefenceOf\(warpMods\) \?\? spellData\.defence;/.test(cw)
     && /const saveDefence = effDefence \?\? warpDefenceOf\(warpMods\);/.test(cw) && /defence: saveDefence,/.test(cw));
   ok("W14 a tradition-only warp is refused with U8's refusal, before anything is spent",
-    /\.\.\.warpTraditionRefusals\(warpMods\?\.onlyTradition \?\? \[\], system\.magic\?\.tradition \?\? ""\)/.test(cw));
+    /\.\.\.warpTraditionRefusals\(warpMods\?\.onlyTradition \?\? \[\], (system\.magic\?\.tradition \?\? ""|actorCastTradition\(actor, spellData\.tradition\))\)/.test(cw)); // re-anchored at 3.721.49: a per-spell tradition (D3)
   const sw = read("module", "magic", "selective-spell-workflow.mjs");
   ok("W15 Selective's dialog asks again when too many are ticked", /if \(!result\.over\) return \{ kept: result\.kept, excluded: result\.excluded \};/.test(sw));
   ok("W16 Cancel excludes nobody", /\{ action: "cancel", label: "Exclude nobody", callback: \(\) => resolve\(\[\]\) \}/.test(sw));

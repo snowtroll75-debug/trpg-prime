@@ -20,6 +20,7 @@
  * as traitGate, so the caller reads `if (!componentGate(...)) return null;`.
  */
 
+import { actorCastTradition } from "./class-magic.mjs";
 import { hasFreeHandAvailable } from "../held-items.mjs";
 import { findEquippedGearByTrait } from "../gear-uses.mjs";
 import { inFormNow, naturalCastingWaives } from "./wildshape-feats.mjs";
@@ -243,7 +244,7 @@ export function componentGate(actor, spellData, spellName = "This spell", { mate
    */
   // NOT ON AN ITEM'S CAST: a scroll's components are the item's rules, and
   // the shards' pouch is not spent on one (cast-workflow spends none there).
-  const shards = materialProvided ? null : traditionComponentWaiver(declaredTraditionComponents(actor), spellData, actor?.system?.magic?.tradition ?? "");
+  const shards = materialProvided ? null : traditionComponentWaiver(declaredTraditionComponents(actor), spellData, actorCastTradition(actor, spellData?.tradition));
   const handComponents = {
     ...components,
     ...(symbolPrepared ? { symbol: false } : {}),

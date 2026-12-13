@@ -227,7 +227,13 @@
     "module/magic/metamagic.mjs#METAMAGIC_DIE_MAX": "Metamagic dice (3.721.43, R-0104): used inside its own module, and exported so verify-fixes-3721-43 can test it directly; its behaviour is also covered through the Empower and Intensified options that read it.",
     "module/magic/metamagic.mjs#hasDamageWarp": "Metamagic dice (3.721.43, R-0104): used inside its own module, and exported so verify-fixes-3721-43 can test it directly; its behaviour is also covered through the Empower and Intensified options that read it.",
     "module/combat/action-damage.mjs#actionDamageLine": "An action's damage line (3.721.44, R-0105): called by applyActionDamage in its own module, and exported so verify-fixes-3721-44 can test the wording without Foundry.",
-    "module/dice/module-check-modifiers.mjs#normaliseModuleModifiers": "3.721.47 (R-0108): called by checkModifiersFor in its own file; exported so verify-fixes-3721-47 can hold the shape a module's return is cleaned into."
+    "module/dice/module-check-modifiers.mjs#normaliseModuleModifiers": "3.721.47 (R-0108): called by checkModifiersFor in its own file; exported so verify-fixes-3721-47 can hold the shape a module's return is cleaned into.",
+    "module/combat/declared-precision.mjs#precisionDiceCount": "3.721.49 (R-0110, E4): called by precisionDiceFor in its own file; exported so verify-fixes-3721-49 can hold Shadow Attack's Stealth-rank ladder.",
+    "module/combat/declared-precision.mjs#precisionWeaponEligible": "3.721.49 (R-0110, E4): called by precisionDiceFor in its own file; exported so verify-fixes-3721-49 can hold the melee and first-range-band test.",
+    "module/magic/class-magic.mjs#castTraditionFor": "3.721.49 (R-0110, D3 Q1): called by actorCastTradition in its own file; exported so verify-fixes-3721-49 can test it without an actor.",
+    "module/magic/class-magic.mjs#casterTraditionsFor": "3.721.49 (R-0110, D3 Q1): called by actorCasterTraditions in its own file; exported so verify-fixes-3721-49 can test it without an actor.",
+    "module/magic/class-magic.mjs#distinctTraditionsPossible": "3.721.49 (R-0110, D3): called by eclecticRefusal in its own file; exported so verify-fixes-3721-49 can hold the different-traditions test directly.",
+    "module/magic/repertoire-workflow.mjs#eclecticKnown": "3.721.49 (R-0110, D3): called by eligibilityFor and openCantripPick in its own file; exported beside eligibilityFor, which the harness runs."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",

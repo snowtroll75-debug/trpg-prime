@@ -2471,7 +2471,11 @@ export async function rollWeaponAttack(actor, weapon, {
   // "am I flanking", so what remains is "is the target flanked by any
   // PAIR of my allies" — which is also the only flank a ranged attacker
   // can shoot into.
-  const rogueAsks = hasSneakDice(actor) ||
+  // DECLARED PRECISION DICE (3.721.49, E4; the Nightblade's Shadow Attack)
+  // ask the same "is the target flanked" question.
+  const { declaredPrecisionDice, precisionDiceFor, precisionRoundKey } = await import("./declared-precision.mjs");
+  const declaredPrecisionList = targetActor ? declaredPrecisionDice([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])]) : [];
+  const rogueAsks = hasSneakDice(actor) || declaredPrecisionList.length > 0 ||
     Array.from(actor.items ?? []).some(
       (i) => i.type === "ability" && String(i.name).trim().toLowerCase() === "opportunist's strike"
     );
@@ -2522,6 +2526,18 @@ export async function rollWeaponAttack(actor, weapon, {
     })) {
     sneakDice = sneakDiceFor(actor, system.skills?.stealth?.ranks ?? 0);
   }
+
+  // SHADOW ATTACK AND ITS KIN (3.721.49, E4): Sneak Attack's target test, their
+  // own weapons and dice, once a round each; they stack with Sneak Attack (Q4).
+  const declaredPrecision = declaredPrecisionList.length ? precisionDiceFor(declaredPrecisionList, {
+    targetQualifies: sneakTargetQualifies,
+    isRanged,
+    rangeBand: isRanged ? rangeBandOf({ isRanged, distance: distanceToTarget, rangeIncrement }) : "",
+    skillRanks: Object.fromEntries(Object.entries(system.skills ?? {}).map(([k, v]) => [k, Number(v?.ranks ?? 0)])),
+    roundKey: precisionRoundKey(game.combat?.id ?? "", game.combat?.started ? Number(game.combat.round ?? 0) : 0),
+    used: actor.getFlag?.(SYSTEM_ID, "declaredPrecisionRound") ?? {}
+  }) : [];
+  const declaredPrecisionDiceTotal = declaredPrecision.reduce((sum, p) => sum + p.dice, 0);
 
   // AMBUSH DICE (3.668.0; Inner Tempest's Unseen Assault). Settled here,
   // where the target and the weapon are known: once per round, the weapon
@@ -3870,6 +3886,14 @@ export async function rollWeaponAttack(actor, weapon, {
     const boostedCritical = strikeCritical && criticalBoost?.severityUp ? steppedCriticalSeverity(strikeCritical, criticalBoost.severityUp) : strikeCritical;
     const flatExtra = compoundFlatDamage(extraFlatDamage, strikeCritical, criticalBoost);
     const flatLines = flatExtra ? [`+${flatExtra} damage (the action's${strikeCritical && criticalBoost ? `, doubled on the critical${boostedCritical !== strikeCritical ? ` — ${strikeCritical} raised to ${boostedCritical}` : ""}` : ""})`] : [];
+    // ONCE A ROUND (3.721.49, E4): burnt on a hit that rolls damage.
+    const burnt = declaredPrecision.filter((p) => p.roundKey);
+    if (burnt.length) {
+      await actor.setFlag(SYSTEM_ID, "declaredPrecisionRound", {
+        ...(actor.getFlag?.(SYSTEM_ID, "declaredPrecisionRound") ?? {}),
+        ...Object.fromEntries(burnt.map((p) => [p.key, p.roundKey]))
+      });
+    }
     const ridersBurnt = ridersBurnUpdate(damageRiders, actor.getFlag?.(SYSTEM_ID, RIDERS_USED_FLAG) ?? {});
     if (ridersBurnt) await actor.setFlag(SYSTEM_ID, RIDERS_USED_FLAG, ridersBurnt);
     // CONDITIONALS SCOPED TO THE DAMAGE ROLL (3.626.1): the `auto` rows
@@ -3995,7 +4019,7 @@ export async function rollWeaponAttack(actor, weapon, {
       ammoCoat: oilCoatOf(ammo),
       powerAttack: powerAttack && !isRanged,
       sneakDice,
-      precisionDice: precisionDice + compoundPrecision + ambushDice,
+      precisionDice: precisionDice + compoundPrecision + ambushDice + declaredPrecisionDiceTotal,
       // EACH SOURCE NAMED (3.663.3; found in the block 34 live test): Pack
       // Attack's die was printed as "Precision Hunter — first damage against
       // your hunted prey", the only label the card had for precision dice.
@@ -4003,6 +4027,7 @@ export async function rollWeaponAttack(actor, weapon, {
         precisionDice ? { dice: precisionDice, label: "Precision Hunter", why: "first damage against your hunted prey this round" } : null,
         Math.max(0, Math.floor(Number(extraPrecisionDice) || 0)) ? { dice: Math.max(0, Math.floor(Number(extraPrecisionDice) || 0)), label: "The action", why: "its own precision dice" } : null,
         packDice ? { dice: packDice, label: "Pack Attack", why: "the target is within reach of at least two of its allies" } : null,
+        ...declaredPrecision.map((p) => ({ dice: p.dice, label: p.label, why: "target flanked or flat-footed; once per round" })),
         ambushDice ? { dice: ambushDice, label: ambush.declared.label, why: `flat-footed to you${ambushLines.some((l) => /d6/.test(l)) ? `; ${ambushLines.filter((l) => /d6/.test(l)).join(", ")}` : ""}` } : null
       ].filter(Boolean),
       // THE BIGGER THEY ARE (3.377.0) needs the target's size, and this

@@ -1,4 +1,5 @@
 import { attackCountOf, setAttackCount } from "../combat/turn-records.mjs";
+import { actorCastTradition } from "./class-magic.mjs";
 import { spellOwnBonus } from "./spell-own-bonus.mjs";
 import { TRGCheck } from "../dice/check.mjs";
 import { innateAttackFor, innateSaveFor } from "./innate-printed.mjs";
@@ -1049,7 +1050,9 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
    * verbal spell has just emptied their lungs. Inert for anyone not
    * holding their breath.
    */
-  if (spellData?.components?.verbal && !isInnate) {
+  // NOT WITH A MIND COMPONENT (3.721.49, D6; Silent Caster): a purely mental act.
+  const { actorMindComponent } = await import("./casting-restriction-workflow.mjs");
+  if (spellData?.components?.verbal && !isInnate && !actorMindComponent(actor, spellData, isInnate)) {
     const { loseAirToEvent } = await import("../drowning-workflow.mjs");
     await loseAirToEvent(actor, { spoke: true });
   }
@@ -2131,7 +2134,8 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     const { warpTraditionRefusals } = await import("./tradition-gate.mjs");
     const conflicts = [
       ...metamagicWarpConflicts(mm, warpMods),
-      ...warpTraditionRefusals(warpMods?.onlyTradition ?? [], system.magic?.tradition ?? "")
+      // A DILETTANTE'S SPELL IS ITS OWN TRADITION (3.721.49, D3 Q1).
+      ...warpTraditionRefusals(warpMods?.onlyTradition ?? [], actorCastTradition(actor, spellData.tradition))
     ];
     if (conflicts.length) {
       ui.notifications.warn(`${spell.name}: ${conflicts[0]}.`);
@@ -4500,7 +4504,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // Ferromancer's pouch is spent on each arcane cast, once, material or not
   // (Graham's Q112). See component-gate.mjs `traditionComponentWaiver`.
   const { castSpendsPouch, declaredTraditionComponents, traditionComponentWaiver } = await import("./component-gate.mjs");
-  const shardsHere = isInnate ? null : traditionComponentWaiver(declaredTraditionComponents(actor), spellData, system.magic?.tradition ?? "");
+  const shardsHere = isInnate ? null : traditionComponentWaiver(declaredTraditionComponents(actor), spellData, actorCastTradition(actor, spellData.tradition));
   if (!isInnate && castSpendsPouch(effectiveComponents, shardsHere)) {
     await consumeGearUse(actor, /\bmaterial component pouch\b/i);
   }

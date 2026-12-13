@@ -1,3 +1,21 @@
+## R-0110 — The Nightblade's and the Dilettante's seams, D3, D4, D6 and E4 (3.721.49)
+
+- **Asked by:** Dreams & Shadows Block 4 (docs/blocks/BLOCK4_AUDIT.md in that module). Graham's rulings Q1–Q8, 13 December 2026.
+- **What the core lacked:**
+  - (D3) Class magic had `traditions: "any"` but no High Magic exclusion, no per-tradition cap, no "different traditions" rule, and no answer to "your tradition" for a class with none.
+  - (D4) A class could not print "All" class skills; nothing could reduce the class-skill bonus; `untrainedActions` needed every key named.
+  - (E4) Precision dice were Sneak Attack's (hard-wired names, every 3 ranks, agile or finesse) or ambush dice (by level, no flanking, first declaration only).
+- **Added:**
+  - **D3** (`magic/class-magic.mjs`): `noHighMagic`, `perTradition`, `distinctFirstPicks`, `distinctCantrips`, `traditionPerSpell`; `eclecticRefusal`, `distinctTraditionsPossible`, `castTraditionFor` / `actorCastTradition`, `casterTraditionsFor` / `actorCasterTraditions`. They are asked by `repertoire-workflow.mjs` (picks, swaps without the outgoing spell, cantrips); `charged-items.mjs` (a list of caster traditions); `cast-workflow.mjs` and `component-gate.mjs` (warps and waivers read the cast's tradition).
+  - **D4** (`class-skills.mjs`): "All" class skills; `declaredClassBonusAdjustments`, `adjustedClassBonus`, and `classSkillBonuses` with the class's own source reduced; applied in `class-derive.mjs` and to specialist skills in `documents/actor.mjs`. `untrainedActions: "*"` in `combat/action-workflow.mjs`.
+  - **D6** (`magic/mind-component.mjs`, new; `actorMindComponent` in `magic/casting-restriction-workflow.mjs`): a declared Mind component passes the verbal lockout (`castingRefusal`) and keeps held breath (`cast-workflow.mjs`, page 202), unless the caster is Fixated or raging. The audit had said the core never gates verbal components; these two were missed.
+  - **E4** (`combat/declared-precision.mjs`, new): read in `combat/attack-workflow.mjs` with Sneak Attack's target test; the dice join the precision dice and parts; the round marker `declaredPrecisionRound` is burnt on a hit that rolls damage.
+- **Known limits, stated:**
+  - "X Caster" prerequisites stay unread by the core.
+  - Declared precision dice are not in the manual damage dialog.
+  - The core has no cantrip exchange: a Dilettante removes a cantrip and picks again, and the picker keeps them different.
+- **Delivered:** built on `fix/eclectic-shadow-seams`; not merged or published until Graham says so.
+
 # TRG Prime — Repair Log
 
 The durable history of individual rules-automation repairs, one entry per repair. Each entry records:

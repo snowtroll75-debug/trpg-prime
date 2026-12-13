@@ -42,6 +42,21 @@
  *     cantrips     [{label, traditions | track}]   one filter per known
  *                  cantrip, most restrictive first
  *
+ *   ECLECTIC MAGIC (3.721.49; Dreams & Shadows' Dilettante, D3): "select two
+ *   PP 2 spells from two different magical traditions … You may not have more
+ *   than four spells from any one magical tradition, excluding cantrips …
+ *   cannot select High Magic or Specialist Spells"; "two cantrips. These must
+ *   be selected from two different magical traditions".
+ *     noHighMagic        true   no spell with the Highmagic trait
+ *     perTradition       4      at most this many non-cantrip picks of one
+ *                               tradition (a spell printing two counts for both)
+ *     distinctFirstPicks true   the 1st-level picks each from a different tradition
+ *     distinctCantrips   true   the known cantrips each from a different tradition
+ *     traditionPerSpell  true   no home tradition (A2): a rule about ONE spell
+ *                               reads that spell's tradition; a rule about the
+ *                               caster (an item's Spellcraft path) reads every
+ *                               tradition of its non-cantrip class picks (Q1)
+ *
  *   On a SUBCLASS ability:
  *     ability      "charisma"   the magical ability score
  *     tradition    "arcane"     the home tradition (or "" for none)
@@ -157,6 +172,12 @@ export function classMagicOf(classItem, items = []) {
     // THE DAILY BUDGET (3.682.0): "2+2L" (the default) or "L+1".
     memorisedPerDay: memorisedPerDayRule(cls.memorisedPerDay),
     tracks: (Array.isArray(cls.tracks) ? cls.tracks : []).map(normaliseTrack),
+    // ECLECTIC MAGIC (3.721.49, D3).
+    noHighMagic: cls.noHighMagic === true,
+    perTradition: whole(cls.perTradition, 1),
+    distinctFirstPicks: cls.distinctFirstPicks === true,
+    distinctCantrips: cls.distinctCantrips === true,
+    traditionPerSpell: cls.traditionPerSpell === true,
     cantrips: (Array.isArray(cls.cantrips) ? cls.cantrips : []).map((raw, i) => ({
       label: String(raw?.label ?? "").trim() || `cantrip ${i + 1}`,
       track: str(raw?.track),
@@ -310,3 +331,113 @@ export function actorPickRule(actor, derivesRule = null) {
 export function pickAllowed(rule, spellTradition) {
   return rule === null ? true : traditionAllowed(rule, spellTradition);
 }
+
+/* ------------------------------------------------------------------ */
+/* ECLECTIC MAGIC (3.721.49; Dreams & Shadows' Dilettante, D3)         */
+/* ------------------------------------------------------------------ */
+
+/** A spell's printed traditions, normalised (exported for the pickers). */
+export function spellTraditions(value) {
+  return printedTraditions(value);
+}
+
+/**
+ * Can each of these spells be given a DIFFERENT tradition from its own
+ * printed ones? A spell printing none (universal) is from no tradition and
+ * can never be one of them. Backtracking over at most a handful of sets.
+ *
+ * @param {Array<string[]>} sets each spell's printed traditions
+ */
+export function distinctTraditionsPossible(sets = []) {
+  // A universal spell's empty list has nothing to place, so it fails below.
+  const lists = sets.map((set) => [...new Set(set ?? [])]);
+  const used = new Set();
+  const place = (i) => {
+    if (i >= lists.length) return true;
+    for (const t of lists[i]) {
+      if (used.has(t)) continue;
+      used.add(t);
+      if (place(i + 1)) return true;
+      used.delete(t);
+    }
+    return false;
+  };
+  return place(0);
+}
+
+/**
+ * Why Eclectic Magic refuses this candidate, or "" when it may be picked.
+ *
+ * @param {object} magic `classMagicOf` / `progression.classMagic`
+ * @param {object} args
+ * @param {{tradition, traits}} args.candidate the spell offered
+ * @param {Array<{tradition, cantrip, firstPick}>} args.known the class's own
+ *   picks already held (the outgoing spell of a swap left out)
+ * @param {boolean} args.firstPick a 1st-level pick
+ * @param {boolean} args.cantrip a cantrip pick
+ */
+export function eclecticRefusal(magic, { candidate = {}, known = [], firstPick = false, cantrip = false } = {}) {
+  if (!magic) return "";
+  const printed = printedTraditions(candidate.tradition);
+  if (magic.noHighMagic && /(^|[,;]\s*)high\s?magic(\s*[,;(]|$)/i.test(String(candidate.traits ?? "").trim())) {
+    return "High Magic spells cannot be selected";
+  }
+  if (cantrip) {
+    if (!magic.distinctCantrips) return "";
+    const sets = known.filter((k) => k.cantrip).map((k) => printedTraditions(k.tradition));
+    return distinctTraditionsPossible([...sets, printed]) ? "" : "the cantrips must come from different traditions";
+  }
+  const leveled = known.filter((k) => !k.cantrip);
+  const cap = whole(magic.perTradition, 1);
+  if (cap !== null && printed.length) {
+    const count = (t) => leveled.filter((k) => printedTraditions(k.tradition).includes(t)).length;
+    if (!printed.some((t) => count(t) < cap)) return `no more than ${cap} spells from one tradition`;
+  }
+  if (firstPick && magic.distinctFirstPicks) {
+    const sets = leveled.filter((k) => k.firstPick).map((k) => printedTraditions(k.tradition));
+    if (!distinctTraditionsPossible([...sets, printed])) return "the 1st-level spells must come from different traditions";
+  }
+  return "";
+}
+
+/**
+ * "YOUR TRADITION" FOR ONE SPELL (3.721.49, D3 Q1): a class with no home
+ * tradition casts each spell in that spell's own; every other caster, its own
+ * tradition as before.
+ */
+export function castTraditionFor(magic, ownTradition, spellTradition) {
+  if (magic?.traditionPerSpell) return printedTraditions(spellTradition).join(", ");
+  return String(ownTradition ?? "");
+}
+
+/**
+ * "YOUR TRADITION" FOR THE CASTER (3.721.49, D3 Q1): every tradition of its
+ * non-cantrip class picks for a class with no home tradition, else its own.
+ *
+ * @param {Array<{tradition, cantrip}>} picks the class's own spell picks
+ * @returns {string[]}
+ */
+export function casterTraditionsFor(magic, ownTradition, picks = []) {
+  if (!magic?.traditionPerSpell) return printedTraditions(ownTradition);
+  return [...new Set(picks.filter((p) => !p.cantrip).flatMap((p) => printedTraditions(p.tradition)))];
+}
+
+/** The actor's own class picks and known cantrips, as Eclectic Magic counts them. */
+function classSpellPicks(actor) {
+  return Array.from(actor?.items ?? []).filter((item) => item?.type === "spell"
+    && (item.flags?.[SYSTEM_ID]?.repertoirePick || item.flags?.[SYSTEM_ID]?.cantripPick))
+    .map((item) => ({ tradition: item.system?.tradition ?? "", cantrip: Boolean(item.flags?.[SYSTEM_ID]?.cantripPick) }));
+}
+
+/** `castTraditionFor`, read off an actor: the tradition a rule about this one spell sees. */
+export function actorCastTradition(actor, spellTradition) {
+  return castTraditionFor(actor?.system?.progression?.classMagic ?? null, actor?.system?.magic?.tradition ?? "", spellTradition);
+}
+
+/** `casterTraditionsFor`, read off an actor, as one comma list ("" for none). */
+export function actorCasterTraditions(actor) {
+  const magic = actor?.system?.progression?.classMagic ?? null;
+  if (!magic?.traditionPerSpell) return String(actor?.system?.magic?.tradition ?? "");
+  return casterTraditionsFor(magic, "", classSpellPicks(actor)).join(", ");
+}
+

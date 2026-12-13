@@ -2,6 +2,16 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.49 — 13 December 2026: the Nightblade's and the Dilettante's seams
+
+Full notes in `release-notes-3.721.49.md` (R-0110). No migration.
+
+- **For Dreams & Shadows Block 4:**
+  - Eclectic Magic's repertoire limits (no High Magic, four a tradition, different traditions at 1st level and for cantrips) and "your tradition" for a class with none.
+  - Jack of All Trades: `classSkills: "All"`, a declared reduction of the class-skill bonus, and `untrainedActions: "*"`.
+  - Declared precision dice that stack with Sneak Attack (Shadow Attack).
+- Nothing changes without a class or item that declares one.
+
 ## 3.721.48 — 12 December 2026: the Explorer's and the Vexblade's seams
 
 Full notes in `release-notes-3.721.48.md` (R-0109). No migration.

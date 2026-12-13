@@ -21,6 +21,7 @@
  *   - the "one charged item at a time" warning, on the sheet.
  */
 
+import { actorCasterTraditions } from "./magic/class-magic.mjs";
 import {
   castFromItemOptions, chargedItemWarnings, itemRecharge, warpCeiling
 } from "./charged-items.mjs";
@@ -264,7 +265,8 @@ export function casterContext(actor) {
       system.magic?.casterLevelValue ?? system.magic?.casterLevel
         ?? system.identity?.level ?? 0
     ),
-    casterTradition: String(system.magic?.tradition ?? ""),
+    // "YOUR TRADITION" (3.721.49, D3 Q1): the Dilettante's are its picks'.
+    casterTradition: actorCasterTraditions(actor),
     // Every skill's ranks, so an option can be built for each of a
     // spell's traditions without knowing in advance which they are.
     skillRanks: Object.fromEntries(

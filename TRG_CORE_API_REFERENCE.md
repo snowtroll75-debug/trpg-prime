@@ -128,6 +128,15 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.49
+
+- **`flags.trg-prime.classMagic`** (on a class) also takes `noHighMagic`, `perTradition: n`, `distinctFirstPicks`, `distinctCantrips` and `traditionPerSpell`. See release-notes-3.721.49.md for "your tradition" with `traditionPerSpell`.
+- **`classSkills: "All"`** on a class item: every skill a class skill.
+- **`flags.trg-prime.classSkillBonusAdjust = { value, min, exempt: [skill keys], label }`** on a feat or ability: the class's own class-skill bonus adjusted, on skills and specialist skills not exempted.
+- **`flags.trg-prime.untrainedActions: "*"`:** every Trained-only skill action.
+- **`flags.trg-prime.mindComponent = { label, traditions }`:** a spell of those traditions may use a Mind component for its verbal one; it then passes a "cannot use verbal components" restriction and costs no held breath, unless the caster is Fixated or raging.
+- **`flags.trg-prime.precisionDice = { label, base, perRanks: { skill, from, every, max }, melee, ranged: "first" | "any" | false, oncePerRound }`:** precision dice on a Strike against a flanked or Flat-Footed target, beside (and stacking with) Sneak Attack.
+
 ## Changed in 3.721.48
 
 - **`flags.trg-prime.surpriseRoundBonusAP = { value, label, notAttack }`** (or a bare number): bonus AP in the surprise round, added to what the round gives; a surprised creature acts with it alone. `notAttack: true` makes it a restricted point (`nonattack`) that pays for no Strike and no action with the Attack trait. On any declaration carrier (an owned item or an effect).

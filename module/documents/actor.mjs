@@ -46,7 +46,7 @@ import {
 // them directly.
 import { classCasts, powerPointAbilityBonus, powerPointMax } from "../class-progression.mjs";
 import { crystalTotal } from "../magic/power-crystal.mjs";
-import { classSkillTooltip } from "../class-skills.mjs";
+import { adjustedClassBonus, classSkillTooltip, declaredClassBonusAdjustments } from "../class-skills.mjs";
 import { applyClassSkillBonuses, prepareClassProgression, prepareSkillBudget, prepareSkillPointBudget } from "../class-derive.mjs";
 import { creatureBonusEntries } from "../creature-bonuses.mjs";
 import { companionKindOf, companionKindSpec, isCompanion } from "../companion.mjs";
@@ -2286,6 +2286,10 @@ function prepareSkills(system, actor) {
   for (const [key, skill] of Object.entries(system.specialistSkills)) {
     const ability = Number(system.attributes?.[skill.ability]?.total ?? 0);
     skill.class = Number(system.identity?.classBonus ?? 0);
+    // JACK OF ALL TRADES (3.721.49, D4b): a specialist skill's check takes the
+    // Class Bonus too, so it takes the reduction (Graham's Q3, 13 December 2026).
+    const classAdjustments = declaredClassBonusAdjustments(actor?.items ?? []);
+    if (classAdjustments.length) skill.class = adjustedClassBonus(skill.class, classAdjustments, key).value;
 
     // Specialist bonus = Level + Class Bonus + Ability Modifier + 2
     const extra = Number(system.identity?.level ?? 0) + ability + 2;

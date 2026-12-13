@@ -25,7 +25,7 @@
 
 import { ageShiftOf, withoutAge } from "./age-modifiers.mjs";
 import { classItemOf, resolveClassProgression, skillPointsPerLevel } from "./class-progression.mjs";
-import { CLASS_SKILL_GRANTS, classSkillBonuses, classSkillSources } from "./class-skills.mjs";
+import { CLASS_SKILL_GRANTS, adjustedClassBonus, classSkillBonuses, classSkillSources, declaredClassBonusAdjustments } from "./class-skills.mjs";
 import { aspectsOf } from "./divine-aspect.mjs";
 import { skillPointBonuses } from "./feats.mjs";
 import { skillPointBudget } from "./skill-points.mjs";
@@ -81,8 +81,11 @@ export function applyClassSkillBonuses(system, actor) {
     schools: Array.from(actor?.items ?? []).filter((item) => item.type === "wizard-school"),
     declared: declaredClassSkills(actor?.items ?? [])
   });
+  // JACK OF ALL TRADES (3.721.49, D4b): the class's own bonus, reduced.
+  const adjustments = declaredClassBonusAdjustments(actor?.items ?? []);
   for (const [key, sources] of sourcesBySkill) {
-    for (const bonus of classSkillBonuses(sources, classBonus)) {
+    const adjusted = adjustments.length ? adjustedClassBonus(classBonus, adjustments, key) : null;
+    for (const bonus of classSkillBonuses(sources, classBonus, adjusted)) {
       actor.addBonus(`system.skills.${key}`, bonus);
     }
   }

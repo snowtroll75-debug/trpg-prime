@@ -67,6 +67,9 @@ const NAMES = Object.freeze({
  * @param {string|null} options.persistenceRounds the row's "for (D)" formula
  * @returns {Promise<string[]>} card lines
  */
+import { declaredMindComponents, mindComponentFor } from "./mind-component.mjs";
+import { isRaging } from "../combat/rage-workflow.mjs";
+
 export async function armCastingRestriction(actor, {
   lockout = null, concentration = null, text = "", persistenceRounds = null
 } = {}) {
@@ -171,7 +174,8 @@ export function castingRefusal(actor, spellData, isInnate = false) {
       concentration: false
     };
   }
-  if (scopes.includes("verbal") && spellData?.components?.verbal && !isInnate) {
+  // A MIND COMPONENT IN PLACE OF THE VERBAL ONE (3.721.49, D6; Silent Caster).
+  if (scopes.includes("verbal") && spellData?.components?.verbal && !isInnate && !actorMindComponent(actor, spellData, isInnate)) {
     return {
       blocked: true,
       reason: `${actor?.name ?? "They"} cannot use verbal components — a critical injury (page 212).`,
@@ -180,3 +184,18 @@ export function castingRefusal(actor, spellData, isInnate = false) {
   }
   return { blocked: false, reason: "", concentration: scopes.includes("concentration") };
 }
+
+/**
+ * The Mind component this actor may use for this spell's verbal one (3.721.49,
+ * D6), or null. Not while it cannot take Concentrate or Mental actions:
+ * Fixated ("Any actions with the concentrate trait cannot be used"), or raging
+ * ("you cannot use Concentrate actions while raging").
+ */
+export function actorMindComponent(actor, spellData, isInnate = false) {
+  const carriers = [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? actor?.effects ?? [])];
+  const declared = declaredMindComponents(carriers);
+  if (!declared.length) return null;
+  const barred = Boolean(actor?.hasCondition?.("fixated")) || isRaging(actor);
+  return mindComponentFor(declared, { spellTradition: spellData?.tradition, hasVerbal: Boolean(spellData?.components?.verbal), innate: Boolean(isInnate), barred });
+}
+

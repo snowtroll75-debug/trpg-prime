@@ -40,7 +40,7 @@ import { contentPack } from "../content-packs.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 import { castingDerives } from "../creature-ability-rules.mjs";
-import { actorPickRule, learnTraditionsRule, nextCantripSlot, pickAllowed, trackNextPickLevel, trackPickCount, traditionAllowed, traditionRuleLabel } from "./class-magic.mjs";
+import { actorPickRule, eclecticRefusal, learnTraditionsRule, nextCantripSlot, pickAllowed, trackNextPickLevel, trackPickCount, traditionAllowed, traditionRuleLabel } from "./class-magic.mjs";
 const SYSTEM_ID = "trg-prime";
 
 function line(text) {
@@ -140,7 +140,20 @@ export function repertoireContext(actor) {
  * Exported so the harness can RUN this exact filter rather than
  * restate it.
  */
-export function eligibilityFor(actor, classItem, { firstPick }) {
+/**
+ * ECLECTIC MAGIC'S VIEW OF WHAT IS HELD (3.721.49, D3): the class's own picks
+ * and known cantrips, the outgoing spell of a swap left out. While the
+ * 1st-level picks are still being made, every pick held is one of them.
+ */
+export function eclecticKnown(actor, { firstPick = false, excludeId = "" } = {}) {
+  const picks = repertoireSpells(actor).filter((s) => s.id !== excludeId)
+    .map((s) => ({ tradition: s.system?.tradition ?? "", cantrip: false, firstPick: Boolean(firstPick) }));
+  const cantrips = knownCantrips(actor).filter((s) => s.id !== excludeId)
+    .map((s) => ({ tradition: s.system?.tradition ?? "", cantrip: true }));
+  return [...picks, ...cantrips];
+}
+
+export function eligibilityFor(actor, classItem, { firstPick, excludeId = "" }) {
   const tradition = String(actor.system?.magic?.tradition ?? "");
   // ARCADIAN CASTER / TRUE CASTER (Creature Codex; 3.631.0): the creature
   // may learn from more traditions than its own — "any" (True Caster), or
@@ -154,11 +167,16 @@ export function eligibilityFor(actor, classItem, { firstPick }) {
   const category = String(classItem.system?.repertoireCategory ?? "");
   const casterLevel = Number(actor.system?.magic?.casterLevelValue ?? 0);
   const known = knownSpellKeys(actor.items ?? []);
+  // ECLECTIC MAGIC (3.721.49, D3): four a tradition, two traditions at 1st,
+  // no High Magic. Nothing for a class that declares none of it.
+  const magic = actor.system?.progression?.classMagic ?? null;
+  const held = eclecticKnown(actor, { firstPick, excludeId });
   // NAMED SCHOOLS ONLY (3.721.10, D26; the Warmage). See repertoireTraitRule.
   const traitsAny = repertoireTraitRule(classItem, actor);
   return (entry) =>
     !alreadyKnownSpell(known, entry) &&
     pickAllowed(pickRule, entry.system?.tradition) &&
+    !eclecticRefusal(magic, { candidate: { tradition: entry.system?.tradition, traits: entry.system?.traits }, known: held, firstPick }) &&
     repertoirePickEligible(
       {
         tradition: entry.system?.tradition,
@@ -182,9 +200,16 @@ function describeFilter(actor, classItem, { firstPick }) {
   // "of the Alteration, Invocation or Warding school" (3.721.10, D26).
   const schools = repertoireTraitLabel(repertoireTraitRule(classItem, actor));
   const spell = `${kind ? `${kind} ` : ""}spell${rule === "any" ? " of any tradition" : ""}${schools ? ` ${schools}` : ""}`;
+  const magic = actor.system?.progression?.classMagic ?? null;
+  const eclectic = [
+    magic?.distinctFirstPicks && firstPick ? "each from a different tradition" : "",
+    magic?.perTradition ? `at most ${magic.perTradition} from one tradition` : "",
+    magic?.noHighMagic ? "no High Magic" : ""
+  ].filter(Boolean).join("; ");
+  const tail = eclectic ? ` — ${eclectic}` : "";
   return firstPick
-    ? `any PP 2 ${spell} (1st-level pick)`
-    : `any ${spell} of PP ${cap} or less (your castable maximum)`;
+    ? `any PP 2 ${spell} (1st-level pick)${tail}`
+    : `any ${spell} of PP ${cap} or less (your castable maximum)${tail}`;
 }
 
 /**
@@ -380,7 +405,7 @@ export async function openRepertoireSwap(actor) {
   const picked = await pickFromPack("spells", {
     title: `Swap ${outgoing.name} for — ${outgoingTrack ? describeTrackFilter(actor, classItem, outgoingTrack, { firstPick: false }) : describeFilter(actor, classItem, { firstPick: false })}`,
     fields: ["system.tradition", "system.category", "system.ppCost", "system.specialist", "system.traits"],
-    filter: outgoingTrack ? trackEligibilityFor(actor, classItem, outgoingTrack, { firstPick: false }) : eligibilityFor(actor, classItem, { firstPick: false }),
+    filter: outgoingTrack ? trackEligibilityFor(actor, classItem, outgoingTrack, { firstPick: false }) : eligibilityFor(actor, classItem, { firstPick: false, excludeId: outgoing.id }),
     emptyMessage: "No spells in the pack match the repertoire's restrictions — spells already on your sheet are not listed."
   });
   if (!picked) return null;
@@ -528,10 +553,15 @@ export async function openCantripPick(actor) {
   // make. Live on 17 Aug 2026 the picker offered both cantrips the
   // Bard already knew.
   const known = knownSpellKeys(actor.items ?? []);
+  // TWO DIFFERENT TRADITIONS (3.721.49, D3; the Dilettante).
+  const magic = actor.system?.progression?.classMagic ?? null;
+  const held = eclecticKnown(actor);
   const picked = await pickFromPack("spells", {
     title: `Cantrip ${context.picked + 1} of ${context.allowed} — any ${tradition ? `${tradition} ` : ""}cantrip${declared?.rule === "any" ? " of any tradition" : ""} (PP 0)${declared?.label ? ` — ${declared.label}` : ""}`,
-    fields: ["system.tradition", "system.ppCost", "system.specialist"],
-    filter: (entry) => !alreadyKnownSpell(known, entry) && (declared
+    fields: ["system.tradition", "system.ppCost", "system.specialist", "system.traits"],
+    filter: (entry) => !alreadyKnownSpell(known, entry)
+      && !eclecticRefusal(magic, { candidate: { tradition: entry.system?.tradition, traits: entry.system?.traits }, known: held, cantrip: true })
+      && (declared
       ? Number(entry.system?.ppCost ?? -1) === 0 && !entry.system?.specialist && traditionAllowed(declared.rule, entry.system?.tradition)
       : cantripPickEligible(
         {

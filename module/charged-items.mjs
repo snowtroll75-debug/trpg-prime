@@ -312,13 +312,15 @@ export function castFromItemOptions({
   const pp = Math.max(0, Math.floor(Number(spellPPCost) || 0));
   const level = Math.max(0, Math.floor(Number(casterLevel) || 0));
   const spellTraditions = traditionsOf(spellTradition);
-  const casterKey = String(casterTradition ?? "").trim().toLowerCase();
+  // A LIST (3.721.49, D3 Q1): a Dilettante is a caster of every tradition it
+  // knows a non-cantrip class spell from.
+  const casterKeys = traditionsOf(casterTradition);
   // A SPELL MAY BELONG TO SEVERAL TRADITIONS — most of this system's do
   // ("arcane, verdant"). Spellcraft is open if ANY of them is yours,
   // and the skill path is offered once per tradition the spell has,
   // because a Wizard casting from a verdant wand rolls Nature and it is
   // not obvious from the item which skill that will be.
-  const sameTradition = (spellTraditions.includes(casterKey) && Boolean(casterKey))
+  const sameTradition = spellTraditions.some((t) => casterKeys.includes(t))
     || (Boolean(highMagicCaster) && spellTraditions.length > 0);
   const ranksIn = (skill) => Math.max(0, Math.floor(Number(skillRanks?.[skill]) || 0));
 

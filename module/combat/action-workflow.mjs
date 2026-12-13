@@ -1930,10 +1930,10 @@ export async function resolveAction(actor, action, {
           const keys = Array.isArray(declared)
             ? declared
             : String(declared ?? "").split(/[,;]/);
-          return keys
-            .map((k) => String(k ?? "").trim().toLowerCase())
-            .filter(Boolean)
-            .includes(String(action.key ?? "").trim().toLowerCase());
+          const list = keys.map((k) => String(k ?? "").trim().toLowerCase()).filter(Boolean);
+          // "*" (3.721.49, D4c; Jack of All Trades): every Trained-only skill
+          // action. Skill-rank prerequisites are not this gate and are untouched.
+          return list.includes("*") || list.includes(String(action.key ?? "").trim().toLowerCase());
         });
       if (!exempt && (!skillKey || !isSkillTrained(actor, skillKey))) {
         const skillLabel = actor.system?.skills?.[skillKey]?.label ?? skillKey ?? "that skill";

@@ -126,6 +126,11 @@ export function classSkillSources({
       .split(",")
       .map((name) => name.trim())
       .filter(Boolean);
+    // "ALL SKILLS ARE TREATED AS CLASS SKILLS FOR YOU" (3.721.49, D4a; Dreams
+    // & Shadows' Dilettante): a class may print "All".
+    if (printed.length === 1 && /^all(\s+skills)?$/i.test(printed[0])) {
+      for (const key of Object.keys(skills)) add(key, `class:${classItem.id ?? classItem._id ?? classItem.name}`, classItem.name);
+    }
     for (const name of printed) {
       // `_id` as well as `id`: a Foundry document exposes `id`, a plain pack
       // object only `_id`, and the harness runs this against pack objects.
@@ -214,15 +219,58 @@ export function classSkillSources({
  * else (Favoured Terrain's +2) stacks on top exactly as Appendix 1 says
  * it should, rather than being folded in or suppressed.
  */
-export function classSkillBonuses(sources = [], classBonus = 0) {
+export function classSkillBonuses(sources = [], classBonus = 0, classAdjusted = null) {
   const value = Number(classBonus) || 0;
   if (value === 0) return [];
-  return sources.map((source) => ({
-    label: `Class skill (${source.label})`,
-    value,
-    type: "class",
-    source: `classSkill:${source.id}`
-  }));
+  // THE CLASS'S OWN SOURCE, REDUCED (3.721.49, D4b; the Dilettante's Jack of
+  // All Trades). Another source keeps the full bonus.
+  return sources.map((source) => {
+    const own = classAdjusted && String(source.id ?? "").startsWith("class:");
+    return {
+      label: own && classAdjusted.labels.length ? `Class skill (${source.label}; ${classAdjusted.labels.join(", ")})` : `Class skill (${source.label})`,
+      value: own ? classAdjusted.value : value,
+      type: "class",
+      source: `classSkill:${source.id}`
+    };
+  }).filter((bonus) => bonus.value !== 0);
+}
+
+/**
+ * A DECLARED REDUCTION OF THE CLASS BONUS ON SKILL CHECKS (3.721.49, D4b).
+ * Dreams & Shadows' Jack of All Trades: "Whenever your Class Bonus is applied
+ * to a skill check, reduce that Class Bonus by 1, to a minimum of +0", and
+ * Current Obsession's skills, which use the full bonus.
+ *
+ *   flags.trg-prime.classSkillBonusAdjust = { value: -1, min: 0, exempt: ["survival"], label }
+ *
+ * on a feat or a live ability. Pure.
+ */
+export function declaredClassBonusAdjustments(items = []) {
+  return Array.from(items ?? [])
+    .filter((item) => (item?.type === "feat" || item?.type === "ability") && !(item.type === "ability" && item.system?.active === false))
+    .map((item) => ({ item, raw: item?.flags?.[SYSTEM_ID]?.classSkillBonusAdjust }))
+    .filter(({ raw }) => raw && typeof raw === "object" && Number.isFinite(Number(raw.value)) && Number(raw.value) !== 0)
+    .map(({ item, raw }) => ({
+      value: Math.trunc(Number(raw.value)),
+      min: Number.isFinite(Number(raw.min)) ? Math.trunc(Number(raw.min)) : 0,
+      exempt: (Array.isArray(raw.exempt) ? raw.exempt : []).map((k) => String(k ?? "").trim().toLowerCase()).filter(Boolean),
+      label: String(raw.label ?? item?.name ?? "").trim()
+    }));
+}
+
+/** The class bonus this skill's check gets, after the declared reductions. Pure. */
+export function adjustedClassBonus(classBonus, adjustments = [], skillKey = "") {
+  const key = String(skillKey ?? "").trim().toLowerCase();
+  let value = Number(classBonus) || 0;
+  const labels = [];
+  for (const adj of adjustments) {
+    if (adj.exempt.includes(key)) continue;
+    const next = Math.max(adj.min, value + adj.value);
+    if (next === value) continue;
+    labels.push(`${adj.label} ${adj.value > 0 ? "+" : ""}${adj.value}`);
+    value = next;
+  }
+  return { value, labels };
 }
 
 /**
