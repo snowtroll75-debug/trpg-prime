@@ -214,7 +214,7 @@ async function memoriseFromBook(actor, slot, book, slots) {
     const why = !inBook.length
       ? `your spellbook holds no levelled ${label} spells yet`
       : `no spell in your spellbook fits — PP ${slot.maxPP} or less, and not already memorised in another slot`;
-    ui.notifications.warn(`${slot.grantedBy}: ${why}. Add one with the ${book.label} card's free additions, or Learn a Spell (Arcana).`);
+    ui.notifications.warn(`${slot.grantedBy}: ${why}. Write one into your Spellbook (Add Spell, open it from the inventory or the Magic tab), or Learn a Spell (Arcana).`);
     return null;
   }
   const choice = await chooseBookSpell(`${slot.grantedBy} — ${slot.label} spell, PP ${slot.maxPP} or less`, options);

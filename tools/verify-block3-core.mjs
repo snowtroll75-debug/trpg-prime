@@ -173,7 +173,7 @@ equal("H1 a class ability that raises the pool owes its point until it is given"
 const ga = read("module", "grant-autorun.mjs");
 ok("H2 the grant pass and the create watcher both visit a granted item that owes one",
   /&& !declaresSpecialistSkills\(item\)\s*\/\/[^\n]*\n\s*&& !owesConvictionPoint\(item\)\) continue;/.test(ga)
-  && /if \(!declaresGrants\(item\.system, GRANT_FIELDS\[item\.type\]\) && !declaresSpecialistSkills\(item\)\s*(\/\/[^\n]*\n\s*)*&& !owesConvictionPoint\(item\)\) return;/.test(ga));
+  && /if \(!declaresGrants\(item\.system, GRANT_FIELDS\[item\.type\], item\) && !declaresSpecialistSkills\(item\)\s*(\/\/[^\n]*\n\s*)*&& !owesConvictionPoint\(item\)\) return;/.test(ga));
 const deep = { id: "deep", name: "Deep Focus", flags: { "trg-prime": { focusExtraUses: [{ value: 1, traits: ["technique"], restoresAll: true }] } } };
 const technique = { id: "t1", name: "Burst Step", type: "ability", system: { traits: "Focus, Technique", usesValue: 1, usesPerDay: "" } };
 const spentTechnique = { id: "t2", name: "Guarded Centre", type: "ability", system: { traits: "Focus, Technique", usesValue: 0, usesPerDay: "" } };

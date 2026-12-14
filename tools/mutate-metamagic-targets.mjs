@@ -70,7 +70,7 @@ const MUTATIONS = [
   { name: "each extra is a fresh attack for MAP", file: CW, from: "targetOverride: target, mapCount: splitMapCount, deferMapAdvance: true,", to: "targetOverride: target, mapCount: null, deferMapAdvance: false,", breaks: "W11" },
   { name: "every target is an extra", file: CW, from: ".slice(1, 1 + splitBought)", to: ".slice(1)", breaks: "W12" },
   { name: "the warp's save is never rolled", file: CW, from: "const castDefence = effDefence ?? warpDefenceOf(warpMods) ?? spellData.defence;", to: "const castDefence = effDefence ?? spellData.defence;", breaks: "W13" },
-  { name: "the tradition is not asked", file: CW, from: `      ...warpTraditionRefusals(warpMods?.onlyTradition ?? [], system.magic?.tradition ?? "")\n`, to: "", breaks: "W14" }
+  { name: "the tradition is not asked", file: CW, from: `      ...warpTraditionRefusals(warpMods?.onlyTradition ?? [], actorCastTradition(actor, spellData.tradition))\n`, to: "", breaks: "W14" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-metamagic-targets.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 const guard = guardFiles([...new Set(MUTATIONS.map((x) => x.file))]);

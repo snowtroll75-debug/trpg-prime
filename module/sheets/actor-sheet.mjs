@@ -1,4 +1,5 @@
 import { itemStashCapacity, stashCapacity } from "../stowage.mjs";
+import { mergeArchetypeSlots } from "../magic/archetype-spellbook.mjs";
 import { richTextFields } from "../description-html.mjs";
 import { ALWAYS_READY_ACTOR_TYPES } from "../combat/natural-ready.mjs";
 import { coinValueInGP } from "../items.mjs";
@@ -347,6 +348,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       prepareArchetypeCantrip: TRGActorSheet.prepareArchetypeCantrip,
       clearArchetypeCantrips: TRGActorSheet.clearArchetypeCantrips,
       addArchetypeBookSpell: TRGActorSheet.addArchetypeBookSpell,
+      openSpellbookItem: TRGActorSheet.openSpellbookItem,
       pickFeatSlotSpell: TRGActorSheet.pickFeatSlotSpell,
       clearFeatSlotSpell: TRGActorSheet.clearFeatSlotSpell,
       swapRepertoireSpell: TRGActorSheet.swapRepertoireSpell,
@@ -764,6 +766,14 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // and because a slot carries its granting feat's PP ceiling, which a
     // cantrip pool has no use for.
     context.featSpellSlots = featSlotContext(actor);
+    // ONE ARCANIST CARD FOR THE DAY (3.721.51; Graham, 14 Dec 2026, Q2): the
+    // book lives in the Spellbook item, and the Magic tab keeps today's
+    // cantrips and the feat slots that memorise from that book, together.
+    {
+      const merged = mergeArchetypeSlots(context.archetypeCasting, context.featSpellSlots);
+      context.archetypeCasting = merged.archetypes;
+      context.featSpellSlots = merged.slotGroups;
+    }
     // The learned caster's daily memorisation cycle (3.225.0) — the
     // other half of spell distribution. memorisationContext already
     // returns null for anyone whose class isn't "list" or "book" style,
@@ -2479,6 +2489,13 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   // button: one character can hold a Knight's PP 2 slot and several
   // caster-tier slots at different ceilings, and a handler that guessed
   // would put a PP 4 spell in a slot that allows 2.
+  // THE SPELLBOOK ITEM, opened from the Arcanist's card (3.721.51, Q1/Q2).
+  static async openSpellbookItem() {
+    const book = this.actor.items.find((i) => i.type === "gear" && i.system?.spellbookContainer);
+    if (!book) return ui.notifications.warn("No Spellbook in this character's inventory. Remove and re-add the Arcanist feat, or press Apply Grants on it.");
+    return book.sheet.render(true);
+  }
+
   static async pickFeatSlotSpell(event, target) {
     return openFeatSlotPick(this.actor, target?.dataset?.slot);
   }

@@ -3187,6 +3187,107 @@
       {{!-- The caster archetypes: one card each, never merged with the
             class's own pools, because a Cleric may hold Arcanist. --}}
       {{#each archetypeCasting as |arch|}}
+      {{#if arch.keepsBookItem}}
+      {{!-- THE ARCANIST'S DAY (3.721.51; Graham, 14 Dec 2026, Q2): one card —
+            today's two cantrips and the feat slots, all from the book. The
+            book itself is the Spellbook item in the inventory (Q1). --}}
+      <article class="ornate-card repertoire-card archetype-memorisation-card">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Memorise from your Spellbook each day</span>
+            <h2>{{arch.label}} — Memorisation</h2>
+            {{#if arch.casterLevelNote}}
+            <p class="archetype-caster-level-note"><em>{{arch.casterLevelNote}}</em></p>
+            {{/if}}
+          </div>
+          <div class="heading-actions">
+            <button type="button" class="gold-button" data-action="openSpellbookItem"
+              data-tooltip="Open your Spellbook: its cantrips and levelled spells, and where new spells are written in.">
+              <i class="fa-solid fa-book-open"></i> Open Spellbook
+            </button>
+            {{#if ../editable}}
+            {{#if arch.prepares}}
+            <button type="button" class="gold-button" data-action="prepareArchetypeCantrip"
+              data-source="{{arch.key}}"
+              data-tooltip="Prepare one of today's {{arch.dailyAllowed}} cantrips from your Spellbook.">
+              <i class="fa-solid fa-wand-sparkles"></i> Prepare Cantrip
+            </button>
+            <button type="button" class="gold-button" data-action="clearArchetypeCantrips"
+              data-source="{{arch.key}}"
+              data-tooltip="Put today's prepared cantrips back so a different set can be chosen.">
+              <i class="fa-solid fa-rotate-left"></i> Clear Prepared
+            </button>
+            {{/if}}
+            {{/if}}
+          </div>
+        </div>
+        <div class="field-grid four-column">
+          <label>
+            <span>Cantrips today</span>
+            <output data-tooltip="Cantrips prepared for today, from the Spellbook's {{arch.permanentAllowed}}.">{{arch.dailyPicked}} / {{arch.dailyAllowed}}</output>
+          </label>
+          {{#if arch.slotGroup}}
+          <label>
+            <span>Spell slots filled</span>
+            <output data-tooltip="Feat spell slots holding a spell memorised from the Spellbook.">{{arch.slotGroup.filled}} / {{arch.slotGroup.total}}</output>
+          </label>
+          {{/if}}
+          <label>
+            <span>In the Spellbook</span>
+            <output data-tooltip="Cantrips and levelled spells written in your Spellbook.">Cantrips {{arch.permanentPicked}} / {{arch.permanentAllowed}}{{#if arch.hasLevelledBook}} · Levelled {{arch.levelled.length}}{{/if}}</output>
+          </label>
+        </div>
+        {{#if arch.blockedOnBook}}
+        <p class="hint"><em>Your Spellbook has no cantrips yet — open it and write in your {{arch.permanentAllowed}} {{arch.traditionLabel}} cantrips before preparing.</em></p>
+        {{/if}}
+        {{#if arch.daily.length}}
+        <p class="hint"><strong>Prepared today:</strong>
+          {{#each arch.daily as |c|}}{{c.name}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+        {{/if}}
+        {{#with arch.slotGroup as |grp|}}
+        {{#if grp.total}}
+        <table>
+          <thead><tr><th>Granted by</th><th>Max PP</th><th>Spell</th><th></th></tr></thead>
+          <tbody>
+            {{#each grp.slots as |slot|}}
+            <tr>
+              <td>{{slot.grantedBy}}</td>
+              <td>{{slot.maxPP}}</td>
+              <td>{{#if slot.filledName}}{{slot.filledName}}{{else}}<em>empty</em>{{/if}}</td>
+              <td>
+                {{#if @root.editable}}
+                {{#if slot.filledName}}
+                <button type="button" class="gold-button" data-action="clearFeatSlotSpell"
+                  data-slot="{{slot.id}}" data-tooltip="Empty this slot so a different spell can be memorised. The spell stays in the Spellbook.">
+                  <i class="fa-solid fa-rotate-left"></i> Clear
+                </button>
+                {{else}}
+                <button type="button" class="gold-button" data-action="pickFeatSlotSpell"
+                  data-slot="{{slot.id}}" data-tooltip="Memorise a spell of PP {{slot.maxPP}} or less from your Spellbook in this slot.">
+                  <i class="fa-solid fa-wand-sparkles"></i> Memorise
+                </button>
+                {{/if}}
+                {{/if}}
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{/if}}
+        {{#if grp.orphaned}}
+        <p class="hint"><strong style="color:#8a1c1c">No slot:</strong>
+          {{#each grp.orphaned as |o|}}{{o.name}}{{#unless @last}}, {{/unless}}{{/each}} —
+          the feat that granted the slot has gone, so this cannot be cast.</p>
+        {{/if}}
+        {{#each grp.suppressed as |sup|}}
+        <p class="hint"><strong>{{sup.name}}</strong> grants nothing —
+          caster feats grant a tradition <em>different</em> from your class's,
+          and {{sup.tradition}} is already yours.</p>
+        {{/each}}
+        {{/with}}
+        <p class="hint"><em>The Spellbook in your inventory holds your cantrips and levelled spells; new spells are written in there. Here you choose what is memorised today.</em></p>
+      </article>
+      {{else}}
       <article class="ornate-card repertoire-card">
         <div class="section-heading">
           <div>
@@ -3288,6 +3389,7 @@
         {{/if}}
         {{/if}}
       </article>
+      {{/if}}
       {{/each}}
 
       {{!-- Feat-granted LEVELLED slots (3.345.0): a Knight feat's PP 2

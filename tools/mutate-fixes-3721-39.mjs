@@ -35,7 +35,7 @@ const MUTATIONS = [
   { file: LVL, name: "the refresh keeps every field", from: '  if (path !== "itemLevel" && path !== "price") return false;', to: "", breaks: "F3" },
   { file: LVL, name: "the refresh keeps a base-level item's level", from: "  return Number.isFinite(own) && own !== printed;", to: "  return Number.isFinite(own);", breaks: "F2" },
   { file: REF, name: "THE OLD WAY: the refresh resets the level", from: "    if (refreshKeepsField(item, source, path)) continue;", to: "", breaks: "F5" },
-  { file: MG, name: "the schema is not raised", from: 'export const TRG_SCHEMA_VERSION = "3.721.39";', to: 'export const TRG_SCHEMA_VERSION = "3.721.35";', breaks: "M6" },
+  { file: MG, name: "the schema is not raised", from: 'export const TRG_SCHEMA_VERSION = "3.721.51";', to: 'export const TRG_SCHEMA_VERSION = "3.721.35";', breaks: "M6" },
   { file: MG, name: "the rename pass is gated where nothing reaches it", from: 'runIf("3.721.39", "levelled alchemical items take their level in their name",', to: 'runIf("3.721.35", "levelled alchemical items take their level in their name",', breaks: "M6" },
   { file: MG, name: "the GM is not told", from: "    if (result.levelledNames?.length) {", to: "    if (false) {", breaks: "M8" },
   { file: SHEET, name: "THE OLD WAY: no Use button on an alchemical item", from: "            row.canUseConsumable = true;\n            row.consumableVerb = verb;", to: "            row.consumableVerb = verb;", breaks: "U1" },
@@ -44,8 +44,8 @@ const MUTATIONS = [
   { file: HBS, name: "the item's own tooltip is ignored", from: '{{#if item.consumableTip}}{{item.consumableTip}}{{else}}', to: '{{#if false}}{{item.consumableTip}}{{else}}', breaks: "U5" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0099 ", to: "## R-9099 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.39 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.50\"", to: "\"version\": \"3.721.38\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.50\"", to: "\"version\": \"3.721.38\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.51\"", to: "\"version\": \"3.721.38\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.51\"", to: "\"version\": \"3.721.38\"", breaks: "Z" }
 ];
 
 

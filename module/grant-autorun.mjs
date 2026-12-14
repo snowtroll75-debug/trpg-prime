@@ -128,7 +128,7 @@ export async function queueGrantPass(actor) {
       // to earn a pass, so the 411 feats that declare none are skipped
       // exactly as before and produce no extra pass and no extra card.
       if (item.flags?.[SYSTEM_ID]?.grantedBy
-        && !declaresGrants(item.system, GRANT_FIELDS[item.type])
+        && !declaresGrants(item.system, GRANT_FIELDS[item.type], item)
         && !declaresSpecialistSkills(item)
         // …OR A CONVICTION POINT IT STILL OWES (3.667.1): see owesConvictionPoint.
         && !owesConvictionPoint(item)) continue;
@@ -206,7 +206,7 @@ export function registerGrantAutorun() {
       const { declaresGrants } = await import("./grants.mjs");
       // A literal specialist-skill grant (3.563.0 — a discipline's lore
       // skill) is a grant too, though it lives in a flag, not a field.
-      if (!declaresGrants(item.system, GRANT_FIELDS[item.type]) && !declaresSpecialistSkills(item)
+      if (!declaresGrants(item.system, GRANT_FIELDS[item.type], item) && !declaresSpecialistSkills(item)
         // A granted class ability that raises the conviction pool gives its
         // point on arrival (3.667.1, owesConvictionPoint).
         && !owesConvictionPoint(item)) return;

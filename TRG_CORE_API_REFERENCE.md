@@ -128,6 +128,10 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Changed in 3.721.51
+
+- No registration changed. A `GRANT_FIELDS` entry may carry `derive(item) → name`, a grant whose name comes from the item rather than its field (the Arcanist feat's Spellbook); `declaresGrants(system, fields, item)` counts it. A module whose feat keeps a book should rely on the core Spellbook item (`system.spellbookContainer`), not draw its own.
+
 ## Changed in 3.721.50
 
 - **`flags.trg-prime.progressionOverride = { class, label, rows: [{ level, bab, bdb, fortitude, reflex, will, casterLevel, pp, bsb, bonusFeats }] }`** on a feat or live ability: the columns each row names replace the class's own (D7).

@@ -22,6 +22,7 @@ import { removeSpecialistSkillGrants, declaresSpecialistSkills } from "./special
 import { FOUNDATION_ITEM_TYPES } from "./config.mjs";
 import { deletionValue } from "./deletion.mjs";
 import { declaredConvictionTakeBack } from "./focus-declarations.mjs";
+import { archetypeBookStamp, bookKeeperAfter } from "./magic/archetype-spellbook.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -34,8 +35,18 @@ export function registerGrantCleanup() {
     if (!actor || actor.documentName !== "Actor") return;
 
     // 1. Granted embedded items (race → abilities/feats, feat → spells...).
+    // THE SPELLBOOK STAYS WITH ANOTHER KEEPER (3.721.51; Graham, 14 Dec 2026,
+    // Q1/Q4): one Spellbook for the class's book and the Arcanist's, so the
+    // one leaving hands it to the one staying instead of taking it.
+    const keeper = bookKeeperAfter(Array.from(actor.items ?? []), item.id);
+    const handedOver = keeper
+      ? actor.items.filter((i) => i.type === "gear" && i.system?.spellbookContainer && i.flags?.[SYSTEM_ID]?.grantedBy?.sourceId === item.id)
+      : [];
+    if (handedOver.length) {
+      await actor.updateEmbeddedDocuments("Item", handedOver.map((b) => ({ _id: b.id, [`flags.${SYSTEM_ID}.grantedBy`]: archetypeBookStamp(keeper) })));
+    }
     const grantedIds = actor.items
-      .filter((i) => i.flags?.[SYSTEM_ID]?.grantedBy?.sourceId === item.id)
+      .filter((i) => i.flags?.[SYSTEM_ID]?.grantedBy?.sourceId === item.id && !handedOver.some((b) => b.id === i.id))
       .map((i) => i.id);
     if (grantedIds.length) {
       const names = actor.items

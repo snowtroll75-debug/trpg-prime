@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.51 — 14 December 2026: the Arcanist keeps the Spellbook
+
+Full notes in `release-notes-3.721.51.md` (R-0112). One migration.
+
+- The Arcanist feat grants the core Spellbook item, like the Wizard; the Arcanist's cantrips and levelled spells are written in from there.
+- The Magic tab keeps one Arcanist Memorisation card: today's cantrips and the feat spell slots, with Open Spellbook.
+- Existing Arcanists are given a Spellbook, or adopt the one they hold.
+- A book class with Arcanist keeps one Spellbook with two sections.
+
 ## 3.721.50 — 13 December 2026: the Mindweaver's seams
 
 Full notes in `release-notes-3.721.50.md` (R-0111). No migration.

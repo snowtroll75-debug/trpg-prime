@@ -1,3 +1,4 @@
+import { registerSpellbookRefresh } from "../module/magic/archetype-spellbook.mjs";
 import { TRG } from "../module/config.mjs";
 import { gmConnectionReady, gmConnectionSettled, registerGMConnection } from "../module/gm-connection.mjs";
 import { isActingGM, isActingClientFor } from "../module/acting-gm.mjs";
@@ -237,6 +238,7 @@ Hooks.once("init", () => {
   // for why this is a hook and not a call beside the expiry sweeps.
   registerSpellRuneCleanup();
   registerGrantCleanup();
+  registerSpellbookRefresh();
   // The other direction: a race/heritage/background/origin/class ARRIVING
   // applies its own grants, and levelling trues up the per-level ones. Both
   // were missing until the Chapter 2 audit found a race that landed and did

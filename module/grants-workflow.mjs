@@ -1,3 +1,4 @@
+import { archetypeGrantedGear } from "./magic/archetype-spellbook.mjs";
 import { alreadyGrantedNames, levelledGrantsAboveLevel, matchGrants, parseGrantList, parseLevelledGrantList, parseMaybeLevelledGrantList } from "./grants.mjs";
 import { runExclusiveForActor } from "./grant-queue.mjs";
 import { applySpecialistSkillGrants, declaresSpecialistSkills, specialistAlternativeOwed } from "./specialist-grants.mjs";
@@ -571,7 +572,13 @@ export const GRANT_FIELDS = Object.freeze({
     // Hunter's Fangs: "You gain the following natural attack: Fangs..."
     // From the companions pack, where the system keeps natural attacks,
     // for the reason the race entry gives.
-    { field: "grantedWeapons", pack: "companions" }
+    { field: "grantedWeapons", pack: "companions" },
+    // THE ARCANIST'S SPELLBOOK (3.721.51; Graham, 14 Dec 2026, Q1): "You
+    // gain a spellbook containing four arcane cantrips." DERIVED from the
+    // archetype's casting style rather than written on the feat, so the
+    // book follows ARCHETYPE_CASTING and the pack is not edited. A held
+    // Spellbook (a class's, or one added by hand) is not granted twice.
+    { field: "grantedGear", pack: "gear", derive: archetypeGrantedGear }
   ],
   // Appendix 4's bonus spells are LEVELLED: "Orb of Fire (1); Burning
   // Hands (2); Fireball (6); Wall of Fire (8)" is the character level at
@@ -789,8 +796,10 @@ async function applyAllGrantsExclusive(actor, sourceItem, { quietIfNothingNew = 
     }
   }
 
-  for (const { field, pack, levelled } of grants) {
-    const result = await applyGrant(actor, sourceItem, field, pack, { levelled });
+  for (const { field, pack, levelled, derive } of grants) {
+    // A DERIVED GRANT (3.721.51) names what the item's own field does not.
+    const derived = typeof derive === "function" ? derive(sourceItem) : "";
+    const result = await applyGrant(actor, sourceItem, field, pack, { levelled, ...(derived ? { overrideValue: derived } : {}) });
     if (!result.resolved.length && !result.unresolved.length && !result.skipped.length &&
       !result.held?.length && !result.suppressed?.length && !result.deferred?.length) continue;
     anyRequested = true;

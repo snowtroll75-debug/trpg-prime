@@ -1,3 +1,5 @@
+import { spellbookSections } from "../magic/archetype-spellbook.mjs";
+import { archetypeCastingContext } from "../magic/archetype-casting-workflow.mjs";
 import { weaponUsage } from "../weapon-rune-usage.mjs";
 import { isRunedClothing } from "../rune-bearing.mjs";
 import { isCracked, isRunestone } from "../rune-transfer.mjs";
@@ -116,6 +118,8 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       useRuneAction: TRGItemSheet.useRuneAction,
       addToSpellBook: TRGItemSheet.addToSpellBook,
       addFreeSpellToBook: TRGItemSheet.addFreeSpellToBook,
+      pickArchetypeCantrip: TRGItemSheet.pickArchetypeCantrip,
+      addArchetypeBookSpell: TRGItemSheet.addArchetypeBookSpell,
       openBookSpell: TRGItemSheet.openBookSpell
     }
   };
@@ -282,6 +286,18 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       // Tradition/PP filter options (Graham, 3.230.5) — derived from
       // the book's own contents, not a fixed list; see list-filters.mjs.
       context.spellBookFilters = spellListFilterOptions(context.spellBookSpells, TRADITIONS);
+      // THE ARCANIST'S BOOK IN THE SAME ITEM (3.721.51; Graham, 14 Dec 2026,
+      // Q1 and Q4): its four cantrips and its levelled spells, grown here,
+      // under a heading of its own beside the class's book when both exist.
+      const sections = spellbookSections({
+        classBook: context.spellBook,
+        archetypeBooks: owner ? archetypeCastingContext(owner) : []
+      });
+      context.archetypeBooks = sections.archetypeBooks;
+      context.showClassBook = sections.showClassBook;
+      context.showNoBookNote = sections.showNoBookNote;
+      context.twoBooks = sections.twoBooks;
+      context.showClassCard = sections.showClassCard;
     }
     context.isConsumable = this.item.type === "consumable";
     if (context.isConsumable) {
@@ -599,6 +615,22 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * off to the spell's ordinary sheet rather than trying to reproduce
    * its fields here.
    */
+  // THE ARCANIST'S BOOK, grown from the Spellbook item (3.721.51, Q1).
+  // The same workflows the Magic tab used; the owner is the item's actor.
+  static async pickArchetypeCantrip(event, target) {
+    const owner = this.item.actor;
+    if (!owner) return;
+    const { openArchetypePermanentPick } = await import("../magic/archetype-casting-workflow.mjs");
+    return openArchetypePermanentPick(owner, target?.dataset?.source);
+  }
+
+  static async addArchetypeBookSpell(event, target) {
+    const owner = this.item.actor;
+    if (!owner) return;
+    const { addFreeBookSpell } = await import("../magic/archetype-casting-workflow.mjs");
+    return addFreeBookSpell(owner, target?.dataset?.source);
+  }
+
   static async openBookSpell(event, target) {
     const actor = this.item.actor;
     const spellId = target.closest("[data-spell-id]")?.dataset.spellId;

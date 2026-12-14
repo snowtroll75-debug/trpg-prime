@@ -1,3 +1,17 @@
+## R-0112 — The Arcanist keeps the Spellbook (3.721.51)
+
+- **Reported:** Graham, 14 December 2026 (with the Arcane Caster Feats document): "Arcanist does not grant the character a spellbook (like a wizard or archmage) and instead has its own system built into the magic tab. This is very confusing." Rulings Q1–Q4 the same day.
+- **Rules:** Arcanist: "You gain a spellbook containing four arcane cantrips"; the caster-tier feats' slots are memorised from it (R1/R2 of 29 October 2026 unchanged).
+- **Root cause:** the Arcanist's book (3.676.0) was drawn on the Magic tab as a card of its own; the core Spellbook item only knew book-style classes and told an Arcanist their "class doesn't keep a growing spell book"; the feat granted no item; the arcane slots sat on a separate card.
+- **Fix:**
+  - **Q1** (`magic/archetype-spellbook.mjs` new; `grants-workflow.mjs`; `grants.mjs`; `grant-autorun.mjs`): the feat entry grants gear with a derived name (`archetypeGrantedGear`); `declaresGrants` counts a derived grant. The Spellbook item sheet (`sheets/item-sheet.mjs`, `templates/item/item-sheet.hbs`) shows the Arcanist's book and grows it (Add Cantrip, Add Spell). Open Spellbooks re-draw on spell changes (`registerSpellbookRefresh`).
+  - **Q1/Q4** (`grant-cleanup.mjs`): the book passes to another keeper (`bookKeeperAfter`) instead of being deleted.
+  - **Q2** (`sheets/actor-sheet.mjs`, `templates/actor/actor-sheet.hbs`): `mergeArchetypeSlots` gives the Arcanist's card its book's slot group; one Memorisation card with Open Spellbook.
+  - **Q3** (`migration.mjs`): `migrateArcanistSpellbook`, gated 3.721.51; `TRG_SCHEMA_VERSION` 3.721.51.
+  - **Q4**: `spellbookSections` — the class's book and the Arcanist's under separate headings in one item.
+- **Tests:** `verify-fixes-3721-51`, `mutate-fixes-3721-51`; re-anchored `verify-feat-grants`, `mutate-feat-grants`, `verify-module-classes`, `verify-block3-core` on the new `declaresGrants(…, item)` call.
+- **Delivered:** built 14 December 2026 on `fix/arcanist-spellbook`; not yet installed, live tested or published.
+
 ## R-0111 — The Mindweaver's seams, D7, D9–D15 and E5 (3.721.50)
 
 - **Reported:** Dreams & Shadows Block 5 audit (13 December 2026), Graham's rulings Q1–Q12 the same day.

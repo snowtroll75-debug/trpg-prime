@@ -444,11 +444,12 @@
     {{/if}}
 
     {{#if isSpellbookContainer}}
+      {{#if showClassCard}}
       <article class="ornate-card spellbook-growth-card">
         <div class="section-heading">
           <div>
             <span class="eyebrow">Grows with level — memorise from it each day to cast</span>
-            <h2>Spell Book</h2>
+            <h2>{{#if twoBooks}}Class Spell Book{{else}}Spell Book{{/if}}</h2>
           </div>
           {{#if spellBook}}
           {{#if editable}}
@@ -529,12 +530,102 @@
         {{else}}
         <p class="hint">No spells in the book yet — press Add to Book above.</p>
         {{/if}}
-        {{else}}
+        {{else if showNoBookNote}}
         <p class="hint">
-          {{#if item.actor}}{{item.actor.name}}'s class doesn't keep a growing spell book — this card only tracks book-style memorisation (currently the Wizard alone).{{else}}Add this book to a Wizard's inventory to track its growth here — Apply Grants hands one over automatically when the class is taken.{{/if}}
+          {{#if item.actor}}{{item.actor.name}} keeps no growing spell book — neither a book-keeping class (Wizard, Archmage, Archivist, Spellblade) nor the Arcanist feat.{{else}}Add this book to a Wizard's or an Arcanist's inventory to track its growth here — the class or the feat hands one over automatically when it is taken.{{/if}}
         </p>
         {{/if}}
       </article>
+      {{/if}}
+
+      {{!-- THE ARCANIST'S BOOK (3.721.51; Graham, 14 Dec 2026, Q1/Q4): the
+            same Spellbook item, a section of its own. Its four cantrips and
+            its levelled spells are written in here; what is memorised today
+            is chosen on the Magic tab's Arcanist card. --}}
+      {{#each archetypeBooks as |arch|}}
+      <article class="ornate-card spellbook-growth-card archetype-book-card">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Granted by the {{arch.label}} feat — memorise from it each day on the Magic tab</span>
+            <h2>{{arch.label}}'s Spell Book</h2>
+          </div>
+          {{#if @root.editable}}
+          <div class="heading-actions">
+            <button type="button" class="gold-button" data-action="pickArchetypeCantrip"
+              data-source="{{arch.key}}"
+              data-tooltip="Write one of the book's {{arch.permanentAllowed}} {{arch.traditionLabel}} cantrips into it.">
+              <i class="fa-solid fa-book-medical"></i> Add Cantrip
+            </button>
+            {{#if arch.hasLevelledBook}}
+            <button type="button" class="gold-button" data-action="addArchetypeBookSpell"
+              data-source="{{arch.key}}"
+              data-tooltip="Write a levelled {{arch.traditionLabel}} spell into the book with one of the free additions your caster feats grant (PP {{arch.maxBookPP}} or less). More can be added through Learn a Spell (Arcana).">
+              <i class="fa-solid fa-gift"></i> Add Spell
+            </button>
+            {{/if}}
+          </div>
+          {{/if}}
+        </div>
+        <div class="field-grid four-column">
+          <label>
+            <span>Cantrips</span>
+            <output data-tooltip="Cantrips written in the book, of the {{arch.permanentAllowed}} it holds.">{{arch.permanentPicked}} / {{arch.permanentAllowed}}</output>
+          </label>
+          {{#if arch.hasLevelledBook}}
+          <label>
+            <span>Levelled spells</span>
+            <output data-tooltip="Levelled spells written in the book.">{{arch.levelled.length}}</output>
+          </label>
+          <label>
+            <span>Free additions</span>
+            <output data-tooltip="One per caster-tier spell slot (Minor, Major, Master Arcane Caster). Arcane Knight's slot grants none.">{{arch.freeUsed}} / {{arch.freeAllowed}}</output>
+          </label>
+          {{/if}}
+          <label>
+            <span>Tradition</span>
+            <output>{{arch.traditionLabel}}</output>
+          </label>
+        </div>
+        <div class="item-list-header book-spell-header">
+          <span>Cantrip</span>
+          <span></span>
+          <span></span>
+          <span>Prepared today</span>
+        </div>
+        {{#each arch.permanent as |c|}}
+        <div class="item-row book-spell-row" data-spell-id="{{c.id}}">
+          <button type="button" class="item-name" data-action="openBookSpell" data-tooltip="Open this cantrip — today's cantrips are prepared on the Magic tab.">
+            <span><strong>{{c.name}}</strong></span>
+          </button>
+          <span></span>
+          <span></span>
+          <span class="{{#if c.preparedToday}}prepared-state{{/if}}">{{#if c.preparedToday}}Yes{{else}}—{{/if}}</span>
+        </div>
+        {{else}}
+        <p class="hint">No cantrips in the book yet — press Add Cantrip above.</p>
+        {{/each}}
+        {{#if arch.hasLevelledBook}}
+        <div class="item-list-header book-spell-header">
+          <span>Levelled spell</span>
+          <span>How added</span>
+          <span>PP</span>
+          <span>Memorised</span>
+        </div>
+        {{#each arch.levelled as |spell|}}
+        <div class="item-row book-spell-row" data-spell-id="{{spell.id}}" data-pp="{{spell.pp}}">
+          <button type="button" class="item-name" data-action="openBookSpell" data-tooltip="Open this spell — memorising it in a slot happens on the Magic tab.">
+            <span><strong>{{spell.name}}</strong></span>
+          </button>
+          <span>{{#if spell.via}}{{spell.via}}{{else}}—{{/if}}</span>
+          <span>{{spell.pp}}</span>
+          <span class="{{#if spell.memorised}}prepared-state{{/if}}">{{#if spell.memorised}}Yes{{else}}—{{/if}}</span>
+        </div>
+        {{else}}
+        <p class="hint">No levelled spells in the book yet{{#if arch.freeRemaining}} — press Add Spell above{{/if}}.</p>
+        {{/each}}
+        {{/if}}
+      </article>
+      {{/each}}
     {{/if}}
 
     {{#if isSpell}}

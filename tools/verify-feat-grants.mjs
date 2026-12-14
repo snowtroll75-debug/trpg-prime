@@ -179,7 +179,7 @@ ok("C5b both regions were actually located", sweep.length > 200 && hook.length >
 
 const asksTheQuestion = (region) =>
   /grantedBy/.test(region) &&
-  /declaresGrants\(item\.system, GRANT_FIELDS\[item\.type\]\)/.test(region);
+  /declaresGrants\(item\.system, GRANT_FIELDS\[item\.type\], item\)/.test(region);
 
 ok("C6 the sweep lets a granted item with grants of its own through",
   asksTheQuestion(sweep),

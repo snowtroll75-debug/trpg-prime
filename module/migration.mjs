@@ -7,6 +7,7 @@ import { grantedInnateTakesFocus, withFocusTrait } from "./combat/refocus.mjs";
 import { SPEED_KEYS, pooledSpeedValue } from "./combat/speed-pool.mjs";
 import { contentPack } from "./content-packs.mjs";
 import { spellbookRenameUpdate } from "./data/spellbook-rename.mjs";
+import { ARCHETYPE_BOOK_GEAR, archetypeBookNeed, archetypeBookStamp } from "./magic/archetype-spellbook.mjs";
 const SYSTEM_ID = "trg-prime";
 const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 
@@ -106,7 +107,8 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.721.7: and again for Animate Dead's Effective Level option (Graham, 1 Dec 2026).
 // 3.721.8: and again for Shape Of The Animal's form prompt (Graham, 1 Dec 2026).
 // 3.721.35: and again for Guidance's and Tame's caster-level durations (Graham, 10 Dec 2026).
-export const TRG_SCHEMA_VERSION = "3.721.39";
+// 3.721.51: the Arcanist keeps the Spellbook — existing Arcanists given or adopting one (Graham, 14 Dec 2026, Q3).
+export const TRG_SCHEMA_VERSION = "3.721.51";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -275,6 +277,9 @@ export async function checkWorldMigration() {
     }
     if (result.stalePending?.length) {
       alsoDid.push(`${result.stalePending.reduce((n, r) => n + r.removed, 0)} queued modifier(s) removed that a dedicated rule already applies or that repeated one already queued (${result.stalePending.map((r) => `${r.owner}: ${r.removed}`).join(", ")})`);
+    }
+    if (result.arcanistBooks?.length) {
+      alsoDid.push(`${result.arcanistBooks.length} Arcanist(s) given or adopting their Spellbook (${result.arcanistBooks.map((r) => `${r.owner}: ${r.action}`).join(", ")})`);
     }
     if (result.spellbookRenamed?.length) {
       alsoDid.push(`${result.spellbookRenamed.length} owned item(s) moved onto the one Spellbook (the Wizard's Spellbook and the Prayer Book renamed, and the Archmage and Spellblade given the grant) (${result.spellbookRenamed.map((r) => `${r.owner}: ${r.item}`).join(", ")})`);
@@ -957,6 +962,15 @@ export async function migrateWorldData(fromVersion = "") {
   const spellbookRenamed = (await runIf("3.712.4", "the Wizard's Spellbook renamed Spellbook on owned copies",
     () => migrateSpellbookRename([...actors, ...tokenActors], Array.from(game.items ?? [])))) ?? [];
   result.spellbookRenamed = spellbookRenamed;
+
+  // 3.721.51 — THE ARCANIST KEEPS THE SPELLBOOK (Graham, 14 Dec 2026, Q3).
+  // An Arcanist with no Spellbook is given one; a Spellbook held and granted
+  // by nothing (one added by hand) is adopted as the Arcanist's. No spell is
+  // moved: they live on the character. Idempotent: a stamped book needs
+  // nothing. See magic/archetype-spellbook.mjs.
+  const arcanistBooks = (await runIf("3.721.51", "the Arcanist given or adopting the Spellbook",
+    () => migrateArcanistSpellbook([...actors, ...tokenActors]))) ?? [];
+  result.arcanistBooks = arcanistBooks;
 
   const actorUpdates = buildUpdates(actors);
 
@@ -2279,6 +2293,44 @@ async function migrateSpellbookRename(actors = [], worldItems = []) {
     }
   }
 
+  return report;
+}
+
+/**
+ * The Arcanist keeps the Spellbook (3.721.51; Graham, 14 Dec 2026, Q3).
+ * See `archetypeBookNeed`: grant a book to an Arcanist with none, adopt an
+ * unstamped one; touch nothing else.
+ * @returns {Promise<Array<{owner: string, action: string}>>}
+ */
+async function migrateArcanistSpellbook(actors = []) {
+  const report = [];
+  let bookData = null;
+  for (const actor of actors) {
+    const need = archetypeBookNeed(Array.from(actor.items ?? []));
+    if (!need || need.action === "none") continue;
+    const feat = actor.items.get(need.featId);
+    if (!feat) continue;
+    try {
+      if (need.action === "adopt") {
+        await actor.updateEmbeddedDocuments("Item", [{ _id: need.bookId, [`flags.trg-prime.grantedBy`]: archetypeBookStamp(feat) }]);
+      } else {
+        if (!bookData) {
+          const pack = contentPack("gear");
+          const entry = pack ? Array.from(await pack.getIndex()).find((e) => e.name === ARCHETYPE_BOOK_GEAR) : null;
+          const doc = entry ? await pack.getDocument(entry._id) : null;
+          if (!doc) { console.warn("TRG Prime | the Spellbook is not in the gear pack; no Arcanist given one."); return report; }
+          const { packItemData } = await import("./items.mjs");
+          bookData = packItemData(doc);
+        }
+        const data = foundry.utils.deepClone(bookData);
+        data.flags = { ...(data.flags ?? {}), "trg-prime": { ...(data.flags?.["trg-prime"] ?? {}), grantedBy: archetypeBookStamp(feat) } };
+        await actor.createEmbeddedDocuments("Item", [data]);
+      }
+      report.push({ owner: actor.name, action: need.action === "adopt" ? "adopted" : "given" });
+    } catch (error) {
+      console.error(`TRG Prime | the Arcanist's Spellbook failed for "${actor.name}"`, error);
+    }
+  }
   return report;
 }
 

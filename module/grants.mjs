@@ -262,10 +262,15 @@ export function alreadyGrantedNames(existingItems, sourceId) {
  *
  * @param {object} itemSystem The item's `system` object.
  * @param {Array<{field: string}>} fields That type's GRANT_FIELDS entry.
+ * @param {object} [item] The item itself, for a derived grant (3.721.51).
  * @returns {boolean}
  */
-export function declaresGrants(itemSystem, fields) {
+export function declaresGrants(itemSystem, fields, item = null) {
   return (Array.isArray(fields) ? fields : []).some(
-    ({ field }) => String(itemSystem?.[field] ?? "").trim().length > 0
+    ({ field, derive }) => String(itemSystem?.[field] ?? "").trim().length > 0
+      // A DERIVED GRANT (3.721.51) — the Arcanist's Spellbook — is a grant
+      // too, though no field names it: an Arcanist feat granted by
+      // something else still owes its book.
+      || (typeof derive === "function" && item ? Boolean(derive(item)) : false)
   );
 }
