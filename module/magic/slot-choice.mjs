@@ -182,6 +182,10 @@ export function slotChoiceWords(chooseFrom = "saves") {
   if (text(chooseFrom) === "mental") {
     return { question: "Which ability score?", noun: "the target's mental ability scores", confirm: "Enhance", single: "ability score" };
   }
+  // BODY'S LIST (3.721.50, D12; found live 14 Dec 2026: it asked "Which saving throw?" with "Protect").
+  if (text(chooseFrom) === "physical") {
+    return { question: "Which ability score?", noun: "the target's physical ability scores", confirm: "Enhance", single: "ability score" };
+  }
   return { question: "Which saving throw?", noun: "this creature's saving throws", confirm: "Protect", single: "saving throw" };
 }
 

@@ -2785,10 +2785,40 @@ export function queuedBasicActions() {
   return (registry.basicActions ?? []).slice();
 }
 
+/**
+ * TWO MODULES, ONE NAME (3.721.50, D15; found live 14 December 2026).
+ * Echoes of Steel's Warmage and Dreams & Shadows' Nightblade each have an
+ * ability called "Specialist Spells", and the second registration silently
+ * replaced the first: the Nightblade's Use offered the Warmage's spells.
+ * An entry may now declare `sourceClass`; entries sharing a name are kept
+ * side by side, and the Use picks the one whose `sourceClass` is the item's,
+ * else the last one that declares none (what a single registration did),
+ * else the last registered.
+ */
+export function pickFeatAutomationVariant(variants = [], item = null) {
+  const list = Array.isArray(variants) ? variants : [];
+  const cls = String(item?.system?.sourceClass ?? "").trim().toLowerCase();
+  const exact = cls ? list.filter((v) => String(v.sourceClass ?? "").trim().toLowerCase() === cls).at(-1) : null;
+  return exact ?? list.filter((v) => !String(v.sourceClass ?? "").trim()).at(-1) ?? list.at(-1) ?? null;
+}
+
+export function mergeFeatAutomation(existing, incoming) {
+  const variants = [...(existing?.variants ?? (existing ? [existing] : [])), incoming];
+  const hints = [...new Set(variants.map((v) => v.hint).filter(Boolean))];
+  return {
+    hint: hints.join(" / "),
+    ownsFocusUse: variants.some((v) => v.ownsFocusUse === true),
+    variants,
+    use: (actor, item, ...rest) => pickFeatAutomationVariant(variants, item)?.use(actor, item, ...rest)
+  };
+}
+
 export function queueFeatAutomation(name, entry, moduleId = null) {
   const key = registryKey(name);
   if (!key || typeof entry?.use !== "function") { problem(`registerFeatAutomation: "${name}" needs a name and a use() function`); return false; }
-  registry.featAutomation.set(key, { hint: String(entry.hint ?? ""), use: entry.use, ownsFocusUse: entry.ownsFocusUse === true });
+  const incoming = { hint: String(entry.hint ?? ""), use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass: String(entry.sourceClass ?? "").trim() };
+  const existing = registry.featAutomation.get(key);
+  registry.featAutomation.set(key, existing ? mergeFeatAutomation(existing, incoming) : incoming);
   noteContributor(moduleId);
   return true;
 }
@@ -2971,6 +3001,8 @@ export function registeredMetamagicPayments() {
  * lowers the PP paid, never below `floor` (default 1) and never raising a
  * price already below it. Discounts are taken strictest floor first. The
  * degree then splits the discounted price (the reduction off the warp first).
+ * A positive `ppDelta` (3.721.50, D14) adds to what is paid after the
+ * discounts: Dreams & Shadows' Psychic Surge 18, "an additional 1d4 PP".
  * Hex Mastery (−1, min 1), Stormcaller's Storm Bolt (−1). Not asked of an
  * item cast, a stored spell's storage or release, or a threaded cast.
  */

@@ -927,7 +927,12 @@ export function flushModuleRegistrations() {
   }
 
   for (const [key, entry] of queuedFeatAutomation()) {
-    if (flushed.featAutomation.has(key)) continue;
+    // A NAME TWO MODULES SHARE (3.721.50, D15): a later registration merged into
+    // an entry already flushed replaces it, so neither module's Use is lost.
+    if (flushed.featAutomation.has(key)) {
+      if (FEAT_AUTOMATION[key]?.module && entry.variants) FEAT_AUTOMATION[key] = { hint: entry.hint, use: entry.use, module: true, ...(entry.ownsFocusUse === true ? { ownsFocusUse: true } : {}) };
+      continue;
+    }
     flushed.featAutomation.add(key);
     if (key in FEAT_AUTOMATION) {
       console.warn(`TRG Prime | module feat automation "${key}" clashes with a core entry and was not added.`);

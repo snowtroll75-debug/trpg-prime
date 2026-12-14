@@ -20,6 +20,9 @@ const CW = M("module", "magic", "cast-workflow.mjs");
 const SLOT = M("module", "magic", "slot-choice.mjs");
 const SB = M("module", "magic", "scaled-bonus.mjs");
 const SE = M("module", "magic", "spell-effects.mjs");
+const MM = M("module", "magic", "module-metamagic-workflow.mjs");
+const API = M("module", "module-api.mjs");
+const APIW = M("module", "module-api-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-50.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
 const NOTES = M("release-notes-3.721.50.md");
@@ -27,6 +30,14 @@ const APIREF = M("TRG_CORE_API_REFERENCE.md");
 const SYS = M("system.json");
 
 const MUTATIONS = [
+  { file: API, name: "the second registration replaces the first", from: "registry.featAutomation.set(key, existing ? mergeFeatAutomation(existing, incoming) : incoming);", to: "registry.featAutomation.set(key, incoming);", breaks: "C4" },
+  { file: API, name: "the class ignored", from: "  return exact ?? list.filter(", to: "  return list.filter(", breaks: "C1" },
+  { file: API, name: "a declared entry preferred over an undeclared one for another class", from: "?? list.filter((v) => !String(v.sourceClass ?? \"\").trim()).at(-1) ?? list.at(-1) ?? null;", to: "?? list.at(-1) ?? null;", breaks: "C1" },
+  { file: APIW, name: "a flushed entry never replaced", from: "if (FEAT_AUTOMATION[key]?.module && entry.variants) FEAT_AUTOMATION[key] =", to: "if (false) FEAT_AUTOMATION[key] =", breaks: "C4" },
+  { file: SLOT, name: "Body asks which saving throw", from: "  if (text(chooseFrom) === \"physical\") {", to: "  if (text(chooseFrom) === \"physicalX\") {", breaks: "A1b" },
+  { file: MM, name: "a surcharge ignored", from: "    if (delta > 0) { surcharge += delta;", to: "    if (delta > 999) { surcharge += delta;", breaks: "B3" },
+  { file: MM, name: "a surcharge not added", from: "payable: whole(base.payable) + add,", to: "payable: whole(base.payable),", breaks: "B1" },
+  { file: MM, name: "a negative surcharge subtracts", from: "const add = Math.max(0, Math.trunc(Number(surcharge) || 0));", to: "const add = Math.trunc(Number(surcharge) || 0);", breaks: "B2" },
   { file: SLOT, name: "no physical list", from: "physical: PHYSICAL_ATTRIBUTE_SLOTS, ", to: "", breaks: "A1" },
   { file: SLOT, name: "the physical list holds Charisma", from: "Object.freeze([\"strength\", \"dexterity\", \"constitution\"])", to: "Object.freeze([\"strength\", \"dexterity\", \"charisma\"])", breaks: "A1" },
   { file: SB, name: "the multiplier dropped", from: "return total * scaling.times;", to: "return total;", breaks: "A2" },

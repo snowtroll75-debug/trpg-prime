@@ -9,6 +9,8 @@
  *   E5   the Resonance suppressor is told the trigger and the cast (Wild Psion; Q6)
  *   D12  a physical ability score chosen at the cast (Body)
  *   D13  a spell bonus sized by the caster's ability score (Precognition)
+ *   D14  a cast cost modifier may add PP (Psychic Surge 18)
+ *   D15  two modules' Use buttons of the same name, picked by class
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -97,6 +99,7 @@ const MA = await mod("combat", "melee-ability.mjs");
 {
   const SC = await mod("magic", "slot-choice.mjs");
   const SB = await mod("magic", "scaled-bonus.mjs");
+  eq("A1b Body's prompt asks for an ability score, not a save (live, 14 Dec)", SC.slotChoiceWords("physical"), { question: "Which ability score?", noun: "the target's physical ability scores", confirm: "Enhance", single: "ability score" });
   eq("A1 Body's list: Strength, Dexterity, Constitution; Mind's stays Wits'", [SC.normaliseSlotChoice({ kind: "bonus", chooseFrom: "physical", value: 1 })?.options, SC.normaliseSlotChoice({ kind: "bonus", chooseFrom: "mental", value: 1 })?.options],
     [["strength", "dexterity", "constitution"], ["intelligence", "wisdom", "charisma"]]);
   eq("A2 Charisma × 5; a row without valueFrom keeps its value; an unknown ability refused", [SB.scaledBonusValue({ valueFrom: { ability: "charisma", times: 5 } }, { charisma: { total: 3 } }), SB.scaledBonusValue({ value: 2 }, { charisma: { total: 3 } }), SB.bonusScaling({ valueFrom: { ability: "luck", times: 5 } }), SB.scaledBonusValue({ valueFrom: { ability: "charisma" } }, { charisma: { total: -1 } })],
@@ -105,10 +108,34 @@ const MA = await mod("combat", "melee-ability.mjs");
   ok("A3 the bonus applier reads it, warped as any bonus", /const value = warpedBonusValue\(scaledBonusValue\(effect, caster\?\.system\?\.attributes \?\? \{\}\), warpBonus, warpBonusMax\);/.test(se));
 }
 
+/* B — D14, a surcharge */
+{
+  const MM = await mod("magic", "module-metamagic-workflow.mjs");
+  eq("B1 a surcharge adds to the discounted price and names itself", MM.withSurcharge({ payable: 2, reduction: 1, labels: ["Hex Mastery"] }, 3, ["Psychic Surge +3 PP"], ["x"]),
+    { payable: 5, reduction: 1, labels: ["Hex Mastery", "Psychic Surge +3 PP"], surcharge: 3, lines: ["x"] });
+  eq("B2 none, or a negative, adds nothing", [MM.withSurcharge({ payable: 2, reduction: 0, labels: [] }, 0).payable, MM.withSurcharge({ payable: 2, reduction: 0, labels: [] }, -4).payable], [2, 2]);
+  const src = read("module", "magic", "module-metamagic-workflow.mjs");
+  ok("B3 the cost modifiers' positive deltas are collected and added", /if \(delta > 0\) \{ surcharge \+= delta;/.test(src) && /return withSurcharge\(base, surcharge, surchargeLabels, lines\);/.test(src));
+}
+
+/* C — D15, two modules, one name */
+{
+  const API = await mod("module-api.mjs");
+  const warmage = { hint: "W", use: () => "warmage", sourceClass: "" };
+  const night = { hint: "N", use: () => "nightblade", sourceClass: "Nightblade" };
+  const merged = API.mergeFeatAutomation(warmage, night);
+  eq("C1 the Nightblade's item gets the Nightblade's entry; any other the undeclared one", [merged.use(null, { system: { sourceClass: "Nightblade" } }), merged.use(null, { system: { sourceClass: "Warmage" } }), merged.use(null, null)], ["nightblade", "warmage", "warmage"]);
+  eq("C2 both hints kept; a third merged in", [merged.hint, API.mergeFeatAutomation(merged, { hint: "X", use: () => "x", sourceClass: "Mindweaver" }).variants.length], ["W / N", 3]);
+  eq("C3 none undeclared: the last registered", API.pickFeatAutomationVariant([{ sourceClass: "A", use: 1 }, { sourceClass: "B", use: 2 }], { system: { sourceClass: "C" } }).use, 2);
+  const src = read("module", "module-api.mjs");
+  const wf = read("module", "module-api-workflow.mjs");
+  ok("C4 a second registration merges instead of replacing, and a merged entry replaces a flushed one", /registry\.featAutomation\.set\(key, existing \? mergeFeatAutomation\(existing, incoming\) : incoming\);/.test(src) && /if \(FEAT_AUTOMATION\[key\]\?\.module && entry\.variants\) FEAT_AUTOMATION\[key\] =/.test(wf));
+}
+
 /* R — records */
 ok("R1 repair log", /## R-0111 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["progressionOverride", "cost: { pp", "proficiencyGrant", "damageAbility", "trigger", "chooseFrom: \"physical\"", "valueFrom"].every((w) => read("release-notes-3.721.50.md").includes(w)));
-ok("R3 API reference", ["progressionOverride", "proficiencyGrant", "damageAbility", "cost: { pp", "chooseFrom: \"physical\"", "valueFrom"].every((w) => read("TRG_CORE_API_REFERENCE.md").includes(w)));
+ok("R2 notes", ["progressionOverride", "cost: { pp", "proficiencyGrant", "damageAbility", "trigger", "chooseFrom: \"physical\"", "valueFrom", "surcharge", "sourceClass"].every((w) => read("release-notes-3.721.50.md").includes(w)));
+ok("R3 API reference", ["progressionOverride", "proficiencyGrant", "damageAbility", "cost: { pp", "chooseFrom: \"physical\"", "valueFrom", "surcharge", "sourceClass"].every((w) => read("TRG_CORE_API_REFERENCE.md").includes(w)));
 ok("R4 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 50; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-50: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

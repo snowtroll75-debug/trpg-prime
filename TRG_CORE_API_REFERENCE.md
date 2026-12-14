@@ -137,6 +137,8 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 - **`registerResonanceSuppressor`'s `suppress(ctx)`** now gets `{ actor, reason, trigger, pp, cast, highMagic }`; `trigger` is "chaos" for a Chaos result (E5).
 - **`chooseFrom: "physical"`** on a bonus row: Strength, Dexterity or Constitution, chosen at the cast (D12).
 - **`valueFrom: { ability, times }`** on a bonus row: the caster's ability total × times in place of `value` (D13).
+- **`registerCastCostModifier`**: a positive `ppDelta` adds to what is paid (D14).
+- **`registerFeatAutomation`**: an entry may declare `sourceClass`; same-named entries are kept side by side and picked by the item's class (D15).
 
 ## Changed in 3.721.49
 

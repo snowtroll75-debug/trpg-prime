@@ -1,4 +1,4 @@
-## R-0111 — The Mindweaver's seams, D7, D9–D13 and E5 (3.721.50)
+## R-0111 — The Mindweaver's seams, D7, D9–D15 and E5 (3.721.50)
 
 - **Reported:** Dreams & Shadows Block 5 audit (13 December 2026), Graham's rulings Q1–Q12 the same day.
 - **Rules:** the Undying Mindweaver's table replaces the class's BAB, BDB, BSB and PP; Undying may spend 1 PP to use Charisma for a Strength or Dexterity skill check; Undying gains martial weapon proficiency; Metamorphosis' natural attack adds Charisma to damage; Wild Psion replaces a Mindweaver spell's Chaos Resonance event.
@@ -11,6 +11,9 @@
   - **E5** (`magic/cast-workflow.mjs`, `magic/cast-hooks.mjs`, `module-api.mjs`): the suppressor's context gains `trigger`, `pp`, `cast` and `highMagic`; both Chaos calls pass `trigger: "chaos"`.
   - **D12** (`magic/slot-choice.mjs`): `chooseFrom: "physical"` (Body).
   - **D13** (`magic/scaled-bonus.mjs`, `magic/spell-effects.mjs`): a bonus row's `valueFrom: { ability, times }` (Precognition).
+  - **D14** (`magic/module-metamagic-workflow.mjs`, found live 14 December 2026): a cast cost modifier's positive `ppDelta` is added to what is paid (Psychic Surge 18).
+  - **D15** (`module-api.mjs`, `module-api-workflow.mjs`, found live 14 December 2026): same-named feat automations from two modules are kept and picked by `sourceClass` (the Warmage's and the Nightblade's Specialist Spells).
+  - **D12's prompt** (`magic/slot-choice.mjs`, found live): Body asks for an ability score, not a saving throw.
 - **Tests:** `verify-fixes-3721-50`, `mutate-fixes-3721-50`.
 - **Delivered:** built on `fix/mindweaver-seams`; not merged or published until Graham says so.
 

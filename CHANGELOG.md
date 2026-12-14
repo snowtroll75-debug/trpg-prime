@@ -13,6 +13,8 @@ Full notes in `release-notes-3.721.50.md` (R-0111). No migration.
   - A weapon may name its damage ability (Metamorphosis' Charisma).
   - The Resonance suppressor is told the trigger and the cast (Wild Psion).
   - A spell may let the caster choose a physical ability score (Body), and size a bonus by an ability score (Precognition's Charisma × 5).
+  - A module may add PP to a cast's price as well as take it off (Psychic Surge 18).
+  - Two modules' abilities of the same name keep their own Use buttons, picked by class (the Warmage's and the Nightblade's Specialist Spells).
 
 ## 3.721.49 — 13 December 2026: the Nightblade's and the Dilettante's seams
 

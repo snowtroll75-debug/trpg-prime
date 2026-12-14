@@ -212,15 +212,28 @@ export async function castCostDiscount(ctx = {}, extra = []) {
   const modifiers = registeredCastCostModifiers();
   const discounts = [...(extra ?? [])];
   const lines = [];
+  // A SURCHARGE (3.721.50, D14; Dreams & Shadows' Psychic Surge 18: "every
+  // spell you cast costs an additional 1d4 PP. This can force you to
+  // overcast"). A positive `ppDelta` is added to what is paid, after the
+  // discounts; payment only, as the discounts are (Q93).
+  let surcharge = 0;
+  const surchargeLabels = [];
   for (const { key, modify } of modifiers) {
     const out = await guarded(`cast cost modifier "${key}"`, () => modify(ctx), null);
     if (!out) continue;
     const delta = Math.trunc(Number(out.ppDelta) || 0);
     if (delta < 0) discounts.push({ pp: -delta, floor: out.floor === undefined ? 1 : whole(out.floor), label: text(out.label) || key });
+    if (delta > 0) { surcharge += delta; surchargeLabels.push(`${text(out.label) || key} +${delta} PP`); }
     for (const l of Array.isArray(out.lines) ? out.lines : out.lines ? [out.lines] : []) if (text(l)) lines.push(text(l));
   }
-  if (!discounts.length) return { payable: whole(ctx.totalPP), reduction: 0, labels: [], lines };
-  return { ...castDiscount(ctx.totalPP, discounts), lines };
+  const base = discounts.length ? castDiscount(ctx.totalPP, discounts) : { payable: whole(ctx.totalPP), reduction: 0, labels: [] };
+  return withSurcharge(base, surcharge, surchargeLabels, lines);
+}
+
+/** The discounted price with any surcharge added (D14). Pure. */
+export function withSurcharge(base, surcharge = 0, labels = [], lines = []) {
+  const add = Math.max(0, Math.trunc(Number(surcharge) || 0));
+  return { ...base, payable: whole(base.payable) + add, surcharge: add, labels: [...(base.labels ?? []), ...labels], lines };
 }
 
 /**

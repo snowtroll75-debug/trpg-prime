@@ -30,6 +30,14 @@ A bonus row may declare `chooseFrom: "physical"` (Strength, Dexterity or Constit
 
 A bonus row may declare `valueFrom: { ability: "charisma", times: 5 }` in place of a fixed `value`: the applier reads the caster's total for that ability and multiplies it (`magic/scaled-bonus.mjs`). A row without it is untouched; an unknown ability is refused, not read as 0. Precognition: "add your Charisma ability score x5 to your Initiative value".
 
+## A cast cost modifier may add PP (D14)
+
+`registerCastCostModifier`'s `modify(ctx)` may now answer a positive `ppDelta`: it is added to what is paid (a surcharge), after the discounts, and named on the card. Payment only, as the discounts are. Dreams & Shadows' Psychic Surge 18: "every spell you cast costs an additional 1d4 PP". Found in the live test of 14 December 2026: the register only took PP off.
+
+## Two modules' Use buttons of the same name (D15)
+
+`registerFeatAutomation`'s entry may declare `sourceClass`. Two registrations of one name are now kept side by side instead of the second silently replacing the first, and the Use picks the entry whose `sourceClass` is the item's, else the last undeclared one. Found in the live test of 14 December 2026: Echoes of Steel's Warmage and Dreams & Shadows' Nightblade both have "Specialist Spells", and the Nightblade's Use offered the Warmage's spells.
+
 ## Verification
 
 See the CHANGELOG entry and R-0111.

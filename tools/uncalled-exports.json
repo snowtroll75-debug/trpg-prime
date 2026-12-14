@@ -237,7 +237,10 @@
     "module/conditionals.mjs#conditionalCost": "Called inside conditionals.mjs; exported for verify-fixes-3721-50 (D9).",
     "module/proficiency-rules.mjs#declaredProficiencyGrants": "Called inside proficiencyProfile; exported for verify-fixes-3721-50 (D10).",
     "module/progression-override.mjs#overrideRow": "Called by applyProgressionOverride; exported for verify-fixes-3721-50 (D7).",
-    "module/magic/scaled-bonus.mjs#bonusScaling": "Called by scaledBonusValue; exported for verify-fixes-3721-50 (D13)."
+    "module/magic/scaled-bonus.mjs#bonusScaling": "Called by scaledBonusValue; exported for verify-fixes-3721-50 (D13).",
+    "module/magic/module-metamagic-workflow.mjs#withSurcharge": "Called by castCostDiscount; exported for verify-fixes-3721-50 (D14).",
+    "module/module-api.mjs#mergeFeatAutomation": "Called by queueFeatAutomation; exported for verify-fixes-3721-50 (D15).",
+    "module/module-api.mjs#pickFeatAutomationVariant": "Called by mergeFeatAutomation; exported for verify-fixes-3721-50 (D15)."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",
