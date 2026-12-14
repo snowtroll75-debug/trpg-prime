@@ -119,6 +119,13 @@ ok("C7 the helper", /naturalHealingHP: async \(\.\.\.args\) => \(await import\("
     && /const added = out\?\.reroll \? \[\] : reactionModifiersOf\(out, spec\.key\);/.test(R));
 }
 
+/* C10 — found live: an avoided Strike spends the one-attack defences */
+{
+  const A = read("module", "combat", "attack-workflow.mjs");
+  const avoided = A.slice(A.indexOf("if (avoidance.avoided) {"), A.indexOf("if (avoidance.avoided) {") + 2000);
+  ok("C10 a Strike the Hidden/Concealed flat check avoids spends the one-attack defences it answered", /await strikeTaken\(\);[\s\S]{0,700}await consumeOneAttackEffects\(targetActor, \{ kind: "weapon", melee: !isRanged, attackerUuid: actor\?\.uuid \?\? "" \}\);\s*return null;/.test(avoided));
+}
+
 /* R — records */
 ok("R1 repair log", /## R-0114 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("R2 notes", ["Nine Lives", "Softwing Landing", "Memory Palace", "Sovereign of the Veil", "Pack Hunter", "Fortress of Self"].every((w) => read("release-notes-3.721.53.md").includes(w)));

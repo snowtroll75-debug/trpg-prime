@@ -14,6 +14,8 @@
 - **A result treated as another** (C8). Crackcrawler (a Squeeze Fumble is a Failure), Roost Consensus (an Aided Failure is a Partial).
 - **A bonus on a reroll** (C9). Fortress of Self: +2 on Lucid Awakening's rerolled save.
 
+- **Found in the live test:** an attack avoided by the Hidden or Concealed flat check now uses up a defence taken against it (Nimble Dodge, Umbral Interposition) instead of leaving it up for the next attack.
+
 Details for module authors: `TRG_CORE_API_REFERENCE.md`, "Added in 3.721.53".
 
 Tests: `verify-fixes-3721-53`, `mutate-fixes-3721-53`.

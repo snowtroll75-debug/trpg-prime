@@ -1574,6 +1574,13 @@ export async function rollWeaponAttack(actor, weapon, {
       });
       // A STRIKE MADE (3.684.6, found in review): the flat check was rolled.
       await strikeTaken();
+      // THE DEFENCE IT WAS DECLARED AGAINST IS OVER (3.721.53; found in the
+      // Dreams & Shadows Block 6 live test). A one-attack defence taken when
+      // this Strike was declared (Nimble Dodge, Umbral Interposition) answered
+      // this attack, which the flat check has now ended: it is spent here as
+      // it would be after a roll, not left up for the next attack.
+      const { consumeOneAttackEffects } = await import("./target-relay-workflow.mjs");
+      await consumeOneAttackEffects(targetActor, { kind: "weapon", melee: !isRanged, attackerUuid: actor?.uuid ?? "" });
       return null;
     }
   }
