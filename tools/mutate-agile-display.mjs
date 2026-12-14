@@ -101,7 +101,7 @@ const MUTATIONS = [
   { name: "the cast's option refund has no receipt", file: CW, from: "refundActionCost(actor, castAPOwed.option, { receipt: optionReceipt });", to: "refundActionCost(actor, castAPOwed.option);", breaks: "N30c" },
   { name: "the spend returns no receipt", file: APW, from: "  return { cost, restricted: restrictedSpent };", to: "  return undefined;", breaks: "N30b" },
   { name: "a refund is read as an action (re-review 1)", file: APW, from: "  await actor.update({ \"system.resources.ap.value\": restored, ...grantBack }, { trgPrimeNextActionDeferred: true });", to: "  await actor.update({ \"system.resources.ap.value\": restored, ...grantBack });", breaks: "N26" },
-  { name: "a Strike stopped by the flat check keeps the Step (review 3)", file: ATK, from: "      await strikeTaken();\n      return null;", to: "      return null;", breaks: "N24/N19" },
+  { name: "a Strike stopped by the flat check keeps the Step (review 3)", file: ATK, from: "      await strikeTaken();\n      // THE DEFENCE IT WAS DECLARED AGAINST", to: "      // THE DEFENCE IT WAS DECLARED AGAINST", breaks: "N24/N19" }, // re-anchored at 3.721.53 (C10)
   { name: "ending Take Cover keeps the Step (review 4)", file: AW, from: "        await basicActionTaken(actor, action, { readied });\n        await endTakeCover(actor);", to: "        await endTakeCover(actor);", breaks: "N25/N19" },
   { name: "a cast's option AP is a new spend", file: CW, from: ".join(\", \")}`, { continuesSpend: true });", to: ".join(\", \")}`);", breaks: "N19" },
   { name: "the restore does not re-arm", file: MW, from: "  await actor.setFlag(SYSTEM_ID, ARMED_FLAG, COMPOUND_LEG_KEY);\n", to: "", breaks: "N17" },

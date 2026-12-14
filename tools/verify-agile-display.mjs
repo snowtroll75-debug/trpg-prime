@@ -409,7 +409,8 @@ const use = fw.FEAT_AUTOMATION["agile display"].use;
     && /\{ use: "strike", deferNextAction: true \}\);/.test(src.attack)
     && /\n  if \(sanctuary\.blocked\) return null;/.test(src.attack)
     && !/cancelStrike/.test(src.attack)
-    && /await strikeTaken\(\);\n\s*return null;\n\s*\}\n\s*\}/.test(src.attack)
+    // re-anchored at 3.721.53 (C10): the avoided Strike then spends its one-attack defences before returning.
+    && /await strikeTaken\(\);\n(?:\s*\/\/[^\n]*\n)*\s*const \{ consumeOneAttackEffects \} = await import\("\.\/target-relay-workflow\.mjs"\);\n\s*await consumeOneAttackEffects\([^\n]*\);\n\s*return null;\n\s*\}\n\s*\}/.test(src.attack)
     && /if \(activeTakeCover\(actor\)\) \{\n(?:\s*\/\/[^\n]*\n)*\s*await basicActionTaken\(actor, action, \{ readied \}\);\n\s*await endTakeCover\(actor\);/.test(src.aw)
     && /if \(jumpSetup\.automatic\) \{\n\s*if \(!jumpSetup\.freeAction\) \{\n(?:\s*\/\/[^\n]*\n)*(?:[^\n]*\n){2}\s*await commitActionCost\([^\n]*\n(?:(?:\s*\/\/[^\n]*\n)*\s*await noteFullDefenceMove\(actor, action\);\n)?\s*\} else \{\n(?:\s*\/\/[^\n]*\n)*\s*await basicActionTaken\(actor, action, \{ readied \}\);\n\s*\}\n\s*await postCard/.test(src.aw)
     && /\{ continuesSpend: true \}\);/.test(read("module", "magic", "cast-workflow.mjs"))

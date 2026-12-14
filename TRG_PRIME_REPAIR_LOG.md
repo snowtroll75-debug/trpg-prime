@@ -13,7 +13,7 @@
   - **C8, C9** (`reactions/reactions-workflow.mjs`): a degree answer; a reroll answer's modifiers on the new roll.
   - **C10, found in the live test** (`combat/attack-workflow.mjs`): a Strike the Hidden/Concealed flat check avoids now spends the one-attack defences it answered (Nimble Dodge, Umbral Interposition), which were left up for the next attack.
 - **Delivered:** installed and live tested in the Test world, 14 December 2026: Nine Lives on a dying check, Softwing Landing and Free Faller falls, Sovereign of the Veil's Hidden stance, Umbral Interposition (C10 found and fixed), Blackwing Omen, Fortress of Self's +2 on the reroll, Hunter's Gaze's granted spell. World restored exactly. Not merged.
-- **Tests:** `verify-fixes-3721-53`, `mutate-fixes-3721-53`; re-scoped verify-chapter2 I6 and verify-focus-declarations I4/I7–I9 (the new `swap` and `factor`), with mutate-chapter2 I2 and mutate-focus-declarations' halving mutant; `uncalled-exports.json` keeps `flankWordForms`, `shadowStanceConditionFor` and `fallFactor` (called in their own files, exported for the harness).
+- **Tests:** `verify-fixes-3721-53`, `mutate-fixes-3721-53`; re-scoped verify-chapter2 I6 and verify-focus-declarations I4/I7–I9 (the new `swap` and `factor`), with mutate-chapter2 I2 and mutate-focus-declarations' halving mutant; verify-agile-display N19 and its mutant re-anchored for C10; `uncalled-exports.json` keeps `flankWordForms`, `shadowStanceConditionFor` and `fallFactor` (called in their own files, exported for the harness).
 
 ## R-0113 — The Arcanist's note names the Spellbook (3.721.52)
 
