@@ -10,7 +10,7 @@
   - **Q3** (`migration.mjs`): `migrateArcanistSpellbook`, gated 3.721.51; `TRG_SCHEMA_VERSION` 3.721.51.
   - **Q4**: `spellbookSections` — the class's book and the Arcanist's under separate headings in one item.
 - **Tests:** `verify-fixes-3721-51`, `mutate-fixes-3721-51`; re-anchored `verify-feat-grants`, `mutate-feat-grants`, `verify-module-classes`, `verify-block3-core` on the new `declaresGrants(…, item)` call.
-- **Delivered:** built 14 December 2026 on `fix/arcanist-spellbook`; not yet installed, live tested or published.
+- **Delivered:** built 14 December 2026 on `fix/arcanist-spellbook`; installed and live tested in the Test world the same day (migration adopted Test Arcanist's Spellbook; one Memorisation card; Memorise from the book refreshed the open Spellbook; feat removed and re-added; a Wizard Arcanist showed two sections and kept the book when the class was removed). World restored exactly. Not yet published.
 
 ## R-0111 — The Mindweaver's seams, D7, D9–D15 and E5 (3.721.50)
 
