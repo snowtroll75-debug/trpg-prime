@@ -15,7 +15,7 @@
   - **D15** (`module-api.mjs`, `module-api-workflow.mjs`, found live 14 December 2026): same-named feat automations from two modules are kept and picked by `sourceClass` (the Warmage's and the Nightblade's Specialist Spells).
   - **D12's prompt** (`magic/slot-choice.mjs`, found live): Body asks for an ability score, not a saving throw.
 - **Tests:** `verify-fixes-3721-50`, `mutate-fixes-3721-50`.
-- **Delivered:** built on `fix/mindweaver-seams`; not merged or published until Graham says so.
+- **Delivered:** in 3.721.50, installed and live tested in the Test world on 14 December 2026 (D14, D15 and Body's prompt found and fixed there), then merged and published the same day (Graham: "Yes please merge and publish").
 
 ## R-0110 — The Nightblade's and the Dilettante's seams, D3, D4, D6 and E4 (3.721.49)
 
