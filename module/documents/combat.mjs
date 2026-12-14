@@ -1559,6 +1559,33 @@ export class TRGCombat extends Combat {
       }
     }
 
+    // A MODULE'S OFFER (3.721.53, C2): Nine Lives. Asked after Deathless, and
+    // only when a better degree is still possible. `hpFloor` is applied once
+    // the check has run, whatever route it leaves by (see the `finally`).
+    let hpFloor = 0;
+    if (degree !== "critical" && degree !== "heroic") {
+      const { registeredDyingCheckOffers } = await import("../module-api.mjs");
+      for (const { offer } of registeredDyingCheckOffers()) {
+        let answer = null;
+        try { answer = await offer({ actor, degree }); } catch (error) { console.error("TRG Prime | a dying check offer failed", error); }
+        if (!answer) continue;
+        const take = await foundry.applications.api.DialogV2.confirm({
+          window: { title: String(answer.label ?? "Dying Check") },
+          content: `<p>Your Dying Check came up <strong>${degree}</strong>.</p>${answer.question ?? ""}`,
+          rejectClose: false
+        });
+        if (!take) continue;
+        let done = null;
+        try { done = await answer.accept?.(); } catch (error) { console.error("TRG Prime | a dying check offer failed", error); }
+        if (!done) continue;
+        if (done.degree) degree = String(done.degree);
+        hpFloor = Math.max(0, Math.floor(Number(done.hpFloor) || 0));
+        if (done.line) lines.push(TRGCombat.#chatLine(String(done.line)));
+        break;
+      }
+    }
+
+    try {
     const outcome = dyingCheckOutcome(degree);
 
     if (outcome.dead) {
@@ -1662,6 +1689,17 @@ export class TRGCombat extends Combat {
         `Dying ${outcome.delta > 0 ? "rises" : outcome.delta < 0 ? "falls" : "holds"} at <strong>${result.dying}</strong> (Death State ${deathState}).`
       )
     );
+    } finally {
+      // "…AND IMMEDIATELY RESTORE YOURSELF TO A MINIMUM OF 1 HP" (C2): healed
+      // up to the floor after the check, through the core's own healing, so
+      // leaving Dying follows its usual rules.
+      const hpNow = Number(actor.system?.resources?.hp?.value ?? 0);
+      if (hpFloor > 0 && hpNow < hpFloor) {
+        const { healActor } = await import("../magic/spell-effects.mjs");
+        await healActor(actor, hpFloor - hpNow, { magical: false, direct: true });
+        lines.push(TRGCombat.#chatLine(`Restored to <strong>${hpFloor} HP</strong>.`));
+      }
+    }
   }
 
   /**

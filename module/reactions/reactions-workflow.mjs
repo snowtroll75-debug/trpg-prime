@@ -305,6 +305,24 @@ export async function checkReactionsAfter(check, verdict = null) {
       const redirect = typeof out.redirect === "string" && out.redirect.trim() ? out.redirect.trim() : null;
       return { check, rerolled: false, missed: true, missedBy: String(out.label ?? "").trim() || spec.key, lines, ...(redirect ? { redirect } : {}) };
     }
+    // A RESULT TREATED AS ANOTHER (3.721.53; Dreams & Shadows Block 6, C8).
+    // Crackcrawler: "if a Squeeze check is required and you Fumble, treat the
+    // result as a Failure instead"; Roost Consensus: an Aided Failure "treat
+    // that result as a Partial". `degree: "<key>"` replaces the degree (the
+    // total is unchanged), said on the card. The first such answer ends the
+    // asking; nothing is rerolled.
+    if (!out?.reroll && typeof out?.degree === "string") {
+      const { DEGREE_BY_KEY } = await import("../dice/resolution.mjs");
+      const next = DEGREE_BY_KEY[out.degree.trim().toLowerCase()];
+      if (next && next.key !== degree) {
+        const was = check.outcome?.degree;
+        check.outcome = { ...check.outcome, degree: next };
+        const label = String(out.label ?? "").trim() || spec.key;
+        check.extraDetailLines = [...(check.extraDetailLines ?? []),
+          `${label}: ${was?.label ?? "?"} is treated as <strong>${next.label}</strong>.`];
+        return { check, rerolled: false, modified: true, lines };
+      }
+    }
     // A BONUS ONCE THE RESULT IS SEEN (3.721.9; Echoes of Steel's Dramatic
     // Flare, seam D22: "you may add an additional Top Ended D6 to the result
     // after seeing the result"). `modifiers`, as a before-answer carries them,
@@ -339,6 +357,12 @@ export async function checkReactionsAfter(check, verdict = null) {
     } else {
       await rerollForReaction(check, spec.key);
     }
+    // A BONUS ON THE REROLL (3.721.53; Dreams & Shadows Block 6, C9). Fortress
+    // of Self: "When you use Lucid Awakening, you gain a +2-circumstance bonus
+    // to the rerolled saving throw." `modifiers` on a reroll answer are added to
+    // the new roll, and only to it.
+    const onReroll = reactionModifiersOf({ modifiers: out.modifiers }, spec.key);
+    for (const row of onReroll) next.applyExtraModifier(row);
     const label = String(out.label ?? "").trim() || spec.key;
     // …AND THE BETTER OF THE TWO (3.696.0, CD1): "use the better result". The
     // default is unchanged — the second result stands (Q27).

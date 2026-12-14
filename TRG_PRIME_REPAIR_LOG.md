@@ -1,3 +1,18 @@
+## R-0114 — Seams for Dreams & Shadows' racial feats (3.721.53)
+
+- **Reported:** Dreams & Shadows Block 6 audit (`docs/blocks/BLOCK6_AUDIT.md`, 14 December 2026), seams C1–C9; Graham the same day: "Go with your recommendations for all".
+- **Root cause:** nine feat effects the core had no way to express — a fall fraction other than half, an offer on the Dying Check, declared Study Target capacity and times, Shadow Stance's condition, a non-ally-type flanking partner, a granted spell's cost and components, an hour's rest's healing for a module, a degree treated as another, and a bonus on a reaction's reroll.
+- **Fix:**
+  - **C1** (`focus-declarations.mjs`, `combat/falling-workflow.mjs`): `fallHalving.factor`, `fallFactor`, `fallDistanceTreated(…, { factor })`.
+  - **C2** (`module-api.mjs`, `module-api-workflow.mjs`, `documents/combat.mjs`): `registerDyingCheckOffer`; asked after Deathless; `hpFloor` healed in a `finally` after the check.
+  - **C3** (`study-target.mjs`, `study-target-workflow.mjs`, `combat/action-workflow.mjs`): `declaredStudyTarget`, `studyTimeOptions`, `studiedTargetCapacity(system, declared)`, `promptStudyTime(actor)`.
+  - **C4** (`feats-workflow.mjs`): `shadowStanceConditionFor`; Shadow Stance applies the declared condition.
+  - **C5** (`combat/strike-options.mjs`, `combat/attack-workflow.mjs`): `declaredFlankPartner`, `flankWordForms`; read only when no ally already flanks.
+  - **C6** (`focus-declarations.mjs`, `grants-workflow.mjs`): `grantedSpellOverridesFor`, `withAddedTraits`.
+  - **C7** (`module-api-workflow.mjs`): `helpers.naturalHealingHP`.
+  - **C8, C9** (`reactions/reactions-workflow.mjs`): a degree answer; a reroll answer's modifiers on the new roll.
+- **Tests:** `verify-fixes-3721-53`, `mutate-fixes-3721-53`.
+
 ## R-0113 — The Arcanist's note names the Spellbook (3.721.52)
 
 - **Reported:** found in the 3.721.51 live test (14 December 2026); Graham the same day: "Yes please correct the text."

@@ -4052,7 +4052,7 @@ export async function resolveAction(actor, action, {
   // choices, so cancelling costs nothing.
   let studyTimeModifier = null;
   if (action.key === "studyTarget" && !skipDialog(event)) {
-    const timeOption = await promptStudyTime();
+    const timeOption = await promptStudyTime(actor);
     if (!timeOption) return null;
     effectiveApCost = timeOption.label;
     if (timeOption.modifier !== 0) {

@@ -61,6 +61,49 @@ export function treatedFlankingRow({ alreadyFlanking = false, cannotBeFlanked = 
 }
 
 /**
+ * DECLARED FLANK PARTNERS (3.721.53; Dreams & Shadows Block 6, seam C5).
+ * Pack Hunter (Goblin, Rukkar): "When you and a friendly wolf, dog, warg or
+ * similar canine creature both threaten the same enemy, you may treat that
+ * enemy as Flanked for your own attacks, even if your relative positions would
+ * not normally satisfy the requirements for flanking." A carrier row
+ * `flankWith: { label, names: ["wolf", "dog", "warg", ...] }` names the kinds
+ * of ally; an ally that already threatens the target and whose name, creature
+ * type or traits contain one of those words is the partner. For the bearer's
+ * own attacks only. Pure.
+ *
+ * @param {Array<object>} carriers   the attacker's effects and live abilities
+ * @param {Array<{id: string, name: string, kinds: string[]}>} candidates  threatening allies
+ * @returns {{partner: object, label: string}|null}
+ */
+/** A word and its plurals ("wolf": wolf, wolfs, wolves; "fox": foxes), regex-escaped. Pure. */
+export function flankWordForms(word) {
+  const w = String(word ?? "").trim().toLowerCase();
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const forms = new Set([w, `${w}s`, `${w}es`]);
+  if (/f$/.test(w)) forms.add(`${w.slice(0, -1)}ves`);
+  if (/fe$/.test(w)) forms.add(`${w.slice(0, -2)}ves`);
+  return [...forms].filter(Boolean).map(esc);
+}
+
+export function declaredFlankPartner(carriers = [], candidates = []) {
+  const rows = [];
+  for (const carrier of carriers ?? []) {
+    const raw = carrier?.flags?.["trg-prime"]?.flankWith;
+    for (const row of Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? [raw] : [])) rows.push({ row, carrier });
+  }
+  for (const { row, carrier } of rows) {
+    const words = (row.names ?? []).map((w) => String(w).trim().toLowerCase()).filter(Boolean);
+    if (!words.length) continue;
+    const hit = (candidates ?? []).find((c) => [c?.name, ...(c?.kinds ?? [])].some((text) => {
+      const t = String(text ?? "").toLowerCase();
+      return words.some((w) => new RegExp(`\\b(?:${flankWordForms(w).join("|")})\\b`).test(t));
+    }));
+    if (hit) return { partner: hit, label: String(row.label ?? carrier?.name ?? "").trim() };
+  }
+  return null;
+}
+
+/**
  * The "flat-footed to you" row a Strike that "treats the target as
  * flat-footed" adds: the Dexterity and dodge it would lose. Nothing when it
  * is flat-footed already, or flat-footed to you for another reason.

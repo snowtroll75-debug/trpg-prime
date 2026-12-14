@@ -364,14 +364,34 @@ export function declaredFallReduction(carriers = []) {
  */
 export function declaredFallHalving(carriers = [], hasCondition = () => false) {
   const labels = [];
+  let factor = 1;
   for (const carrier of carriers ?? []) {
     for (const row of rowsOn(carrier, "fallHalving")) {
       const unless = Array.isArray(row.unless) ? row.unless.map((c) => String(c).trim()).filter(Boolean) : [];
       if (unless.some((c) => hasCondition(c))) continue;
-      labels.push(`${String(row.label ?? carrier?.name ?? "").trim()} (half)`.trim());
+      // A SMALLER FRACTION (3.721.53; Dreams & Shadows Block 6, seam C1).
+      // Softwing Landing: "When using Winged Descent, treat the distance you
+      // fall as one-quarter of its actual distance, rather than half". A row
+      // may carry `factor` (0 < factor < 1; default ½). The smallest declared
+      // fraction is the one used — each says "treat the fall as", none says
+      // "and then again".
+      const f = fallFactor(row.factor);
+      factor = Math.min(factor, f);
+      labels.push(`${String(row.label ?? carrier?.name ?? "").trim()} (${f === 0.5 ? "half" : fractionWord(f)})`.trim());
     }
   }
-  return { halves: labels.length > 0, labels };
+  return { halves: labels.length > 0, factor: labels.length ? factor : 1, labels };
+}
+
+/** A declared fall fraction: a number strictly between 0 and 1, else ½. */
+export function fallFactor(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.5;
+}
+
+function fractionWord(f) {
+  if (f === 0.25) return "quarter";
+  return `×${f}`;
 }
 
 /**
@@ -379,9 +399,11 @@ export function declaredFallHalving(carriers = [], hasCondition = () => false) {
  * down) when a halving is declared, then less the flat reductions, never
  * below zero. Pure.
  */
-export function fallDistanceTreated(entered, { halves = false, feet = 0 } = {}) {
+export function fallDistanceTreated(entered, { halves = false, feet = 0, factor = null } = {}) {
   const start = Math.max(0, Math.floor(Number(entered) || 0));
-  const halved = halves ? Math.floor(start / 2) : start;
+  // `factor` (3.721.53, C1) is the declared fraction; `halves` alone is ½, as before.
+  const f = factor !== null && factor !== undefined && Number(factor) < 1 ? fallFactor(factor) : (halves ? 0.5 : 1);
+  const halved = f < 1 ? Math.floor(start * f) : start;
   return Math.max(0, halved - Math.max(0, Math.floor(Number(feet) || 0)));
 }
 
@@ -416,6 +438,39 @@ const GRANT_ABILITY_KEYS = Object.freeze(["strength", "dexterity", "constitution
  * @param {string} spellName
  * @returns {string|null}
  */
+/**
+ * HOW A GRANTED SPELL IS CAST, WHEN THE GRANT SAYS (3.721.53; Dreams & Shadows
+ * Block 6, seam C6). Hunter's Gaze (Felinaris): "You may cast Hold Animal as an
+ * innate spell with the focus trait. When casting this spell, it loses its
+ * normal components and is considered to be a 2 AP (concentrate, visual)
+ * action." The granting item declares, per spell,
+ * `grantedSpellOverrides: { "Hold Animal": { castAP: 2, components: "none", addTraits: ["Concentrate", "Visual"] } }`
+ * and the copy is made that way. Only those three keys are read.
+ *
+ * @returns {{castAP?: number, components?: object, addTraits?: string[]}|null}
+ */
+export function grantedSpellOverridesFor(sourceItem, spellName) {
+  const raw = sourceItem?.flags?.[FLAG_SCOPE]?.grantedSpellOverrides;
+  if (!raw || typeof raw !== "object") return null;
+  const wanted = norm(spellName);
+  const entry = Object.entries(raw).find(([name]) => norm(name) === wanted)?.[1];
+  if (!entry || typeof entry !== "object") return null;
+  const out = {};
+  const ap = Math.floor(Number(entry.castAP));
+  if (Number.isFinite(ap) && ap >= 0) out.castAP = ap;
+  if (entry.components === "none") out.components = { somatic: false, verbal: false, material: false, focus: false };
+  const traits = (Array.isArray(entry.addTraits) ? entry.addTraits : []).map((t) => String(t).trim()).filter(Boolean);
+  if (traits.length) out.addTraits = traits;
+  return Object.keys(out).length ? out : null;
+}
+
+/** A spell's traits string with more added, none twice. Pure. */
+export function withAddedTraits(traits, added = []) {
+  const list = String(traits ?? "").split(/[,;]/).map((t) => t.trim()).filter(Boolean);
+  for (const t of added) if (!list.some((x) => x.toLowerCase() === String(t).toLowerCase())) list.push(String(t));
+  return list.join(", ");
+}
+
 export function grantedSpellAbilityFor(sourceItem, spellName) {
   const raw = sourceItem?.flags?.[FLAG_SCOPE]?.grantedSpellAbility;
   let key = null;

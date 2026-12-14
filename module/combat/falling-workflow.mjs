@@ -142,7 +142,7 @@ export async function rollFalling(actor, { distance: prefilled = 0, onto = undef
   // Halved first, then the flat reductions (Graham, 11 December 2026).
   const fallHalf = declaredFallHalving(carriers, (id) => Boolean(actor?.hasCondition?.(id)));
   const entered = Number(result.distance || 0);
-  const distance = fallDistanceTreated(entered, { halves: fallHalf.halves, feet: fallCut.feet });
+  const distance = fallDistanceTreated(entered, { halves: fallHalf.halves, factor: fallHalf.factor, feet: fallCut.feet });
 
   // SKYFEATHER (Creature Codex, Chapter 3): "Trigger you are falling...
   // This acts as a Feather Fall spell." The spell, in this system's own

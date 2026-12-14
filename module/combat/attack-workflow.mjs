@@ -2459,6 +2459,25 @@ export async function rollWeaponAttack(actor, weapon, {
         // book never calls a flank.
         if (pair.flanks && !flankingAlly) flankingAlly = pair.partner;
       }
+
+      // A DECLARED PARTNER (3.721.53, C5): Pack Hunter's friendly canine.
+      // Inside the same gates as the flank above; for this attacker only.
+      if (!flankingAlly) {
+        const { declaredFlankPartner } = await import("./strike-options.mjs");
+        const { declarationCarriers } = await import("../declaration-carriers.mjs");
+        const { creatureTypesOf } = await import("../aligned.mjs");
+        const candidates = allies.map((a) => {
+          const allyActor = canvas?.tokens?.get(a.id)?.actor ?? null;
+          const kinds = [allyActor?.name, ...(creatureTypesOf ? creatureTypesOf(allyActor?.system) ?? [] : []),
+            ...String(allyActor?.system?.traits ?? "").split(/[,;]/)].filter(Boolean).map(String);
+          return { ...a, kinds };
+        });
+        const declared = declaredFlankPartner(declarationCarriers(actor), candidates);
+        if (declared) {
+          flankingAlly = declared.partner;
+          modifiers.push({ label: `Flanking (${declared.label}: with ${declared.partner.name})`, value: FLANKING_BONUS, type: "circumstance" });
+        }
+      }
     }
   }
 

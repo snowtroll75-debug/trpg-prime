@@ -27,7 +27,7 @@ export const KNOWLEDGE_SKILLS = Object.freeze([
  * @param {object} system actor.system
  * @returns {{int:number, level:number, ranks:number, bonus:number, total:number}}
  */
-export function studiedTargetCapacity(system) {
+export function studiedTargetCapacity(system, declared = null) {
   const int = Number(system?.attributes?.intelligence?.total ?? 0);
   const level = Number(system?.identity?.level ?? 0);
   const ranks = KNOWLEDGE_SKILLS.reduce(
@@ -35,7 +35,48 @@ export function studiedTargetCapacity(system) {
     0
   );
   const bonus = Math.floor(ranks / 5);
-  return { int, level, ranks, bonus, total: int + level + bonus };
+  // A declared addition (3.721.53, C3): Memory Palace's two more.
+  const declaredBonus = Math.max(0, Math.floor(Number(declared?.capacity) || 0));
+  return { int, level, ranks, bonus, declared: declaredBonus, total: int + level + bonus + declaredBonus };
+}
+
+/**
+ * DECLARED STUDY TARGET (3.721.53; Dreams & Shadows Block 6, seam C3). Memory
+ * Palace (Somnari, Mnethri): "You may maintain two additional Studied Targets
+ * beyond your normal maximum. Furthermore, when you use Study Target in only 1
+ * round, you ignore the normal -2 circumstance penalty". A row
+ * `studyTarget: { label, capacity, timeModifiers: { round: 0 } }` on a carrier
+ * (an effect or a live ability) adds `capacity` to the maximum and replaces a
+ * time option's modifier. Several rows: capacities add; for a time option, the
+ * best (highest) replacement is used.
+ *
+ * @param {Array<object>} carriers
+ * @returns {{capacity: number, timeModifiers: Object<string, number>, labels: string[]}}
+ */
+export function declaredStudyTarget(carriers = []) {
+  let capacity = 0;
+  const timeModifiers = {};
+  const labels = [];
+  for (const carrier of carriers ?? []) {
+    const raw = carrier?.flags?.["trg-prime"]?.studyTarget;
+    for (const row of Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? [raw] : [])) {
+      const add = Math.max(0, Math.floor(Number(row.capacity) || 0));
+      capacity += add;
+      for (const [key, value] of Object.entries(row.timeModifiers ?? {})) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) continue;
+        timeModifiers[key] = key in timeModifiers ? Math.max(timeModifiers[key], n) : n;
+      }
+      labels.push(String(row.label ?? carrier?.name ?? "").trim());
+    }
+  }
+  return { capacity, timeModifiers, labels: labels.filter(Boolean) };
+}
+
+/** The time options with any declared replacements applied (C3). Pure. */
+export function studyTimeOptions(declared = {}) {
+  const swap = declared?.timeModifiers ?? {};
+  return STUDY_TIME_OPTIONS.map((o) => (o.key in swap ? { ...o, modifier: swap[o.key], declared: true } : o));
 }
 
 /**

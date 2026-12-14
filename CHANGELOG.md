@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.53 — 14 December 2026: seams for Dreams & Shadows' racial feats
+
+Full notes in `release-notes-3.721.53.md` (R-0114). No migration, no pack changes. For Dreams & Shadows 0.7.0.
+
+- Falls at a declared fraction (Softwing Landing); an offer on the Dying Check (Nine Lives); declared Study Target capacity and times (Memory Palace); Shadow Stance giving Hidden (Sovereign of the Veil); animal flanking partners (Pack Hunter); a granted spell's cost and components (Hunter's Gaze); `helpers.naturalHealingHP` (Cat Nap); a check reaction's degree answer (Crackcrawler, Roost Consensus); a bonus on a reaction's reroll (Fortress of Self).
+
 ## 3.721.52 — 14 December 2026: the Arcanist's note names the Spellbook
 
 Full notes in `release-notes-3.721.52.md` (R-0113). The feats pack changes; owned copies are repaired by migration.

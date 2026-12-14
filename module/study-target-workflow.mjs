@@ -5,9 +5,12 @@
  * target (there is no automatic forgetting — per Graham, going over
  * capacity warns and the player removes one by hand).
  */
+import * as DECLARATIONS from "./declaration-carriers.mjs";
 import {
   STUDY_TIME_OPTIONS,
   studiedTargetCapacity,
+  declaredStudyTarget,
+  studyTimeOptions,
   studyDegreeResult
 } from "./study-target.mjs";
 
@@ -47,7 +50,8 @@ export async function removeStudiedTarget(actor, index) {
 
 /** Capacity + usage snapshot for display. */
 export function studiedTargetStatus(actor) {
-  const breakdown = studiedTargetCapacity(actor.system);
+  const { declarationCarriers } = DECLARATIONS;
+  const breakdown = studiedTargetCapacity(actor.system, declaredStudyTarget(declarationCarriers(actor)));
   const used = getStudiedTargets(actor).length;
   return {
     breakdown,
@@ -59,13 +63,15 @@ export function studiedTargetStatus(actor) {
 }
 
 /** Pre-roll: how long do you study? Returns a STUDY_TIME_OPTIONS entry, or null if cancelled. */
-export async function promptStudyTime() {
+export async function promptStudyTime(actor = null) {
+  // Declared replacements (3.721.53, C3): Memory Palace's 1 round at +0.
+  const options = studyTimeOptions(actor ? declaredStudyTarget(DECLARATIONS.declarationCarriers(actor)) : {});
   const { DialogV2 } = foundry.applications.api;
   // A radio list in the content rather than one footer button per option —
   // five footer buttons crammed together and wrapped their labels to three
   // lines in the chat-width dialog. Radios stack cleanly and read at a
   // glance, with a single Study button to confirm.
-  const rows = STUDY_TIME_OPTIONS.map(
+  const rows = options.map(
     (o) =>
       `<label style="display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer">` +
       `<input type="radio" name="studyTime" value="${o.key}"${o.key === "minute" ? " checked" : ""} style="margin:0">` +
@@ -97,7 +103,7 @@ export async function promptStudyTime() {
     rejectClose: false
   });
   if (!result || result === "cancel") return null;
-  return STUDY_TIME_OPTIONS.find((o) => o.key === result) ?? null;
+  return options.find((o) => o.key === result) ?? null;
 }
 
 /** Post-success: name the person, place or thing studied (when no token is targeted). */

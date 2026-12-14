@@ -56,7 +56,7 @@ import {
   registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
   registerInnateLevelBonus,
   registerCastPrelude,
-  registerDyingRecoveryModifier,
+  registerDyingRecoveryModifier, registerDyingCheckOffer,
   registerFumbleModifier, registerResonanceModifier, registerChargedItemRule, registerPendingCastStep,
   registerWeaponEnhancement, registerCraftingWorkModifier,
   registerChargedKind, registerOneInvestedTraits,
@@ -236,6 +236,7 @@ export function buildModuleApi() {
     registerCastPrelude: (key, prelude, moduleId) => registerCastPrelude(key, prelude, moduleId),
     // THE FATIGUE FOR LEAVING DYING, WAIVED (3.683.0; Block 5, C8): Relentless Will.
     registerDyingRecoveryModifier: (key, modify, moduleId) => registerDyingRecoveryModifier(key, modify, moduleId),
+    registerDyingCheckOffer: (key, offer, moduleId) => registerDyingCheckOffer(key, offer, moduleId),
     // ELDRITCH ARTS BLOCK 6, GROUP B (3.684.0). The fumble and Resonance rolls
     // (G5: Mana Bound, Spell Surge, High Magic Resonance, Resonance Surge);
     // one spend path for every charged item (G6: the Adept's Conduit feats,
@@ -334,6 +335,9 @@ export function buildModuleApi() {
       // phylactery. The system's own: healActor's rules (Dying, relay), and
       // TRGCheck with its automatic conditionals.
       healActor: async (...args) => (await import("./magic/spell-effects.mjs")).healActor(...args),
+      // THE HEALING OF HOURS OF REST (3.721.53; Dreams & Shadows Block 6, C7):
+      // Cat Nap's "the benefits of an hour's rest for the purposes of healing".
+      naturalHealingHP: async (...args) => (await import("./rest/recovery.mjs")).naturalHealingHP(...args),
       // A save or skill config gains the sheet's modifiers when it brings none (3.627.1).
       // A SAVE IS ROLLED WHERE THE CREATURE IS OWNED (3.721.29; R-0083). A
       // module's forced save on a creature this client does not own goes

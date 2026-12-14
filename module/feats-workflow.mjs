@@ -1933,6 +1933,21 @@ async function enterFeatStance(actor, item, { name, apCost = 1, description, cha
  *
  * Resolves true when the stance was entered, false when a rule refused it.
  */
+/**
+ * The condition Shadow Stance gives (3.721.53, C4): Concealed, unless a
+ * carrier declares `shadowStanceCondition` (Sovereign of the Veil: Hidden).
+ * Only "hidden" is accepted beside the default. Pure.
+ */
+export function shadowStanceConditionFor(carriers = []) {
+  for (const carrier of carriers ?? []) {
+    const row = carrier?.flags?.[SYSTEM_ID]?.shadowStanceCondition;
+    if (row && String(row.key ?? "").toLowerCase() === "hidden") {
+      return { key: "hidden", label: "Hidden", by: String(row.label ?? carrier?.name ?? "").trim() };
+    }
+  }
+  return { key: "concealed", label: "Concealed", by: "" };
+}
+
 async function enterShadowStanceFor(actor, item, { apCost = 1, ignoreOpen = false } = {}) {
   // THE PRINTED TRAITS ARE OPEN AND STANCE, and until 3.552.4 this
   // button consulted neither. The block reads "SHADOW STANCE / OPEN
@@ -1978,7 +1993,14 @@ async function enterShadowStanceFor(actor, item, { apCost = 1, ignoreOpen = fals
   // six-second duration for a stance entered in a corridor.
   const inCombat = Boolean(game.combat?.started);
   const expiresRound = inCombat ? Number(game.combat?.round ?? 0) + 1 : null;
-  await applyConditionTags(actor, [{ key: "concealed", label: "Concealed" }], { expiresRound });
+  // HIDDEN INSTEAD (3.721.53; Dreams & Shadows Block 6, seam C4). Sovereign of
+  // the Veil: "While benefiting from Shadow Stance, you instead gain the hidden
+  // condition instead of concealed." A carrier row
+  // `shadowStanceCondition: { key: "hidden", label }` swaps the condition the
+  // stance gives; the stance and its clock are otherwise unchanged.
+  const { declarationCarriers } = await import("./declaration-carriers.mjs");
+  const swap = shadowStanceConditionFor(declarationCarriers(actor));
+  await applyConditionTags(actor, [{ key: swap.key, label: swap.label }], { expiresRound });
   await recordTraitUsage(actor, asAction);
   // THE STANCE BEFORE IT ENDS (3.683.0), as `enterFeatStance` ends one:
   // every other stance effect past Stance Mastery's one. Its own previous
@@ -1996,14 +2018,14 @@ async function enterShadowStanceFor(actor, item, { apCost = 1, ignoreOpen = fals
   await replaceFeatEffect(actor, item, {
     name: "Shadow Stance",
     img: item.img,
-    description: "Concealed until the start of your next turn. At the start of each turn in the stance: a successful Sneak (Stealth) check moving you at least 10 ft reactivates Concealed.",
+    description: `${swap.label} until the start of your next turn. At the start of each turn in the stance: a successful Sneak (Stealth) check moving you at least 10 ft reactivates ${swap.label}.${swap.by ? ` (${swap.by})` : ""}`,
     // A STANCE, SO "ANY STANCE" SEES IT (3.683.0, the fix; see above).
     flags: { [SYSTEM_ID]: { [FEAT_STANCE_FLAG]: true } }
   });
   await postCard(actor, "Shadow Stance", [
-    line(`Stance entered${inCombat && cost ? ` (${cost} AP spent)` : ""} — <strong>Concealed</strong>${
+    line(`Stance entered${inCombat && cost ? ` (${cost} AP spent)` : ""} — <strong>${swap.label}</strong>${swap.by ? ` (${swap.by})` : ""}${
       inCombat ? " until the start of your next turn" : " (no combat is running, so it is not on a clock)"}.`),
-    line("<em>Each turn in the stance: succeed at a Sneak (Stealth) check moving 10+ ft to reactivate Concealed; end the stance by removing its effect.</em>")
+    line(`<em>Each turn in the stance: succeed at a Sneak (Stealth) check moving 10+ ft to reactivate ${swap.label}; end the stance by removing its effect.</em>`)
   ]);
   return true;
 }

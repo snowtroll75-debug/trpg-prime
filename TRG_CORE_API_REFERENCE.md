@@ -62,6 +62,7 @@
 | `registerInnateLevelBonus` | `key, bonus, moduleId = null` | AN INNATE LEVEL BONUS (3.682.0; Eldritch Arts Block 4, D9). |
 | `registerCastPrelude` | `key, prelude, moduleId = null` | A CAST'S PRELUDE (3.682.0; Eldritch Arts Block 4). |
 | `registerDyingRecoveryModifier` | `key, modify, moduleId = null` | A DYING RECOVERY MODIFIER (3.683.0; Eldritch Arts Block 5, C8). |
+| `registerDyingCheckOffer` | `key, offer, moduleId = null` | A DYING CHECK OFFER (3.721.53; Dreams & Shadows Block 6, C2). |
 | `registerFumbleModifier` | `key, modify, moduleId = null` | A FUMBLE MODIFIER (3.684.0; Eldritch Arts Block 6, G5, the audit's D6). |
 | `registerResonanceModifier` | `key, spec, moduleId = null` | A RESONANCE MODIFIER (3.684.0; Eldritch Arts Block 6, G5). |
 | `registerChargedItemRule` | `key, spec, moduleId = null` | A CHARGED-ITEM RULE (3.684.0; Eldritch Arts Block 6, G6 — the audit's D12, its feat half). |
@@ -96,7 +97,7 @@ Also on `game.trgPrime.modules`, defined in `module-api-workflow.mjs` because th
 
 The core's own workflows, handed to modules so they act through the same code paths as core content (damage, conditions, checks, casting, light, timers). The signatures are in the source (`module/module-api-workflow.mjs`, `buildModuleApi`).
 
-`activeRunesOn`, `activeToken`, `addPendingModifier`, `addRecurringDamage`, `applyConditionTags`, `applyConditionTagsTo`, `applyTypedDamage`, `armHold`, `armMove`, `askReactor`, `basicSaveHit`, `basicSaveSeverity`, `castAsReaction`, `castInnateOnce`, `castRefusal`, `castSpell`, `chargedItemLevelOf`, `clearHeldSpells`, `companionsOf`, `conditionHeld`, `contentPack`, `contentPacksFor`, `controlledCreature`, `controlledOf`, `convictionState`, `countsAsUnarmed`, `createCompanionFor`, `createEffectsOn`, `createFamiliarFor`, `deductGold`, `describeDamage`, `distanceBetween`, `endSpellOf`, `familiarsOf`, `formatAppliedTags`, `goldOf`, `grantTempHP`, `grantTemporaryImmunity`, `healActor`, `heldSpellsIn`, `heldStrikeDue`, `holdSoulDrain`, `innateSaveDCFor`, `investRefusal`, `isDead`, `isFederated`, `isUnderwater`, `itemUsesMax`, `itemUsesRemaining`, `keepsSpellbook`, `landHeldStrike`, `learnSpellDC`, `learnSpellOutcome`, `learnSpellTerms`, `levelDC`, `lightCirclesOf`, `lightLevelAt`, `mapPenalty`, `markTurnTable`, `metamagicCatalogue`, `moveLightCircles`, `movementThisTurn`, `placeLightCircles`, `placeStorm`, `reactionRefusal`, `readStoredSpell`, `recordControlled`, `recordTraitUsage`, `refreshTokenLight`, `regionContains`, `releaseControlled`, `releaseHeldSpell`, `releaseItemSpell`, `releaseSoulDrain`, `removeLightCircles`, `resolveAction`, `resolveBasicActionAtTotal`, `rodUseRefusal`, `rollAfflictionSave`, `rollCheck`, `rollCriticalInjury`, `rollExhaustionCheck`, `rollFalling`, `rollItemDepletion`, `rollResonanceEvent`, `rollWeaponAttack`, `rollWeaponDamage`, `runAreaEffect`, `runStrikeSeries`, `runeFrequencyAllows`, `runeMarkersOf`, `runeUseUpdates`, `runesFor`, `runesToField`, `setSpellSustainer`, `sheathedWeapons`, `spellCastable`, `spellDamagePerDieBonus`, `spellStoreHost`, `spendConviction`, `spendFromRod`, `spendReaction`, `startItemTimer`, `stopItemTimer`, `storeForeignSpell`, `teleportationArrives`, `teleportationFails`, `temporaryImmunityRefusal`, `traitCheck`, `traitGate`, `unarmedAbilityWeapon`
+`activeRunesOn`, `activeToken`, `addPendingModifier`, `addRecurringDamage`, `applyConditionTags`, `applyConditionTagsTo`, `applyTypedDamage`, `armHold`, `armMove`, `askReactor`, `basicSaveHit`, `basicSaveSeverity`, `castAsReaction`, `castInnateOnce`, `castRefusal`, `castSpell`, `chargedItemLevelOf`, `clearHeldSpells`, `companionsOf`, `conditionHeld`, `contentPack`, `contentPacksFor`, `controlledCreature`, `controlledOf`, `convictionState`, `countsAsUnarmed`, `createCompanionFor`, `createEffectsOn`, `createFamiliarFor`, `deductGold`, `describeDamage`, `distanceBetween`, `endSpellOf`, `familiarsOf`, `formatAppliedTags`, `goldOf`, `grantTempHP`, `grantTemporaryImmunity`, `healActor`, `heldSpellsIn`, `heldStrikeDue`, `holdSoulDrain`, `innateSaveDCFor`, `investRefusal`, `isDead`, `isFederated`, `isUnderwater`, `itemUsesMax`, `itemUsesRemaining`, `keepsSpellbook`, `landHeldStrike`, `learnSpellDC`, `learnSpellOutcome`, `learnSpellTerms`, `levelDC`, `lightCirclesOf`, `lightLevelAt`, `mapPenalty`, `markTurnTable`, `naturalHealingHP`, `metamagicCatalogue`, `moveLightCircles`, `movementThisTurn`, `placeLightCircles`, `placeStorm`, `reactionRefusal`, `readStoredSpell`, `recordControlled`, `recordTraitUsage`, `refreshTokenLight`, `regionContains`, `releaseControlled`, `releaseHeldSpell`, `releaseItemSpell`, `releaseSoulDrain`, `removeLightCircles`, `resolveAction`, `resolveBasicActionAtTotal`, `rodUseRefusal`, `rollAfflictionSave`, `rollCheck`, `rollCriticalInjury`, `rollExhaustionCheck`, `rollFalling`, `rollItemDepletion`, `rollResonanceEvent`, `rollWeaponAttack`, `rollWeaponDamage`, `runAreaEffect`, `runStrikeSeries`, `runeFrequencyAllows`, `runeMarkersOf`, `runeUseUpdates`, `runesFor`, `runesToField`, `setSpellSustainer`, `sheathedWeapons`, `spellCastable`, `spellDamagePerDieBonus`, `spellStoreHost`, `spendConviction`, `spendFromRod`, `spendReaction`, `startItemTimer`, `stopItemTimer`, `storeForeignSpell`, `teleportationArrives`, `teleportationFails`, `temporaryImmunityRefusal`, `traitCheck`, `traitGate`, `unarmedAbilityWeapon`
 
 ## Hooks the core fires
 
@@ -127,6 +128,21 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Added in 3.721.53
+
+Dreams & Shadows Block 6, the racial feats (R-0114). Every seam is opt-in.
+
+- **`registerDyingCheckOffer(key, offer, moduleId)`** (C2): `offer({ actor, degree })` is awaited after a Dying Check is rolled and after Deathless (not on a Critical or Heroic) and answers null or `{ label, question, accept() }`. The player is asked; on yes `accept()` returns `{ degree, hpFloor, line }` or null (the module pays its cost there). `degree` replaces the check's, `hpFloor` heals the creature up to that many HP once the check is applied (through `healActor`), `line` goes on the card. The first offer taken ends the asking.
+- **A check reaction's `degree` answer** (C8): an after-answer `{ degree: "failure" | "partial" | … , label }` without `reroll` replaces the check's degree (the total is unchanged) and says so on the card.
+- **A reroll answer's `modifiers`** (C9): with `reroll: true`, `modifiers` are added to the new roll only.
+- **Declarations** (on effects or live abilities, read through `declarationCarriers`):
+  - `fallHalving.factor` (C1): a fraction between 0 and 1 (Softwing Landing: 0.25); the smallest declared wins; default ½.
+  - `studyTarget: { label, capacity, timeModifiers }` (C3): extra Studied Target capacity, and study-time modifiers by key (`round`, `minute`, `tenMinutes`, `hour`).
+  - `shadowStanceCondition: { key: "hidden", label }` (C4): Shadow Stance gives Hidden instead of Concealed.
+  - `flankWith: { label, names }` (C5): an ally whose name, creature type or traits contain one of the words (or its plural) counts as your flanking partner when no ally already flanks.
+- **A granted spell's overrides** (C6): an item flag `grantedSpellOverrides: { "<spell>": { castAP, components: "none", addTraits } }` changes the copy the grant creates.
+- **`helpers.naturalHealingHP(maxHP, hours)`** (C7): the HP that many hours of rest restore.
 
 ## Changed in 3.721.51
 

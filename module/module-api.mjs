@@ -310,6 +310,8 @@ function emptyRegistry() {
      * `applyDyingRecovery`.
      */
     dyingRecoveryModifiers: new Map(),
+    // THE DYING CHECK'S OWN OFFERS (3.721.53; Dreams & Shadows Block 6, C2): Nine Lives.
+    dyingCheckOffers: new Map(),
     /**
      * ELDRITCH ARTS BLOCK 6, GROUP B (3.684.0; G5, G6, G26).
      *   fumbleModifiers     key → ctx => {modifier, bias, label, line} | null:
@@ -2104,6 +2106,34 @@ export function registerDyingRecoveryModifier(key, modify, moduleId = null) {
   registry.dyingRecoveryModifiers.set(k, modify);
   noteContributor(moduleId);
   return true;
+}
+
+/**
+ * A DYING CHECK OFFER (3.721.53; Dreams & Shadows Block 6, seam C2). Nine
+ * Lives (Felinaris): "Free; Trigger you have to make a dying check. You may
+ * expend a conviction point to treat the check as a Critical Result and
+ * immediately restore yourself to a minimum of 1 HP." Until now the only thing
+ * that could rewrite a Dying Check was the Deathless rune, hard-wired.
+ *
+ * `offer(ctx)` is awaited after the check is rolled and after Deathless, with
+ * `{ actor, degree }`, and answers null or `{ label, question }` (HTML for the
+ * prompt). The player is asked; on yes, `accept()` (the answer's own) is
+ * awaited and returns `{ degree, hpFloor, line }`: `degree` replaces the
+ * check's ("critical"), `hpFloor` restores the creature to at least that many
+ * HP once the check is applied, `line` is said on the card. The module pays
+ * its own cost inside `accept` and may refuse there by returning null. The
+ * first offer taken ends the asking. Not offered on a Heroic or a Critical.
+ */
+export function registerDyingCheckOffer(key, offer, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof offer !== "function") { problem(`registerDyingCheckOffer: "${key}" needs a key and an offer(ctx) function`); return false; }
+  registry.dyingCheckOffers.set(k, offer);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredDyingCheckOffers() {
+  return Array.from(registry.dyingCheckOffers?.entries?.() ?? []).map(([key, offer]) => ({ key, offer }));
 }
 
 export function registeredDyingRecoveryModifiers() {

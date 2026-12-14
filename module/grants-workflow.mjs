@@ -4,7 +4,7 @@ import { runExclusiveForActor } from "./grant-queue.mjs";
 import { applySpecialistSkillGrants, declaresSpecialistSkills, specialistAlternativeOwed } from "./specialist-grants.mjs";
 import { alignmentFeat, alignmentFeatNames, aspectItems, divineResolveTopUp } from "./crusader.mjs";
 import { warriorsResolveTopUp } from "./fighter.mjs";
-import { declaredConvictionTopUp, grantedSpellAbilityFor } from "./focus-declarations.mjs";
+import { declaredConvictionTopUp, grantedSpellAbilityFor, grantedSpellOverridesFor, withAddedTraits } from "./focus-declarations.mjs";
 import { scoundrelsLuckTopUp } from "./rogue.mjs";
 import { FOUNDATION_ITEM_TYPES } from "./config.mjs";
 import { packItemData } from "./items.mjs";
@@ -460,6 +460,11 @@ export async function applyGrant(
       // ITS OWN MAGICAL ABILITY, WHEN THE GRANT NAMES ONE (3.664.0).
       const ownAbility = grantedSpellAbilityFor(sourceItem, data.name);
       if (ownAbility) foundry.utils.setProperty(data, "flags.trg-prime.castingAbilityOverride", ownAbility);
+      // HOW IT IS CAST, WHEN THE GRANT SAYS (3.721.53, C6): Hunter's Gaze.
+      const overrides = grantedSpellOverridesFor(sourceItem, data.name);
+      if (overrides?.castAP !== undefined) data.system.castAP = overrides.castAP;
+      if (overrides?.components) data.system.components = { ...(data.system.components ?? {}), ...overrides.components };
+      if (overrides?.addTraits) data.system.traits = withAddedTraits(data.system.traits, overrides.addTraits);
     }
     created.push(data);
   }
