@@ -37,7 +37,7 @@ const MUTATIONS = [
   { name: "G the handler ignores the stance", file: AFW, from: "    const terms = lungeStrikeTerms({ lungingStance });", to: "    const terms = lungeStrikeTerms({});" },
   { name: "G Lunging Stance stamps no declaration", file: FW, from: "        flags: { lungePenaltiesNegated: true },\n", to: "" },
   { name: "H the owned Lunge note not repaired", file: PR, from: "    id: \"lunge-note\", itemType: \"feat\", name: \"Lunge\", effect: \"Lunge\",", to: "    id: \"lunge-note\", itemType: \"feat\", name: \"Lunge\", effect: \"Lunge note\"," },
-  { name: "H the migration not re-run", file: MIG, from: "const effectRepairs = (await runIf(\"3.705.1\", ", to: "const effectRepairs = (await runIf(\"3.705.0\", " },
+  { name: "H the migration not re-run", file: MIG, from: "const effectRepairs = (await runIf(\"3.721.52\", ", to: "const effectRepairs = (await runIf(\"3.705.0\", " },
   { name: "H a 3.704.0 owned copy not repaired", file: PR, from: "    id: \"lunge-note-3704-1\", itemType: \"feat\", name: \"Lunge\", effect: \"Lunge\",", to: "    id: \"lunge-note-3704-1\", itemType: \"feat\", name: \"Lunge\", effect: \"Lunge note\"," }
 ];
 

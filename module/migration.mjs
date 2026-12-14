@@ -108,7 +108,8 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.721.8: and again for Shape Of The Animal's form prompt (Graham, 1 Dec 2026).
 // 3.721.35: and again for Guidance's and Tame's caster-level durations (Graham, 10 Dec 2026).
 // 3.721.51: the Arcanist keeps the Spellbook — existing Arcanists given or adopting one (Graham, 14 Dec 2026, Q3).
-export const TRG_SCHEMA_VERSION = "3.721.51";
+// 3.721.52: and again, so owned Arcanist notes name the Spellbook (R-0113; the effect-repairs pass).
+export const TRG_SCHEMA_VERSION = "3.721.52";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -923,7 +924,8 @@ export async function migrateWorldData(fromVersion = "") {
   // RE-VERSIONED TO 3.704.1: the same notes again, the -1 alone (Graham's ruling).
   // RE-VERSIONED TO 3.705.0: the Lunge note again, any attack action.
   // RE-VERSIONED TO 3.705.1: the Lunge and Lunging Stance notes, revised Lunge.
-  const effectRepairs = (await runIf("3.705.1", "declared effect repairs on owned items (Undead disease; Ooze disease and precision; the Storgar note; the Lunge and Lunging Stance notes)",
+  // RE-VERSIONED TO 3.721.52: the Arcanist's note names the Spellbook (R-0113).
+  const effectRepairs = (await runIf("3.721.52", "declared effect repairs on owned items (Undead disease; Ooze disease and precision; the Storgar note; the Lunge and Lunging Stance notes; the Arcanist note)",
     () => migrateOwnedEffectRepairs(actors, tokenActors, Array.from(game.items ?? [])))) ?? [];
   result.effectRepairs = effectRepairs;
 

@@ -88,7 +88,7 @@ ok("M5 an item with no ladder, and anything not alchemical, is left",
   lv.levelledNameFor(at(A("Fist of Rock"), 9), NAMES) === null && lv.levelledNameFor({ name: "Health", type: "gear", system: { itemLevel: 5 }, flags: {} }, NAMES) === null);
 const mig = strip(read("module", "migration.mjs"));
 ok("M6 the schema is raised and the pass gated at 3.721.39",
-  /export const TRG_SCHEMA_VERSION = "3\.721\.(?:39|51)";/.test(mig) /* 3.721.51 raised it again (R-0112) */
+  /export const TRG_SCHEMA_VERSION = "3\.721\.(?:39|51|52)";/.test(mig) /* 3.721.51 raised it again (R-0112) */
   && /runIf\("3\.721\.39", "levelled alchemical items take their level in their name",\s*\(\) => migrateLevelledNames\(\[\.\.\.actors, \.\.\.tokenActors\], Array\.from\(game\.items \?\? \[\]\)\)\)\)/.test(mig));
 const pass = mig.slice(mig.indexOf("async function migrateLevelledNames("));
 ok("M7 the pass reads the plain names from the alchemical pack and renames through levelledNameFor",

@@ -14984,6 +14984,19 @@
       "reason": "grantedGear is resolved by NAME from the gear pack; left on the old name, a new Wizard would be granted nothing and the card would report it unresolved.",
       "declaredAt": "2026-11-24",
       "systemVersion": "3.712.3"
+    },
+    {
+      "id": "arcanist-note-spellbook",
+      "op": "editEffect",
+      "pack": "feats",
+      "name": "Arcanist",
+      "effect": "Arcanist",
+      "path": "description",
+      "from": "Fill a spellbook of four arcane cantrips, then prepare two of THOSE four each day — both from the Magic tab (Arcanist card). BSB is trued up to half your level, but only if you do not already have a higher BSB. One of Arcana, Linguistics, Planes or Power Manipulation becomes a class skill (Use button). May learn Wizard (Adept) feats. Spellcraft for these cantrips uses Intelligence, the arcane tradition's ability.",
+      "to": "You are given a Spellbook: write its four arcane cantrips (and any levelled spells your caster feats add) into it from the Spellbook's own sheet — open it from your inventory or the Open Spellbook button. Each day, prepare two of THOSE four cantrips and memorise your feat spell slots from the book on the Magic tab (Arcanist — Memorisation card). BSB is trued up to half your level, but only if you do not already have a higher BSB. One of Arcana, Linguistics, Planes or Power Manipulation becomes a class skill (Use button). May learn Wizard (Adept) feats. Spellcraft for these cantrips uses Intelligence, the arcane tradition's ability.",
+      "declaredAt": "2026-12-14",
+      "systemVersion": "3.721.52",
+      "reason": "The Arcanist now keeps the core Spellbook item (3.721.51, R-0112): its book is written in from the Spellbook's sheet and the day's cantrips and slots are chosen on the Magic tab's Arcanist — Memorisation card. The note still sent the player to the Magic tab's old Arcanist card to fill the book. Graham, 14 Dec 2026: \"Yes please correct the text\"."
     }
   ]
 }

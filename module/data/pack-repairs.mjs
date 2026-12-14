@@ -2921,6 +2921,16 @@ export const EFFECT_REPAIRS = Object.freeze([
     from: { description: "Enter via the Use button (1 AP; melee weapon): Attacks of Opportunity reach 5 ft further, and Lunge's -1 is negated automatically while the stance is up." },
     to: { description: "Enter via the Use button (1 AP; melee weapon): Attacks of Opportunity reach 5 ft further, and a Lunge's Reach -2 is negated automatically while the stance is up." },
     reason: "Revised Lunge: the stance negates the Reach -2; the 3.704.1 note named Lunge's -1."
+  },
+  /* 3.721.52 — the Arcanist keeps the Spellbook (R-0112, 3.721.51); its note
+   * still sent the player to the Magic tab's old Arcanist card to fill the
+   * book. Graham, 14 Dec 2026: "Yes please correct the text". */
+  {
+    id: "arcanist-note-spellbook", itemType: "feat", name: "Arcanist", effect: "Arcanist",
+    since: "3.721.52",
+    from: { description: "Fill a spellbook of four arcane cantrips, then prepare two of THOSE four each day — both from the Magic tab (Arcanist card). BSB is trued up to half your level, but only if you do not already have a higher BSB. One of Arcana, Linguistics, Planes or Power Manipulation becomes a class skill (Use button). May learn Wizard (Adept) feats. Spellcraft for these cantrips uses Intelligence, the arcane tradition's ability." },
+    to: { description: "You are given a Spellbook: write its four arcane cantrips (and any levelled spells your caster feats add) into it from the Spellbook's own sheet — open it from your inventory or the Open Spellbook button. Each day, prepare two of THOSE four cantrips and memorise your feat spell slots from the book on the Magic tab (Arcanist — Memorisation card). BSB is trued up to half your level, but only if you do not already have a higher BSB. One of Arcana, Linguistics, Planes or Power Manipulation becomes a class skill (Use button). May learn Wizard (Adept) feats. Spellcraft for these cantrips uses Intelligence, the arcane tradition's ability." },
+    reason: "The Arcanist's book is the Spellbook item now (3.721.51); the note named the old Magic-tab card."
   }
 ]);
 

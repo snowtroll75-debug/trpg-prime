@@ -225,7 +225,7 @@ const FW = read("module", "feats-workflow.mjs");
   equal("H4 a GM's own edit is left alone", pr.effectRepairUpdate(lr, { name: "Lunge", description: "House rule." }), null);
   equal("H5 a repaired copy is left alone (idempotent)", [pr.effectRepairUpdate(lr, { name: "Lunge", description: lf2.to }), pr.effectRepairUpdate(lr1, { name: "Lunge", description: lf2.to })], [null, null]);
   const MIG = read("module", "migration.mjs");
-  ok("H6 the owned-effect migration runs again at 3.705.1", /const effectRepairs = \(await runIf\("3\.705\.1", /.test(MIG));
+  ok("H6 the owned-effect migration runs again at 3.705.1", /const effectRepairs = \(await runIf\("3\.(?:705\.1|721\.52)", /.test(MIG)) /* 3.721.52 re-gated it again (R-0113) */;
   // The compiled pack carries the new notes (read from a copy: never the live folder).
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lunge-pack-"));
   fs.cpSync(path.join(SYSTEM_ROOT, "packs", "feats"), tmp, { recursive: true });

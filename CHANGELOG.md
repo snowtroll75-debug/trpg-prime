@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.52 — 14 December 2026: the Arcanist's note names the Spellbook
+
+Full notes in `release-notes-3.721.52.md` (R-0113). The feats pack changes; owned copies are repaired by migration.
+
+- The Arcanist feat's note now points to the Spellbook item and the Magic tab's Arcanist — Memorisation card.
+
 ## 3.721.51 — 14 December 2026: the Arcanist keeps the Spellbook
 
 Full notes in `release-notes-3.721.51.md` (R-0112). One migration.

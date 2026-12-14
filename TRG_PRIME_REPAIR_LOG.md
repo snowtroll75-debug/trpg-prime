@@ -1,3 +1,12 @@
+## R-0113 — The Arcanist's note names the Spellbook (3.721.52)
+
+- **Reported:** found in the 3.721.51 live test (14 December 2026); Graham the same day: "Yes please correct the text."
+- **Root cause:** the Arcanist feat's note effect (feats pack) still said the book was filled "from the Magic tab (Arcanist card)", the card 3.721.51 replaced.
+- **Fix:** `tools/data-fixes.json` `arcanist-note-spellbook` (applied to `packs/feats`; only that note changed); `module/data/pack-repairs.mjs` EFFECT_REPAIRS `arcanist-note-spellbook` for owned copies; the effect-repairs pass (`migrateOwnedEffectRepairs`) and `TRG_SCHEMA_VERSION` re-gated to 3.721.52 (`migration.mjs`).
+- **Graham's other answer the same day:** removing the Arcanist feat taking its book's spells with it "is fine as you have done it" — unchanged.
+- **Tests:** `verify-fixes-3721-52`, `mutate-fixes-3721-52`; schema and effect-pass gate anchors re-pointed in verify-fixes-3721-8/-39/-51, verify-lunge-3704, and the mutants that name them (mutate-lunge-3704, mutate-live-fixes-3-627-1, mutate-joint-audit-3699, mutate-movement-trait-3700, and the schema mutants).
+- **Delivered:** built 14 December 2026 on `fix/arcanist-note`.
+
 ## R-0112 — The Arcanist keeps the Spellbook (3.721.51)
 
 - **Reported:** Graham, 14 December 2026 (with the Arcane Caster Feats document): "Arcanist does not grant the character a spellbook (like a wizard or archmage) and instead has its own system built into the magic tab. This is very confusing." Rulings Q1–Q4 the same day.
