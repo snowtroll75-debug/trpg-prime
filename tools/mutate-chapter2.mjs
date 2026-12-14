@@ -155,8 +155,9 @@ const MUTATIONS = [
   {
     file: FW,
     name: "I2 Shadow Stance goes back to an untimed Concealed",
-    from: '  await applyConditionTags(actor, [{ key: "concealed", label: "Concealed" }], { expiresRound });',
-    to: '      await actor.toggleStatusEffect("concealed", { active: true });',
+    // Re-anchored at 3.721.53 (C4): the condition is the declared one, Concealed by default.
+    from: '  await applyConditionTags(actor, [{ key: swap.key, label: swap.label }], { expiresRound });',
+    to: '      await actor.toggleStatusEffect(swap.key, { active: true });',
     breaks: "I6/I9 — a permanent -2 to be hit for one AP, until somebody notices"
   },
   {

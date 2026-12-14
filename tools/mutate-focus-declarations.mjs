@@ -59,7 +59,7 @@ const MUTATIONS = [
   // names a halving as well as a cut.
   { name: "a fall can go negative", file: FD, from: "  return Math.max(0, halved - Math.max(0, Math.floor(Number(feet) || 0)));", to: "  return halved - Math.max(0, Math.floor(Number(feet) || 0));", breaks: "I4" },
   { name: "the card hides the reduction", file: FW, from: "  if ((fallCut.feet > 0 || fallHalf.halves) && entered > 0) {", to: "  if (false) {", breaks: "I5" },
-  { name: "the halving is not applied", file: FD, from: "  const halved = halves ? Math.floor(start / 2) : start;", to: "  const halved = start;", breaks: "I7" },
+  { name: "the halving is not applied", file: FD, from: "  const halved = f < 1 ? Math.floor(start * f) : start;", to: "  const halved = start;", breaks: "I7" }, // re-anchored at 3.721.53 (C1)
   { name: "carrying strength ignores declarations", file: ST, from: "  return hauler + fromItems + declaredCarryStrength(items);", to: "  return hauler + fromItems;", breaks: "I6" },
   { name: "a single granted ability word is ignored", file: FD, from: "  if (typeof raw === \"string\") key = norm(raw);", to: "", breaks: "J1" },
   { name: "the grant table matches every spell", file: FD, from: "      if (norm(name) === wanted) { key = norm(ability); break; }", to: "      key = norm(ability); break;", breaks: "J2" },

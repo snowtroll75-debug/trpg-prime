@@ -11,7 +11,7 @@
   - **C6** (`focus-declarations.mjs`, `grants-workflow.mjs`): `grantedSpellOverridesFor`, `withAddedTraits`.
   - **C7** (`module-api-workflow.mjs`): `helpers.naturalHealingHP`.
   - **C8, C9** (`reactions/reactions-workflow.mjs`): a degree answer; a reroll answer's modifiers on the new roll.
-- **Tests:** `verify-fixes-3721-53`, `mutate-fixes-3721-53`.
+- **Tests:** `verify-fixes-3721-53`, `mutate-fixes-3721-53`; re-scoped verify-chapter2 I6 and verify-focus-declarations I4/I7–I9 (the new `swap` and `factor`), with mutate-chapter2 I2 and mutate-focus-declarations' halving mutant; `uncalled-exports.json` keeps `flankWordForms`, `shadowStanceConditionFor` and `fallFactor` (called in their own files, exported for the harness).
 
 ## R-0113 — The Arcanist's note names the Spellbook (3.721.52)
 

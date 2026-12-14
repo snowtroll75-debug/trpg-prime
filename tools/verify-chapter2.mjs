@@ -502,7 +502,8 @@ const flagsOf = (row) => row?.flags?.["trg-prime"] ?? {};
   // THE STANCE'S BODY, moved out of the button at 3.683.0 (seam C19).
   const stance = workflow.slice(workflow.indexOf("async function enterShadowStanceFor("), workflow.indexOf("The A-batch automation registry"));
   ok("I6 Shadow Stance puts Concealed on a clock",
-    /applyConditionTags\(actor, \[\{ key: "concealed", label: "Concealed" \}\], \{ expiresRound \}\)/.test(stance),
+    // RE-ANCHORED AT 3.721.53 (C4): the condition is Concealed unless a carrier declares Hidden (shadowStanceConditionFor).
+    /applyConditionTags\(actor, \[\{ key: swap\.key, label: swap\.label \}\], \{ expiresRound \}\)/.test(stance) && /return \{ key: "concealed", label: "Concealed", by: "" \};/.test(workflow),
     "it printed 'until the start of your next turn' and applied a condition that never ended");
   ok("I7 counting to the START of the next round",
     /Number\(game\.combat\?\.round \?\? 0\) \+ 1/.test(stance));
