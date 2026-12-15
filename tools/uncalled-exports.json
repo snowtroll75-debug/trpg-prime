@@ -243,7 +243,8 @@
     "module/senses.mjs#senseRangeBonuses": "Pure rule (3.684.0, G13; Void Pact): the declared sense range bonuses, called by sensesOf in this file and driven by verify-ea-block6c-core.",
     "module/stat-rows.mjs#statRowValue": "Pure rule (3.667.0), called in-file by statRowEntries; exported so verify-block3-core A5 can hold a row's value to its ability floor and level steps.",
     "module/traits.mjs#penetrateBarrierBehaviour": "Harness-only assertion, kept deliberately: the content it acts on has not been written yet, so there is nothing for it to be called from. Delete only when it is decided that content will never exist. (Reason on record in the 23 Aug handover.)",
-    "module/uses.mjs#focusInnateDefaultUses": "The innate-spell half of focusDefaultUses (3.665.0), which calls it for every spell; shipped code reaches it only through that wrapper. Kept exported so verify-focus-innate-uses can keep pinning the 3.562.0 rule on its own, unchanged by D1."
+    "module/uses.mjs#focusInnateDefaultUses": "The innate-spell half of focusDefaultUses (3.665.0), which calls it for every spell; shipped code reaches it only through that wrapper. Kept exported so verify-focus-innate-uses can keep pinning the 3.562.0 rule on its own, unchanged by D1.",
+    "module/module-api.mjs#registeredSupersededFeats": "Module-author introspection (R-0115): lists the core feats a module has superseded; read by verify-fixes-3721-54 and by modules' own checks, never by the system."
   },
   "orphans": [
     "module/afflictions.mjs#STAGE_DELTA",
