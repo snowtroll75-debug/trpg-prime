@@ -597,9 +597,13 @@ function actorPrerequisiteStats(actor) {
   // CLASS ABILITY item, and one requires "Divine Ally". Whether a
   // requirement is stored as a feat or an ability is an implementation
   // detail of this system, not something the book knows about.
+  // NOT A FEAT ANYTHING MAY BUILD ON (3.721.58, S7; Borrowed Knack: "A feat
+  // gained through Borrowed Knack cannot be used as a prerequisite for another
+  // feat, archetype, class ability or permanent character option"): an item
+  // carrying `flags.trg-prime.notPrerequisite` (who lent it) is left out.
   const ownedNames = new Set(
     Array.from(actor?.items ?? [])
-      .filter((item) => item?.type === "feat" || item?.type === "ability")
+      .filter((item) => (item?.type === "feat" || item?.type === "ability") && !countsAsNoPrerequisite(item))
       .map((item) => prerequisiteNameKey(item.name))
   );
 
@@ -840,7 +844,16 @@ const FEAT_GATED_SLOTS = Object.freeze(["racialFeat", "archetypeFeat", "classFea
 
 /** The names of the feats an actor owns, as the gates read them. */
 export function ownedFeatNames(actor) {
-  return Array.from(actor?.items ?? []).filter((i) => i?.type === "feat").map((i) => String(i?.name ?? ""));
+  return Array.from(actor?.items ?? []).filter((i) => i?.type === "feat" && !countsAsNoPrerequisite(i)).map((i) => String(i?.name ?? ""));
+}
+
+/**
+ * A FEAT HELD BUT NOT BUILT ON (3.721.58, S7): `flags.trg-prime.notPrerequisite`
+ * names what lent it (Borrowed Knack). It works as the feat; it opens nothing.
+ */
+function countsAsNoPrerequisite(item) {
+  const v = item?.flags?.["trg-prime"]?.notPrerequisite;
+  return Boolean(v) && String(v).trim() !== "";
 }
 
 /**

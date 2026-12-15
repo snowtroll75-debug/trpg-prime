@@ -66,7 +66,8 @@ export async function performRestForActor(actor, {
   attemptPowerRecovery,
   sustainingASpell,
   ate = true,
-  drank = true
+  drank = true,
+  restExtra = null
 }) {
   /*
    * HAUNTED (3.606.0). Speak With Dead's Critical: a spirit "relentlessly
@@ -88,7 +89,12 @@ export async function performRestForActor(actor, {
   if (deniedEffect && actor?.effects?.get?.(deniedEffect.id)) await deniedEffect.delete();
   const tableHours = Math.max(0, Math.floor(Number(hours) || 0));
   const realHours = haunted ? 0 : tableHours;
-  const benefitHoursBase = restDenied ? 0 : realHours;
+  // EXTRA HOURS FOR THE PARTY (3.721.58, Q9; Call of the Road): the benefit
+  // is reckoned on more hours than the clock spends. Not for an active night.
+  const { hoursWithRestExtra } = await import("./rest-rate.mjs");
+  const extraApplies = Boolean(restExtra) && activity !== "active";
+  const benefitHoursBase = restDenied ? 0 : extraApplies ? hoursWithRestExtra(realHours, restExtra) : realHours;
+  const restExtraHours = extraApplies ? benefitHoursBase - realHours : 0;
   // TRANCE (Chapter 2, the Elf's Immortal): "You don't need to sleep and
   // will gain the benefits of a night's rest simply by entering a trance
   // state for 4 hours."
@@ -436,7 +442,9 @@ export async function performRestForActor(actor, {
     doomedHealed,
     doomedRemaining: Math.max(0, doomedBefore - doomedHealed),
     dreamLichen,
-    restRates
+    restRates,
+    restExtraHours,
+    restExtraLabel: restExtraHours ? String(restExtra?.label ?? "") : ""
   };
 }
 
@@ -651,6 +659,10 @@ export async function postRestSummaryCard(summary) {
       `<strong>No rest benefit</strong>: ${summary.restDenied} — <strong>nothing is recovered</strong> from this rest.`
     ));
   }
+  // EXTRA HOURS FOR THE PARTY (3.721.58, Q9), said before what they bought.
+  if (summary.restExtraHours > 0) {
+    lines.push(summaryLine(`<em>+${summary.restExtraHours} hour${summary.restExtraHours === 1 ? "" : "s"} of rest benefit (${summary.restExtraLabel}).</em>`));
+  }
   // A RATE FROM AN EFFECT (3.687.0, H15), said before what it changed.
   if (summary.restRates) {
     const { restRateLine } = await import("./rest-rate.mjs");
@@ -746,12 +758,19 @@ export async function performRest(entries, shared) {
   // roster naming it twice, a caller that merged two lists) is rested
   // once, under its first entry. Keyed by UUID, so an unlinked token's
   // actor and its base actor stay two creatures.
+  // EXTRA HOURS FOR THE PARTY (3.721.58, Q9): declared by anyone camping in
+  // this rest, given to everyone in it.
+  const { restExtraOf } = await import("./rest-rate.mjs");
+  const restExtra = restExtraOf((entries ?? []).flatMap((e) => [
+    ...Array.from(e?.actor?.appliedEffects ?? e?.actor?.effects ?? []),
+    ...Array.from(e?.actor?.items ?? [])
+  ]));
   const seen = new Set();
   for (const entry of entries) {
     const key = entry?.actor?.uuid ?? entry?.actor?.id;
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    const summary = await performRestForActor(entry.actor, { ...shared, ...entry });
+    const summary = await performRestForActor(entry.actor, { ...shared, ...entry, restExtra });
     await postRestSummaryCard(summary);
     summaries.push(summary);
   }

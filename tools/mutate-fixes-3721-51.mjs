@@ -44,7 +44,7 @@ const MUTATIONS = [
   { file: ITPL, name: "the Arcanist's section not drawn", from: "      {{#each archetypeBooks as |arch|}}", to: "      {{#each nothing as |arch|}}", breaks: "B5" },
   { file: BOOT, name: "no refresh registered", from: "  registerSpellbookRefresh();\n", to: "", breaks: "B6" },
   { file: AS, name: "any item change re-draws", from: "    if (item?.type !== \"spell\" || actor?.documentName !== \"Actor\") return;", to: "    if (actor?.documentName !== \"Actor\") return;", breaks: "B7" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.721.50\"", breaks: "R3" },
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.58\"", to: "\"version\": \"3.721.50\"", breaks: "R3" },
   { file: AS, name: "no cantrip marked as today's", from: "preparedToday: today.has(c.name)", to: "preparedToday: false", breaks: "B1b" },
   { file: GR, name: "a derived grant not counted", from: "|| (typeof derive === \"function\" && item ? Boolean(derive(item)) : false)", to: "|| false", breaks: "G5" },
   { file: GA, name: "the watcher does not pass the item", all: true, from: "declaresGrants(item.system, GRANT_FIELDS[item.type], item)", to: "declaresGrants(item.system, GRANT_FIELDS[item.type])", breaks: "G6" },

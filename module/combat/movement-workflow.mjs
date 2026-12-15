@@ -489,6 +489,11 @@ async function maybeOfferMovementAoO(tokenDocument, movement, armedKey) {
     // reads and clears, whatever move that is.
     const jumpAvoided = Boolean(actor?.getFlag?.(SYSTEM_ID, "jumpReactionsAvoided"));
     if (jumpAvoided) actor?.unsetFlag?.(SYSTEM_ID, "jumpReactionsAvoided")?.catch?.(() => {});
+    // A MOVE THAT TRIGGERS NO REACTIONS (3.721.58, S5; Master of Misdirection:
+    // "This Step does not trigger reactions"): declared before the move by
+    // `avoidReactionsOnNextMove`, read and cleared here as a jump's is.
+    const nextAvoided = Boolean(actor?.getFlag?.(SYSTEM_ID, "nextMoveReactionsAvoided"));
+    if (nextAvoided) actor?.unsetFlag?.(SYSTEM_ID, "nextMoveReactionsAvoided")?.catch?.(() => {});
     // THE FIRST MOVE OF THE TURN (3.670.0; Mantis Stance, B6-4): recorded on
     // each move of the mover's own turn while it carries the rule, so the
     // second is never the first. Only then (found in review): a move made
@@ -511,7 +516,7 @@ async function maybeOfferMovementAoO(tokenDocument, movement, armedKey) {
     // action, `{ fullMoveOnly: true }`). Read with the Swarm's immunity, as
     // one more property of the mover.
     const { movementProvokeExempt } = await import("../creature-ability-rules.mjs");
-    const moverImmune = jumpAvoided || firstFree || Boolean(
+    const moverImmune = jumpAvoided || nextAvoided || firstFree || Boolean(
       actorDefences(actor?.system ?? {}).immunities?.has?.(IMMUNITY_TOKENS.movementReaction))
       || movementProvokeExempt(Array.from(actor?.items ?? []), {
         movedFeet: proposedDistance(movement),

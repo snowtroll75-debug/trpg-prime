@@ -83,3 +83,41 @@ export function restRateLine(rates) {
   const by = (rates.labels ?? []).filter(Boolean);
   return `${parts.join(", ")}${by.length ? ` (${[...new Set(by)].join(", ")})` : ""}.`;
 }
+
+/**
+ * EXTRA HOURS FOR THE PARTY (3.721.58, Q9; Dreams & Shadows' Call of the
+ * Road: "For every three full hours of rest that your party get, they gain an
+ * additional hour"). An effect or item of ANY creature resting carries
+ * `flags.trg-prime.restExtraHours = { per, extra, label }`; every creature in
+ * that rest gains `extra` hours of benefit for each `per` full hours. The
+ * table's clock keeps the real hours. Several declarations do not stack: the
+ * most generous is used.
+ */
+const REST_EXTRA_FLAG = "restExtraHours";
+
+function normaliseRestExtra(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const per = Math.floor(Number(raw.per));
+  const extra = Math.floor(Number(raw.extra));
+  if (!(per >= 1) || !(extra >= 1) || per > 24 || extra > 24) return null;
+  return { per, extra, label: String(raw.label ?? "").trim() || "Extra rest" };
+}
+
+/** The most generous declaration among these documents (effects or items), or null. */
+export function restExtraOf(docs = []) {
+  let best = null;
+  for (const doc of Array.isArray(docs) ? docs : Array.from(docs ?? [])) {
+    if (!doc || doc.disabled || doc.isSuppressed) continue;
+    const spec = normaliseRestExtra(doc.flags?.["trg-prime"]?.[REST_EXTRA_FLAG]);
+    if (!spec) continue;
+    if (!best || spec.extra / spec.per > best.extra / best.per) best = spec;
+  }
+  return best;
+}
+
+/** The hours of benefit a rest of `hours` gives under that declaration. */
+export function hoursWithRestExtra(hours, spec) {
+  const h = Math.max(0, Math.floor(Number(hours) || 0));
+  if (!spec) return h;
+  return h + Math.floor(h / spec.per) * spec.extra;
+}

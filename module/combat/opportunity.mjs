@@ -20,6 +20,7 @@ import { actorReactionBlock, FLAT_FOOTED_BLOCK } from "./reactions.mjs";
 import { chooseMeleeAttack, usableAttacks, getOrCreateUnarmedStrike } from "./strike.mjs";
 import { weaponReachExtension } from "./attack.mjs";
 import { spendReaction } from "./action-points-workflow.mjs";
+import { denialAgainst, isMovementTrigger, lostReactionLine, sortDeniedReactors } from "./movement-denial.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
 import { lungeWeapons, lungingStanceActive, lungingStanceThreatExtension } from "./action-feats.mjs";
 import {
@@ -333,6 +334,16 @@ export function stationaryReactors(moverToken) {
 
 /** Post a GM-whispered card offering an AoO to each eligible reactor. */
 async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
+  // REACTIONS TO THIS MOVER'S MOVEMENT, DENIED (3.721.58, S5; Decoy Line,
+  // Unseen Angle): denied outright, a reactor is told why with the blocked;
+  // its first reaction lost, it is offered and the taking does nothing.
+  let lost = {};
+  if (isMovementTrigger(triggerKind)) {
+    const moverUuid = provokerToken?.actor?.uuid ?? "";
+    const sorted = sortDeniedReactors(found?.reactors ?? [], (actor) => denialAgainst(Array.from(actor?.effects ?? []), moverUuid));
+    found = { ...found, reactors: sorted.reactors, blocked: [...(found?.blocked ?? []), ...sorted.blocked] };
+    lost = sorted.lost;
+  }
   const reactors = found?.reactors ?? [];
   const blocked = found?.blocked ?? [];
 
@@ -396,7 +407,7 @@ async function offerAttacksOfOpportunity(provokerToken, found, triggerKind) {
           provokerTokenId: provokerToken?.id ?? null,
           provokerSceneId: provokerToken?.scene?.id ?? canvas?.scene?.id ?? null,
           triggerKind,
-          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name, ...(found?.rules?.[actor.id] ? { rule: found.rules[actor.id] } : {}), ...(found?.answers?.[actor.id] ? { answers: found.answers[actor.id] } : {}) })),
+          reactors: reactors.map(({ token, actor }) => ({ actorId: actor.id, tokenId: token.id, name: actor.name, ...(found?.rules?.[actor.id] ? { rule: found.rules[actor.id] } : {}), ...(found?.answers?.[actor.id] ? { answers: found.answers[actor.id] } : {}), ...(lost[actor.id] ? { lostTo: lost[actor.id] } : {}) })),
           used: []
         }
       }
@@ -585,6 +596,8 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
     return null;
   }
 
+  // ITS FIRST REACTION LOST (3.721.58, S5): spent, and nothing happens.
+  if (entry.lostTo) return loseOpportunityReaction(message, card, entry, reactor);
   const result = await performOpportunityStrike(reactor, {
     provokerToken: canvas?.tokens?.get?.(card.provokerTokenId) ?? null,
     triggerKind: card.triggerKind,
@@ -606,6 +619,32 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
 }
 
 /**
+ * THE FIRST REACTION LOST (3.721.58, S5; Decoy Line's Success): the reaction
+ * is spent "without effect", the denial that lost it is used up, and the
+ * card says so. Nothing is rolled.
+ */
+async function loseOpportunityReaction(message, card, entry, reactor) {
+  if (!eligibleReactor(activeToken(reactor) ?? { actor: reactor })) {
+    ui.notifications.warn(`${reactor.name} can no longer take that reaction (${actorReactionBlock(reactor) ?? "no reaction available"}).`);
+    return null;
+  }
+  await spendReaction(reactor, `Attack of Opportunity (lost: ${entry.lostTo.label})`, { traits: "Attack" });
+  const effect = entry.lostTo.effectId ? reactor.effects?.get?.(entry.lostTo.effectId) : null;
+  if (effect) {
+    try { await effect.delete(); } catch (_e) { /* the GM removes it */ }
+  }
+  const { postOfferCard } = await import("./offer-card.mjs");
+  await postOfferCard({
+    speaker: ChatMessage.getSpeaker({ actor: reactor }),
+    content: `<div class="trg-prime trg-check-card"><header class="check-header"><div class="check-heading"><span class="check-actor">${reactor.name}</span><h3>Reaction lost</h3></div></header>${line(lostReactionLine(reactor.name, entry.lostTo.label))}</div>`
+  }, { anchor: reactor });
+  if (message.canUserModify?.(game.user, "update") ?? game.user.isGM) {
+    await message.setFlag(SYSTEM_ID, AOO_FLAG, { ...card, used: Array.from(new Set([...(card.used ?? []), entry.actorId])) });
+  }
+  return { lost: true };
+}
+
+/**
  * ANOTHER ANSWER TO THE PROVOKE (3.721.20, S4; Longarm Disciple): the
  * reactor's reaction spent on a Shove or a Trip against the provoker, at no
  * AP, instead of the Strike. The reaction is given back if nothing is rolled.
@@ -618,6 +657,7 @@ async function executeOpportunityAnswer(message, reactorActorId, actionKey) {
   const reactorToken = canvas?.tokens?.get?.(entry.tokenId) ?? null;
   const reactor = reactorToken?.actor ?? game.actors.get(reactorActorId) ?? null;
   if (!reactor) return null;
+  if (entry.lostTo) return loseOpportunityReaction(message, card, entry, reactor);
   if (!eligibleReactor(reactorToken ?? { actor: reactor })) {
     ui.notifications.warn(`${reactor.name} can no longer take that reaction (${actorReactionBlock(reactor) ?? "no reaction available"}).`);
     return null;

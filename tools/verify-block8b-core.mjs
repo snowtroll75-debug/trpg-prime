@@ -133,7 +133,7 @@ const ritualFn = cw.slice(cw.indexOf("export async function rollMagicRitual("), 
   // dialog left the sheet. Its PP is the rest's now, which applies the rate (above).
   ok("H15 the standalone Power Point Recovery dialog is gone; the sheet's PP recovery is the rest's",
     !/export async function rollPowerPointRecovery/.test(cw) && /export async function openActorRest\(actor\)/.test(rw));
-  ok("H15 the summary carries them and the card says so", /dreamLichen,\n\s*restRates\n\s*\};/.test(rw) && /const said = restRateLine\(summary\.restRates\);\n\s*if \(said\) lines\.push\(summaryLine\(`<em>\$\{said\}<\/em>`\)\);/.test(rw));
+  ok("H15 the summary carries them and the card says so", /dreamLichen,\n\s*restRates(?:,\n\s*restExtraHours,\n\s*restExtraLabel: [^\n]*)?\n\s*\};/.test(rw) && /const said = restRateLine\(summary\.restRates\);\n\s*if \(said\) lines\.push\(summaryLine\(`<em>\$\{said\}<\/em>`\)\);/.test(rw));
 }
 
 /* ================================================================== H16 */
@@ -284,8 +284,8 @@ const ritualFn = cw.slice(cw.indexOf("export async function rollMagicRitual("), 
 /* ================================================================== Z */
 {
   equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download],
-    ["3.721.57", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.57/trg-prime.zip"]);
-  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.57");
+    ["3.721.58", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.58/trg-prime.zip"]);
+  equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.58");
 }
 
 const EXPECTED = 60;

@@ -44,7 +44,7 @@ const MUTATIONS = [
   { name: "anybody's move spends the first", file: MW, from: "    if (carriesFirstMove && actor?.getFlag", to: "    if (actor?.getFlag", breaks: "C7" },
   { name: "every move is free", file: PF, from: "  return Boolean(carries) && Boolean(turnKey) && record !== turnKey;", to: "  return Boolean(carries) && Boolean(turnKey);", breaks: "C7" },
   { name: "a disabled effect frees the first move", file: PF, from: "  return Array.from(actor?.appliedEffects ?? actor?.effects ?? []).some((e) => !e?.disabled && carries(e));", to: "  return Array.from(actor?.appliedEffects ?? actor?.effects ?? []).some((e) => carries(e));", breaks: "C7" },
-  { name: "THE GAP: the first move still provokes", file: MW, from: "    const moverImmune = jumpAvoided || firstFree || Boolean(", to: "    const moverImmune = jumpAvoided || Boolean(", breaks: "C7" },
+  { name: "THE GAP: the first move still provokes", file: MW, from: "    const moverImmune = jumpAvoided || nextAvoided || firstFree || Boolean(", to: "    const moverImmune = jumpAvoided || nextAvoided || Boolean(", breaks: "C7" },
   // C8
   { name: "THE GAP: mapSteps is ignored", file: AW, from: "    const mapSteps = Math.max(powerSteps, Math.max(1, Math.trunc(Number(mapStepsOption) || 1)));", to: "    const mapSteps = powerSteps;", breaks: "C8" },
   // C9
@@ -75,7 +75,7 @@ const MUTATIONS = [
   { name: "Economic Spell is offered on a marked innate spell", file: CW, from: "\n    .filter((o) => !(innateMetamagic && o.kind === \"economic\"));", to: ";", breaks: "C12" },
   { name: "a cantrip takes metamagic", file: CW, from: "const innateMetamagic = isInnate && !isItemCast && !isCantrip && !innateCantripOf", to: "const innateMetamagic = isInnate && !isItemCast && !innateCantripOf", breaks: "C12" },
   // version
-  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.669.2\"", breaks: "Z0" }
+  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.58\"", to: "\"version\": \"3.669.2\"", breaks: "Z0" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-block6-core.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 const guard = guardFiles([...new Set(MUTATIONS.map((x) => x.file))]);

@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.58 — 15 December 2026: seams for Dreams & Shadows Block 7c
+
+Full notes in `release-notes-3.721.58.md` (R-0119). No migration, no compendium changes.
+
+- A creature may be denied reactions to one mover's movement, or lose the first such reaction; a move may trigger no reactions.
+- A lent feat (Borrowed Knack) works but qualifies for nothing.
+- Extra hours of rest for the whole party (Call of the Road).
+- A poison dose held and delivered later (Venom in the Shadow); the Strike's announcement names its declared precision dice and range band.
+
 ## 3.721.57 — 15 December 2026: seams for Dreams & Shadows Block 7b
 
 Full notes in `release-notes-3.721.57.md` (R-0118). No migration, no compendium changes.

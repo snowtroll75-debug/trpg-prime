@@ -68,7 +68,7 @@ const MUTATIONS = [
   { file: LOG, name: "no repair log", from: "## R-0109 ", to: "## R-9109 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("registerItemReleasePath", "registerItemPath"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("flatFootedAfterStride", "ffAfterStride"), breaks: "R3" },
-  { file: SYS, name: "the version is not raised", from: '"version": "3.721.57"', to: '"version": "3.721.47"', breaks: "R4" }
+  { file: SYS, name: "the version is not raised", from: '"version": "3.721.58"', to: '"version": "3.721.47"', breaks: "R4" }
 ];
 
 function run() {

@@ -135,7 +135,7 @@ const H = await load("module", "sheets", "hidden-actions.mjs");
   const rest = strip(read("module", "rest", "rest-workflow.mjs"));
   ok("N1 the rest finds the denying effect", /const deniedEffect = Array\.from\(actor\?\.effects \?\? \[\]\)\.find\(\(e\) => !e\.disabled && e\.flags\?\.\["trg-prime"\]\?\.restDenied\);/.test(rest));
   ok("N2 and spends it", /if \(deniedEffect && actor\?\.effects\?\.get\?\.\(deniedEffect\.id\)\) await deniedEffect\.delete\(\);/.test(rest));
-  ok("N3 no hours give benefit", /const benefitHoursBase = restDenied \? 0 : realHours;/.test(rest)
+  ok("N3 no hours give benefit", /const benefitHoursBase = restDenied \? 0 : (?:extraApplies \? hoursWithRestExtra\(realHours, restExtra\) : )?realHours;/.test(rest)
     && /const wholeHours = Math\.floor\(benefitHoursBase \* trance\);/.test(rest)
     && /advanceInjuryRest\(actor, \{ hours: benefitHoursBase \}\)/.test(rest));
   ok("N4 the table's clock still moves", /hours: tableHours,/.test(rest));

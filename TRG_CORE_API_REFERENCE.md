@@ -130,6 +130,17 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.58
+
+Seams for Dreams & Shadows Block 7c (R-0119):
+
+- **`flags.trg-prime.movementReactionsDenied = { moverUuid, mode: "all" | "first", label }`** on an effect of a reactor: the Attack of Opportunity offer, for movement's provokes only, lists it as unable to answer ("all"), or offers it and makes the taking spend the reaction to no effect ("first"; the effect is deleted). See combat/movement-denial.mjs.
+- **Helper `avoidReactionsOnNextMove(actor, label)`**: the actor's next move provokes no reactions (`flags.trg-prime.nextMoveReactionsAvoided`).
+- **`flags.trg-prime.notPrerequisite`** (who lent it) on a feat or ability: it is not counted for prerequisites, feat gates or exclusive groups.
+- **`flags.trg-prime.restExtraHours = { per, extra, label }`** on an effect or item of anyone in a rest: every creature in it gains `extra` hours of benefit per `per` full hours.
+- **Helpers `takePoisonDose(item)`** (one injury dose spent; `{ name, data }`) and **`deliverPoisonDose(attacker, dose, target, { label })`** (exposed as by a coated weapon).
+- **`trgPrimeStrikeResolved`** adds `declaredPrecision` (labels) and `rangeBand`.
+
 ## Added in 3.721.57
 
 Seams for Dreams & Shadows Block 7b (R-0118):

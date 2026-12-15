@@ -323,6 +323,22 @@ export function buildModuleApi() {
         return senseWeaknessTargets(actor);
       },
       senseWeaknessEffectData: async (args) => (await import("./sense-weakness.mjs")).senseWeaknessEffectData(args),
+      // A POISON DOSE HELD AND DELIVERED LATER (3.721.58; Venom in the Shadow).
+      takePoisonDose: async (item) => {
+        const { takePoisonDose } = await import("./poison-workflow.mjs");
+        return takePoisonDose(item);
+      },
+      deliverPoisonDose: async (attacker, dose, target, options = {}) => {
+        const { deliverPoisonDose } = await import("./poison-workflow.mjs");
+        return deliverPoisonDose(attacker, dose, target, options);
+      },
+      // A MOVE THAT TRIGGERS NO REACTIONS (3.721.58, S5; Master of
+      // Misdirection): the actor's next move provokes nothing.
+      avoidReactionsOnNextMove: async (actor, label = "") => {
+        if (!actor?.setFlag) return false;
+        await actor.setFlag("trg-prime", "nextMoveReactionsAvoided", String(label || "no reactions"));
+        return true;
+      },
       // Effects on a creature this client may not own go through the GM relay.
       createEffectsOn,
       // A CASTER'S SPELL ENDED BY ITS TARGET'S ROLL (3.672.0): Inner Tempest's

@@ -1,3 +1,14 @@
+## R-0119 — Seams for Dreams & Shadows Block 7c (3.721.58)
+
+- **Asked for:** Dreams & Shadows Block 7c ("lets do it"), on the Block 7 audit's S5, S7 and Q9 ("Your recommendations for all", 15 December 2026).
+- **S5, movement reactions denied** (combat/movement-denial.mjs): an effect on a reactor declares `movementReactionsDenied { moverUuid, mode: "all" | "first", label }`. `offerAttacksOfOpportunity` sorts its reactors for the movement provokes only (movement, approach, movementRule, enterReach): "all" joins the blocked list with its reason; "first" is offered and its card entry carries `lostTo`. Taking it, by the Strike or another answer, runs `loseOpportunityReaction`: the reaction is spent, the denial's effect deleted, the card says "lost without effect", the button is marked. And `nextMoveReactionsAvoided` on an actor (helper `avoidReactionsOnNextMove`) makes its next move provoke nothing, declared rules included, read and cleared as `jumpReactionsAvoided` is.
+- **S7, a feat lent** (picker-filters.mjs `countsAsNoPrerequisite`): `flags.trg-prime.notPrerequisite` keeps an item out of the prerequisite names and out of the feat gates' and exclusive groups' names. Its pick is free by the existing `grantedBy` rule.
+- **Q9, extra rest** (rest/rest-rate.mjs): `restExtraHours { per, extra, label }` on any rester's effect or item; `performRest` finds the most generous and every entry's benefit hours become `hours + floor(hours / per) × extra` (not for an active night, nothing on a denied rest). The clock keeps the real hours; the card names the hours added.
+- **Venom in the Shadow** (poison-workflow.mjs): `takePoisonDose(item)` spends one injury dose and returns its affliction data; `deliverPoisonDose(attacker, dose, target)` exposes as a coated weapon does (delivery "weapon"). Helpers for both.
+- **`trgPrimeStrikeResolved`** adds `declaredPrecision` (the labels of the declared precision dice dealt) and `rangeBand`.
+- **Not built, found unneeded:** S6 (Feint at range): the core does not measure Feint's reach and its Flat-Footed is the plain condition, so Distant Feint and Vexing Throw are the module's. S8 (add +2 and recalculate) was built for Whispered Counsel in 3.721.54.
+- **Checks:** verify-fixes-3721-58; mutate-fixes-3721-58.
+
 ## R-0118 — Seams for Dreams & Shadows Block 7b (3.721.57)
 
 - **Asked for:** Dreams & Shadows Block 7b ("Okay, 7b please"), on the Block 7 audit's S1–S4 and S9 ("Your recommendations for all"), and Graham's four rulings of 15 December 2026: Sense Weakness per attacker; Hidden kept as card lines; One with the Kill's Fumble and Blunder both read row 100; any Deadly counts for Deadly 2.

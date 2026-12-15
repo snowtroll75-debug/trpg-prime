@@ -4476,6 +4476,11 @@ export async function rollWeaponAttack(actor, weapon, {
       attackerHidden: Boolean(conditionTerms?.flatFootedBy),
       riders: (riderFold?.riders ?? []).map((r) => r.label),
       weaponGroup: String(weaponData.group ?? "").trim().toLowerCase(),
+      // 3.721.58 (Dreams & Shadows Block 7c): the declared precision dice this
+      // Strike dealt, by label (Shadow Attack: Venom in the Shadow), and its
+      // range band ("first" … ; "" in melee: Vexing Throw).
+      declaredPrecision: Boolean(outcome?.hits) && strikeLands ? declaredPrecision.map((p) => String(p.label ?? "")).filter(Boolean) : [],
+      rangeBand: isRanged ? String(rangeBandOf({ isRanged, distance: distanceToTarget, rangeIncrement }) ?? "") : "",
       // THE NATURAL DIE AND THE FUMBLE (3.689.0, H22; Eldritch Arts' Pyrebrand
       // and Sanguine: "On a natural 20 …"; the weapon runes' fumble drawbacks).
       // `natural` is the attack check's unmodified d20 (the rerolled one, if a

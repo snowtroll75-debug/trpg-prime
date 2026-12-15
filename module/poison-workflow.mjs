@@ -221,6 +221,34 @@ export async function deliverWeaponPoison(attacker, weapon, targetActor) {
 }
 
 /**
+ * A DOSE TAKEN FOR A MODULE TO DELIVER LATER (3.721.58; Dreams & Shadows'
+ * Venom in the Shadow: "You feed one dose of Injury Poison into your Shadow
+ * Bond … The target is exposed to the poison exactly as though it had been
+ * delivered normally by the weapon"). One dose is spent from the item now and
+ * its affliction data returned, `{ name, data }`, or null when it is not an
+ * injury poison.
+ */
+export async function takePoisonDose(item) {
+  const poison = poisonAfflictionOf(item);
+  const data = afflictionItemData(item);
+  if (!poison || !data || poison.delivery !== "injury") return null;
+  const name = String(item.name ?? "Poison");
+  await spendDose(item);
+  return { name, data };
+}
+
+/** Deliver a dose taken by `takePoisonDose`, as a coated weapon delivers it. */
+export async function deliverPoisonDose(attacker, dose, targetActor, { label = "" } = {}) {
+  if (!dose?.data || !targetActor) return null;
+  await postCard(attacker, `${dose.name ?? "Poison"} — Delivered`, [
+    line(`${label ? `${esc(label)}: ` : ""}<strong>${esc(targetActor.name)}</strong> is exposed to ${esc(dose.name ?? "the poison")}.`)
+  ]);
+  const { exposeToAffliction } = await import("./combat/affliction-workflow.mjs");
+  const result = await exposeToAffliction(targetActor, withAfflictionSource(dose.data, attacker, "weapon"));
+  return { delivered: true, result };
+}
+
+/**
  * THE AFFLICTION'S DATA, STAMPED WITH WHO DELIVERED IT AND HOW (3.721.57, S3):
  * `flags.trg-prime.afflictionSource = { uuid, delivery }`, read by
  * afflictions.mjs `afflictionSourceOf`. A copy: the coat or dose is untouched.

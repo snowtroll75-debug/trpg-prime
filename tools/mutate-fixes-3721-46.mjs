@@ -54,7 +54,7 @@ const MUTATIONS = [
   { file: HID, name: "a throwing predicate hides", from: "    console.warn(\"TRG Prime | an action's shownWhen failed\", err);\n    return true;", to: "    return false;", breaks: "S4" },
   { file: SHEET, name: "the skill chooser ignores it", from: "      actionShownFor(action, actor)\n      && meetsActionRequirement", to: "      meetsActionRequirement", breaks: "S6" },
   { file: REST, name: "the denial not spent", from: "  if (deniedEffect && actor?.effects?.get?.(deniedEffect.id)) await deniedEffect.delete();\n", to: "", breaks: "N2" },
-  { file: REST, name: "a denied rest still heals", from: "  const benefitHoursBase = restDenied ? 0 : realHours;", to: "  const benefitHoursBase = realHours;", breaks: "N3" },
+  { file: REST, name: "a denied rest still heals", from: "  const benefitHoursBase = restDenied ? 0 : extraApplies ? hoursWithRestExtra(realHours, restExtra) : realHours;", to: "  const benefitHoursBase = extraApplies ? hoursWithRestExtra(realHours, restExtra) : realHours;", breaks: "N3" },
   { file: LOG, name: "no repair log entry", from: "## R-0107 ", to: "## R-9107 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("registerDamageRoute", "registerDamageWay"), breaks: "R2" },
   { file: APIREF, name: "API reference silent", edit: (t) => t.replaceAll("shownWhen", "showWhen"), breaks: "R3" }
