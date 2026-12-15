@@ -13,6 +13,7 @@
  *   E  what the item does matches what it is priced as (rulings 1-7, 10)
  *   W  the wiring: the actor, the DB channel, the Use, the daily renewal
  *   S  the screen and the edit (ruling 11)
+ *   C  the Mental conditions (Graham's ruling, 15 December 2026)
  *   R  records
  */
 import fs from "node:fs";
@@ -178,6 +179,16 @@ eq("A6 a restriction with no name is no restriction",
   const css = read("styles", "trg-prime.css");
   ok("S9 only the list scrolls; the buttons stay beneath it (found live)", /\.trg-wondrous-builder \.dialog-content \{ flex: 1 1 auto; min-height: 0; overflow-y: auto;/.test(css) && /\.trg-wondrous-builder \.form-footer \{ position: static;/.test(css));
   ok("S7 an item built before this release is told it cannot be edited, not opened empty", /was built before 3\.721\.56, which did not keep the build/.test(wb));
+}
+
+/* C — the Mental conditions: "Confused, Controlled, Dazed, Fixated, Fleeing, Frightened" */
+{
+  const R = await mod("conditions", "registry.mjs");
+  const MENTAL = ["confused", "controlled", "dazed", "fixated", "fleeing", "frightened"];
+  eq("C1 exactly the six core conditions Graham named are Mental", R.CONDITION_IDS.filter((id) => R.conditionHasTrait(id, "mental")), MENTAL);
+  ok("C2 no other condition is (Sickened, Weakened, Bleeding, Paralyzed, Unconscious)", ["sickened", "weakened", "bleeding", "paralyzed", "unconscious"].every((id) => !R.conditionHasTrait(id, "mental")));
+  ok("C3 an unknown condition or trait answers false", !R.conditionHasTrait("nonsense", "mental") && !R.conditionHasTrait("frightened", "poison") && R.conditionHasTrait("frightened", "Mental"));
+  ok("C4 modules can ask (game.trgPrime.modules.helpers.conditionHasTrait)", /\n      conditionHasTrait,\n/.test(read("module", "module-api-workflow.mjs")) && /import \{ conditionHasTrait \} from "\.\/conditions\/registry\.mjs";/.test(read("module", "module-api-workflow.mjs")));
 }
 
 /* R — records */

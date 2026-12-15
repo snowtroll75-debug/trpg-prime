@@ -22,6 +22,11 @@
  *   includes  Conditions automatically granted while this one is active.
  *   overrides Conditions suppressed while this one is active.
  *   icon      Path to the status icon.
+ *   traits    The condition's traits. "mental" (Graham's ruling of
+ *             15 December 2026, for the core conditions): Confused,
+ *             Controlled, Dazed, Fixated, Fleeing and Frightened. What
+ *             removes or wards a "Mental condition" (Dreams & Shadows'
+ *             Draw Out Affliction) reads it through conditionHasTrait.
  */
 export const CONDITIONS = Object.freeze({
   bleeding: { label: "Bleeding", valued: true, hud: true, icon: "icons/svg/blood.svg" },
@@ -40,9 +45,9 @@ export const CONDITIONS = Object.freeze({
   // by hand after a Raise Dead.
   dead: { label: "Dead", valued: false, hud: true, icon: "icons/svg/skull.svg" },
   concealed: { label: "Concealed", valued: false, hud: true, icon: "icons/svg/ice-aura.svg" },
-  confused: { label: "Confused", valued: false, hud: true, icon: "icons/svg/daze.svg" },
-  controlled: { label: "Controlled", valued: false, hud: true, icon: "icons/svg/aura.svg" },
-  dazed: { label: "Dazed", valued: true, hud: true, icon: "icons/svg/stoned.svg" },
+  confused: { label: "Confused", valued: false, hud: true, icon: "icons/svg/daze.svg", traits: ["mental"] },
+  controlled: { label: "Controlled", valued: false, hud: true, icon: "icons/svg/aura.svg", traits: ["mental"] },
+  dazed: { label: "Dazed", valued: true, hud: true, icon: "icons/svg/stoned.svg", traits: ["mental"] },
   dazzled: { label: "Dazzled", valued: false, hud: true, icon: "icons/svg/sun.svg" },
   deafened: { label: "Deafened", valued: false, hud: true, icon: "icons/svg/deaf.svg" },
   doomed: { label: "Doomed", valued: true, hud: true, icon: "icons/svg/skull.svg" },
@@ -52,10 +57,10 @@ export const CONDITIONS = Object.freeze({
   },
   encumbered: { label: "Encumbered", valued: false, hud: false, icon: "icons/svg/anchor.svg" },
   fatigued: { label: "Fatigued", valued: true, hud: true, icon: "icons/svg/sleep.svg" },
-  fixated: { label: "Fixated", valued: false, hud: true, icon: "icons/svg/target.svg" },
+  fixated: { label: "Fixated", valued: false, hud: true, icon: "icons/svg/target.svg", traits: ["mental"] },
   flatFooted: { label: "Flat-Footed", valued: false, hud: true, icon: "icons/svg/falling.svg" },
-  fleeing: { label: "Fleeing", valued: false, hud: true, icon: "icons/svg/wingfoot.svg" },
-  frightened: { label: "Frightened", valued: true, hud: true, icon: "icons/svg/terror.svg" },
+  fleeing: { label: "Fleeing", valued: false, hud: true, icon: "icons/svg/wingfoot.svg", traits: ["mental"] },
+  frightened: { label: "Frightened", valued: true, hud: true, icon: "icons/svg/terror.svg", traits: ["mental"] },
   grabbed: {
     label: "Grabbed", valued: false, hud: true, icon: "icons/svg/net.svg",
     includes: ["flatFooted", "immobilised"]
@@ -132,6 +137,12 @@ export const CONDITIONS = Object.freeze({
 });
 
 export const CONDITION_IDS = Object.freeze(Object.keys(CONDITIONS));
+
+/** Whether a condition (by id) carries a trait, such as "mental". */
+export function conditionHasTrait(id, trait) {
+  const traits = CONDITIONS[String(id ?? "")]?.traits ?? [];
+  return traits.includes(String(trait ?? "").toLowerCase());
+}
 
 export const VALUED_CONDITION_IDS = Object.freeze(
   CONDITION_IDS.filter((id) => CONDITIONS[id].valued)

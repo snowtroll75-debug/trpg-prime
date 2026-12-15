@@ -88,6 +88,7 @@ import { itemUsesMax, itemUsesRemaining } from "./uses-workflow.mjs";
 import { levelDC } from "./dice/resolution.mjs";
 import { savesElsewhere } from "./dice/check-modifiers.mjs";
 import { applyConditionTags } from "./combat/effect-application-workflow.mjs";
+import { conditionHasTrait } from "./conditions/registry.mjs";
 import { createEffectsOn } from "./combat/target-relay-workflow.mjs";
 import { SKILL_ACTIONS } from "./data/skill-actions.mjs";
 import { CLASS_SKILL_GRANTS } from "./class-skills.mjs";
@@ -305,6 +306,10 @@ export function buildModuleApi() {
       itemUsesRemaining,
       levelDC,
       applyConditionTags,
+      // A CONDITION'S TRAITS (3.721.56; Graham's ruling of 15 December):
+      // conditionHasTrait("frightened", "mental") is true. Dreams & Shadows'
+      // Draw Out Affliction offers only the Mental conditions.
+      conditionHasTrait,
       // Effects on a creature this client may not own go through the GM relay.
       createEffectsOn,
       // A CASTER'S SPELL ENDED BY ITS TARGET'S ROLL (3.672.0): Inner Tempest's

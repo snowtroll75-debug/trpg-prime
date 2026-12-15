@@ -27,6 +27,7 @@
   - A skill action with a capital in its key (Recall Knowledge) lost its tick on the next redraw: the tidied line lower-cased it. Keys keep their case now (the roll already compared them lower-cased).
   - A built wondrous item was no longer offered to the Custom Magic Items compendium (the new route returned before the offer every built item gets); it is again.
 - **Tests:** `verify-fixes-3721-56`, `mutate-fixes-3721-56`. Re-anchored: verify-block37 J5, verify-mage-armour C6 and its mutant.
+- **Added with it (Graham's ruling, 15 December 2026):** the Mental conditions. "Confused, Controlled, Dazed, Fixated, Fleeing, Frightened" carry `traits: ["mental"]` in `conditions/registry.mjs`; `conditionHasTrait` answers it and is in the module helpers. Core conditions only, as ruled. Checks C1–C4, five mutations.
 
 ## R-0116 — Caster Level on the sheet; Specialist Skill names (3.721.55)
 

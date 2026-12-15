@@ -16,3 +16,7 @@ The prices were right; the items were not. Each ability's adjustments were a fre
 - **Edit build:** a wondrous item built in the builder has an Edit build button on its sheet, which reopens the builder on what it was built from. Items built before this release did not keep their build and must be built again to be edited.
 
 Tests: `verify-fixes-3721-56`, `mutate-fixes-3721-56`.
+
+## The Mental conditions (Graham's ruling, 15 December 2026)
+
+Confused, Controlled, Dazed, Fixated, Fleeing and Frightened now carry the **mental** trait. Later sourcebooks' conditions are not covered yet. Modules ask through `game.trgPrime.modules.helpers.conditionHasTrait(id, "mental")`; Dreams & Shadows' Draw Out Affliction uses it to offer only the Mental conditions.

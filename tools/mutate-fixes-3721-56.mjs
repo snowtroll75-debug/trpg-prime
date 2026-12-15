@@ -17,9 +17,16 @@ const ACTOR = M("module", "documents", "actor.mjs");
 const DC = M("module", "combat", "defence-dc.mjs");
 const SCREEN = M("module", "wondrous-build-workflow.mjs");
 const SYS = M("system.json");
+const REG = M("module", "conditions", "registry.mjs");
+const HELP = M("module", "module-api-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-56.mjs");
 
 const MUTATIONS = [
+  { file: REG, name: "Frightened not Mental", from: 'icon: "icons/svg/terror.svg", traits: ["mental"] }', to: 'icon: "icons/svg/terror.svg" }', breaks: "C1" },
+  { file: REG, name: "Dazed not Mental", from: 'icon: "icons/svg/stoned.svg", traits: ["mental"] }', to: 'icon: "icons/svg/stoned.svg" }', breaks: "C1" },
+  { file: REG, name: "Sickened made Mental", from: 'sickened: { label: "Sickened", valued: true, hud: true, icon: "icons/svg/poison.svg" }', to: 'sickened: { label: "Sickened", valued: true, hud: true, icon: "icons/svg/poison.svg", traits: ["mental"] }', breaks: "C1" },
+  { file: REG, name: "the trait check case-sensitive", from: 'return traits.includes(String(trait ?? "").toLowerCase());', to: 'return traits.includes(String(trait ?? ""));', breaks: "C3" },
+  { file: HELP, name: "modules cannot ask", from: "      conditionHasTrait,\n", to: "", breaks: "C4" },
   { file: BUILD, name: "one save not cheaper", from: 'if (line.saves.length === 1) out.push("oneSave");', to: 'if (false) out.push("oneSave");', breaks: "A1" },
   { file: BUILD, name: "two saves not cheaper", from: 'else if (line.saves.length === 2) out.push("twoSaves");', to: "", breaks: "A1" },
   { file: BUILD, name: "an item skill bonus priced as status", from: 'if (line.bonusType !== "status") out.push("offTypeSkill");', to: "", breaks: "A2" },

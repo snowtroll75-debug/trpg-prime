@@ -138,6 +138,7 @@ The Wondrous Item Builder (R-0117). For a module authoring wondrous abilities:
 - **An ability's `defenceRows`**: rows for the per-attack DB channel (combat/defence-dc.mjs), e.g. `{ dc: "defence", value, type, when: { attackModes: ["ranged"] } }`.
 - **`saves: [...]`** with `target: "system.combat.saves"`: a save bonus to the saves listed.
 - **`requiresRace`**: the wearer's race must match.
+- **`helpers.conditionHasTrait(id, trait)`**: whether a core condition carries a trait. "mental": Confused, Controlled, Dazed, Fixated, Fleeing, Frightened (Graham's ruling, 15 December 2026).
 - **`usesPerDay`**: off until the item's Use turns it on for 1 minute.
 - **An item's `flags.trg-prime.wondrous.noInvestment`**: works while worn, without investment.
 

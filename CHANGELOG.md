@@ -4,7 +4,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 
 ## 3.721.56 — 15 December 2026: the Wondrous Item Builder, rebuilt
 
-Full notes in `release-notes-3.721.56.md` (R-0117). No migration, no compendium changes.
+Also: Confused, Controlled, Dazed, Fixated, Fleeing and Frightened carry the mental trait, readable by modules (`helpers.conditionHasTrait`). Full notes in `release-notes-3.721.56.md` (R-0117). No migration, no compendium changes.
 
 - You say what each ability is — which saves, which type, which action, who may use it, how often — and the price and the item both follow from it. Narrow bonuses apply only to what they cover; restrictions and uses per day are enforced; Resistance (n) is n working types; an ability off the table is refused.
 - A new screen, and an Edit build button on built items.
