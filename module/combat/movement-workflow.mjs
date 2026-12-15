@@ -883,14 +883,14 @@ function movePausedForUser(gameLike) {
 
 function onPreMoveToken(tokenDocument, movement) {
   if (RESIZING.has(tokenDocument?.id)) return true;
-  // NOT A CREATURE (3.721.54, R-0115): a module's token that is not a creature
-  // (the Detached Shadow) is not judged as one: no Stride, no AP, no Speed, no
-  // squares refused, no opportunity attack. The module polices its own move.
-  if (nonCreatureToken(tokenDocument)) return true;
   // A PLAYER'S MOVE WHILE THE GAME IS PAUSED (3.669.1; found live): Foundry
   // refuses it after this hook has run, so nothing here may be charged or
   // recorded for it. The GM may still move tokens while paused.
   if (movePausedForUser(globalThis.game)) return true;
+  // NOT A CREATURE (3.721.54, R-0115): a module's token that is not a creature
+  // (the Detached Shadow) is not judged as one: no Stride, no AP, no Speed, no
+  // squares refused, no opportunity attack. The module polices its own move.
+  if (nonCreatureToken(tokenDocument)) return true;
   // THE GM MOVES FREELY, ASKED (3.721.18, R-0071; Graham, 5 December 2026:
   // "The GM should always be able to freely move an icon", asked each time).
   // A move by the GM's own hand that a rule below refuses is refused as
