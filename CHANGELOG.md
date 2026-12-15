@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.54 — 15 December 2026: seams for Dreams & Shadows' archetypes
+
+Full notes in `release-notes-3.721.54.md` (R-0115). No migration, no compendium changes. For Dreams & Shadows 0.8.0.
+
+- A core feat a module revises under the same name is hidden from the feat pickers (Language Master).
+- A "would fall unconscious" offer may hold a creature up at 0 HP (Entity Control).
+
 ## 3.721.53 — 14 December 2026: seams for Dreams & Shadows' racial feats
 
 Full notes in `release-notes-3.721.53.md` (R-0114). No migration, no pack changes. For Dreams & Shadows 0.7.0.

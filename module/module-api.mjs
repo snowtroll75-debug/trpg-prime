@@ -410,6 +410,12 @@ function emptyRegistry() {
      */
     featEligibility: new Map(),
     /**
+     * Feat key → { moduleId } (3.721.54; Dreams & Shadows Block 7a, Graham's
+     * Q3): a core feat a module's own feat of the same name supersedes. The
+     * core's copy is hidden from the four feat pickers; owned copies stay.
+     */
+    supersededFeats: new Map(),
+    /**
      * Feat key → { ability, perCopy } (3.684.0; Block 6, G21): extra daily
      * uses beside extra-uses.mjs's own table (Extra Communion, Deep Weave,
      * Extra Reservoir).
@@ -2630,6 +2636,46 @@ export function registerFeatEligibility(featName, check, moduleId = null) {
 }
 
 /** Why this actor may not take the feat (the first registered reason), or null. */
+/**
+ * A CORE FEAT SUPERSEDED BY A MODULE'S (3.721.54; Dreams & Shadows Block 7a,
+ * Graham's Q3 of 15 December 2026: "Language Master replaces the core's").
+ *
+ * A module that ships its own revision of a core feat under the SAME NAME
+ * registers that name. The core's copy (an entry from a `trg-prime.*` pack) is
+ * then hidden in the four feat pickers (picker-filters.mjs `withFeatGates`);
+ * the module's copy, and every feat that names the feat as a prerequisite or
+ * carries its archetype's trait, are unchanged, because the name is the same.
+ * Owned copies of the core's feat are left alone: the GM swaps them if they
+ * wish. Nothing registered, nothing hidden.
+ */
+export function registerSupersededFeats(featNames, moduleId = null) {
+  const names = (Array.isArray(featNames) ? featNames : [featNames]).map(registryKey).filter(Boolean);
+  if (!names.length) {
+    problem(`registerSupersededFeats: needs at least one feat name (got ${JSON.stringify(featNames)})`);
+    return false;
+  }
+  for (const n of names) registry.supersededFeats.set(n, Object.freeze({ moduleId: moduleId ?? null }));
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredSupersededFeats() {
+  return Array.from(registry.supersededFeats?.keys?.() ?? []);
+}
+
+/**
+ * Whether a picker entry is a core feat a module supersedes: its name is
+ * registered and it comes from one of the system's own packs (`_pack`, the
+ * picker's index field, or a uuid). An entry with no pack named is never
+ * hidden — fail open.
+ */
+export function supersededCoreFeat(entry) {
+  const name = registryKey(entry?.name);
+  if (!name || !registry.supersededFeats?.has?.(name)) return false;
+  const from = String(entry?._pack ?? entry?.pack ?? entry?.uuid ?? "");
+  return /^(?:Compendium\.)?trg-prime\./.test(from);
+}
+
 export function featEligibilityBlock(featName, actor) {
   const checks = registry.featEligibility?.get?.(registryKey(featName));
   if (!checks?.length) return null;

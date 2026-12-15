@@ -15,7 +15,7 @@ import { pickerSpecialistAllowed } from "./aspect-rules.mjs";
 import { meetsParseablePrerequisites, prerequisiteNameKey, heritageNameKey } from "./prerequisites.mjs";
 import { meetsProgressionRequirement, parseProgressionClause, archetypeProgressionContext } from "./archetype-progression.mjs";
 import { CLASS_SKILL_GRANTS } from "./class-skills.mjs";
-import { registeredFeatPickBonuses, registeredClassNames, registeredArchetypeNames, hasRegisteredFeatAccess, featGateBlock, exclusiveFeatConflict, featEligibilityBlock } from "./module-api.mjs";
+import { registeredFeatPickBonuses, registeredClassNames, registeredArchetypeNames, hasRegisteredFeatAccess, featGateBlock, exclusiveFeatConflict, featEligibilityBlock, supersededCoreFeat } from "./module-api.mjs";
 import { contentPacksFor } from "./content-packs.mjs";
 import { actorSenses } from "./senses.mjs";
 import { resolveCasterStyle } from "./magic/caster-style.mjs";
@@ -863,6 +863,9 @@ export function withFeatGates(baseFilter, actor, slotKey) {
     // A MODULE'S ELIGIBILITY CHECK (3.684.0; Eldritch Arts Block 6, G9):
     // "Arcanum Birthright", "cannot take with Wild". See module-api.mjs.
     if (featEligibilityBlock(entry?.name, actor)) return false;
+    // A CORE FEAT A MODULE SUPERSEDES (3.721.54; Dreams & Shadows Block 7a, Q3):
+    // the module's revision of the same name is offered instead.
+    if (supersededCoreFeat(entry)) return false;
     return true;
   };
 }

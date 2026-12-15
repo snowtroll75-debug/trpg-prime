@@ -60,8 +60,11 @@ export function unconsciousOffersAsked({ subdual = false, massive = false, noDea
 }
 
 /** Did the offers leave the creature standing? Above 0 HP. */
-export function unconsciousOfferHeld(hp) {
-  return Number(hp) > 0;
+export function unconsciousOfferHeld(hp, answer = null) {
+  // HELD AT 0 (3.721.54; Dreams & Shadows Block 7a, Entity Control, Graham's
+  // Q6): an offer may answer `held: true` — the creature stays standing at the
+  // HP it has (0 included), neither unconscious nor Dying from this blow.
+  return Number(hp) > 0 || answer?.held === true;
 }
 
 /** An offer's card lines, as strings; anything else is dropped. */

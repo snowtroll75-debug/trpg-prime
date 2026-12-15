@@ -63,8 +63,10 @@ export async function tryUnconsciousOffers(actor, { damageTypes = [], sourceName
     }
     lines.push(...unconsciousOfferLines(answer));
     const hp = Number(actor.system?.resources?.hp?.value ?? 0);
-    if (unconsciousOfferHeld(hp)) {
-      lines.push(line(`${actor.name} is at <strong>${hp} HP</strong>: they do not fall unconscious, and do not gain Dying from this blow.`));
+    if (unconsciousOfferHeld(hp, answer)) {
+      lines.push(line(hp > 0
+        ? `${actor.name} is at <strong>${hp} HP</strong>: they do not fall unconscious, and do not gain Dying from this blow.`
+        : `${actor.name} is held at <strong>0 HP</strong>${answer?.label ? ` by ${answer.label}` : ""}: they do not fall unconscious, and do not gain Dying from this blow.`));
       await postCard(actor, "Still standing", lines);
       return { case: "unconscious-offer", offer: spec.key, newHP: hp };
     }

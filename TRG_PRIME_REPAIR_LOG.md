@@ -1,3 +1,15 @@
+## R-0115 — Seams for Dreams & Shadows' archetypes (3.721.54)
+
+- **Reported:** Dreams & Shadows Block 7 audit (`docs/blocks/BLOCK7_AUDIT.md`, 15 December 2026), Q3 and Q6; Graham the same day: "Your recommendations for all but please rename the Eaveswalker Ghost Entry ability, Silent Ingress."
+- **Root cause:** two things the core could not express. A module could add a feat with the same name as a core feat, but not retire the core's copy from the pickers. And a "when you would fall unconscious" offer could keep a creature up only by raising it above 0 HP; Entity Control prevents Dying with temporary HP alone.
+- **Fix:**
+  - `module-api.mjs`: `registerSupersededFeats`, `registeredSupersededFeats`, `supersededCoreFeat`; the registry's `supersededFeats`.
+  - `module-api-workflow.mjs`: the API entry.
+  - `picker-filters.mjs` `withFeatGates`: hides a superseded core entry.
+  - `combat/zero-hp-moment.mjs` `unconsciousOfferHeld(hp, answer)`: an answer's `held: true` holds at 0.
+  - `combat/zero-hp-moment-workflow.mjs`: passes the answer and names who held the creature.
+- **Tests:** `verify-fixes-3721-54`, `mutate-fixes-3721-54`.
+
 ## R-0114 — Seams for Dreams & Shadows' racial feats (3.721.53)
 
 - **Reported:** Dreams & Shadows Block 6 audit (`docs/blocks/BLOCK6_AUDIT.md`, 14 December 2026), seams C1–C9; Graham the same day: "Go with your recommendations for all".

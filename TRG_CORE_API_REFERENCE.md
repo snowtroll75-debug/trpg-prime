@@ -63,6 +63,7 @@
 | `registerCastPrelude` | `key, prelude, moduleId = null` | A CAST'S PRELUDE (3.682.0; Eldritch Arts Block 4). |
 | `registerDyingRecoveryModifier` | `key, modify, moduleId = null` | A DYING RECOVERY MODIFIER (3.683.0; Eldritch Arts Block 5, C8). |
 | `registerDyingCheckOffer` | `key, offer, moduleId = null` | A DYING CHECK OFFER (3.721.53; Dreams & Shadows Block 6, C2). |
+| `registerSupersededFeats` | `featNames, moduleId = null` | A CORE FEAT SUPERSEDED BY A MODULE'S (3.721.54; Dreams & Shadows Block 7a, Q3). |
 | `registerFumbleModifier` | `key, modify, moduleId = null` | A FUMBLE MODIFIER (3.684.0; Eldritch Arts Block 6, G5, the audit's D6). |
 | `registerResonanceModifier` | `key, spec, moduleId = null` | A RESONANCE MODIFIER (3.684.0; Eldritch Arts Block 6, G5). |
 | `registerChargedItemRule` | `key, spec, moduleId = null` | A CHARGED-ITEM RULE (3.684.0; Eldritch Arts Block 6, G6 — the audit's D12, its feat half). |
@@ -128,6 +129,13 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeStrikeRolled` | 1 |
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
+
+## Added in 3.721.54
+
+Dreams & Shadows Block 7a, the archetypes and their class feats (R-0115). Both opt-in.
+
+- **`registerSupersededFeats(featNames, moduleId)`**: a module that ships its own revision of a core feat under the same name (Dreams & Shadows' Language Master) registers the name. The core's copy (an entry from a `trg-prime.*` pack) is hidden from the four feat pickers; the module's copy, prerequisites that name the feat, and its archetype trait are unchanged. Owned copies stay. `supersededCoreFeat(entry)` answers for one picker entry.
+- **An unconscious offer's `held: true`**: `registerUnconsciousOffer`'s `offer(ctx)` may answer `{ held: true, label, lines }`. The creature stays standing at the HP it has, 0 included, and neither falls unconscious nor gains Dying from this blow (Entity Control's "prevents you from gaining the dying condition"). Without `held`, a creature must still be above 0, as before.
 
 ## Added in 3.721.53
 

@@ -125,12 +125,12 @@ equal("I1 fall reductions add up and name themselves", fd.declaredFallReduction(
 equal("I2 nothing declared is nothing taken off", fd.declaredFallReduction([carrier("x", { fallReduction: { value: 0 } })]), { feet: 0, labels: [] });
 equal("I3 carrying strength adds up; an inactive ability adds nothing", fd.declaredCarryStrength([{ type: "heritage", flags: { "trg-prime": { carryStrength: 5 } } }, { type: "ability", system: { active: false }, flags: { "trg-prime": { carryStrength: 3 } } }, { type: "feat" }]), 5);
 const fw = read("module", "combat", "falling-workflow.mjs");
-ok("I4 the fall halves, then takes the declared reduction off what was entered, never below zero", /const fallCut = declaredFallReduction\(carriers\);[\s\S]*?const fallHalf = declaredFallHalving\(carriers, \(id\) => Boolean\(actor\?\.hasCondition\?\.\(id\)\)\);\s*const entered = Number\(result\.distance \|\| 0\);\s*const distance = fallDistanceTreated\(entered, \{ halves: fallHalf\.halves, factor: fallHalf\.factor, feet: fallCut\.feet \}\);/.test(fw)); // factor at 3.721.53 (C1)
+ok("I4 the fall halves, then takes the declared reduction off what was entered, never below zero", /const fallCut = declaredFallReduction\(carriers\);[\s\S]*?const fallHalf = declaredFallHalving\(carriers, \(id\) => Boolean\(actor\?\.hasCondition\?\.\(id\)\)\);\s*const entered = Number\(result\.distance \|\| 0\);\s*const distance = fallDistanceTreated\(entered, \{ halves: fallHalf\.halves, factor: fallHalf\.factor, feet: fallCut\.feet \}\);/.test(fw)); // factor at 3.721.54 (C1)
 ok("I5 and says so on the card, halving first", /if \(\(fallCut\.feet > 0 \|\| fallHalf\.halves\) && entered > 0\) \{\s*lines\.push\(line\(`<em>\$\{entered\} feet entered, treated as \$\{distance\}: \$\{\[\.\.\.fallHalf\.labels, \.\.\.fallCut\.labels\]/.test(fw));
 /* I7–I12 — fall halving (3.721.42, seam E1; Dreams & Shadows' Winged Descent and Cat's Landing) */
 const winged = carrier("Winged Descent", { fallHalving: { label: "Winged Descent", unless: ["immobilised", "unconscious"] } });
 const cats = carrier("Cat's Landing", { fallHalving: { label: "Cat's Landing" } });
-equal("I7 a halving row halves, and names itself", fd.declaredFallHalving([winged]), { halves: true, factor: 0.5, labels: ["Winged Descent (half)"] }); // factor added at 3.721.53 (C1)
+equal("I7 a halving row halves, and names itself", fd.declaredFallHalving([winged]), { halves: true, factor: 0.5, labels: ["Winged Descent (half)"] }); // factor added at 3.721.54 (C1)
 equal("I8 an 'unless' condition switches the row off", fd.declaredFallHalving([winged], (id) => id === "unconscious"), { halves: false, factor: 1, labels: [] });
 equal("I9 nothing declared halves nothing", fd.declaredFallHalving([{}, carrier("x", {})]), { halves: false, factor: 1, labels: [] });
 equal("I10 the book's example: 40 feet halved is a 20-foot fall", fd.fallDistanceTreated(40, { halves: true }), 20);

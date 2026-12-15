@@ -61,7 +61,7 @@ import {
   registerWeaponEnhancement, registerCraftingWorkModifier,
   registerChargedKind, registerOneInvestedTraits,
   registerInvestCost, registerInvestPrepare, registerInvestRefusal,
-  registerUnconsciousOffer, registerFeatEligibility, registerExtraUses,
+  registerUnconsciousOffer, registerFeatEligibility, registerExtraUses, registerSupersededFeats,
   registerMetamagic, registerCastPPSource, registerMetamagicPayment, registerCastCostModifier,
   registerCreateRoute,
   registerCompanionKind,
@@ -269,6 +269,9 @@ export function buildModuleApi() {
     registerUnconsciousOffer: (key, spec, moduleId) => registerUnconsciousOffer(key, spec, moduleId),
     registerFeatEligibility: (name, check, moduleId) => registerFeatEligibility(name, check, moduleId),
     registerExtraUses: (name, spec, moduleId) => registerExtraUses(name, spec, moduleId),
+    // A CORE FEAT SUPERSEDED (3.721.54; Dreams & Shadows Block 7a, Q3): the
+    // core's copy of a feat a module revises is hidden from the feat pickers.
+    registerSupersededFeats: (names, moduleId) => registerSupersededFeats(names, moduleId),
     // ELDRITCH ARTS BLOCK 6, GROUP A (3.684.0). The metamagic family: a module's
     // metamagic in the Warp? dialog (G1: the 13 Metamagic feats, Echo, Pulse,
     // Harmony, Spell Surge, Spell Weaver…); another way to pay a cast's PP (G2:
