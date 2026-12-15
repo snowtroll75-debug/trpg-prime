@@ -30,7 +30,6 @@ import {
   chargedItemPrice, dailyRecharge, rodLevel, staffLevel, staffPowerPoints,
   wandLevel, wandPowerPoints
 } from "./charged-items.mjs";
-import { wondrousItemValue } from "./wondrous.mjs";
 import { fieldToRunes, priceSelection } from "./rune-catalogue.mjs";
 
 /** The four things this builds, and what each needs to be told. */
@@ -61,34 +60,9 @@ export const BUILDER_KINDS = Object.freeze({
 /* WONDROUS                                                            */
 /* ------------------------------------------------------------------ */
 
-/**
- * A wondrous item built from its abilities.
- *
- * "To determine the final cost of a wondrous magic item, add up the cost
- * of all its individual abilities." The level then follows the total
- * price, rounding down to the nearest printed figure — the same rule
- * every other item in the chapter uses.
- *
- * @param {Array<{kind, value, adjustments, bonusType, stat, skill, save}>} abilities
- * @returns {{level, price, abilities, problems}}
- */
-export function buildWondrous(abilities = []) {
-  // wondrousItemValue does the whole sum — total price, level off the
-  // ladder, and every ability's own problems. Reusing it rather than
-  // re-adding the prices here is the difference between one implementation
-  // of the chapter's rule and two that can drift apart.
-  const valued = wondrousItemValue(abilities ?? []);
-  const problems = [...valued.problems];
-  if (!valued.abilities.length) problems.push("A wondrous item needs at least one ability.");
-  return {
-    level: valued.level,
-    price: valued.price,
-    abilities: valued.abilities.map((ability) => ({
-      ...ability, level: ability.level, price: ability.price
-    })),
-    problems
-  };
-}
+// THE OLD `buildWondrous` IS GONE (3.721.56, R-0117): the wondrous builder
+// prices a build with `priceBuild` in wondrous-build.mjs, where the
+// adjustments follow from what each ability is.
 
 /**
  * What a chosen ability actually CHANGES, as a derivation target.

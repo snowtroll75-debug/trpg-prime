@@ -86,7 +86,7 @@ export const WONDROUS_ACTIVATION_FLAG = "wondrousActivation";
  * which the core removes when their minute is up.
  * @returns {Set<string>} "itemId:index"
  */
-export function wondrousActivations(effects = []) {
+function wondrousActivations(effects = []) {
   const on = new Set();
   for (const effect of effects ?? []) {
     if (effect?.disabled) continue;

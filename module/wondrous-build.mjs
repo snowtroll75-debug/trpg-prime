@@ -208,7 +208,7 @@ export function lineAdjustments(raw = {}) {
  * What a line still lacks before it can be priced or built. Each is said in
  * words, so the screen can show it beside the line.
  */
-export function lineProblems(raw = {}) {
+function lineProblems(raw = {}) {
   const line = normaliseLine(raw);
   const p = [];
   if (!line.kind) return p;
@@ -227,7 +227,7 @@ export function lineProblems(raw = {}) {
  * One line priced: `{ level, price, base, applied, problems, offTable }`.
  * OFF THE TABLE IS REFUSED (ruling 8): no price, and a problem saying so.
  */
-export function priceLine(raw = {}) {
+function priceLine(raw = {}) {
   const line = normaliseLine(raw);
   const own = lineProblems(line);
   if (own.length) return { level: 0, price: 0, base: 0, applied: [], problems: own, offTable: false, line };
@@ -279,7 +279,7 @@ const cap = (s) => String(s ?? "").charAt(0).toUpperCase() + String(s ?? "").sli
  * @param {string} label the item's name
  * @param {(key: string) => string} [actionName] a skill action's printed name
  */
-export function lineAbilities(raw = {}, label = "Custom item", actionName = (k) => k) {
+function lineAbilities(raw = {}, label = "Custom item", actionName = (k) => k) {
   const line = normaliseLine(raw);
   const gates = gatesOf(line);
   const base = { label, ...gates };
@@ -364,7 +364,7 @@ export function lineAbilities(raw = {}, label = "Custom item", actionName = (k) 
 }
 
 /** Every line's abilities, in order, for the item's flag. */
-export function buildAbilities(lines = [], label = "Custom item", actionName) {
+function buildAbilities(lines = [], label = "Custom item", actionName) {
   return (lines ?? []).filter((l) => clean(l?.kind)).flatMap((l) => lineAbilities(l, label, actionName));
 }
 
@@ -395,7 +395,7 @@ export function describeLine(raw = {}, actionName = (k) => k) {
 const escHtml = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /** The item's description: Usage, investment, each ability in words, then the author's text. */
-export function composedDescription({ usage = "", description = "", lines = [], noInvestment = false } = {}, actionName) {
+function composedDescription({ usage = "", description = "", lines = [], noInvestment = false } = {}, actionName) {
   const head = [
     usage ? `<p><strong>Usage</strong> ${escHtml(usage)}</p>` : "",
     `<p><strong>${noInvestment ? "Works without investment" : "Invested"}</strong></p>`,

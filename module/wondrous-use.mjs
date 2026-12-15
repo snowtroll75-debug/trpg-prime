@@ -27,7 +27,7 @@ export const WONDROUS_USES_FLAG = "wondrousUses";
  * each with its uses per day, how many are spent, and how many are left.
  * @returns {Array<{index: number, ability: object, perDay: number, used: number, left: number, text: string}>}
  */
-export function wondrousLimitedUses(item) {
+function wondrousLimitedUses(item) {
   const used = item?.flags?.[SYSTEM_ID]?.[WONDROUS_USES_FLAG] ?? {};
   return wondrousAbilitiesOf(item).flatMap((ability, index) => {
     const perDay = Math.max(0, Math.trunc(Number(ability?.usesPerDay) || 0));
@@ -159,6 +159,6 @@ export function wondrousAfterChange(item, { invested, equipped } = {}) {
 }
 
 /** What it takes to make this item work: investing and wearing, or (3.721.56) wearing alone. */
-export function wondrousActiveHint(item) {
+function wondrousActiveHint(item) {
   return item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment ? "wear it" : "invest and wear it";
 }

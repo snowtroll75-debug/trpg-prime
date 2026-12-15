@@ -78,7 +78,7 @@ eq("A5 a restriction -1, limited use -1, never for a spell (ruling 5, 6)",
   [B.lineAdjustments({ kind: "spellAdder", value: 1, restriction: { kind: "race", value: "Elf" }, usesPerDay: 2 }), B.lineAdjustments({ kind: "spell", spell: "S", value: 2, usesPerDay: 1 })],
   [["limitedUse", "prerequisites"], []]);
 eq("A5b a spell keeps no uses per day of its own: its frequency is its pricing, and it is never switched off",
-  [B.normaliseLine({ kind: "spell", spell: "S", value: 2, usesPerDay: 3 }).usesPerDay, B.lineAbilities({ kind: "spell", spell: "S", value: 2, usesPerDay: 3 })[0].usesPerDay], [0, undefined]);
+  [B.normaliseLine({ kind: "spell", spell: "S", value: 2, usesPerDay: 3 }).usesPerDay, B.builtWondrousFields({ lines: [{ kind: "spell", spell: "S", value: 2, usesPerDay: 3 }] }).wondrous.abilities[0].usesPerDay], [0, undefined]);
 eq("A6 a restriction with no name is no restriction",
   B.lineAdjustments({ kind: "spellAdder", value: 1, restriction: { kind: "class", value: "" } }), []);
 
