@@ -1,3 +1,28 @@
+## R-0117 — The Wondrous Item Builder, rebuilt (3.721.56)
+
+- **Reported:** Graham's to-do (15 December 2026), "Wondrous item builder needs work", with WONDROUS_ITEMS.docx and TRG_Prime_Wondrous_Item_Creation_Guide.docx: "Lots of things wrong with it." Rulings: "I am happy with your recommendations" (eleven, recorded in `module/wondrous-build.mjs`).
+- **Root cause:** the pricing arithmetic matched every worked example in the Guide, but each ability's adjustments were a free list beside its subject, and only the price read them.
+  - A single save was priced as all three unless "oneSave" was also ticked; two saves could not be chosen.
+  - A non-status type was priced and not applied.
+  - A narrow scope (one action, one DB aspect, part of a save, a situational stat) was priced cheaper and applied to the whole.
+  - Extra equal stats were charged and not applied.
+  - Restrictions and limited use were discounted and not enforced.
+  - Resistance (n) took one type and was "apply by hand".
+  - A level off the table was clamped.
+  - The attribute pass pooled wondrous bonuses with no context, so a class-restricted stat could never apply.
+- **Fix:**
+  - `wondrous-build.mjs` (new): the line, its derived adjustments, its price and its abilities.
+  - `wondrous-build-workflow.mjs` (new): the screen and the edit.
+  - `wondrous.mjs`: off-table refused, not clamped.
+  - `wondrous-effects.mjs`: ticked saves, conditionals and DB rows for narrow scopes, race restrictions, limited use, works without investment.
+  - `documents/actor.mjs`: one context for every pooling call; the tick-boxes and DB rows published.
+  - `combat/defence-dc.mjs`: reads the DB rows.
+  - `wondrous-use.mjs` and `wondrous-use-workflow.mjs`: the Use.
+  - `uses-workflow.mjs`: daily renewal.
+  - `magic-item-builder-workflow.mjs`: the old dialog removed.
+  - Item sheet: Edit build.
+- **Tests:** `verify-fixes-3721-56`, `mutate-fixes-3721-56`. Re-anchored: verify-block37 J5, verify-mage-armour C6 and its mutant.
+
 ## R-0116 — Caster Level on the sheet; Specialist Skill names (3.721.55)
 
 - **Reported:** Graham's to-do (Foundry_To_Do.docx, 15 December 2026): "Caster level not being added on by Arcane Knight and other feats that grant it (the system recognises it but does not show it physically on the sheet)" and "Add a custom Specialist Skill does not allow you to change the name."

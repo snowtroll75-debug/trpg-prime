@@ -44,7 +44,12 @@ export function isWondrous(item) {
  * are printed conditions on the ability rather than on the item, so they
  * are checked per ability — the ring is still a Spell Adder for anyone.
  */
-export function abilityApplies(ability, { className = "", tradition = "", traits = "", featNames = [], highMagicCaster = false } = {}) {
+export function abilityApplies(ability, { className = "", tradition = "", traits = "", featNames = [], highMagicCaster = false, race = "" } = {}) {
+  // A RACE (3.721.56, R-0117; Graham's ruling 5): a built item "keyed to be
+  // used by a specific race" works for that race alone.
+  if (ability?.requiresRace) {
+    if (String(race ?? "").trim().toLowerCase() !== String(ability.requiresRace).trim().toLowerCase()) return false;
+  }
   if (ability?.requiresClass?.length) {
     const have = String(className ?? "").trim().toLowerCase();
     if (!ability.requiresClass.includes(have)) return false;
@@ -72,6 +77,25 @@ export function abilityApplies(ability, { className = "", tradition = "", traits
   return true;
 }
 
+/** The actor-effect flag a limited-use activation carries: "itemId:index". */
+export const WONDROUS_ACTIVATION_FLAG = "wondrousActivation";
+
+/**
+ * The limited-use abilities switched on right now (3.721.56, R-0117; ruling 6:
+ * a Use turns the bonus on for 1 minute). Read off the owning actor's effects,
+ * which the core removes when their minute is up.
+ * @returns {Set<string>} "itemId:index"
+ */
+export function wondrousActivations(effects = []) {
+  const on = new Set();
+  for (const effect of effects ?? []) {
+    if (effect?.disabled) continue;
+    const key = effect?.flags?.[SYSTEM_ID]?.[WONDROUS_ACTIVATION_FLAG];
+    if (key) on.add(String(key));
+  }
+  return on;
+}
+
 /**
  * What one wondrous item contributes.
  *
@@ -84,9 +108,13 @@ export function abilityApplies(ability, { className = "", tradition = "", traits
 export function wondrousBonusesFor(item, context = {}) {
   const out = {
     bonuses: [], hp: 0, summary: [], reported: [], spells: [], problems: [],
-    spellAdders: [], baseDR: [], resistances: []
+    spellAdders: [], baseDR: [], resistances: [], conditionals: [], defenceRows: []
   };
   const abilities = wondrousAbilitiesOf(item);
+  const itemKey = String(item?.id ?? item?._id ?? "");
+  const activations = context.activations instanceof Set
+    ? context.activations
+    : wondrousActivations(Array.from(item?.parent?.effects ?? []));
   if (!abilities.length) {
     // A wondrous item with no authored abilities is a gap worth saying
     // out loud rather than an item that quietly does nothing — which is
@@ -97,7 +125,35 @@ export function wondrousBonusesFor(item, context = {}) {
     return out;
   }
 
-  for (const ability of abilities) {
+  for (const [index, ability] of abilities.entries()) {
+    // LIMITED USE (3.721.56, R-0117; ruling 6): a built ability with uses per
+    // day does nothing until it is Used, and then for 1 minute.
+    if (Number(ability?.usesPerDay) > 0 && !activations.has(`${itemKey}:${index}`)) {
+      out.reported.push(`${ability.label ?? item.name}: ${describe(ability)} — ${ability.usesPerDay}/day; Use the item to turn it on for 1 minute.`);
+      continue;
+    }
+    // A NARROW BONUS (3.721.56, R-0117; ruling 3) applies to its scope alone:
+    // a roll's tick-box (pre-ticked where the roll proves the scope), or the
+    // core's per-attack DB rows. Never a pooled bonus to the whole of it.
+    if (ability?.conditional || Array.isArray(ability?.defenceRows)) {
+      if (!abilityApplies(ability, context)) {
+        out.reported.push(`${ability.label}: ${describe(ability)} — not applied, this ability is restricted.`);
+        continue;
+      }
+      if (ability.conditional) {
+        out.conditionals.push({
+          kind: "modifier", value: Number(ability.value) || 0, type: ability.bonusType ?? "status",
+          when: ability.conditional.when, auto: Boolean(ability.conditional.auto),
+          label: ability.conditional.label ?? ability.label, text: ability.conditional.text ?? describe(ability)
+        });
+        out.summary.push(ability.conditional.text ?? describe(ability));
+      }
+      for (const row of ability.defenceRows ?? []) {
+        out.defenceRows.push({ ...row, source: `wondrous:${itemKey}` });
+        out.summary.push(row.label ?? describe(ability));
+      }
+      continue;
+    }
     // A CHARGED ITEM'S ABILITIES STOP WITH ITS CHARGE (3.690.0; Eldritch Arts
     // Block 9c, H23). The Orb: "Such abilities will stop working if the Orb is
     // reduced to 2 PP or less" — `minItemPP: 3` on each, read against the
@@ -139,6 +195,13 @@ export function wondrousBonusesFor(item, context = {}) {
     // the DR pool: it is collected here and the damage paths take the
     // higher of it and worn armour's DR. The old reported twin of this row
     // is gone, so a stored copy of it is skipped rather than counted twice.
+    // A RESTRICTED BUILT ARMOUR OR SPELL (3.721.56): read before the two kinds
+    // that are not pooled. Nothing the shipped items carry sets a restriction
+    // on either, so they read as before.
+    if ((ability.kind === "baseDR" || ability.kind === "spell") && !abilityApplies(ability, context)) {
+      out.reported.push(`${ability.label}: ${describe(ability)} — not applied, this ability is restricted.`);
+      continue;
+    }
     if (ability.kind === "baseDR") {
       if (ability.reported) continue;
       const value = Math.max(0, Math.floor(Number(ability.value) || 0));
@@ -183,9 +246,12 @@ export function wondrousBonusesFor(item, context = {}) {
       out.reported.push(ability.note ?? describe(ability));
       continue;
     }
-    // ALL SAVES (3.617.0, B17 of block 37): one ability, three pools.
-    if (ability.kind === "saveBonus" && ability.save === "all") {
-      for (const save of ["fortitude", "reflex", "will"]) {
+    // ALL SAVES (3.617.0, B17 of block 37): one ability, three pools. AND THE
+    // SAVES TICKED (3.721.56, R-0117; ruling 1): one, two or three.
+    const ticked = Array.isArray(ability.saves) && ability.target === "system.combat.saves"
+      ? ability.saves.filter((s) => ["fortitude", "reflex", "will"].includes(s)) : null;
+    if (ability.kind === "saveBonus" && (ability.save === "all" || ticked)) {
+      for (const save of ticked ?? ["fortitude", "reflex", "will"]) {
         out.bonuses.push({
           target: `system.combat.saves.${save}`,
           entry: {
@@ -220,7 +286,7 @@ export function describe(ability) {
   const type = ability?.bonusType ? `${ability.bonusType} ` : "";
   switch (ability?.kind) {
     case "stat": return `${amount} ${type}to ${capitalise(ability.stat)}`;
-    case "saveBonus": return `${amount} ${type}to ${capitalise(ability.save)} saves`;
+    case "saveBonus": return `${amount} ${type}to ${Array.isArray(ability.saves) ? (ability.saves.length === 3 ? "all" : ability.saves.map(capitalise).join(" and ")) : capitalise(ability.save)} saves`;
     case "skillBonus": return `${amount} ${type}to ${capitalise(ability.skill)}`;
     case "drBonus": return `${amount} ${type}to DR`;
     case "baseDR": return `DR ${Number(ability.value) || 0}`;
@@ -254,6 +320,9 @@ function capitalise(text) {
  * Stash Sack, "held", not worn — needs only its investment.
  */
 export function wondrousActive(item) {
+  // WORKS WITHOUT INVESTMENT (3.721.56, R-0117; ruling 10): a built item can
+  // say so. Worn is still required.
+  if (item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment) return Boolean(item?.system?.equipped);
   if (!item?.system?.invested) return false;
   const abilities = wondrousAbilitiesOf(item);
   const carriedOnly = abilities.length > 0 && abilities.every((a) => a?.kind === "container");
@@ -269,7 +338,7 @@ export function wondrousActive(item) {
 export function wondrousBonusesForActor(items = [], context = {}) {
   const all = {
     bonuses: [], hp: 0, summary: [], reported: [], spells: [], problems: [],
-    spellAdders: [], baseDR: [], resistances: []
+    spellAdders: [], baseDR: [], resistances: [], conditionals: [], defenceRows: []
   };
   for (const item of items ?? []) {
     if (!isWondrous(item)) continue;
@@ -283,6 +352,8 @@ export function wondrousBonusesForActor(items = [], context = {}) {
     all.spellAdders.push(...result.spellAdders);
     all.baseDR.push(...result.baseDR);
     for (const type of result.resistances ?? []) if (!all.resistances.includes(type)) all.resistances.push(type);
+    all.conditionals.push(...(result.conditionals ?? []).map((c, i) => ({ ...c, id: `wondrous-${item.id ?? item._id}-${i}` })));
+    all.defenceRows.push(...(result.defenceRows ?? []));
     all.problems.push(...result.problems);
   }
   return all;

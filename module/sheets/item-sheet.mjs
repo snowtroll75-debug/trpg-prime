@@ -115,6 +115,7 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addStage: TRGItemSheet.addStage,
       removeStage: TRGItemSheet.removeStage,
       customiseItem: TRGItemSheet.customiseItem,
+      editWondrousBuild: TRGItemSheet.editWondrousBuild,
       useRuneAction: TRGItemSheet.useRuneAction,
       addToSpellBook: TRGItemSheet.addToSpellBook,
       addFreeSpellToBook: TRGItemSheet.addFreeSpellToBook,
@@ -235,6 +236,9 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     }
 
     context.isGear = this.item.type === "gear";
+    // A BUILT WONDROUS ITEM CAN BE EDITED (3.721.56, R-0117; Graham's ruling
+    // 11): the builder reopens on what it was built from.
+    context.builtWondrous = context.isGear && this.item.flags?.["trg-prime"]?.builtItem?.kind === "wondrous";
     // RUNED CLOTHING (3.577.0, R9): Travellers "can be upgraded like
     // armour", so its sheet carries the same Runes panel.
     if (context.isGear && isRunedClothing(this.item)) this._runeContext(context);
@@ -502,6 +506,11 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * starting point for the computation, however many times the item
    * gets recustomised afterward.
    */
+  static async editWondrousBuild() {
+    const { editWondrousItem } = await import("../wondrous-build-workflow.mjs");
+    return editWondrousItem(this.item);
+  }
+
   static async customiseItem() {
     const item = this.item;
     const existingBase = item.flags?.["trg-prime"]?.baseCustomisation;

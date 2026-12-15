@@ -633,6 +633,8 @@ export async function performDailyPreparation(actor) {
       const { RUNE_USED_TODAY_FLAG } = await import("./rune-declarations.mjs");
       for (const owned of Array.from(actor.items ?? [])) {
         if (owned.getFlag?.(SYSTEM_ID, WONDROUS_USED_FLAG)) await owned.unsetFlag(SYSTEM_ID, WONDROUS_USED_FLAG);
+        // A BUILT ITEM'S LIMITED USES (3.721.56, R-0117) renew on the same boundary.
+        if (owned.getFlag?.(SYSTEM_ID, "wondrousUses")) await owned.unsetFlag(SYSTEM_ID, "wondrousUses");
         if (owned.getFlag?.(SYSTEM_ID, RUNE_USED_TODAY_FLAG)) await owned.unsetFlag(SYSTEM_ID, RUNE_USED_TODAY_FLAG);
       }
     }

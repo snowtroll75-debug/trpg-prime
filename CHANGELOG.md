@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.56 — 15 December 2026: the Wondrous Item Builder, rebuilt
+
+Full notes in `release-notes-3.721.56.md` (R-0117). No migration, no compendium changes.
+
+- You say what each ability is — which saves, which type, which action, who may use it, how often — and the price and the item both follow from it. Narrow bonuses apply only to what they cover; restrictions and uses per day are enforced; Resistance (n) is n working types; an ability off the table is refused.
+- A new screen, and an Edit build button on built items.
+
 ## 3.721.55 — 15 December 2026: Caster Level on the sheet; Specialist Skill names
 
 Full notes in `release-notes-3.721.55.md` (R-0116). No migration, no compendium changes.

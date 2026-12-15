@@ -11,6 +11,13 @@
   </header>
 
   <main class="item-sheet-body">
+    {{#if builtWondrous}}
+      {{!-- 3.721.56, R-0117: a built wondrous item reopens in its builder. --}}
+      <div class="trg-built-wondrous">
+        <span class="hint">Built in the Wondrous Item Builder: level {{system.itemLevel}}, {{system.price}} gp.</span>
+        {{#if editable}}<button type="button" class="gold-button small-button" data-action="editWondrousBuild"><i class="fa-solid fa-pen-to-square"></i> Edit build</button>{{/if}}
+      </div>
+    {{/if}}
     {{#if isPhysical}}
       <article class="ornate-card">
         <h2>Inventory</h2>

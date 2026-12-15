@@ -589,7 +589,7 @@ function prepareArmourProtection(system, actor) {
     const spellArmour = spellArmourEntries(Array.from(actor.effects ?? []));
     system.combat.spellArmour = { cr: spellArmour.cr, rigid: spellArmour.rigid };
     system.combat.bracers = bracersBaseDR(
-      [...wondrousBonusesForActor(Array.from(actor.items ?? [])).baseDR, ...spellArmour.entries],
+      [...wondrousBonusesForActor(Array.from(actor.items ?? []), wondrousContextOf(actor, system)).baseDR, ...spellArmour.entries],
       Number(globalThis.game?.time?.worldTime ?? 0),
       // SCALED BY BSB, as Mage Armour is (3.617.1, Graham's Q1).
       Math.max(0, Math.trunc(Number(system.magic?.bsb ?? 0))) + Math.max(0, Math.trunc(Number(system.progression?.bsb ?? 0)))
@@ -878,6 +878,24 @@ function computeCarriedWeight(items, currency) {
   return itemWeight + stowedOverflow + coinWeight(currency);
 }
 
+/**
+ * WHO IS CARRYING IT, for a wondrous ability's restriction (3.721.56,
+ * R-0117). The attribute pass called `wondrousBonusesForActor` with no
+ * context at all, so a stat bonus restricted to a class could never apply
+ * there — the class it asked for was always "". One helper now, for every
+ * call that pools.
+ */
+function wondrousContextOf(actor, system, tradition = "") {
+  const items = Array.from(actor?.items ?? []);
+  return {
+    className: items.find((i) => i.type === "class")?.name ?? "",
+    race: items.find((i) => i.type === "race")?.name ?? "",
+    tradition: tradition || system?.magic?.tradition || "",
+    traits: creatureTraits(system ?? {}).join(", "),
+    featNames: items.filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name)
+  };
+}
+
 function prepareAttributes(system, actor) {
   const baseValues = {};
   for (const key of ATTRIBUTE_KEYS) {
@@ -934,7 +952,7 @@ function prepareAttributes(system, actor) {
   //
   // The lesson is the ordering one: WHEN a bonus is contributed decides
   // whether it counts, and each family of target has its own moment.
-  for (const wondrousAttribute of wondrousBonusesForActor(Array.from(actor.items ?? [])).bonuses) {
+  for (const wondrousAttribute of wondrousBonusesForActor(Array.from(actor.items ?? []), wondrousContextOf(actor, system)).bonuses) {
     if (!wondrousAttribute.target.startsWith("system.attributes.")) continue;
     actor.addBonus(wondrousAttribute.target, wondrousAttribute.entry);
   }
@@ -1059,7 +1077,7 @@ function prepareResources(system, actor) {
   // arrives the same way and for the same reason, and it ADDS rather
   // than taking the highest: it is an item bonus from a single worn
   // belt, and two belts cannot both be invested in the same slot.
-  const wondrousHP = wondrousBonusesForActor(Array.from(actor?.items ?? [])).hp;
+  const wondrousHP = wondrousBonusesForActor(Array.from(actor?.items ?? []), wondrousContextOf(actor, actor?.system)).hp;
   if (wondrousHP) hp.max += wondrousHP;
   // ADJUSTING LEVEL (3.633.0, F&F 3.0 R13): "modifies the creature's HP by 8
   // for each level added or removed."
@@ -1535,6 +1553,7 @@ function prepareCombat(system, actor) {
       || (Array.from(actor.items ?? []).some((i) => i.type === "spell") ? (system.magic?.tradition ?? "") : "")
       || "";
     const wondrousEffects = wondrousBonusesForActor(Array.from(actor.items ?? []), {
+      ...wondrousContextOf(actor, system, castingTradition),
       className: Array.from(actor.items ?? []).find((i) => i.type === "class")?.name ?? "",
       tradition: castingTradition,
       // A TRAIT OR A FEAT AN ABILITY REQUIRES (3.626.0): the creature's own
@@ -1569,6 +1588,12 @@ function prepareCombat(system, actor) {
     if (wondrousEffects.resistances?.length && system.combat) {
       system.combat.resistances = [String(system.combat.resistances ?? ""), ...wondrousEffects.resistances].filter(Boolean).join(", ");
     }
+    // A BUILT ITEM'S NARROW BONUSES (3.721.56, R-0117; ruling 3): tick-boxes
+    // on the rolls they belong to, beside the runes' and the Goods'; and DB
+    // against melee, ranged or spell attacks, down the core's per-attack DB
+    // channel (combat/defence-dc.mjs reads `wondrousDefenceDC`).
+    system.combat.runeConditionals = [...(system.combat.runeConditionals ?? []), ...(wondrousEffects.conditionals ?? [])];
+    system.combat.wondrousDefenceDC = wondrousEffects.defenceRows ?? [];
     system.combat.wondrousSummary = wondrousEffects.summary;
     system.combat.wondrousReported = wondrousEffects.reported;
     system.combat.wondrousProblems = wondrousEffects.problems;

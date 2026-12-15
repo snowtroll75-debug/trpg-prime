@@ -11,7 +11,7 @@
  * today's use is spent. wondrous-use-workflow.mjs rolls and heals.
  */
 
-import { wondrousAbilitiesOf, wondrousActive } from "./wondrous-effects.mjs";
+import { describe, wondrousAbilitiesOf, wondrousActive } from "./wondrous-effects.mjs";
 import { LIVING_KIND, kindGateResult } from "./kind-targeting.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -19,12 +19,34 @@ const SYSTEM_ID = "trg-prime";
 /** The item flag recording that today's use is spent. */
 export const WONDROUS_USED_FLAG = "wondrousUsedToday";
 
+/** The item flag counting each limited-use ability's uses today: `{ [index]: used }`. */
+export const WONDROUS_USES_FLAG = "wondrousUses";
+
+/**
+ * A BUILT ITEM'S LIMITED-USE ABILITIES (3.721.56, R-0117; Graham's ruling 6):
+ * each with its uses per day, how many are spent, and how many are left.
+ * @returns {Array<{index: number, ability: object, perDay: number, used: number, left: number, text: string}>}
+ */
+export function wondrousLimitedUses(item) {
+  const used = item?.flags?.[SYSTEM_ID]?.[WONDROUS_USES_FLAG] ?? {};
+  return wondrousAbilitiesOf(item).flatMap((ability, index) => {
+    const perDay = Math.max(0, Math.trunc(Number(ability?.usesPerDay) || 0));
+    if (!perDay) return [];
+    const spent = Math.max(0, Math.trunc(Number(used?.[index]) || 0));
+    return [{ index, ability, perDay, used: spent, left: Math.max(0, perDay - spent), text: describe(ability) }];
+  });
+}
+
 /** The item's usable ability, or null. */
 export function wondrousUseOf(item) {
   // A HEAL WITH A FORMULA, or (3.626.0) a `use` ability that names the
   // automation a companion module registered for it — Pillars of Faith's
   // Past-Life Insight, Borrowed Experience, Reveal the Unseen.
-  return wondrousAbilitiesOf(item).find((a) => (a?.kind === "heal" && a?.formula) || (a?.kind === "use" && a?.automation)) ?? null;
+  const printed = wondrousAbilitiesOf(item).find((a) => (a?.kind === "heal" && a?.formula) || (a?.kind === "use" && a?.automation));
+  if (printed) return printed;
+  // OR A BUILT ITEM'S LIMITED USE (3.721.56): Use turns it on for 1 minute.
+  const limited = wondrousLimitedUses(item);
+  return limited.length ? { kind: "activate", label: item?.name ?? "Use", limited } : null;
 }
 
 /** Is a Focus-frequency use spent until the next Refocus (3.626.0)? */
@@ -41,6 +63,12 @@ function wondrousUsedToday(item) {
 export function wondrousUseLabel(item) {
   const use = wondrousUseOf(item);
   if (!use) return "";
+  if (use.kind === "activate") {
+    if (!wondrousActive(item)) return `${item.name}: ${wondrousActiveHint(item)} to use`;
+    const left = use.limited.reduce((n, u) => n + u.left, 0);
+    if (!left) return `${item.name}: used up today — renewed at daily preparation`;
+    return `Use (1 minute): ${use.limited.map((u) => `${u.text}, ${u.left}/${u.perDay} left`).join("; ")}`;
+  }
   const freq = use.frequency === "daily" ? "1/day" : use.frequency === "focus" ? "Focus" : use.frequency === "atWill" ? "at will" : String(use.frequency ?? "");
   if (use.kind === "use") {
     if (!wondrousActive(item)) return `${use.label}: invest and wear it to use (${use.activation}${freq ? `, ${freq}` : ""})`;
@@ -60,7 +88,12 @@ export function wondrousUseLabel(item) {
 export function wondrousUseRefusal(item) {
   const use = wondrousUseOf(item);
   if (!use) return { ok: false, reason: "has nothing to use" };
-  if (!wondrousActive(item)) return { ok: false, reason: "works only while invested and worn" };
+  if (!wondrousActive(item)) {
+    return { ok: false, reason: item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment ? "works only while worn" : "works only while invested and worn" };
+  }
+  if (use.kind === "activate" && !use.limited.some((u) => u.left > 0)) {
+    return { ok: false, reason: "has no uses left today (renewed at daily preparation)" };
+  }
   if (use.frequency === "daily" && wondrousUsedToday(item)) {
     return { ok: false, reason: "has already been used today (1/day, renewed at daily preparation)" };
   }
@@ -123,4 +156,9 @@ export function wondrousAfterChange(item, { invested, equipped } = {}) {
       equipped: equipped === undefined ? Boolean(item?.system?.equipped) : Boolean(equipped)
     }
   };
+}
+
+/** What it takes to make this item work: investing and wearing, or (3.721.56) wearing alone. */
+export function wondrousActiveHint(item) {
+  return item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment ? "wear it" : "invest and wear it";
 }

@@ -413,8 +413,11 @@ async function packRows(pack) {
     [wondrousSpellSurcharge("daily"), wondrousSpellSurcharge("thrice"), wondrousSpellSurcharge("atWill"), wondrousSpellSurcharge("constant")].join() === "0,1,2,4");
   ok("J4b priced on top of the PP row", wondrousAbilityLevel({ kind: "spell", value: 3, frequency: "atWill" }).level
     === wondrousAbilityLevel({ kind: "spell", value: 3 }).level + 2);
+  // RE-ANCHORED (3.721.56, R-0117): the wondrous builder is its own screen
+  // (wondrous-build-workflow.mjs); all saves are the three ticked.
+  const WBF = strip(read("module", "wondrous-build-workflow.mjs"));
   ok("J5 the dialog offers a spell picker, a frequency, and all saves",
-    /data-kind="spell" data-pp=/.test(BUILDERF) && /trg-ability-frequency/.test(BUILDERF) && /"fortitude", "reflex", "will", "all"/.test(BUILDERF));
+    /data-pp="\$\{s\.pp\}"/.test(WBF) && /class="wb-frequency"/.test(WBF) && /checkboxes\("wb-saves", BUILD_SAVES/.test(WBF));
 }
 
 /* ================================================================== *

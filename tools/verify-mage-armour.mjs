@@ -103,7 +103,8 @@ const dr = (a) => bracersBaseDR(a.entries.entries, 0, 0).effective;
   ok("C5 MA3 — a critical to an unarmoured location bypasses it", crit.taken === 10);
   ok("C6 it is gathered beside the bracers, and no longer a bonus to the DR pool",
     /const spellArmour = spellArmourEntries\(Array\.from\(actor\.effects \?\? \[\]\)\);/.test(ACTOR)
-    && /\[\.\.\.wondrousBonusesForActor\(Array\.from\(actor\.items \?\? \[\]\)\)\.baseDR, \.\.\.spellArmour\.entries\]/.test(ACTOR));
+    // RE-ANCHORED (3.721.56, R-0117): the call carries its wearer's context.
+    && /\[\.\.\.wondrousBonusesForActor\(Array\.from\(actor\.items \?\? \[\]\), wondrousContextOf\(actor, system\)\)\.baseDR, \.\.\.spellArmour\.entries\]/.test(ACTOR));
 }
 
 /* D — the pool, its destruction, the lockout */

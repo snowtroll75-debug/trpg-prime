@@ -410,6 +410,14 @@ export function collectDefenceDC(actor) {
     if (effect?.disabled) continue;
     consider(effect);
   }
+  // A BUILT WONDROUS ITEM'S DB AGAINST ONE KIND OF ATTACK (3.721.56, R-0117;
+  // ruling 3): published by the actor's preparation, which already knows
+  // whether the item is invested and worn, whether its wearer may use it and
+  // whether a limited use is switched on.
+  for (const raw of Array.from(actor?.system?.combat?.wondrousDefenceDC ?? [])) {
+    const entry = normaliseDefenceDC(raw, { id: raw.source ?? "wondrous", name: raw.label ?? "Wondrous item" }, { fromStance: false });
+    if (entry) found.push(entry);
+  }
   return found;
 }
 

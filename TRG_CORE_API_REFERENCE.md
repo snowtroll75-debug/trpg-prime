@@ -130,6 +130,17 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.56
+
+The Wondrous Item Builder (R-0117). For a module authoring wondrous abilities:
+
+- **An ability's `conditional`**: `{ when, auto, label, text }` makes it a tick-box on the rolls `when` matches (the conditionals.mjs scope), pre-ticked when `auto`, instead of a pooled bonus.
+- **An ability's `defenceRows`**: rows for the per-attack DB channel (combat/defence-dc.mjs), e.g. `{ dc: "defence", value, type, when: { attackModes: ["ranged"] } }`.
+- **`saves: [...]`** with `target: "system.combat.saves"`: a save bonus to the saves listed.
+- **`requiresRace`**: the wearer's race must match.
+- **`usesPerDay`**: off until the item's Use turns it on for 1 minute.
+- **An item's `flags.trg-prime.wondrous.noInvestment`**: works while worn, without investment.
+
 ## Added in 3.721.54
 
 Dreams & Shadows Block 7a, the archetypes and their class feats (R-0115). Both opt-in.

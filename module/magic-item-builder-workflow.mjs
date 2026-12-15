@@ -18,11 +18,9 @@
 
 import {
   AMMUNITION_BATCH, BUILDER_KINDS, CONSUMABLE_KINDS, buildAmmunition,
-  CUSTOM_PACK_LABEL, buildCharged, buildConsumable, buildWondrous, builtItemData,
-  baseRoundProperties, findCustomPack, toWondrousAbilities
+  CUSTOM_PACK_LABEL, buildCharged, buildConsumable, builtItemData,
+  baseRoundProperties, findCustomPack
 } from "./magic-item-builder.mjs";
-import { SKILLS } from "./config.mjs";
-import { WONDROUS_ADJUSTMENTS, WONDROUS_MODIFIERS } from "./wondrous.mjs";
 import { promptCustomiseItem } from "./item-customize-workflow.mjs";
 // The same chooser the cast dialog offers, so a spell's warping options read
 // identically at the workbench and at the table (3.310.0).
@@ -60,36 +58,6 @@ const SYSTEM_ID = "trg-prime";
  * created." Found by live testing at 3.248.1, on the second item saved.
  */
 
-
-/** A readable label for each ability kind the cost table prices. */
-const ABILITY_LABELS = Object.freeze({
-  spell: "Spell (by PP)",
-  baseDR: "Base DR",
-  drBonus: "DR bonus",
-  dbBonus: "DB bonus",
-  energyResistance: "Energy resistance",
-  physicalResistance: "Physical resistance",
-  saveBonus: "Saving throw bonus",
-  skillBonus: "Skill bonus",
-  spellAdder: "Spell Adder",
-  stat: "Ability score bonus"
-});
-
-/**
- * What each ability kind needs naming: WHICH ability score, WHICH skill,
- * WHICH save. The cost table prices "a skill bonus" and a sheet needs to
- * know which skill, or the built item is priced correctly and does
- * nothing.
- */
-const ABILITY_SUBJECTS = Object.freeze({
-  stat: ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"],
-  skillBonus: Object.keys(SKILLS),
-  // "all" (3.617.0, B17 of block 37): one bonus to every save.
-  saveBonus: ["fortitude", "reflex", "will", "all"],
-  energyResistance: ["acid", "cold", "electricity", "fire", "sonic"],
-  physicalResistance: ["bludgeoning", "piercing", "slashing"]
-});
-
 const esc = (text) => String(text ?? "")
   .replace(/&/g, "&amp;").replace(/"/g, "&quot;")
   .replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -123,8 +91,10 @@ export async function buildMagicItem(actor) {
   const kind = await chooseBuilder();
   if (!kind) return null;
 
-  const built = kind === "wondrous" ? await buildWondrousDialog()
-    : kind === "charged" ? await buildChargedDialog()
+  // THE WONDROUS BUILDER IS ITS OWN SCREEN (3.721.56, R-0117): built and
+  // edited from one build, so the item cannot disagree with its price.
+  if (kind === "wondrous") return buildWondrousItem(actor);
+  const built = kind === "charged" ? await buildChargedDialog()
       : kind === "consumable" ? await buildConsumableDialog()
         : await buildAmmunitionDialog();
   if (!built) return null;
@@ -288,126 +258,28 @@ function wireBuilderPreview(compute) {
 /* WONDROUS                                                            */
 /* ------------------------------------------------------------------ */
 
-async function buildWondrousDialog() {
-  // One row per ability, added and removed live. Five is a generous
-  // ceiling for anything in the chapter and keeps the dialog readable.
-  const MAX_ABILITIES = 5;
-  const kindOptions = Object.keys(WONDROUS_MODIFIERS)
-    .map((key) => `<option value="${key}">${ABILITY_LABELS[key] ?? key}</option>`).join("");
-  // A SPELL IS PICKED, NOT TYPED (3.617.0, B17 of block 37; Graham's R18):
-  // its PP sets the row's value and its frequency the surcharge, and the
-  // built item grants it as the book's spell items do.
-  const spellOptions = (await spellChoices())
-    .map((spell) => `<option value="${esc(spell.name)}" data-kind="spell" data-pp="${spell.pp}">${esc(spell.name)} (PP ${spell.pp})</option>`)
-    .join("");
-  const frequencyOptions = [["daily", "1/day"], ["thrice", "3/day (+1)"], ["atWill", "At will (+2)"], ["constant", "Constant (+4)"]]
-    .map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
-
-  const rows = Array.from({ length: MAX_ABILITIES }, (unused, index) => `
-    <div class="trg-builder-ability" data-index="${index}">
-      <select class="trg-ability-kind"><option value="">—</option>${kindOptions}</select>
-      <input type="number" class="trg-ability-value" value="1" min="0" step="1">
-      <select class="trg-ability-subject"><option value="">—</option>${
-  Object.entries(ABILITY_SUBJECTS).flatMap(([kind, subjects]) =>
-    subjects.map((subject) =>
-      `<option value="${subject}" data-kind="${kind}">${subject}</option>`)).join("")}${spellOptions}</select>
-      <select class="trg-ability-frequency" title="How often the spell may be cast">${frequencyOptions}</select>
-      <select class="trg-ability-adjustments" multiple size="3">
-        ${WONDROUS_ADJUSTMENTS.map((adjustment) =>
-    `<option value="${adjustment.key}" data-kinds="${(adjustment.kinds ?? []).join(",")}" title="${esc(adjustment.text)}">${
-      adjustment.key} (${adjustment.levels > 0 ? "+" : ""}${adjustment.levels})</option>`).join("")}
-      </select>
-      <span class="trg-ability-price">—</span>
-    </div>`).join("");
-
-  wireBuilderPreview((root) => {
-    // Indexed by ROW, not by chosen ability, so the price shown beside
-    // row three is row three's — filtering first shifts every price up
-    // by however many rows above it are empty.
-    const rows = Array.from(root.querySelectorAll(".trg-builder-ability"));
-    const chosen = readAbilityRows(root);
-    const built = buildWondrous(chosen);
-    const byRow = [];
-    let taken = 0;
-    for (const row of rows) {
-      byRow.push(row.querySelector(".trg-ability-kind").value ? built.abilities[taken++] : null);
-    }
-    return { ...built, abilities: byRow };
+/**
+ * A WONDROUS ITEM (3.721.56, R-0117): the builder screen, then the item. The
+ * old dialog — five fixed rows, the adjustments a free list — is gone; see
+ * wondrous-build.mjs for why.
+ */
+async function buildWondrousItem(actor) {
+  const { openWondrousBuilder, wondrousFieldsFor, wondrousLinesInWords } = await import("./wondrous-build-workflow.mjs");
+  const build = await openWondrousBuilder();
+  if (!build) return null;
+  const fields = wondrousFieldsFor(build);
+  const data = builtItemData("wondrous", fields.name, { price: fields.priced.price, level: fields.priced.level, abilities: fields.wondrous.abilities }, {
+    slot: fields.system.slot, weight: fields.system.weight, description: fields.system.description, traits: fields.system.traits
   });
-
-  const result = await DialogV2.wait({
-    window: { title: "Build a Wondrous Item", icon: "fa-solid fa-gem", resizable: true },
-    classes: ["trg-prime", "trg-builder"],
-    position: { width: 620, height: 620 },
-    content: `<div class="trg-prime trg-builder-body">
-      <div class="form-group"><label>Name</label>
-        <input type="text" class="trg-builder-name" value="Wondrous Item"></div>
-      <div class="form-group"><label>Slot</label>
-        <input type="text" class="trg-builder-slot" placeholder="waist, neck, ring…"></div>
-      <p class="hint">Add up what it does. Each ability is priced from the cost table, and its adjustments move its level before it is priced.</p>
-      <div class="trg-builder-abilities">${rows}</div>
-      <div class="trg-customise-summary">
-        <div><span>Level</span> <strong class="trg-builder-level">0</strong></div>
-        <div><span>Price</span> <strong class="trg-builder-price">0 gp</strong></div>
-      </div>
-      <div class="trg-builder-problems"></div>
-    </div>`,
-    buttons: [
-      { action: "build", label: "Build", icon: "fa-solid fa-hammer", default: true,
-        callback: (event, button) => readWondrous(button.form ?? button.closest("form")) },
-      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
-    ],
-    rejectClose: false
-  });
-  if (!result || result === "cancel" || !result.abilities.length) return null;
-
-  const name = result.name || "Wondrous Item";
-  const built = buildWondrous(result.abilities);
-  // The PRICED abilities are what the chapter's table produced; the
-  // STORED ones carry a target as well, so the item actually does
-  // something once it is invested.
-  built.abilities = toWondrousAbilities(result.abilities, name);
-  return {
-    name,
-    result: built,
-    extra: { slot: result.slot, traits: "Invested" },
-    lines: result.abilities.map((ability, index) => {
-      const priced = buildWondrous(result.abilities).abilities[index];
-      return `${ABILITY_LABELS[ability.kind] ?? ability.kind}${
-        ability.subject ? ` (${ability.subject})` : ""} ${ability.value} — level ${priced?.level ?? 0}, ${priced?.price ?? 0} gp`;
-    })
-  };
-}
-
-function readWondrous(root) {
-  return {
-    name: root.querySelector(".trg-builder-name")?.value?.trim() ?? "",
-    slot: root.querySelector(".trg-builder-slot")?.value?.trim() ?? "",
-    abilities: readAbilityRows(root)
-  };
-}
-
-function readAbilityRows(root) {
-  return Array.from(root.querySelectorAll(".trg-builder-ability"))
-    .map((row) => {
-      const kind = row.querySelector(".trg-ability-kind").value;
-      const subjectSelect = row.querySelector(".trg-ability-subject");
-      const picked = subjectSelect?.selectedOptions?.[0] ?? null;
-      const read = {
-        kind,
-        value: Number(row.querySelector(".trg-ability-value").value) || 0,
-        subject: subjectSelect?.value ?? "",
-        adjustments: Array.from(row.querySelector(".trg-ability-adjustments").selectedOptions)
-          .map((option) => option.value)
-      };
-      // A picked spell's PP IS the row's value; its frequency is priced (R18).
-      if (kind === "spell") {
-        if (picked?.dataset?.pp !== undefined && read.subject) read.value = Number(picked.dataset.pp) || 0;
-        read.frequency = row.querySelector(".trg-ability-frequency")?.value || "daily";
-      }
-      return read;
-    })
-    .filter((ability) => ability.kind);
+  data.flags[SYSTEM_ID].wondrous = fields.wondrous;
+  const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+  if (!created) return null;
+  await postCard(actor, `${created.name} — Built`, [
+    line(`<strong>${BUILDER_KINDS.wondrous.label}</strong>, level <strong>${fields.priced.level}</strong>, <strong>${fields.priced.price.toLocaleString()} gp</strong>.`),
+    ...wondrousLinesInWords(build).map((text) => line(esc(text))),
+    line(`<em>${fields.wondrous.noInvestment ? "Works without investment, while worn." : "Invest and wear it for it to work."}</em>`)
+  ]);
+  return created;
 }
 
 /* ------------------------------------------------------------------ */

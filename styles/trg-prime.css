@@ -5484,3 +5484,34 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ─── The Wondrous Item Builder (3.721.56, R-0117) ─── */
+.trg-prime.trg-wondrous-builder .trg-wb-item {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+.trg-prime.trg-wondrous-builder .trg-wb-item .wide { grid-column: span 2; }
+.trg-prime.trg-wondrous-builder .trg-wb-field { display: flex; flex-direction: column; gap: 2px; }
+.trg-prime.trg-wondrous-builder .trg-wb-field > span { font-size: 0.82em; font-weight: 700; color: var(--trg-burgundy, #5a1a1a); }
+.trg-prime.trg-wondrous-builder .trg-wb-line {
+  border: 1px solid rgb(94 63 31 / 30%);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin: 6px 0;
+  background: rgb(255 255 255 / 25%);
+}
+.trg-prime.trg-wondrous-builder .trg-wb-line-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trg-prime.trg-wondrous-builder .trg-wb-line-head .wb-kind { flex: 1 1 180px; }
+.trg-prime.trg-wondrous-builder .trg-wb-inline { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.trg-prime.trg-wondrous-builder .trg-wb-inline input[type="number"] { width: 4.5em; }
+.trg-prime.trg-wondrous-builder .trg-wb-price { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.trg-prime.trg-wondrous-builder .trg-wb-price.problem { color: #9b1c1c; }
+.trg-prime.trg-wondrous-builder .trg-wb-details,
+.trg-prime.trg-wondrous-builder .trg-wb-limits { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; align-items: flex-end; }
+.trg-prime.trg-wondrous-builder .trg-wb-details .trg-wb-field { flex: 1 1 100%; }
+.trg-prime.trg-wondrous-builder .trg-wb-checks { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.trg-prime.trg-wondrous-builder .trg-wb-check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.trg-prime.trg-wondrous-builder .trg-wb-how { margin: 4px 0 0; font-size: 0.85em; }
+.trg-prime .trg-built-wondrous { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }

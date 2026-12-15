@@ -45,6 +45,7 @@ export async function useWondrousItem(actor, item) {
     return null;
   }
   if (use.kind === "use") return useRegisteredAbility(actor, item, use);
+  if (use.kind === "activate") return activateLimitedUse(actor, item, use);
 
   // WHO: the one targeted creature within reach, or the wearer with nothing
   // targeted ("an adjacent living creature" — the wearer is one).
@@ -105,6 +106,61 @@ export async function useWondrousItem(actor, item) {
       + `</div>`
   });
   return { used: true, patient: patient.id, healed: restored, rolled: roll.total };
+}
+
+/**
+ * A BUILT ITEM'S LIMITED USE (3.721.56, R-0117; Graham's ruling 6): the
+ * ability is switched on for 1 minute by an actor effect the core removes when
+ * the minute is up, and one of today's uses is spent. With several abilities
+ * left, the player chooses one.
+ */
+async function activateLimitedUse(actor, item, use) {
+  const { WONDROUS_USES_FLAG } = await import("./wondrous-use.mjs");
+  const { WONDROUS_ACTIVATION_FLAG } = await import("./wondrous-effects.mjs");
+  const { ACTIVATION_SECONDS } = await import("./wondrous-build.mjs");
+  const available = use.limited.filter((u) => u.left > 0);
+  let chosen = available[0];
+  if (available.length > 1) {
+    const { DialogV2 } = foundry.applications.api;
+    const picked = await DialogV2.wait({
+      window: { title: `${item.name} — Use`, icon: "fa-solid fa-gem" },
+      classes: ["trg-prime"],
+      content: `<div class="trg-prime"><p>Which ability? It works for 1 minute.</p>${available.map((u, i) =>
+        `<label style="display:block;margin:3px 0"><input type="radio" name="limitedUse" value="${i}"${i === 0 ? " checked" : ""}> ${esc(u.text)} (${u.left}/${u.perDay} left today)</label>`).join("")}</div>`,
+      buttons: [
+        { action: "use", label: "Use", icon: "fa-solid fa-bolt", default: true,
+          callback: (event, button, dialog) => Number((dialog?.element ?? button.form)?.querySelector?.('input[name="limitedUse"]:checked')?.value ?? 0) },
+        { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+      ],
+      rejectClose: false
+    });
+    if (picked === null || picked === undefined || picked === "cancel") return null;
+    chosen = available[Number(picked)] ?? null;
+  }
+  if (!chosen) return null;
+  const key = `${item.id}:${chosen.index}`;
+  const now = Number(game.time?.worldTime ?? 0);
+  // Using it again while it is on starts the minute afresh: the old one goes.
+  const running = Array.from(actor.effects ?? []).filter((e) => e.getFlag?.(SYSTEM_ID, WONDROUS_ACTIVATION_FLAG) === key).map((e) => e.id);
+  if (running.length) await actor.deleteEmbeddedDocuments("ActiveEffect", running);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: `${item.name}: ${chosen.text}`,
+    img: item.img || "icons/svg/aura.svg",
+    description: `${chosen.text}, for 1 minute (${item.name}).`,
+    flags: { [SYSTEM_ID]: { [WONDROUS_ACTIVATION_FLAG]: key, spellEffect: true, spellEffectEnd: now + ACTIVATION_SECONDS } }
+  }]);
+  const uses = { ...(item.getFlag(SYSTEM_ID, WONDROUS_USES_FLAG) ?? {}) };
+  uses[chosen.index] = (Number(uses[chosen.index]) || 0) + 1;
+  await item.setFlag(SYSTEM_ID, WONDROUS_USES_FLAG, uses);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="trg-prime trg-check-card"><header class="check-header"><div class="check-heading">`
+      + `<span class="check-actor">${esc(actor.name)}</span><h3>${esc(item.name)} — Use</h3></div></header>`
+      + line(`<strong>${esc(chosen.text)}</strong> for 1 minute.`)
+      + line(`<em>${chosen.left - 1} of ${chosen.perDay} left today — renewed at daily preparation.</em>`)
+      + `</div>`
+  });
+  return { used: true, index: chosen.index };
 }
 
 /* ─────────────────────── the Agile Sash's removal ─────────────────────── */

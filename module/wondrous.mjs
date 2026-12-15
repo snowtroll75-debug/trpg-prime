@@ -159,8 +159,8 @@ const ADJUSTMENT_BY_KEY = new Map(WONDROUS_ADJUSTMENTS.map((a) => [a.key, a]));
  * exception and worth saying out loud, and a save adjustment on a skill
  * bonus is a caller's mistake.
  *
- * The level is clamped to the table's range, since there is no level 0
- * ability and nothing above 20.
+ * A level off the table (below 1, above 20) is not clamped: it has no
+ * price, `offTable` is set and a problem says so (3.721.56).
  */
 export function wondrousAbilityLevel({ kind = "", value = 0, adjustments = [], frequency = "" } = {}) {
   const ladder = WONDROUS_MODIFIERS[kind];
@@ -201,11 +201,18 @@ export function wondrousAbilityLevel({ kind = "", value = 0, adjustments = [], f
     applied.push(name);
   }
 
-  const clamped = Math.min(WONDROUS_COST_TABLE.length, Math.max(1, level));
-  if (clamped !== level) {
-    problems.push(`level ${level} is off the table — clamped to ${clamped}`);
+  // OFF THE TABLE IS REFUSED, NOT CLAMPED (3.721.56, R-0117; Graham's ruling
+  // 8, and the Creation Guide: "Do not clamp or extrapolate automatically").
+  // A +1 skill bonus to one action with a class restriction and limited use
+  // adjusts to level 0; a PP 19 spell used constantly, to 24. Neither has a
+  // row, so neither has a price: the ability is reported and priced at 0,
+  // and the builder refuses to build it.
+  const offTable = level < 1 || level > WONDROUS_COST_TABLE.length;
+  if (offTable) {
+    problems.push(`its adjusted level, ${level}, is off the table (levels 1 to ${WONDROUS_COST_TABLE.length}); the book gives it no price`);
+    return { level, price: 0, base, applied, surcharge, problems, offTable };
   }
-  return { level: clamped, price: priceForLevel("wondrous", clamped), base, applied, surcharge, problems };
+  return { level, price: priceForLevel("wondrous", level), base, applied, surcharge, problems, offTable };
 }
 
 /**
