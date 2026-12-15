@@ -172,6 +172,11 @@ eq("A6 a restriction with no name is no restriction",
   ok("S5 name, slot, weight, usage, description and investment are asked", ["wb-name", "wb-slot", "wb-weight", "wb-usage", "wb-description", "wb-noinvest"].every((c) => wb.includes(`class="${c}"`)));
   ok("S6 an item built here reopens in it (Edit build), and is replaced whole", /editWondrousBuild: TRGItemSheet\.editWondrousBuild,/.test(read("module", "sheets", "item-sheet.mjs"))
     && /data-action="editWondrousBuild"/.test(read("templates", "item", "item-sheet.hbs")) && /\[`flags\.\$\{SYSTEM_ID\}\.wondrous`\]: fields\.wondrous,/.test(wb));
+  eq("S10 a skill action's key keeps its case, so its tick-box keeps its tick (found live)", B.normaliseLine({ kind: "skillBonus", value: 1, skill: "medicine", actions: ["recallKnowledge"] }).actions, ["recallKnowledge"]);
+  ok("S11 a built wondrous item is offered to the Custom Magic Items compendium, as every built item is (found live)", /await offerToSave\(created\);\n  return created;\n\}\n/.test(read("module", "magic-item-builder-workflow.mjs").slice(read("module", "magic-item-builder-workflow.mjs").indexOf("async function buildWondrousItem"))));
+  ok("S8 a restriction being chosen is kept while its name is picked (found live)", /const restriction = raw\.restriction\?\.kind \? \{ kind: String\(raw\.restriction\.kind\)/.test(wb));
+  const css = read("styles", "trg-prime.css");
+  ok("S9 only the list scrolls; the buttons stay beneath it (found live)", /\.trg-wondrous-builder \.dialog-content \{ flex: 1 1 auto; min-height: 0; overflow-y: auto;/.test(css) && /\.trg-wondrous-builder \.form-footer \{ position: static;/.test(css));
   ok("S7 an item built before this release is told it cannot be edited, not opened empty", /was built before 3\.721\.56, which did not keep the build/.test(wb));
 }
 

@@ -101,7 +101,10 @@ function lineHTML(raw, index, ctx) {
   const line = raw.kind ? normaliseLine(raw) : { kind: "", value: 1, restriction: { kind: "", value: "" }, usesPerDay: 0 };
   const showValue = line.kind && !["spell", "energyResistance", "physicalResistance"].includes(line.kind);
   const typed = TYPED_KINDS.includes(line.kind);
-  const restriction = line.restriction ?? { kind: "", value: "" };
+  // WHAT WAS CHOSEN, NOT THE TIDIED LINE (found live, 15 December): the
+  // tidied line drops a restriction with no name yet, so choosing "A class"
+  // redrew the line as "Anyone" before a class could be picked.
+  const restriction = raw.restriction?.kind ? { kind: String(raw.restriction.kind), value: String(raw.restriction.value ?? "") } : (line.restriction ?? { kind: "", value: "" });
   const options = restriction.kind === "class" ? ctx.classes : restriction.kind === "race" ? ctx.races : null;
   return `<section class="trg-wb-line" data-index="${index}">
     <header class="trg-wb-line-head">

@@ -5514,4 +5514,10 @@
 .trg-prime.trg-wondrous-builder .trg-wb-checks { display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .trg-prime.trg-wondrous-builder .trg-wb-check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .trg-prime.trg-wondrous-builder .trg-wb-how { margin: 4px 0 0; font-size: 0.85em; }
+/* Only the list scrolls; Build and Cancel stay beneath it (found live,
+   15 December: the sticky footer floated over the scrolling list). */
+.trg-prime.trg-wondrous-builder .window-content { overflow: hidden; }
+.trg-prime.trg-wondrous-builder .dialog-form { flex: 1 1 auto; min-height: 0; }
+.trg-prime.trg-wondrous-builder .dialog-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.trg-prime.trg-wondrous-builder .form-footer { position: static; flex: 0 0 auto; }
 .trg-prime .trg-built-wondrous { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }

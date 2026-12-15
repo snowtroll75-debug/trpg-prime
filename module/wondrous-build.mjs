@@ -118,7 +118,10 @@ export function normaliseLine(raw = {}) {
     case "skillBonus":
       line.value = int(raw.value);
       line.skill = lower(raw.skill);
-      line.actions = uniq(list(raw.actions));
+      // ACTION KEYS KEEP THEIR CASE (found live, 15 December): "recallKnowledge"
+      // lower-cased no longer matched its own tick-box, so the screen dropped it
+      // on the next redraw. The roll compares them lower-cased either way.
+      line.actions = uniq((Array.isArray(raw.actions) ? raw.actions : []).map(clean).filter(Boolean));
       line.bonusType = BONUS_TYPES.includes(lower(raw.bonusType)) ? lower(raw.bonusType) : DEFAULT_TYPE.skillBonus;
       break;
     case "saveBonus":

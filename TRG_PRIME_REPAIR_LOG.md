@@ -21,6 +21,11 @@
   - `uses-workflow.mjs`: daily renewal.
   - `magic-item-builder-workflow.mjs`: the old dialog removed.
   - Item sheet: Edit build.
+- **Found in the live test (15 December):**
+  - Choosing "A class" under "Who may use it" redrew the line as "Anyone" before a class could be picked; the screen now keeps what is being chosen.
+  - The Build and Cancel buttons floated over the scrolling list; now only the list scrolls.
+  - A skill action with a capital in its key (Recall Knowledge) lost its tick on the next redraw: the tidied line lower-cased it. Keys keep their case now (the roll already compared them lower-cased).
+  - A built wondrous item was no longer offered to the Custom Magic Items compendium (the new route returned before the offer every built item gets); it is again.
 - **Tests:** `verify-fixes-3721-56`, `mutate-fixes-3721-56`. Re-anchored: verify-block37 J5, verify-mage-armour C6 and its mutant.
 
 ## R-0116 — Caster Level on the sheet; Specialist Skill names (3.721.55)

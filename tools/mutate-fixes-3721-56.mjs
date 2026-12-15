@@ -42,6 +42,10 @@ const MUTATIONS = [
   { file: ACTOR, name: "the tick-boxes not published", from: "...(wondrousEffects.conditionals ?? [])];", to: "];", breaks: "W2" },
   { file: DC, name: "the DB channel ignores them", from: "for (const raw of Array.from(actor?.system?.combat?.wondrousDefenceDC ?? [])) {", to: "for (const raw of []) {", breaks: "W3" },
   { file: SCREEN, name: "build allowed while unpriceable", from: "if (submit) submit.disabled = !priced.buildable;", to: "if (submit) submit.disabled = false;", breaks: "S4" },
+  { file: SCREEN, name: "the restriction redrawn from the tidied line", from: "const restriction = raw.restriction?.kind ? { kind: String(raw.restriction.kind)", to: "const restriction = false ? { kind: String(raw.restriction.kind)", breaks: "S8" },
+  { file: M("styles", "trg-prime.css"), name: "the footer floats again", from: ".trg-prime.trg-wondrous-builder .form-footer { position: static; flex: 0 0 auto; }", to: "", breaks: "S9" },
+  { file: BUILD, name: "action keys lower-cased again", from: "line.actions = uniq((Array.isArray(raw.actions) ? raw.actions : []).map(clean).filter(Boolean));", to: "line.actions = uniq(list(raw.actions));", breaks: "S10" },
+  { file: M("module", "magic-item-builder-workflow.mjs"), name: "no offer to keep a copy", from: "  // (found live, 15 December: the new route had returned before it).\n  await offerToSave(created);\n", to: "  // (found live, 15 December: the new route had returned before it).\n", breaks: "S11" },
   { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.56\"", to: "\"version\": \"3.721.55\"", breaks: "R3" }
 ];
 

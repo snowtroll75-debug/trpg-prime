@@ -279,6 +279,9 @@ async function buildWondrousItem(actor) {
     ...wondrousLinesInWords(build).map((text) => line(esc(text))),
     line(`<em>${fields.wondrous.noInvestment ? "Works without investment, while worn." : "Invest and wear it for it to work."}</em>`)
   ]);
+  // AND THE OFFER EVERY BUILT ITEM GETS, to keep a copy in Custom Magic Items
+  // (found live, 15 December: the new route had returned before it).
+  await offerToSave(created);
   return created;
 }
 
