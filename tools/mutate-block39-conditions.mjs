@@ -74,7 +74,7 @@ const MUTATIONS = [
   { file: RULES, name: "A9 — THE OLD DEFECT: Undetected gives no miss chance", from: "  for (const id of [\"unnoticed\", \"undetected\"]) {", to: "  for (const id of []) {", breaks: "E4" },
   { file: RULES, name: "a Dazzled attacker sees clearly", from: "    concealed = true;\n", to: "", breaks: "E5" },
   { file: TARGETING, name: "the avoidance check ignores the senses", from: "const hidden = Boolean(targetActor.hasCondition(\"hidden\")) || senses.hidden;", to: "const hidden = Boolean(targetActor.hasCondition(\"hidden\"));", breaks: "E6" },
-  { file: ATTACK, name: "a Strike gets no advantage", from: "    ...(conditionTerms?.advantage ? { bias: \"advantage\" } : {}),\n", to: "", breaks: "E7" },
+  { file: ATTACK, name: "a Strike gets no advantage", from: "    ...(conditionTerms?.advantage || riderFold?.advantage ? { bias: \"advantage\" } : {}),\n", to: "", breaks: "E7" },
   { file: CAST, name: "a spell attack gets no advantage", from: "if (firstTarget && attackTermsAgainst(firstTarget, actor).advantage) castContext.bias = \"advantage\";", to: "", breaks: "E8" },
   { file: CAST, name: "a spell attack ignores Prone", from: "      .concat(conditionRows)\n", to: "", breaks: "E8" },
   { file: ACTION, name: "an attack action ignores the target's conditions", from: "      ...(actionAttackTerms?.rows ?? []),\n", to: "", breaks: "E9" },

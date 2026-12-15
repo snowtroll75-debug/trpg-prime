@@ -62,6 +62,9 @@ export function criticalKnownVerdict(answers = [], severity = "") {
   const at = LADDER.indexOf(from);
   let asked = 0;
   let voidDamage = false;
+  // THE INJURY READ AT A SET RESULT (3.721.57, S1; One with the Kill: "the
+  // critical result is treated as a modified 100"). The first answer holds.
+  let injuryResult = null;
   const labels = [];
   const lines = [];
   for (const answer of answers ?? []) {
@@ -69,11 +72,13 @@ export function criticalKnownVerdict(answers = [], severity = "") {
     const n = Math.max(0, Math.trunc(Number(answer.raise) || 0));
     if (n > 0) { asked += n; labels.push(String(answer.label ?? "").trim()); }
     if (answer.voidDamage === true) voidDamage = true;
+    const set = Math.trunc(Number(answer.injuryResult));
+    if (injuryResult === null && Number.isFinite(set) && set >= 1 && set <= 100) injuryResult = set;
     const said = String(answer.line ?? "").trim();
     if (said) lines.push(said);
   }
   const room = at < 1 ? 0 : (LADDER.length - 1) - at;
   const steps = Math.min(asked, room);
-  return { steps, to: steps > 0 ? LADDER[at + steps] : from, voidDamage, label: labels.filter(Boolean).join(", ") || "A special rule", lines };
+  return { steps, to: steps > 0 ? LADDER[at + steps] : from, voidDamage, label: labels.filter(Boolean).join(", ") || "A special rule", lines, ...(injuryResult !== null ? { injuryResult } : {}) };
 }
 

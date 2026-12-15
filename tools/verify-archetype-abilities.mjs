@@ -170,12 +170,17 @@ for (const name of TRIO) {
     /toggleStatusEffect\?\.\("prone"/.test(agile),
     "the one thing that always worked; a fix must not remove it");
 
-  const sense = feats.slice(feats.indexOf('"sense weakness": {'), feats.indexOf('"skill focus": {'));
-  ok("B7 Sense Weakness applies it too, though nobody reported it",
-    /\n\s*await applyConditionTags\(swTarget, \[\{ key: "flatFooted"/.test(sense),
+  // RE-ANCHORED (3.721.57, R-0118; Graham, 15 December 2026: "Per
+  // attacker"): Sense Weakness's Flat-Footed is against the user's attacks
+  // only, an effect on the user naming the creature — no longer the plain
+  // condition. Its own checks are verify-fixes-3721-57's N group.
+  const sense = code("module", "sense-weakness-workflow.mjs");
+  const senseRules = code("module", "sense-weakness.mjs");
+  ok("B7 Sense Weakness applies it too, though nobody reported it — against your attacks (3.721.57)",
+    /\n\s*const \[made\] = await actor\.createEmbeddedDocuments\("ActiveEffect", \[data\]\);/.test(sense),
     "all three were built in one release and share one shape");
   ok("B8 with the page's two clocks — 1 minute and one round",
-    /markFlatFooted\(10\)/.test(sense) && /markFlatFooted\(1\)/.test(sense));
+    /flags\.conditionExpiresRound = whole\(round\) \+ 10;/.test(senseRules) && /flags\.endsAtTurnStartOf = String\(holderUuid\);/.test(senseRules));
 }
 
 /* ================================================================== *
@@ -265,7 +270,9 @@ ok("C15 and no mark reads as an empty string, not undefined",
 {
   const atk = code("module", "combat", "attack-workflow.mjs");
   ok("E1 the mark widens the one `deadly` test rather than adding a channel",
-    /const deadly = weaponIsDeadly \|\| mark\.grantsDeadly;/.test(atk),
+    // RE-ANCHORED (3.721.57, R-0118): `let`, since a strike rider may raise it
+    // (Perfect Killing Angle) — still the one test.
+    /let deadly = weaponIsDeadly \|\| mark\.grantsDeadly;/.test(atk),
     "a second answer to 'is this blow deadly' is a second thing to keep in step");
   ok("E2 the weapon's own trait is still read",
     /const weaponIsDeadly = \/\\bdeadly\\b\/i\.test/.test(atk));
@@ -284,7 +291,8 @@ ok("C15 and no mark reads as an empty string, not undefined",
     && (atk.match(/deathMarkBonus: mark\.damageBonus,/g) ?? []).length === 1,
     "the miss branch has nothing for it to add to");
   ok("E6 the mark is read from appliedEffects, not just actor.effects",
-    /markedUuidOf\(actor\.appliedEffects \?\? actor\.effects \?\? \[\]\)/.test(atk),
+    // 3.721.57: the Deadly test's own read (strike riders read it too).
+    /markedUuid: markedUuidOf\(actor\.appliedEffects \?\? actor\.effects \?\? \[\]\)/.test(atk),
     "3.185.1's lesson: a transferred compendium effect lives on the item");
 }
 

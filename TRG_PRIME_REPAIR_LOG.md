@@ -1,3 +1,22 @@
+## R-0118 — Seams for Dreams & Shadows Block 7b (3.721.57)
+
+- **Asked for:** Dreams & Shadows Block 7b ("Okay, 7b please"), on the Block 7 audit's S1–S4 and S9 ("Your recommendations for all"), and Graham's four rulings of 15 December 2026: Sense Weakness per attacker; Hidden kept as card lines; One with the Kill's Fumble and Blunder both read row 100; any Deadly counts for Deadly 2.
+- **S1, strike riders** (`registerStrikeRider`, combat/strike-riders.mjs): asked in `rollWeaponAttack` once `targetWasFlatFooted` is known. Advantage joins the roll's bias; precision dice and base damage join the damage, each named; DR ignored is taken off the worn armour's DR first, then natural armour's, never below 0; Keen and Deadly feed `attackOutcome`. Deadly 2 is `criticalSeverity`'s increment 8 with its Deadly band one higher (5–12, 13–21, 22+), through a new `deadlyShift`. An upward raise is offered on the injury card by `raisedAdjustableRows`, stacking with Killer's Edge. Spends are awaited before `trgPrimeStrikeResolved`, which now carries `sneakAttack`, `deathMark`, `attackerHidden`, `riders` and `weaponGroup`. `criticalKnownVerdict` takes an `injuryResult` (the first holds).
+- **S3, afflictions** (`registerAfflictionModifier`, afflictions.mjs): `afflictionSource { uuid, delivery }` is stamped by the poison Use, a coated weapon and a strike's or area's exposure. Every affliction save takes the modifiers' rows; the exposure's starting stage is raised on a taking exposure, capped by `exposureStartingStage`; stage damage adds n a die.
+- **S4, Sense Weakness** (sense-weakness.mjs, sense-weakness-workflow.mjs): **rule changed on Graham's ruling.** It no longer applies the Flat-Footed condition. An effect on the user carries `flatFootedTargets` (the 3.721.9 seam), so only its attacks see the creature flat-footed. Clocks: start of your next turn, end of it when declared, 1 minute on a Critical, 6 or 60 seconds out of combat. A fresh read of the same creature replaces the last. Declarations: `senseWeaknessObservation`, `senseWeaknessSuccessUntil`. Helpers: `useSenseWeakness`, `senseWeaknessTargets`, `senseWeaknessEffectData`. Hook: `trgPrimeSenseWeakness`.
+- **S9, Swift Pursuit** (ranger.mjs): `swiftPursuitReach { halfAt, fullAt, note }`; the modes are step, stride (half) and strideFull. Read by the map's offer, its button and the manual Use.
+- **Not built:** the core does not end Hidden on attacking, so "you remain Hidden" needs no seam (card lines in the module).
+- **Re-anchored** (the code moved; no check was weakened):
+  - verify-archetype-abilities B7 and B8 (Sense Weakness's new shape), E1 (`let deadly`) and E6 (the Deadly test's own read);
+  - verify-block3-core C9 and verify-chapter10-281-290 A3/A3b (`let`); verify-block39-conditions E7 and verify-fixes-3721-28 W4's mutations (a rider's Advantage joins the bias); verify-block4-core E6, verify-ff30-block34 F1/F1d and verify-fixes-3721-49 D10 (a rider's precision dice); verify-chapter6-gear-181-190 C6 and D1 (who gave the poison; the raised starting stage);
+  - their mutations follow, with mutate-chapter7-critical-201-210's D13 pair (Deadly 2's band shift).
+  - mutate-block4-core's "the dice never reach the damage" had been unmatched since 3.721.49 (the sum gained Shadow Attack's dice); now matched and caught.
+  - verify-restricted-ap S8 counts Sense Weakness's general-AP gate where it moved.
+  - mutate-fixes-3721-54 S3d's anchor became ambiguous (a rider's flat precision uses the same push); it now names the weapon's call. mutate-block7-core's Death Mark mutation survived while the rider's context read the Strike's unarmed view in the same words; the rider's read is worded apart.
+- **Flat precision** (S1, added while building Blood Signature): a rider's `precision` is met as Knife Fighter's flat precision is (`enhancementPrecisionRiders`).
+- **Not changed, found on the way:** mutate-block2-core's "a Strike leaves the bonus behind" is ambiguous (its line appears twice in attack-workflow.mjs) and mutate-chapter7-critical-211-220's "verbal lockout" anchor is missing; both were so before this release.
+- **Checks:** verify-fixes-3721-57; mutate-fixes-3721-57.
+
 ## R-0117 — The Wondrous Item Builder, rebuilt (3.721.56)
 
 - **Reported:** Graham's to-do (15 December 2026), "Wondrous item builder needs work", with WONDROUS_ITEMS.docx and TRG_Prime_Wondrous_Item_Creation_Guide.docx: "Lots of things wrong with it." Rulings: "I am happy with your recommendations" (eleven, recorded in `module/wondrous-build.mjs`).

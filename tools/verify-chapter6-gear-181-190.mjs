@@ -241,7 +241,8 @@ eq("B4 withdrawing a stage: a valued condition by what it added, a plain one onl
   ok("C5b the coat is the weapon's flag, stamped with the clock", /await weapon\.setFlag\(SYSTEM_ID, POISON_COAT_FLAG, \{\s*name: item\.name,\s*data,\s*appliedAt:/.test(pw));
   ok("C6 any other poison needs exactly one target, then rolls its exposure save",
     /if \(targets\.length !== 1 \|\| !targets\[0\]\?\.actor\)/.test(pw)
-    && /const result = await exposeToAffliction\(target, data\);/.test(pw));
+    // RE-ANCHORED 3.721.57: the data carries who gave it (S3).
+    && /const result = await exposeToAffliction\(target, (data|withAfflictionSource\(data, actor, "applied"\))\);/.test(pw));
   ok("C7 R2: the first hit spends the coat, and a dried one delivers nothing",
     /await weapon\.unsetFlag\(SYSTEM_ID, POISON_COAT_FLAG\);\s*const wet = coatActive\(/.test(pw)
     && /if \(!wet\) \{[\s\S]{0,300}return \{ delivered: false, dried: true \};/.test(pw));
@@ -262,7 +263,8 @@ eq("B4 withdrawing a stage: a valued condition by what it added, a plain one onl
 {
   const aw = code("module", "combat", "affliction-workflow.mjs");
   ok("D1 an exposure starts at a stage the affliction has",
-    /startingStage: exposureStartingStage\(rolled\.startingStage, item\.system\.maxStage\)/.test(aw));
+    // RE-ANCHORED 3.721.57: a module may raise it (S3), still capped here.
+    /startingStage: exposureStartingStage\(rolled\.startingStage( \+ \(raisedBy\?\.startingStageUp \?\? 0\))?, item\.system\.maxStage\)/.test(aw));
   // RE-ANCHORED AT 3.682.0: the traits are `stageDamageTraits`'s, which keeps
   // poison's and adds the affliction's kind (Eldritch Arts Q43).
   ok("D2 a stage's damage is dealt as poison damage (unless the stage names another type, 3.627.0)", /const type = stageDamageType\(entry\);\s*const applied = await applyTypedDamage\(actor, \{ amount: roll\.total, type, traits: stageDamageTraits\(item, type\) \}\)/.test(aw) && /if \(type === "poison"\) traits\.push\("poison"\);/.test(aw) && /return t \|\| "poison";/.test(aw));

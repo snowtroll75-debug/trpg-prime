@@ -257,11 +257,51 @@ export function huntPreyCheckModifiers({
  *
  * @returns {"step"|"stride"|null}
  */
-export function swiftPursuitMode(level) {
+export function swiftPursuitMode(level, carriers = []) {
   const value = Math.floor(Number(level) || 0);
+  if (value < 6) return null;
+  // A LONGER PURSUIT, DECLARED (3.721.57, S9; Dreams & Shadows' Silent Hunt:
+  // "At 8th level, you may Stride up to half your Speed … At 13th level, when
+  // Swift Pursuit would normally allow you to Stride up to half your Speed,
+  // you may instead Stride up to your full Speed"). An item or effect carries
+  // `flags.trg-prime.swiftPursuitReach = { halfAt, fullAt, label, note }`.
+  const reach = swiftPursuitReach(carriers);
+  if (reach && reach.fullAt && value >= reach.fullAt) return "strideFull";
   if (value >= 13) return "stride";
-  if (value >= 6) return "step";
-  return null;
+  if (reach && reach.halfAt && value >= reach.halfAt) return "stride";
+  return "step";
+}
+
+/**
+ * The longest pursuit any carrier declares (3.721.57, S9), or null:
+ * `{ halfAt, fullAt, label, note }` — the lowest levels named, and the
+ * declaring item's note for the card ("the movement does not automatically
+ * cause you to become Observed").
+ */
+export function swiftPursuitReach(carriers = []) {
+  let out = null;
+  for (const c of carriers ?? []) {
+    if (!c || c.disabled) continue;
+    const raw = c.flags?.[SYSTEM_ID]?.swiftPursuitReach;
+    if (!raw || typeof raw !== "object") continue;
+    const halfAt = Math.max(0, Math.trunc(Number(raw.halfAt) || 0));
+    const fullAt = Math.max(0, Math.trunc(Number(raw.fullAt) || 0));
+    const label = String(raw.label ?? c.name ?? "").trim();
+    const note = String(raw.note ?? "").trim();
+    out = out ?? { halfAt: 0, fullAt: 0, labels: [], notes: [] };
+    if (halfAt && (!out.halfAt || halfAt < out.halfAt)) out.halfAt = halfAt;
+    if (fullAt && (!out.fullAt || fullAt < out.fullAt)) out.fullAt = fullAt;
+    if (label) out.labels.push(label);
+    if (note) out.notes.push(note);
+  }
+  return out;
+}
+
+/** What a Swift Pursuit mode lets you move, for the card. */
+export function swiftPursuitMoveText(mode) {
+  if (mode === "strideFull") return "<strong>Stride</strong> up to your full Speed. The movement must bring you closer to your prey — move the token by hand.";
+  if (mode === "stride") return "<strong>Stride</strong> up to half your Speed. The movement must bring you closer to your prey — move the token by hand.";
+  return "<strong>Step 5 feet</strong> — move the token by hand.";
 }
 
 /**
@@ -280,11 +320,12 @@ export function swiftPursuitOffer({
   preyMatches = false,
   distanceBefore = null,
   distanceAfter = null,
-  reactions = 0
+  reactions = 0,
+  carriers = []
 } = {}) {
   if (!hasAbility || !preyMatches) return null;
   if (Number(reactions) <= 0) return null;
-  const mode = swiftPursuitMode(level);
+  const mode = swiftPursuitMode(level, carriers);
   if (!mode) return null;
   // Explicit null/undefined guard BEFORE coercion: feetFromPointToToken
   // returns null on an unmeasurable path, and Number(null) is 0 — which

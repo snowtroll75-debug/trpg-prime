@@ -1637,7 +1637,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // line above: `keen` is the single thing every critical-severity rule
   // consults, and a second answer to "is this blow keen" would be a
   // second thing to keep in step. See magic/weapon-trait.mjs.
-  const keen = /\bkeen\b/i.test(String(weaponData.traits ?? "")) ||
+  let keen = /\bkeen\b/i.test(String(weaponData.traits ?? "")) ||
     materialGrantedWeaponTraits(weaponData).includes("keen") ||
     weaponHasSpellTrait(actor.appliedEffects ?? actor.effects ?? [], weapon?.id ?? "", "keen") ||
     inAnyWeaponGroup(weaponData.group, improvedCriticalGroups);
@@ -1672,7 +1672,7 @@ export async function rollWeaponAttack(actor, weapon, {
     }),
     weaponIsDeadly
   );
-  const deadly = weaponIsDeadly || mark.grantsDeadly;
+  let deadly = weaponIsDeadly || mark.grantsDeadly;
   // RAZOR (Chapter 11): "any attacks made with the weapon inflict a
   // critical if the AV is 3+ instead of the usual 4+ for a Keen weapon."
   // Keen already adds 1 to the AV for critical purposes; Razor adds
@@ -2623,6 +2623,47 @@ export async function rollWeaponAttack(actor, weapon, {
   // declares `strikeDamageRider` — Pillars of Faith's Judgement is the
   // first. Decided here, where the target is known; burnt on the hit.
   const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
+
+  // STRIKE RIDERS (3.721.57, S1; Dreams & Shadows Block 7b): what a module's
+  // feat adds once the target, Sneak Attack and the Death Mark are known —
+  // Advantage, precision dice, base damage, DR ignored, Keen, Deadly (Deadly 2
+  // when already Deadly, by any source: Graham, 15 December 2026) and an
+  // upward critical result. See combat/strike-riders.mjs.
+  let riderFold = null;
+  if (targetActor) {
+    const { registeredStrikeRiders } = await import("../module-api.mjs");
+    const riderFns = registeredStrikeRiders();
+    if (riderFns.length) {
+      const { foldStrikeRiders } = await import("./strike-riders.mjs");
+      const markedNow = markedUuidOf(actor.appliedEffects ?? actor.effects ?? []);
+      const riderCtx = {
+        attacker: actor, target: targetActor, weapon: weapon ?? null,
+        sneakAttack: Number(sneakDice) > 0,
+        deathMark: Boolean(markedNow) && markedNow === targetActor.uuid,
+        hidden: Boolean(conditionTerms?.flatFootedBy),
+        flatFooted: Boolean(targetWasFlatFooted),
+        flatFootedBy: String(flatFootedBy ?? ""),
+        flanked: Boolean(targetFlanked),
+        melee: !isRanged, ranged: Boolean(isRanged), thrown: Boolean(thrownByDistance) || String(weaponData.attackMode ?? "").trim().toLowerCase() === "thrown",
+        agile: Boolean(agile), finesse: /\bfinesse\b/i.test(String(weaponData.traits ?? "")), unarmed: Boolean(isUnarmedAttack(abilityData)),
+        weaponGroup: String(weaponData.group ?? "").trim().toLowerCase(), weaponTraits: String(weaponData.traits ?? ""),
+        deadly: Boolean(deadly), keen: Boolean(keen), isReaction: Boolean(isReaction || asReaction),
+        roundKey: game.combat?.started ? `${game.combat.id}:${Number(game.combat.round ?? 0)}` : null,
+        turnKey: game.combat?.started ? `${game.combat.id}:${Number(game.combat.round ?? 0)}:${Number(game.combat.turn ?? 0)}` : null
+      };
+      const answers = [];
+      for (const { key, fn } of riderFns) {
+        try { answers.push(await fn(riderCtx)); } catch (error) { console.error(`TRG Prime | strike rider ${key} failed`, error); }
+      }
+      riderFold = foldStrikeRiders(answers, { deadly: Boolean(deadly) });
+      if (!riderFold.riders.length) riderFold = null;
+    }
+  }
+  if (riderFold) {
+    if (riderFold.keen) keen = true;
+    if (riderFold.deadlyLevel > 0) deadly = riderFold.deadlyLevel;
+    if (riderFold.advantage) modifiers.push({ label: `Advantage — ${riderFold.advantageLabels.join(", ")}`, value: 0, type: "untyped" });
+  }
   // A FLAT RIDER'S AMOUNT (3.721.48, E3): "dexterity+classBonus" is the
   // attacker's ability modifiers and Class Bonus, summed.
   const flatRiderAmount = (from) => String(from ?? "").split("+").map((t) => t.trim()).filter(Boolean)
@@ -2649,6 +2690,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // A WEAPON'S FLAT PRECISION (3.721.54, R-0115; Knife Fighter's "2 points of
   // precision damage … with a knife"), as flat precision riders.
   damageRiders.push(...enhancementPrecisionRiders(weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge), thrown: Boolean(thrownAttack) })));
+  // …AND A STRIKE RIDER'S (3.721.57, S1; Blood Signature), the same shape.
+  damageRiders.push(...enhancementPrecisionRiders({ precision: riderFold?.precisionFlat ?? [] }).map((r, i) => ({ ...r, id: `strike-rider-precision-${i}` })));
 
   // Opportunist's Strike: "+1-circumstance bonus to the attack roll"
   // (+2 at 11th), once per round, agile/finesse weapons only. Appendix 1
@@ -3058,11 +3101,11 @@ export async function rollWeaponAttack(actor, weapon, {
     // "All attacks against you gain advantage if you cannot move" (3.621.0).
     // Handed in as the starting bias, so a disadvantage from anywhere else
     // cancels against it through `resolveBias` as the Advantage trait says.
-    ...(conditionTerms?.advantage ? { bias: "advantage" } : {}),
+    ...(conditionTerms?.advantage || riderFold?.advantage ? { bias: "advantage" } : {}),
     // …and a firearm fired while engaged starts at disadvantage (3.721.28);
     // the two together cancel, as the Advantage trait says, and the check
     // then starts from neither.
-    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined } : {}),
+    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage) || Boolean(riderFold?.advantage), true) ?? undefined } : {}),
     // THE SAME DIE, NOT A NEW ONE (3.649.0): a shared strike's later
     // creatures. Conviction was offered on the first; this is that roll.
     ...(presetDice ? { presetDice, allowConviction: false } : {}),
@@ -3319,6 +3362,8 @@ export async function rollWeaponAttack(actor, weapon, {
   });
   let outcome = outcomeOf(check);
   const reactionDetailLines = [...reactionBeforeLines];
+  // A STRIKE RIDER'S OWN WORDS (3.721.57, S1).
+  if (riderFold) reactionDetailLines.push(...riderFold.lines);
   if (thrownAsMeleeLabel) reactionDetailLines.push(`${thrownAsMeleeLabel}: your melee benefits apply to this thrown Strike.`);
   // A MODULE'S REACTION TO A HIT OR A MISS (3.681.0; Eldritch Arts Block 3b):
   // Missed Chance, "when an enemy … succeeds at an attack check … force them
@@ -3373,6 +3418,8 @@ export async function rollWeaponAttack(actor, weapon, {
   const criticalDowngraded = Boolean(noCritical) && Boolean(outcome.critical);
   if (criticalDowngraded) outcome.critical = null;
 
+  // AN INJURY READ AT A SET RESULT (3.721.57, S1): a known offer's `injuryResult`.
+  let forcedInjuryResult = null;
   // A CRITICAL IS KNOWN (3.721.22; Echoes of Steel Block 8b, T6 — Pressure
   // Point Mastery, Ambush Predator). Before the injury and the damage, a
   // module may raise it and may void the Strike's damage. See
@@ -3395,6 +3442,7 @@ export async function rollWeaponAttack(actor, weapon, {
       }
       reactionDetailLines.push(...verdict.lines);
       damageVoided = verdict.voidDamage;
+      if (verdict.injuryResult) forcedInjuryResult = verdict.injuryResult;
     }
   }
 
@@ -3848,6 +3896,10 @@ export async function rollWeaponAttack(actor, weapon, {
           severity: outcome.critical.severity,
           // A DEADLY RAISED FURTHER (3.721.9, D20): "+10 modifier".
           ...(raisedInjuryModifier ? { modifier: raisedInjuryModifier } : {}),
+          // A RIDER'S UPWARD RAISE AND A SET RESULT (3.721.57, S1).
+          criticalResultUp: riderFold?.criticalResultUp ?? 0,
+          criticalResultUpLabel: (riderFold?.riders ?? []).filter((r) => r.criticalResultUp).map((r) => r.label).join(", "),
+          ...(forcedInjuryResult ? { forcedResult: forcedInjuryResult } : {}),
           attackBonus: Number(system.combat?.attack?.total ?? 0),
           hasSerrated: /\bserrated\b/i.test(String(weaponData.traits ?? "")),
           // Ambush and Sniping are reactions to this critical; capture the
@@ -4017,8 +4069,8 @@ export async function rollWeaponAttack(actor, weapon, {
       // THE HIT PATH ONLY. The miss branch below is a Strike that did
       // not land; there is nothing for the mark to add to.
       deathMarkBonus: mark.damageBonus,
-      declaredBonus: declaredDamage.bonus,
-      declaredBonusLines: [...declaredDamage.lines, ...(runeBaseDice.dice ? [`${runeBaseDice.labels.join(", ")}: +${runeBaseDice.dice} die of the weapon's base damage`] : []), ...strikeEnhancement.baseDiceLabels],
+      declaredBonus: declaredDamage.bonus + (riderFold?.baseDamage ?? 0),
+      declaredBonusLines: [...declaredDamage.lines, ...(riderFold?.riders ?? []).filter((r) => r.baseDamage).map((r) => `${r.label}: +${r.baseDamage} base damage`), ...(runeBaseDice.dice ? [`${runeBaseDice.labels.join(", ")}: +${runeBaseDice.dice} die of the weapon's base damage`] : []), ...strikeEnhancement.baseDiceLabels],
       compoundFlat: flatExtra,
       compoundFlatLines: flatLines,
       critical: boostedCritical,
@@ -4052,7 +4104,10 @@ export async function rollWeaponAttack(actor, weapon, {
       ammoCoat: oilCoatOf(ammo),
       powerAttack: powerAttack && !isRanged,
       sneakDice,
-      precisionDice: precisionDice + compoundPrecision + ambushDice + declaredPrecisionDiceTotal,
+      precisionDice: precisionDice + compoundPrecision + ambushDice + declaredPrecisionDiceTotal + (riderFold?.precisionDice ?? 0),
+      // DR IGNORED BY A RIDER (3.721.57, S1; Armour Gap).
+      drIgnored: riderFold?.ignoreDR ?? 0,
+      drIgnoredLabel: (riderFold?.riders ?? []).filter((r) => r.ignoreDR).map((r) => r.label).join(", "),
       // EACH SOURCE NAMED (3.663.3; found in the block 34 live test): Pack
       // Attack's die was printed as "Precision Hunter — first damage against
       // your hunted prey", the only label the card had for precision dice.
@@ -4061,6 +4116,7 @@ export async function rollWeaponAttack(actor, weapon, {
         Math.max(0, Math.floor(Number(extraPrecisionDice) || 0)) ? { dice: Math.max(0, Math.floor(Number(extraPrecisionDice) || 0)), label: "The action", why: "its own precision dice" } : null,
         packDice ? { dice: packDice, label: "Pack Attack", why: "the target is within reach of at least two of its allies" } : null,
         ...declaredPrecision.map((p) => ({ dice: p.dice, label: p.label, why: "target flanked or flat-footed; once per round" })),
+        ...(riderFold?.precisionLines ?? []).map((p) => ({ dice: p.dice, label: p.label, why: "its own rule" })),
         ambushDice ? { dice: ambushDice, label: ambush.declared.label, why: `flat-footed to you${ambushLines.some((l) => /d6/.test(l)) ? `; ${ambushLines.filter((l) => /d6/.test(l)).join(", ")}` : ""}` } : null
       ].filter(Boolean),
       // THE BIGGER THEY ARE (3.377.0) needs the target's size, and this
@@ -4377,6 +4433,15 @@ export async function rollWeaponAttack(actor, weapon, {
   // too early for "on a hit" and "when it misses you": Inner Tempest's Flow
   // Strike, Steel Viper, Echoing Crane, Form Reversal and Shadow Counter
   // listen here. `held` is Black Lotus's blow, not yet landed.
+  // A RIDER'S USE RECORDED (3.721.57, S1): once a round, one shot — hit or miss.
+  for (const { label, spend } of riderFold?.spends ?? []) {
+    try {
+      await spend({ hits: Boolean(outcome?.hits) && strikeLands, missed: Boolean(outcome?.resolved) && !outcome?.hits, critical: outcome?.critical?.severity ?? null });
+    } catch (error) {
+      console.error(`TRG Prime | strike rider ${label}: its spend failed`, error);
+    }
+  }
+  const markedForHook = targetActor ? markedUuidOf(actor.appliedEffects ?? actor.effects ?? []) : "";
   if (targetActor) {
     Hooks.callAll("trgPrimeStrikeResolved", {
       attacker: actor, target: targetActor, weapon,
@@ -4403,6 +4468,14 @@ export async function rollWeaponAttack(actor, weapon, {
       // THE TARGET MAY NOT REACT TO THIS STRIKE (3.671.0; Drawn Verdict). A
       // module's reaction to it (Snake Stance, Waiting Blade) is not offered.
       noReactions: Boolean(noReactions),
+      // 3.721.57 (S1; Dreams & Shadows Block 7b): the Strike dealt Sneak Attack
+      // (or Stealthy Strike) dice, struck the attacker's Death Mark, was made
+      // while the attacker was Hidden or Undetected, and which riders it had.
+      sneakAttack: Boolean(outcome?.hits) && strikeLands && Number(sneakDice) > 0,
+      deathMark: Boolean(markedForHook) && markedForHook === targetActor.uuid,
+      attackerHidden: Boolean(conditionTerms?.flatFootedBy),
+      riders: (riderFold?.riders ?? []).map((r) => r.label),
+      weaponGroup: String(weaponData.group ?? "").trim().toLowerCase(),
       // THE NATURAL DIE AND THE FUMBLE (3.689.0, H22; Eldritch Arts' Pyrebrand
       // and Sanguine: "On a natural 20 …"; the weapon runes' fumble drawbacks).
       // `natural` is the attack check's unmodified d20 (the rerolled one, if a
@@ -4481,6 +4554,10 @@ export async function rollCriticalInjury(
     attackBonus = 0,
     modifier = 0,
     hasSerrated = false,
+    // AN UPWARD RAISE (3.721.57, S1; Ruthless Precision's +5), offered as a
+    // button beside Killer's Edge's on a fresh roll.
+    criticalResultUp = 0,
+    criticalResultUpLabel = "",
     // The mechanical half of Ambush's and Sniping's triggers, remembered
     // alongside the injury so each reaction can test its own before
     // anything is spent. Default to a non-triggering melee crit so a crit
@@ -5548,12 +5625,19 @@ export async function rollCriticalInjury(
         classBonus: actor.system?.identity?.classBonus ?? 0
       })
     : 0;
-  if (keAllowance > 0) {
-    const reachable = adjustableRows(damageType, result, keAllowance)
-      .filter((row) => !row.current);
+  const raiseUp = forced === null ? Math.max(0, Math.trunc(Number(criticalResultUp) || 0)) : 0;
+  if (keAllowance > 0 || raiseUp > 0) {
+    const { raisedAdjustableRows } = await import("./critical-adjust.mjs");
+    const reachable = raiseUp > 0
+      ? raisedAdjustableRows(damageType, result, keAllowance, raiseUp)
+      : adjustableRows(damageType, result, keAllowance).filter((row) => !row.current);
+    const allowanceSaid = [
+      keAllowance > 0 ? `Killer's Edge: modify the result by up to ±${keAllowance}` : "",
+      raiseUp > 0 ? `${criticalResultUpLabel || "A rider"}: raise it by ${raiseUp}${keAllowance > 0 ? " (the two stack)" : ""}` : ""
+    ].filter(Boolean).join("; ");
     if (!reachable.length) {
       lines.push(line(
-        `<em>Killer's Edge: an allowance of ±${keAllowance} reaches no other row on this table.</em>`
+        `<em>${allowanceSaid} — no other row on this table is reached.</em>`
       ));
     } else {
       const buttons = reachable
@@ -5602,13 +5686,13 @@ export async function rollCriticalInjury(
                 weaponHasAgile,
                 withinFirstRangeIncrement: withinFirstIncrement
               },
-              allowance: keAllowance,
+              allowance: keAllowance + raiseUp,
               applied: false
             }
           }
         },
         extraContent:
-          `<p style="margin:6px 0 2px"><em>Killer's Edge: modify the result by up to ±${keAllowance} — rolled ${result}:</em></p>${buttons}`
+          `<p style="margin:6px 0 2px"><em>${allowanceSaid} — rolled ${result}:</em></p>${buttons}`
       };
     }
   }
@@ -6131,7 +6215,7 @@ async function resolveWeaponDamage(actor, weapon, options = {}) {
 async function resolveWeaponDamageInScope(
   actor,
   weapon,
-  { critical = null, glancing = false, halfDamage = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false } = {}
+  { critical = null, glancing = false, halfDamage = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false, drIgnored = 0, drIgnoredLabel = "" } = {}
 ) {
   /*
    * WHETHER THIS BLOW TREATS ITS TARGET AS UNARMOURED (3.585.0).
@@ -6951,12 +7035,24 @@ async function resolveWeaponDamageInScope(
     const penetratingStrike = isMelee && weaponData.attackMode !== "thrown" && hasWeaponTrait(weaponData, "penetrating") && !penetrating;
     // DR MET ONCE BY A SERIES (3.667.0): a later Strike of a Flurry of
     // Blows on the creature the first already hit meets no DR again.
-    const effectiveDrForHit = drWaived ? 0
+    let effectiveDrForHit = drWaived ? 0
       : attackerIsSwarm || penetratingStrike ? swarmReducedDR(rendedDr) : rendedDr;
-    const effectiveNaturalArmourDr = drWaived ? 0
+    let effectiveNaturalArmourDr = drWaived ? 0
       : attackerIsSwarm || penetratingStrike
         ? swarmReducedDR(rendedNaturalArmourDr)
         : rendedNaturalArmourDr;
+    // DR IGNORED (3.721.57, S1; Armour Gap: "ignore an amount of the target's
+    // DR equal to your Class Bonus … This cannot reduce the target's DR below
+    // 0"). The worn armour's first, then natural armour's.
+    const ignoring = Math.max(0, Math.trunc(Number(drIgnored) || 0));
+    if (ignoring > 0 && (effectiveDrForHit > 0 || effectiveNaturalArmourDr > 0)) {
+      const { drAfterIgnored } = await import("./strike-riders.mjs");
+      const before = effectiveDrForHit + effectiveNaturalArmourDr;
+      const fromWorn = Math.min(ignoring, effectiveDrForHit);
+      effectiveDrForHit = drAfterIgnored(effectiveDrForHit, fromWorn);
+      effectiveNaturalArmourDr = drAfterIgnored(effectiveNaturalArmourDr, ignoring - fromWorn);
+      lines.push(line(`<em>${drIgnoredLabel || "A rider"}: ${ignoring} of ${targetActor.name}'s DR ignored — ${before} → ${effectiveDrForHit + effectiveNaturalArmourDr}.</em>`));
+    }
     if (drWaived && (rendedDr > 0 || rendedNaturalArmourDr > 0)) {
       lines.push(line(`<em>${seriesLabel || "This series"}: ${targetActor.name}'s DR was applied once, to the first hit — none again here.</em>`));
     }

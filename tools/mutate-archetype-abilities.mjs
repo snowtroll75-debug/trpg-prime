@@ -24,6 +24,8 @@ const SHEET = at("module", "sheets", "actor-sheet.mjs");
 const HBS = at("templates", "actor", "actor-sheet.hbs");
 const MARK = at("module", "combat", "death-mark.mjs");
 const FEATS = at("module", "feats-workflow.mjs");
+const SWW = at("module", "sense-weakness-workflow.mjs");
+const SWR = at("module", "sense-weakness.mjs");
 const ATK = at("module", "combat", "attack-workflow.mjs");
 const CHECK = at("tools", "verify-archetype-abilities.mjs");
 
@@ -64,13 +66,13 @@ const MUTATIONS = [
         lines.push(line(\`<strong>Critical:</strong>`,
     to: `        const did = false;
         lines.push(line(\`<strong>Critical:</strong>`, breaks: "B5" },
-  { file: FEATS, name: "B: Sense Weakness goes back to describing its ladder",
-    from: `        await applyConditionTags(swTarget, [{ key: "flatFooted", label: "Flat-Footed" }], {`,
-    to: `        if (false) await applyConditionTags(swTarget, [{ key: "flatFooted", label: "Flat-Footed" }], {`,
+  { file: SWW, name: "B: Sense Weakness goes back to describing its ladder",
+    from: `    const [made] = await actor.createEmbeddedDocuments("ActiveEffect", [data]);`,
+    to: `    const made = null;`,
     breaks: "B7" },
-  { file: FEATS, name: "B: its critical and success share one clock",
-    from: "        const did = await markFlatFooted(10);",
-    to: "        const did = await markFlatFooted(1);", breaks: "B8" },
+  { file: SWR, name: "B: its critical and success share one clock",
+    from: "    if (inCombat) flags.conditionExpiresRound = whole(round) + 10;",
+    to: "    if (inCombat) flags.conditionExpiresRound = whole(round) + 1;", breaks: "B8" },
 
   /* ── C: the mark's rules ───────────────────────────────────────── */
   { file: MARK, name: "C: the mark applies to every creature, not the one marked",
@@ -100,8 +102,8 @@ const MUTATIONS = [
 
   /* ── E: the attack pipeline ────────────────────────────────────── */
   { file: ATK, name: "E: the mark stops granting Deadly at all",
-    from: "  const deadly = weaponIsDeadly || mark.grantsDeadly;",
-    to: "  const deadly = weaponIsDeadly;", breaks: "E1" },
+    from: "  let deadly = weaponIsDeadly || mark.grantsDeadly;",
+    to: "  let deadly = weaponIsDeadly;", breaks: "E1" },
   { file: ATK, name: "E: an unmeasured distance counts as within the first increment",
     from: "      withinFirstIncrement: Number.isFinite(Number(distanceToTarget))",
     to: "      withinFirstIncrement: !Number.isFinite(Number(distanceToTarget))", breaks: "E3" },

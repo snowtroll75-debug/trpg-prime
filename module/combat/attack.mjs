@@ -2,6 +2,7 @@
  * Attack resolution and critical injuries (Core 3.1, Chapter 7).
  * Pure logic; the Foundry workflow layers on top.
  */
+import { deadlyBands } from "./strike-riders.mjs";
 import { inWeaponGroup } from "../weapon-groups.mjs";
 import { computeWeaponModifiers, stepDownDieSize } from "../item-quality.mjs";
 import { parseGrantList } from "../grants.mjs";
@@ -908,7 +909,7 @@ export function buildWeaponDamageFormula(
  *   9 with the Deadly weapon trait.
  * @returns {{severity: string, diceBias: string, bonusDice: number}|null}
  */
-export function criticalSeverity(av, criticalResistance = 0, severityIncrement = 10, thresholdShift = 0) {
+export function criticalSeverity(av, criticalResistance = 0, severityIncrement = 10, thresholdShift = 0, deadlyShift = 0) {
   const value = Math.floor(Number(av) || 0);
   const cr = Math.max(0, Math.floor(Number(criticalResistance) || 0));
   const increment = Math.floor(Number(severityIncrement) || 10);
@@ -920,7 +921,8 @@ export function criticalSeverity(av, criticalResistance = 0, severityIncrement =
   const base = 5 + Math.trunc(Number(thresholdShift) || 0);
   const effective = value - cr;
 
-  if (effective >= base + increment * 2) {
+  // DEADLY 2's DEADLY BAND (3.721.57): "22+", one above two increments of 8.
+  if (effective >= base + increment * 2 + Math.trunc(Number(deadlyShift) || 0)) {
     return { severity: "deadly", diceBias: "advantage", bonusDice: 3 };
   }
   if (effective >= base + increment) {
@@ -1224,7 +1226,10 @@ export function attackOutcome({
    */
   const criticalRolled =
     hits && !autoMissOnly(autoMiss)
-      ? criticalSeverity(criticalAV, criticalResistance, deadly ? 9 : 10, criticalThresholdShift)
+      // DEADLY 2 (3.721.57, S1; Perfect Killing Angle): `deadly` may be the
+      // Deadly value — 1 (the trait) reads 5/14/23, 2 reads 5/13/22. See
+      // strike-riders.mjs `deadlyBands`.
+      ? criticalSeverity(criticalAV, criticalResistance, deadlyBands(deadly === true ? 1 : deadly).increment, criticalThresholdShift, deadlyBands(deadly === true ? 1 : deadly).deadlyShift)
       : null;
   const critical = criticalRolled
     ? { ...criticalRolled, injuryImmune: Boolean(criticalImmune) }

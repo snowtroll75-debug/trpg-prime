@@ -382,6 +382,18 @@ function emptyRegistry() {
     weaponEnhancements: new Map(),
     craftingWorkModifiers: new Map(),
     /**
+     * Key → fn(ctx) (3.721.57, S1; Dreams & Shadows Block 7b): what a Strike
+     * gains once its target, Sneak Attack and Death Mark are known. See
+     * combat/strike-riders.mjs.
+     */
+    strikeRiders: new Map(),
+    /**
+     * Key → fn(ctx) (3.721.57, S3): an affliction's saves, starting stage and
+     * stage damage, by who delivered it. See afflictions.mjs
+     * `afflictionModifiersFrom`.
+     */
+    afflictionModifiers: new Map(),
+    /**
      * ELDRITCH ARTS BLOCK 6, GROUP A (3.684.0; G1–G4, the metamagic family).
      *   metamagic             key → normalised spec: a module's metamagic in
      *                         the Warp? dialog beside the core's table. See
@@ -2515,6 +2527,52 @@ export function registerWeaponEnhancement(key, fn, moduleId = null) {
 
 export function registeredWeaponEnhancements() {
   return Array.from(registry.weaponEnhancements?.entries?.() ?? []).map(([key, fn]) => ({ key, fn }));
+}
+
+/**
+ * A STRIKE RIDER (3.721.57, S1; Dreams & Shadows Block 7b: Armour Gap,
+ * Killer's Patience, Perfect Killing Angle, Ruthless Precision, Exploit
+ * Opening, Stalker's Ambush). `fn(ctx)` is awaited once a Strike's target,
+ * Sneak Attack and Death Mark are known, before its roll, and answers null, an
+ * answer or a list: `{ label, advantage, precisionDice, baseDamage, ignoreDR,
+ * keen, deadly, criticalResultUp, line, spend }`. See combat/strike-riders.mjs
+ * for ctx and each field.
+ */
+export function registerStrikeRider(key, fn, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof fn !== "function") { problem(`registerStrikeRider: "${key}" needs a key and a fn(ctx) function`); return false; }
+  registry.strikeRiders.set(k, fn);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredStrikeRiders() {
+  return Array.from(registry.strikeRiders?.entries?.() ?? []).map(([key, fn]) => ({ key, fn }));
+}
+
+/**
+ * AN AFFLICTION MODIFIER (3.721.57, S3; Dreams & Shadows' Marked for Poison
+ * and Toxin Marked). `fn(ctx)` is asked, synchronously, with `{ target, item,
+ * source, delivery, initial, degree }` — `source` the actor who delivered the
+ * affliction (null when nobody is recorded), `delivery` "weapon", "applied"
+ * or "area", `initial` true for the exposure save — and answers null or
+ * `{ label, saveModifier, startingStageUp, damagePerDie }`:
+ *   saveModifier     added to every save against it (a −2 is a penalty)
+ *   startingStageUp  on the exposure save only: the starting stage raised,
+ *                    to the affliction's highest stage at most
+ *   damagePerDie     added per die to its stage damage
+ * See afflictions.mjs `afflictionModifiersFrom`.
+ */
+export function registerAfflictionModifier(key, fn, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof fn !== "function") { problem(`registerAfflictionModifier: "${key}" needs a key and a fn(ctx) function`); return false; }
+  registry.afflictionModifiers.set(k, fn);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredAfflictionModifiers() {
+  return Array.from(registry.afflictionModifiers?.entries?.() ?? []).map(([key, fn]) => ({ key, fn }));
 }
 
 /**

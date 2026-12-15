@@ -58,7 +58,7 @@ import {
   registerCastPrelude,
   registerDyingRecoveryModifier, registerDyingCheckOffer,
   registerFumbleModifier, registerResonanceModifier, registerChargedItemRule, registerPendingCastStep,
-  registerWeaponEnhancement, registerCraftingWorkModifier,
+  registerWeaponEnhancement, registerCraftingWorkModifier, registerStrikeRider, registerAfflictionModifier,
   registerChargedKind, registerOneInvestedTraits,
   registerInvestCost, registerInvestPrepare, registerInvestRefusal,
   registerUnconsciousOffer, registerFeatEligibility, registerExtraUses, registerSupersededFeats, registerNonCreatureTokens,
@@ -249,6 +249,10 @@ export function buildModuleApi() {
     registerResonanceModifier: (key, spec, moduleId) => registerResonanceModifier(key, spec, moduleId),
     // ELDRITCH ARTS 0.18.0 (3.713.0): the Artificer's seams, C-EA11-1 and C-EA11-2.
     registerWeaponEnhancement: (key, fn, moduleId) => registerWeaponEnhancement(key, fn, moduleId),
+    // A STRIKE RIDER AND AN AFFLICTION MODIFIER (3.721.57, S1 and S3; Dreams &
+    // Shadows Block 7b). See combat/strike-riders.mjs and afflictions.mjs.
+    registerStrikeRider: (key, fn, moduleId) => registerStrikeRider(key, fn, moduleId),
+    registerAfflictionModifier: (key, fn, moduleId) => registerAfflictionModifier(key, fn, moduleId),
     registerCraftingWorkModifier: (key, fn, moduleId) => registerCraftingWorkModifier(key, fn, moduleId),
     registerChargedItemRule: (key, spec, moduleId) => registerChargedItemRule(key, spec, moduleId),
     // ELDRITCH ARTS BLOCK 9c (3.690.0): a kind of charged item (H23, the Orb)
@@ -310,6 +314,15 @@ export function buildModuleApi() {
       // conditionHasTrait("frightened", "mental") is true. Dreams & Shadows'
       // Draw Out Affliction offers only the Mental conditions.
       conditionHasTrait,
+      // SENSE WEAKNESS FOR A MODULE (3.721.57, S4; Dreams & Shadows Block 7b):
+      // another use (Chained Analysis), and the creatures flat-footed to an
+      // actor through it (Exploit Opening, Shared Weakness, Direct the Kill).
+      useSenseWeakness: async (actor, options) => (await import("./sense-weakness-workflow.mjs")).useSenseWeakness(actor, options),
+      senseWeaknessTargets: async (actor) => {
+        const { senseWeaknessTargets } = await import("./sense-weakness-workflow.mjs");
+        return senseWeaknessTargets(actor);
+      },
+      senseWeaknessEffectData: async (args) => (await import("./sense-weakness.mjs")).senseWeaknessEffectData(args),
       // Effects on a creature this client may not own go through the GM relay.
       createEffectsOn,
       // A CASTER'S SPELL ENDED BY ITS TARGET'S ROLL (3.672.0): Inner Tempest's

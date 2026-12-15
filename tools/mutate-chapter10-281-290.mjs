@@ -57,9 +57,9 @@ const MUTATIONS = [
     from: `    weaponHasSpellTrait(actor.appliedEffects ?? actor.effects ?? [], weapon?.id ?? "", "keen") ||`,
     to: ``, breaks: "A3" },
   { file: ATTACK, name: "A: keen gets a SECOND answer, to be kept in step by hand",
-    from: `  const keen = /\\bkeen\\b/i.test(String(weaponData.traits ?? "")) ||`,
+    from: `  let keen = /\\bkeen\\b/i.test(String(weaponData.traits ?? "")) ||`,
     to: `  const spellKeen = weaponHasSpellTrait(actor.appliedEffects ?? actor.effects ?? [], weapon?.id ?? "", "keen");
-  const keen = spellKeen || /\\bkeen\\b/i.test(String(weaponData.traits ?? "")) ||`,
+  let keen = spellKeen || /\\bkeen\\b/i.test(String(weaponData.traits ?? "")) ||`,
     breaks: "A3b" },
   { file: EFFECTS, name: "A: the chosen weapon ids are never stamped onto the spec",
     from: `          traitSpec.weaponIds = traitWeapons;`, to: `          ;`, breaks: "A4" },

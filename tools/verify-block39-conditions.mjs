@@ -208,7 +208,8 @@ const ffRow = (defence) => EV.attackTermsAgainst(target(defence), { conditions: 
     && /\|\| Boolean\(screened\) \|\| senses\.concealed\);/.test(TARGETING));
   ok("E7 the Strike: the rows, the advantage as its starting bias, and Sneak Attack",
     /attackTermsAgainst\(targetActor, actor, \{ distanceFeet: distanceToTarget, melee: !isRanged \}\)/.test(ATTACK)
-    && /\.\.\.\(conditionTerms\?\.advantage \? \{ bias: "advantage" \} : \{\}\),/.test(ATTACK)
+    // RE-ANCHORED 3.721.57: a strike rider's Advantage joins it.
+    && /\.\.\.\(conditionTerms\?\.advantage( \|\| riderFold\?\.advantage)? \? \{ bias: "advantage" \} : \{\}\),/.test(ATTACK)
     // RE-ANCHORED 3.668.0: Formless Cut's "treated as flat-footed" joins it.
     && /\|\| Boolean\(conditionTerms\?\.flatFootedBy\)( \|\| Boolean\(treatAsFlatFooted\))?,/.test(ATTACK));
   ok("E8 a spell attack: the advantage on the casting check, the rows in its pool",

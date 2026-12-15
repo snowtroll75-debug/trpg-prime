@@ -94,7 +94,7 @@ ok("C7 each Strike of the series is the Strike workflow, carrying the series' op
   && /\.\.\.\(strike\.mapOverride !== undefined && strike\.mapOverride !== null \? \{ mapOverride: strike\.mapOverride \} : \{\}\)/.test(ssSrc));
 ok("C8 a MAP override still advances the count (the penalty counts the Strike afterwards)", /if \(!isReaction && !mapFrozen && !offTurn\) \{\s*const (?:mapSteps|powerSteps) = /.test(aw) && !/mapOverride[^\n]*setSharedMapCount/.test(aw));
 ok("C9 a waived DR is 0 for armour and natural armour, and the card says so",
-  /const effectiveDrForHit = drWaived \? 0/.test(aw) && /const effectiveNaturalArmourDr = drWaived \? 0/.test(aw) && /DR was applied once, to the first hit/.test(aw));
+  /* re-anchored at 3.721.57: `let`, since a rider may ignore some of it */ /(const|let) effectiveDrForHit = drWaived \? 0/.test(aw) && /(const|let) effectiveNaturalArmourDr = drWaived \? 0/.test(aw) && /DR was applied once, to the first hit/.test(aw));
 // RE-ANCHORED 3.668.0: the damage step's options grew the declared AR after the series' own.
 ok("C10 a critical with no injury keeps its dice and says so; the injury roll is skipped",
   /if \(strikeLands && outcome\.critical && noCriticalInjury\) \{/.test(aw) && /&& !injuryReplaced && !noCriticalInjury\) \{/.test(aw));

@@ -182,7 +182,8 @@ export async function usePoison(actor, item) {
 
   // 4. THE EXPOSURE SAVE.
   const { exposeToAffliction } = await import("./combat/affliction-workflow.mjs");
-  const result = await exposeToAffliction(target, data);
+  // WHO GAVE IT (3.721.57, S3): Marked for Poison, Toxin Marked.
+  const result = await exposeToAffliction(target, withAfflictionSource(data, actor, "applied"));
   return { used: true, target: target.id, result };
 }
 
@@ -215,6 +216,18 @@ export async function deliverWeaponPoison(attacker, weapon, targetActor) {
     line(`<strong>${esc(weapon.name)}</strong> delivers its ${esc(coat.name ?? "poison")} to <strong>${esc(targetActor.name)}</strong>.`)
   ]);
   const { exposeToAffliction } = await import("./combat/affliction-workflow.mjs");
-  const result = await exposeToAffliction(targetActor, coat.data);
+  const result = await exposeToAffliction(targetActor, withAfflictionSource(coat.data, attacker, "weapon"));
   return { delivered: true, result };
+}
+
+/**
+ * THE AFFLICTION'S DATA, STAMPED WITH WHO DELIVERED IT AND HOW (3.721.57, S3):
+ * `flags.trg-prime.afflictionSource = { uuid, delivery }`, read by
+ * afflictions.mjs `afflictionSourceOf`. A copy: the coat or dose is untouched.
+ */
+function withAfflictionSource(data, source, delivery) {
+  if (!data) return data;
+  const copy = foundry.utils.deepClone(data);
+  copy.flags = { ...(copy.flags ?? {}), [SYSTEM_ID]: { ...(copy.flags?.[SYSTEM_ID] ?? {}), afflictionSource: { uuid: String(source?.uuid ?? ""), delivery: String(delivery ?? "") } } };
+  return copy;
 }

@@ -48,7 +48,7 @@ const MUTATIONS = [
   { name: "an immune creature's critical used up the injury", file: SS, from: "  if (result?.hits && result?.critical && !carried?.noCriticalInjury && !result?.injuryImmune) {", to: "  if (result?.hits && result?.critical && !carried?.noCriticalInjury) {", breaks: "C5" },
   { name: "the series does not carry its options", file: SS, from: "      drWaived: options.drWaived,\n      noCriticalInjury: options.noCriticalInjury,", to: "", breaks: "C7" },
   { name: "the MAP override is dropped", file: SS, from: "      ...(strike.mapOverride !== undefined && strike.mapOverride !== null ? { mapOverride: strike.mapOverride } : {}),\n", to: "", breaks: "C7" },
-  { name: "the DR is met anyway", file: AW, from: "    const effectiveDrForHit = drWaived ? 0\n", to: "    const effectiveDrForHit = false ? 0\n", breaks: "C9" },
+  { name: "the DR is met anyway", file: AW, from: "    let effectiveDrForHit = drWaived ? 0\n", to: "    let effectiveDrForHit = false ? 0\n", breaks: "C9" },
   { name: "the second injury is rolled", file: AW, from: "  if (strikeLands && outcome.critical && !outcome.critical.injuryImmune && !injuryReplaced && !noCriticalInjury) {", to: "  if (strikeLands && outcome.critical && !outcome.critical.injuryImmune && !injuryReplaced) {", breaks: "C10" },
   { name: "the waiver never reaches damage", file: AW, from: "      drWaived,\n      seriesLabel,\n", to: "      seriesLabel,\n", breaks: "C11" },
   // D

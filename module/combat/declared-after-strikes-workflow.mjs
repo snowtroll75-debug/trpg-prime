@@ -233,7 +233,7 @@ async function rollDeclaredSave(actor, targetActor, spec, level, severity, damag
  */
 export async function exposeFromArea(actor, targetActor, { label, expose }, level) {
   if (!actor || !targetActor || !expose?.affliction) return [];
-  return exposeFromStrike(actor, targetActor, { label, expose: { level: "actorLevel", ...expose, affliction: String(expose.affliction) } }, level);
+  return exposeFromStrike(actor, targetActor, { label, area: true, expose: { level: "actorLevel", ...expose, affliction: String(expose.affliction) } }, level);
 }
 
 async function exposeFromStrike(actor, targetActor, spec, level) {
@@ -263,7 +263,9 @@ async function exposeFromStrike(actor, targetActor, spec, level) {
   delete data._id;
   // "THE DISEASE LEVEL IS EQUAL TO YOUR LEVEL."
   data.system.level = spec.expose.level === "actorLevel" ? level : spec.expose.level;
-  data.flags = { ...(data.flags ?? {}), [SYSTEM_ID]: { ...(data.flags?.[SYSTEM_ID] ?? {}), exposedBy: { uuid: actor.uuid, name: actor.name, feat: spec.label } } };
+  data.flags = { ...(data.flags ?? {}), [SYSTEM_ID]: { ...(data.flags?.[SYSTEM_ID] ?? {}), exposedBy: { uuid: actor.uuid, name: actor.name, feat: spec.label },
+    // HOW IT WAS DELIVERED (3.721.57, S3).
+    afflictionSource: { uuid: actor.uuid, delivery: spec.area ? "area" : "strike" } } };
   // THE MARK AND THE EXPOSURE TOGETHER, on whichever client may write the
   // target — the GM's, through the relay, for a player's strike (3.627.0).
   const { exposeToAffliction } = await import("./affliction-workflow.mjs");

@@ -130,6 +130,17 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.57
+
+Seams for Dreams & Shadows Block 7b (R-0118):
+
+- **`registerStrikeRider(key, fn(ctx))`**: once a Strike's target, Sneak Attack and Death Mark are known. ctx `{ attacker, target, weapon, sneakAttack, deathMark, hidden, flatFooted, flatFootedBy, flanked, melee, ranged, thrown, agile, finesse, unarmed, weaponGroup, weaponTraits, deadly, keen, isReaction, roundKey, turnKey }`; answer `{ label, advantage, precisionDice, baseDamage, ignoreDR, keen, deadly, criticalResultUp, line, spend({ hits, missed, critical }) }`. See combat/strike-riders.mjs.
+- **`registerCriticalReaction`'s `known` answer `injuryResult: n`**: the injury is read at n (the first answer holds).
+- **`trgPrimeStrikeResolved`** adds `sneakAttack`, `deathMark`, `attackerHidden`, `riders`, `weaponGroup`.
+- **`registerAfflictionModifier(key, fn(ctx))`**: ctx `{ target, item, source, delivery, initial, degree }`; answer `{ label, saveModifier, startingStageUp, damagePerDie }`. The copy carries `flags.trg-prime.afflictionSource = { uuid, delivery }`.
+- **Sense Weakness:** declarations `senseWeaknessObservation: { one, two, label }` and `senseWeaknessSuccessUntil: "turnEnd"`; helpers `useSenseWeakness(actor, { target, free, observationAP, modifiers, label })`, `senseWeaknessTargets(actor)`, `senseWeaknessEffectData(args)`; hook `trgPrimeSenseWeakness { actor, target, token, degree, skill, observationAP, free, effectId }`. Its Flat-Footed is against the user's attacks only.
+- **`swiftPursuitReach: { halfAt, fullAt, label, note }`** on an item or effect.
+
 ## Added in 3.721.56
 
 The Wondrous Item Builder (R-0117). For a module authoring wondrous abilities:

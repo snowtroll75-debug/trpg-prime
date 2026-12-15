@@ -158,12 +158,13 @@ ok("A2 the applier has a case for it", applier.includes('case "weaponTrait": {')
  */
 const attack = codeOnly("module", "combat", "attack-workflow.mjs");
 ok("A3 THE ATTACK ASKS THE WEAPON, not the wielder's traits",
-  /const keen = [\s\S]{0,400}?weaponHasSpellTrait\(/.test(attack),
+  // RE-ANCHORED 3.721.57: `let`, since a strike rider may grant Keen — still one test.
+  /(const|let) keen = [\s\S]{0,400}?weaponHasSpellTrait\(/.test(attack),
   "a spell-granted keen that nothing consults is the defect this kind was built to remove");
 ok("A3b and it is folded into the EXISTING test rather than beside it",
-  (attack.match(/const keen = /g) ?? []).length === 1
+  (attack.match(/(const|let) keen = /g) ?? []).length === 1
   && (attack.match(/weaponHasSpellTrait\(/g) ?? []).length === 1
-  && /const keen = [\s\S]{0,400}?materialGrantedWeaponTraits\(/.test(attack),
+  && /(const|let) keen = [\s\S]{0,400}?materialGrantedWeaponTraits\(/.test(attack),
   "3.573.0's lesson: ONE answer to \"is this blow keen\", asked at ONE site — a second call "
   + "is a second thing to keep in step, which is how the material grant went unread for months");
 ok("A4 the applier stamps the CHOSEN weapon ids onto the spec",

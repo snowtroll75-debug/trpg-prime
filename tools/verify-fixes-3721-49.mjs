@@ -105,7 +105,7 @@ eq("T4 an item's Spellcraft path reads a list of the caster's traditions", [opt(
   const aw = read("module", "combat", "attack-workflow.mjs");
   ok("D8 the flank question is asked for it", /const rogueAsks = hasSneakDice\(actor\) \|\| declaredPrecisionList\.length > 0 \|\|/.test(aw));
   ok("D9 Sneak Attack's own target test", /const declaredPrecision = declaredPrecisionList\.length \? precisionDiceFor\(declaredPrecisionList, \{\s*targetQualifies: sneakTargetQualifies,/.test(aw));
-  ok("D10 added to the precision dice and named on the card, beside Sneak Attack's (Q4)", /precisionDice: precisionDice \+ compoundPrecision \+ ambushDice \+ declaredPrecisionDiceTotal,/.test(aw) && /\.\.\.declaredPrecision\.map\(\(p\) => \(\{ dice: p\.dice, label: p\.label, why: "target flanked or flat-footed; once per round" \}\)\),/.test(aw) && /\n\s+sneakDice,\n/.test(aw));
+  ok("D10 added to the precision dice and named on the card, beside Sneak Attack's (Q4)", /precisionDice: precisionDice \+ compoundPrecision \+ ambushDice \+ declaredPrecisionDiceTotal( \+ \(riderFold\?\.precisionDice \?\? 0\))?,/.test(aw) /* re-anchored at 3.721.57 */ && /\.\.\.declaredPrecision\.map\(\(p\) => \(\{ dice: p\.dice, label: p\.label, why: "target flanked or flat-footed; once per round" \}\)\),/.test(aw) && /\n\s+sneakDice,\n/.test(aw));
   ok("D11 the round burnt on a hit that rolls damage", /const flatLines = flatExtra \?[^\n]*\n\s*\/\/ ONCE A ROUND \(3\.721\.49, E4\): burnt on a hit that rolls damage\.\s*const burnt = declaredPrecision\.filter\(\(p\) => p\.roundKey\);\s*if \(burnt\.length\) \{\s*await actor\.setFlag\(SYSTEM_ID, "declaredPrecisionRound",/.test(aw));
 }
 

@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.57 — 15 December 2026: seams for Dreams & Shadows Block 7b
+
+Full notes in `release-notes-3.721.57.md` (R-0118). No migration, no compendium changes.
+
+- **Sense Weakness's Flat-Footed is against your attacks only, as printed** (Graham's ruling of 15 December 2026, replacing that of 24 September).
+- Strike riders: a module feat's Advantage, precision dice, base damage, DR ignored, Keen, Deadly (Deadly 2 on a Deadly Strike) and an upward critical raise.
+- Afflictions record who delivered them; a module may change their saves, starting stage and stage damage.
+- Sense Weakness and Swift Pursuit declarations for modules.
+
 ## 3.721.56 — 15 December 2026: the Wondrous Item Builder, rebuilt
 
 Also: Confused, Controlled, Dazed, Fixated, Fleeing and Frightened carry the mental trait, readable by modules (`helpers.conditionHasTrait`). Full notes in `release-notes-3.721.56.md` (R-0117). No migration, no compendium changes.

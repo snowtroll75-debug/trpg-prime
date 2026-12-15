@@ -20,6 +20,29 @@ import {
 import { CONDITIONS } from "../conditions/registry.mjs";
 import { isActingClientFor } from "../acting-gm.mjs";
 
+/**
+ * THE REGISTERED AFFLICTION MODIFIERS (3.721.57, S3), asked synchronously for
+ * one save or stage of `item` on `target`. See module-api.mjs
+ * `registerAfflictionModifier`.
+ */
+async function afflictionModifiersFor(target, item, { initial = false, degree = null } = {}) {
+  const { registeredAfflictionModifiers } = await import("../module-api.mjs");
+  const { afflictionSourceOf, foldAfflictionModifiers } = await import("../afflictions.mjs");
+  const fns = registeredAfflictionModifiers();
+  if (!fns.length) return foldAfflictionModifiers([]);
+  const { uuid, delivery } = afflictionSourceOf(item);
+  const source = uuid ? (globalThis.fromUuidSync?.(uuid) ?? null) : null;
+  const answers = [];
+  for (const { key, fn } of fns) {
+    try {
+      answers.push(fn({ target, item, source, delivery, initial: Boolean(initial), degree }));
+    } catch (error) {
+      console.error(`TRG Prime | affliction modifier ${key} failed`, error);
+    }
+  }
+  return foldAfflictionModifiers(answers);
+}
+
 function line(text) {
   return `<p style="margin:2px 0">${text}</p>`;
 }
@@ -36,7 +59,7 @@ function saveLabel(key) {
 }
 
 /** Roll the affliction's saving throw for whichever ability it specifies. */
-async function rollAfflictionSave(actor, item, { label, subtitle }) {
+async function rollAfflictionSave(actor, item, { label, subtitle, initial = false }) {
   const saveKey = ["fortitude", "reflex", "will"].includes(item.system.savingThrow)
     ? item.system.savingThrow
     : "fortitude";
@@ -57,7 +80,9 @@ async function rollAfflictionSave(actor, item, { label, subtitle }) {
     traits: item.system?.traits ?? "",
     subject: saveKey,
     dc: afflictionSaveDC(item.system.level, item.system),
-    modifiers: [...modifiers]
+    // WHO DELIVERED IT (3.721.57, S3): Toxin Marked's "−2 penalty to saves
+    // against poisons you deliver".
+    modifiers: [...modifiers, ...(await afflictionModifiersFor(actor, item, { initial })).saveRows]
   });
 }
 
@@ -348,12 +373,17 @@ async function dealStageDamage(actor, item) {
   const stage = Number(item.system.currentStage ?? 0);
   const entry = item.system.stages?.[stage - 1];
   if (!entry?.damage) return null;
-  const roll = await new Roll(String(entry.damage)).evaluate();
+  // +n DAMAGE A DIE (3.721.57, S3; Toxin Marked).
+  const { formulaDiceCount } = await import("../afflictions.mjs");
+  const mods = await afflictionModifiersFor(actor, item);
+  const perDie = mods.damagePerDie > 0 ? mods.damagePerDie * formulaDiceCount(entry.damage) : 0;
+  const formula = perDie > 0 ? `${entry.damage} + ${perDie}` : String(entry.damage);
+  const roll = await new Roll(formula).evaluate();
   const { applyTypedDamage } = await import("./damage-workflow.mjs");
   const type = stageDamageType(entry);
   const applied = await applyTypedDamage(actor, { amount: roll.total, type, traits: stageDamageTraits(item, type) });
   await postCard(actor, `${item.name} — Stage ${stage} Damage`, [
-    line(`<strong>${roll.total} ${type}</strong> (${entry.damage})${applied.applied !== roll.total ? ` — ${applied.applied} after defences` : ""}.`)
+    line(`<strong>${roll.total} ${type}</strong> (${entry.damage}${perDie > 0 ? ` + ${perDie}, ${mods.labels.join(", ")}` : ""})${applied.applied !== roll.total ? ` — ${applied.applied} after defences` : ""}.`)
   ]);
   return applied;
 }
@@ -410,7 +440,8 @@ export async function advanceAfflictionsAtEndPhase(actor) {
 export async function rollInitialExposureSave(actor, item) {
   const check = await rollAfflictionSave(actor, item, {
     label: `${item.name} — Saving Throw`,
-    subtitle: `Initial exposure${item.system.incubation ? ` — incubation ${item.system.incubation}` : ""}`
+    subtitle: `Initial exposure${item.system.incubation ? ` — incubation ${item.system.incubation}` : ""}`,
+    initial: true
   });
 
   const degree = quickRecoveryDegree(actor, item, check);
@@ -435,7 +466,13 @@ export async function rollInitialExposureSave(actor, item) {
   }
 
   const rolled = initialExposureOutcome(degree);
-  const outcome = { ...rolled, startingStage: exposureStartingStage(rolled.startingStage, item.system.maxStage) };
+  // THE STARTING STAGE RAISED (3.721.57, S3; Marked for Poison: "increase the
+  // starting stage of the affliction by 1, to a maximum of the poison's
+  // highest stage"). Only an exposure that takes hold, and only this once.
+  const raisedBy = rolled.affected ? (await afflictionModifiersFor(actor, item, { initial: true, degree })) : null;
+  const outcome = { ...rolled, startingStage: exposureStartingStage(rolled.startingStage + (raisedBy?.startingStageUp ?? 0), item.system.maxStage) };
+  const stageRaisedLine = raisedBy?.startingStageUp && outcome.startingStage > exposureStartingStage(rolled.startingStage, item.system.maxStage)
+    ? `<em>${raisedBy.labels.join(", ")}: the starting stage is raised to ${outcome.startingStage}.</em>` : "";
 
   if (!outcome.affected) {
     // A POISON THAT FAILED TO TAKE HOLD IS GONE (3.578.0) rather than left
@@ -497,6 +534,7 @@ export async function rollInitialExposureSave(actor, item) {
   if (!incubates) {
     // Wyvern Poison has no incubation; Graveroot's is "Instant".
     await postCard(actor, `${item.name} — Affected`, [
+      ...(stageRaisedLine ? [line(stageRaisedLine)] : []),
       line(`The affliction begins at <strong>Stage ${outcome.startingStage}</strong>.`)
     ]);
     await enterStage(actor, actor.items.get(item.id) ?? item, outcome.startingStage, check);
@@ -504,6 +542,7 @@ export async function rollInitialExposureSave(actor, item) {
   }
 
   await postCard(actor, `${item.name} — Incubating`, [
+    ...(stageRaisedLine ? [line(stageRaisedLine)] : []),
     line(`<strong>Incubation ${incubationSaid}.</strong> No effect until it passes — page 232.`),
     line(incubationEndsAt === null
       ? `<em>Nothing can count "${incubation.reason}" — begin it from the affliction's card when the fiction says so. It will start at <strong>Stage ${outcome.startingStage}</strong>.</em>`

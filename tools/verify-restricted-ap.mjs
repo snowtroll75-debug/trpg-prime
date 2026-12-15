@@ -81,6 +81,7 @@ const src = {
   spe: read("module", "magic", "spell-effects.mjs"),
   eff: read("module", "combat", "effect-application-workflow.mjs"),
   fw: read("module", "feats-workflow.mjs"),
+  sww: read("module", "sense-weakness-workflow.mjs"),
   rel: read("module", "combat", "reload-workflow.mjs"),
   pc: read("module", "magic", "pending-cast-workflow.mjs"),
   to: read("module", "magic", "turn-options-workflow.mjs"),
@@ -112,7 +113,8 @@ ok("S6 a spell's Quickened carries its source's limit, and two sources widen it"
 ok("S7 Phase 1 reads each Quickened's limit",
   /const f = e\.getFlag\?\.\(SYSTEM_ID, "quickenedFor"\); return Array\.isArray\(f\) \? f : null;/.test(src.cmb));
 equal("S8 the feat actions gate on general AP and write the pool, not the general count",
-  [(src.fw.match(/const ap = generalAP\(actor\);/g) ?? []).length, (src.fw.match(/"system\.resources\.ap\.value": ap - /g) ?? []).length], [12, 0]);
+  // RE-ANCHORED (3.721.57, R-0118): Sense Weakness's Use moved to sense-weakness-workflow.mjs, its gate with it.
+  [(src.fw.match(/const ap = generalAP\(actor\);/g) ?? []).length + (src.sww.match(/const ap = generalAP\(actor\);/g) ?? []).length, (src.fw.match(/"system\.resources\.ap\.value": ap - /g) ?? []).length + (src.sww.match(/"system\.resources\.ap\.value": ap - /g) ?? []).length], [12, 0]);
 ok("S9 reloads, extra casting time, turn options and AP-priced saves cannot spend the restricted point",
   (src.rel.match(/generalAP\(actor\)/g) ?? []).length === 3
   && /const available = generalAP\(actor\);/.test(src.pc)

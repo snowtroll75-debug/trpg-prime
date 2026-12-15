@@ -92,8 +92,8 @@ const MUTATIONS = [
   { file: AW, name: "a paid shot empties the magazine again", from: "  if (magazineCapacity > 0 && !shotPaid) {", to: "  if (magazineCapacity > 0) {", breaks: "W3" },
   { file: AMW, name: "a paid shot is asked for ammunition", from: "  if (preset) return { ...none, ammo: preset };", to: "", breaks: "W3" },
   { file: AW, name: "the round already spent is not handed to the choice", from: "{ skipPrompt: skipDialog(event), preset: presetAmmunition });", to: "{ skipPrompt: skipDialog(event) });", breaks: "W3" },
-  { file: AW, name: "fired engaged does not reach the check", from: "    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined } : {}),\n", to: "", breaks: "W4" },
-  { file: AW, name: "fired engaged overrides advantage", from: "{ bias: startingBias(Boolean(conditionTerms?.advantage), true) ?? undefined }", to: "{ bias: \"disadvantage\" }", breaks: "W4" },
+  { file: AW, name: "fired engaged does not reach the check", from: "    ...(firedEngagedLabel ? { bias: startingBias(Boolean(conditionTerms?.advantage) || Boolean(riderFold?.advantage), true) ?? undefined } : {}),\n", to: "", breaks: "W4" },
+  { file: AW, name: "fired engaged overrides advantage", from: "{ bias: startingBias(Boolean(conditionTerms?.advantage) || Boolean(riderFold?.advantage), true) ?? undefined }", to: "{ bias: \"disadvantage\" }", breaks: "W4" },
   { file: AW, name: "fired engaged is not marked", from: "    if (attackerEngaged && strikeEnhancement.engagedDisadvantage) firedEngagedLabel = strikeEnhancement.engagedDisadvantage;", to: "", breaks: "W4" },
   { file: AW, name: "the raise does not reach the fumble check", from: "Math.floor(Number(swung.fumbleDC ?? 5)) + enhancedFumble.fumbleDcRaise, {", to: "Math.floor(Number(swung.fumbleDC ?? 5)), {", breaks: "W5" },
   { file: AW, name: "the cut does not reach the fumble check", from: "    floored: masteryReduction + balancedReduction + enhancedFumble.fumbleDcCut", to: "    floored: masteryReduction + balancedReduction", breaks: "W5" },
@@ -130,8 +130,8 @@ const MUTATIONS = [
   { file: LOG, name: "the repair log has no entry", from: "## R-0082 \u2014 Openings for firearms", to: "## Openings for firearms", breaks: "D2" },
   { file: RN, name: "the release notes do not name the table register", from: "`registerFumbleTable(key, { label, applies, rows, rollTwice })`. A confirmed", to: "A register. A confirmed", breaks: "D3" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.28 \u2014 7 December 2026", to: "## Later", breaks: "D3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.56\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.56\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
 ];
 
 function run() {

@@ -217,13 +217,13 @@ const MUTATIONS = [
   { file: ATTACK, name: "D13 THE DEFECT: the lethality shift is ignored",
     from: "  const base = 5 + Math.trunc(Number(thresholdShift) || 0);", to: "  const base = 5;", breaks: "K2" },
   { file: ATTACK, name: "D13: the shift moves only the first band",
-    from: "  if (effective >= base + increment * 2) {", to: "  if (effective >= 5 + increment * 2) {", breaks: "K2" },
+    from: "  if (effective >= base + increment * 2 + Math.trunc(Number(deadlyShift) || 0)) {", to: "  if (effective >= 5 + increment * 2 + Math.trunc(Number(deadlyShift) || 0)) {", breaks: "K2" }, // re-anchored at 3.721.57: Deadly 2's band shift
   { file: ATTACK, name: "D13: the shift is applied backwards",
     from: "  const base = 5 + Math.trunc(Number(thresholdShift) || 0);",
     to: "  const base = 5 - Math.trunc(Number(thresholdShift) || 0);", breaks: "K2" },
   { file: ATTACK, name: "D13: attackOutcome drops it on the floor",
-    from: "      ? criticalSeverity(criticalAV, criticalResistance, deadly ? 9 : 10, criticalThresholdShift)",
-    to: "      ? criticalSeverity(criticalAV, criticalResistance, deadly ? 9 : 10)", breaks: "K5" },
+    from: "      ? criticalSeverity(criticalAV, criticalResistance, deadlyBands(deadly === true ? 1 : deadly).increment, criticalThresholdShift, deadlyBands(deadly === true ? 1 : deadly).deadlyShift)",
+    to: "      ? criticalSeverity(criticalAV, criticalResistance, deadlyBands(deadly === true ? 1 : deadly).increment, 0, deadlyBands(deadly === true ? 1 : deadly).deadlyShift)", breaks: "K5" }, // re-anchored at 3.721.57
 
   { file: REGISTRY, name: "D14 THE DEFECT: the location never narrows anything",
     from: "    const narrowed = INJURY_LOCATION_TARGETS[String(injuryLocation ?? \"\").toLowerCase()] ?? null;",

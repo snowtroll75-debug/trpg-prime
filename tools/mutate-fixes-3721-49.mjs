@@ -61,7 +61,7 @@ const MUTATIONS = [
   { file: DP, name: "every Strike in a round", from: "    if (decl.oncePerRound && roundKey && used?.[decl.key] === roundKey) continue;\n", to: "", breaks: "D6" },
   { file: DP, name: "an inactive ability declares", from: "    if (c.type === \"ability\" && c.system?.active === false) continue;\n", to: "", breaks: "D1" },
   { file: ATK, name: "the flank never asked", from: "const rogueAsks = hasSneakDice(actor) || declaredPrecisionList.length > 0 ||", to: "const rogueAsks = hasSneakDice(actor) ||", breaks: "D8" },
-  { file: ATK, name: "the dice never rolled", from: "precisionDice: precisionDice + compoundPrecision + ambushDice + declaredPrecisionDiceTotal,", to: "precisionDice: precisionDice + compoundPrecision + ambushDice,", breaks: "D10" },
+  { file: ATK, name: "the dice never rolled", from: "precisionDice: precisionDice + compoundPrecision + ambushDice + declaredPrecisionDiceTotal + (riderFold?.precisionDice ?? 0),", to: "precisionDice: precisionDice + compoundPrecision + ambushDice + (riderFold?.precisionDice ?? 0),", breaks: "D10" },
   { file: ATK, name: "the round never burnt", from: "    const burnt = declaredPrecision.filter((p) => p.roundKey);", to: "    const burnt = [];", breaks: "D11" },
   { file: MCP, name: "any tradition passes", from: "printed.some((t) => d.traditions.includes(t))", to: "true", breaks: "M2" },
   { file: MCP, name: "a barred caster passes", from: "if (!hasVerbal || innate || barred) return null;", to: "if (!hasVerbal || innate) return null;", breaks: "M2" },
@@ -74,7 +74,7 @@ const MUTATIONS = [
   { file: LOG, name: "no repair log", from: "## R-0110 ", to: "## R-9110 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("classSkillBonusAdjust", "classBonusAdjust"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("precisionDice", "precDice"), breaks: "R3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.56\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
 ];
 
 function run() {

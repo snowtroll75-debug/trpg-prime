@@ -92,6 +92,36 @@ export function adjustableRows(damageType, originalRoll, allowance) {
 }
 
 /**
+ * THE ROWS WITH AN UPWARD RAISE AS WELL (3.721.57, S1; Ruthless Precision:
+ * "increase the resulting critical result by 5 … This modifier stacks with
+ * Killer's Edge … it cannot be used to reduce one"). Every row Killer's Edge
+ * reaches from the roll, and every row it reaches from the roll raised by
+ * `up` (the raised roll itself among them), each shift measured from the roll
+ * as rolled. The roll's own row is left out: standing still needs no button.
+ *
+ * @returns {Array} adjustableRows' shape, sorted by roll
+ */
+export function raisedAdjustableRows(damageType, originalRoll, allowance, up = 0) {
+  const table = CRITICAL_TABLES[damageType] ?? CRITICAL_TABLES.slashing;
+  const roll = Math.max(1, Math.min(100, Math.trunc(Number(originalRoll) || 0)));
+  const raise = Math.max(0, Math.trunc(Number(up) || 0));
+  const byRoll = new Map();
+  const keep = (row, fromRoll) => {
+    const at = row.roll;
+    if (at === roll) return;
+    if (!byRoll.has(at)) byRoll.set(at, { ...row, shift: at - roll, current: false, raised: fromRoll !== roll });
+  };
+  for (const row of adjustableRows(damageType, roll, allowance)) keep(row, roll);
+  if (raise > 0) {
+    const raised = Math.min(100, roll + raise);
+    const at = rowForRoll(table, raised);
+    if (at) keep({ roll: raised, min: at.min, max: at.max, persistence: at.persistence, effect: at.effect }, raised);
+    for (const row of adjustableRows(damageType, raised, allowance)) keep(row, raised);
+  }
+  return Array.from(byRoll.values()).sort((a, b) => a.roll - b.roll);
+}
+
+/**
  * Whether an action is one of the two that modify a critical.
  *
  * @param {string} actionKey

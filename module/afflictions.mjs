@@ -258,3 +258,54 @@ export function conditionRemovalAllowed({ heldByAffliction = false, byGM = false
   if (byGM) return { allowed: true, reason: "" };
   return { allowed: false, reason: "an affliction is holding it — page 232; only the GM can lift it" };
 }
+
+/* ------------------------------------------------------------------ */
+/* Who delivered it (3.721.57, S3; Dreams & Shadows Block 7b)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * WHO DELIVERED AN AFFLICTION, AND HOW. A poison applied, a coated weapon and
+ * a strike's or an area's exposure stamp `flags.trg-prime.afflictionSource =
+ * { uuid, delivery }` ("applied", "weapon", "strike", "area") on the copy the
+ * creature carries; a strike's older `exposedBy` mark is read too.
+ *
+ * @returns {{uuid: string, delivery: string}}
+ */
+export function afflictionSourceOf(item, systemId = "trg-prime") {
+  const flags = item?.flags?.[systemId] ?? {};
+  const src = flags.afflictionSource ?? null;
+  const uuid = String(src?.uuid ?? flags.exposedBy?.uuid ?? "").trim();
+  const delivery = String(src?.delivery ?? (flags.exposedBy ? "strike" : "")).trim().toLowerCase();
+  return { uuid, delivery };
+}
+
+/**
+ * What every registered affliction modifier says about one save or stage
+ * (`registerAfflictionModifier`), summed: Marked for Poison's starting stage,
+ * Toxin Marked's −2 to saves and +1 damage a die.
+ *
+ * @param {Array} answers each `{ label, saveModifier, startingStageUp, damagePerDie }` or null
+ * @returns {{saveModifier: number, saveRows: object[], startingStageUp: number, damagePerDie: number, labels: string[]}}
+ */
+export function foldAfflictionModifiers(answers = []) {
+  const out = { saveModifier: 0, saveRows: [], startingStageUp: 0, damagePerDie: 0, labels: [] };
+  for (const a of answers ?? []) {
+    if (!a || typeof a !== "object") continue;
+    const label = String(a.label ?? "").trim() || "An affliction modifier";
+    const save = Math.trunc(Number(a.saveModifier) || 0);
+    const up = Math.max(0, Math.trunc(Number(a.startingStageUp) || 0));
+    const perDie = Math.max(0, Math.trunc(Number(a.damagePerDie) || 0));
+    if (save) { out.saveModifier += save; out.saveRows.push({ label, value: save, type: "untyped" }); }
+    out.startingStageUp += up;
+    out.damagePerDie += perDie;
+    if (save || up || perDie) out.labels.push(label);
+  }
+  return out;
+}
+
+/** How many dice a damage formula rolls ("2d6+1d4" → 3). */
+export function formulaDiceCount(formula) {
+  let n = 0;
+  for (const m of String(formula ?? "").matchAll(/(\d*)d\d+/gi)) n += Math.max(1, Number(m[1] || 1));
+  return n;
+}

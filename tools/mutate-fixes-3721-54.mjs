@@ -30,14 +30,14 @@ const MUTATIONS = [
   { file: ZW, name: "the answer not passed", from: "if (unconsciousOfferHeld(hp, answer)) {", to: "if (unconsciousOfferHeld(hp)) {", breaks: "S2b" },
   { file: WE, name: "precision dropped", from: "out.precision.push({ label, flat: precision });", to: "", breaks: "S3a" },
   { file: WE, name: "precision once per round", from: "precision: true, targetFlatFooted: false\n  }));", to: "precision: true, targetFlatFooted: false, oncePerRound: true\n  }));", breaks: "S3c" },
-  { file: AW, name: "the Strike ignores it", from: "  damageRiders.push(...enhancementPrecisionRiders(", to: "  void (", breaks: "S3d" },
+  { file: AW, name: "the Strike ignores it", from: "  damageRiders.push(...enhancementPrecisionRiders(weaponEnhancementsFor(", to: "  void ((", breaks: "S3d" }, // re-anchored at 3.721.57: a rider's flat precision uses the same push
   { file: API, name: "a non-creature claim not honoured", from: "try { if (claims(doc) === true) return true; }", to: "try { if (claims(doc) === \"yes\") return true; }", breaks: "S4c" },
   { file: API, name: "a throwing claim stops the asking", from: "catch (err) { console.error(`TRG Prime | non-creature token \"${key}\" failed`, err); }", to: "catch (err) { return false; }", breaks: "S4d" },
   { file: MW, name: "the shadow judged as striding", from: "  if (nonCreatureToken(tokenDocument)) return true;\n", to: "", breaks: "S4e" },
   { file: MW, name: "the shadow blocks", from: "      if (nonCreatureToken(other)) return false;\n", to: "", breaks: "S4f" },
   { file: OP, name: "the shadow threatens", from: "t?.actor && !nonCreatureToken(t) && keepByDisposition", to: "t?.actor && keepByDisposition", breaks: "S4g" },
   { file: AW, name: "the shadow flanks", from: "        .filter((token) => !nonCreatureToken(token))\n", to: "", breaks: "S4h" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.56\"", to: "\"version\": \"3.721.53\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.57\"", to: "\"version\": \"3.721.53\"", breaks: "R3" }
 ];
 
 function run() {

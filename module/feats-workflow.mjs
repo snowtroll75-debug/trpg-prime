@@ -5540,13 +5540,14 @@ export const FEAT_AUTOMATION = {
       // claim for movement outside the map's sight — narrative
       // repositioning, an off-scene chase — mirroring how Press the
       // Advantage's Use covers its unwatchable triggers.
-      const { huntedPrey, swiftPursuitMode } = await import("./ranger.mjs");
+      const { huntedPrey, swiftPursuitMode, swiftPursuitMoveText, swiftPursuitReach } = await import("./ranger.mjs");
+      const carriers = [...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])];
       const prey = huntedPrey(actor);
       if (!prey) {
         ui.notifications.warn("Swift Pursuit: no hunted prey designated — use Hunt Prey first.");
         return;
       }
-      const mode = swiftPursuitMode(Number(actor.system?.identity?.level ?? 0));
+      const mode = swiftPursuitMode(Number(actor.system?.identity?.level ?? 0), carriers);
       if (!mode) {
         ui.notifications.warn("Swift Pursuit arrives at 6th level.");
         return;
@@ -5559,9 +5560,8 @@ export const FEAT_AUTOMATION = {
       await spendReaction(actor, "Swift Pursuit");
       await postCard(actor, "Swift Pursuit", [
         line(`<strong>${esc(prey.name)}</strong> moved away — reaction spent.`),
-        line(mode === "stride"
-          ? "<strong>Stride</strong> up to half your Speed. The movement must bring you closer to your prey — move the token by hand."
-          : "<strong>Step 5 feet</strong> — move the token by hand.")
+        line(swiftPursuitMoveText(mode)),
+        ...(swiftPursuitReach(carriers)?.notes ?? []).map((n) => line(`<em>${esc(n)}</em>`))
       ]);
     }
   },
@@ -7569,74 +7569,14 @@ export const FEAT_AUTOMATION = {
   "sense weakness": {
     hint: "Observe a target and Recall Knowledge — success: Flat-Footed to your attacks until your next turn (Critical: 1 minute).",
     async use(actor) {
-      const { TRGCheck } = await import("./dice/check.mjs");
-      const time = await chooseFromList("Sense Weakness", "Time spent observing", [
-        ["2", "2 AP (+2 to the check)"],
-        ["1", "1 AP (+0)"]
-      ]);
-      if (!time) return;
-      const skillKey = await chooseFromList("Sense Weakness", "Recall Knowledge with which skill?",
-        ["arcana", "crafting", "culture", "nature", "occultism", "planes", "religion"]
-          .map((k) => [k, SKILLS[k]?.label ?? k]));
-      if (!skillKey) return;
-      const target = game.user?.targets?.first?.();
-      const { levelDC } = await import("./dice/resolution.mjs");
-      const dc = target ? levelDC(Number(target.actor?.system?.identity?.level ?? 0)) : null;
-      const ap = generalAP(actor); // 3.648.0: not Haste's or Fast Attack's point
-      const cost = Number(time);
-      if (game.combat?.started && ap < cost) {
-        ui.notifications.warn(`Sense Weakness: ${cost} AP required.`);
-        return;
-      }
-      if (game.combat?.started) {
-        await actor.update({ "system.resources.ap.value": Number(actor.system.resources?.ap?.value ?? 0) - cost });
-      }
-      const skill = actor.system.skills?.[skillKey];
-      const modifiers = [...(skill?.checkModifiers ?? [
-        { label: skill?.label ?? skillKey, value: Number(skill?.total ?? 0), type: "untyped" }
-      ])];
-      if (time === "2") modifiers.push({ label: "Careful observation (2 AP)", value: 2, type: "circumstance" });
-      const check = await TRGCheck.roll({
-        actor,
-        label: "Sense Weakness",
-        subtitle: `Recall Knowledge${target ? ` vs ${target.name} (level DC)` : ""}`,
-        type: "skill",
-        dc,
-        modifiers
-      });
-      const degree = check.outcome?.degree?.key ?? null;
-      const lines = [];
       /*
-       * AND SENSE WEAKNESS TOO (3.586.3), which Graham did not report
-       * and has exactly the same fault as its two siblings: it rolled,
-       * named a degree, and applied nothing. All three archetype
-       * abilities were built in one release and share one shape.
-       *
-       * Same ruling, same clock reasoning as Agile Display: the plain
-       * condition, for the window the page gives it — the start of your
-       * next turn on a success, ten rounds on a critical.
+       * AGAINST YOUR ATTACKS ONLY (3.721.57, S4; Graham, 15 December 2026:
+       * "Per attacker"). The plain condition of 3.586.3 (his ruling of 24
+       * September) was the only Flat-Footed the system had; since 3.721.9 an
+       * effect on the attacker can name the creature. See sense-weakness.mjs.
        */
-      const swTarget = target?.actor ?? null;
-      const markFlatFooted = async (rounds) => {
-        if (!swTarget) return false;
-        await applyConditionTags(swTarget, [{ key: "flatFooted", label: "Flat-Footed" }], {
-          expiresRound: game.combat?.started ? Number(game.combat.round ?? 0) + rounds : null
-        });
-        return true;
-      };
-      if (["heroic", "critical"].includes(degree)) {
-        const did = await markFlatFooted(10);
-        lines.push(line(`<strong>Critical:</strong> ${target?.name ?? "the target"} is <strong>Flat-Footed${did ? " for 1 minute" : " against your attacks for 1 minute"}</strong>.`));
-      } else if (degree === "success") {
-        const did = await markFlatFooted(1);
-        lines.push(line(`<strong>Success:</strong> ${target?.name ?? "the target"} is <strong>Flat-Footed${did ? " until the start of your next turn" : " against your attacks until the start of your next turn"}</strong>.`));
-      } else if (degree) {
-        lines.push(line("<strong>Failure:</strong> no weakness found."));
-      } else {
-        lines.push(line("No target selected — GM adjudicates (Success: Flat-Footed to your attacks until your next turn; Critical: for 1 minute)."));
-      }
-      lines.push(line("<em>The target is immune to your Sense Weakness for 1 minute after this use.</em>"));
-      await postCard(actor, "Sense Weakness", lines);
+      const { useSenseWeakness } = await import("./sense-weakness-workflow.mjs");
+      await useSenseWeakness(actor);
     }
   },
 

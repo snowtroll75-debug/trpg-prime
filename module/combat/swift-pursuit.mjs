@@ -26,7 +26,7 @@
  * this file is canvas geometry and card plumbing.
  */
 
-import { huntedPrey, swiftPursuitMode, swiftPursuitOffer } from "../ranger.mjs";
+import { huntedPrey, swiftPursuitMode, swiftPursuitMoveText, swiftPursuitOffer, swiftPursuitReach } from "../ranger.mjs";
 import { hasClassAbility } from "../crusader.mjs";
 import { feetFromPointToToken, pathSquareCentres } from "./opportunity.mjs";
 import { spendReaction } from "./action-points-workflow.mjs";
@@ -36,6 +36,11 @@ const PURSUIT_FLAG = "swiftPursuitCard";
 
 function line(text) {
   return `<p style="margin:2px 0">${text}</p>`;
+}
+
+/** What may declare a longer pursuit (3.721.57, S9): the items and applied effects. */
+function pursuitCarriers(actor) {
+  return [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? actor?.effects ?? [])];
 }
 
 /** Rangers on the scene whose designated prey is this moving token and
@@ -58,7 +63,8 @@ function pursuitReactors(moverToken, movement) {
       preyMatches,
       distanceBefore: feetFromPointToToken(centres[0], token),
       distanceAfter: feetFromPointToToken(centres.at(-1), token),
-      reactions: Number(ranger.system?.resources?.reactions?.value ?? 0)
+      reactions: Number(ranger.system?.resources?.reactions?.value ?? 0),
+      carriers: pursuitCarriers(ranger)
     });
     if (mode) reactors.push({ ranger, token, mode });
   }
@@ -114,18 +120,16 @@ async function executeSwiftPursuit(message, reactorActorId) {
   }
   // The mode is re-derived rather than trusted from the card — a level
   // edit between the prompt and the click should not stale the grant.
-  const mode = swiftPursuitMode(Number(ranger.system?.identity?.level ?? 0)) ?? entry.mode;
+  const mode = swiftPursuitMode(Number(ranger.system?.identity?.level ?? 0), pursuitCarriers(ranger)) ?? entry.mode;
+  const notes = swiftPursuitReach(pursuitCarriers(ranger))?.notes ?? [];
   await spendReaction(ranger, "Swift Pursuit");
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ranger }),
     content:
       `<div class="trg-prime trg-check-card"><h3 style="margin:0 0 4px 0">Swift Pursuit</h3>` +
       line(`<strong>${card.preyName}</strong> moved away — reaction spent.`) +
-      line(
-        mode === "stride"
-          ? "<strong>Stride</strong> up to half your Speed. The movement must bring you closer to your prey — move the token by hand."
-          : "<strong>Step 5 feet</strong> — move the token by hand."
-      ) +
+      line(swiftPursuitMoveText(mode)) +
+      notes.map((n) => line(`<em>${n}</em>`)).join("") +
       `</div>`
   });
   await message.setFlag(SYSTEM_ID, PURSUIT_FLAG, {

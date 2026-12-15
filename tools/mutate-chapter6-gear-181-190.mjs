@@ -86,7 +86,7 @@ const MUTATIONS = [
   { file: AFFL, name: "a Fumble against a one-stage poison is a stage that does not exist", from: "  return Math.min(start, cap);",
     to: "  return start;", breaks: "A3b" },
   { file: AFFWF, name: "the exposure ignores the stage cap",
-    from: "  const outcome = { ...rolled, startingStage: exposureStartingStage(rolled.startingStage, item.system.maxStage) };",
+    from: "  const outcome = { ...rolled, startingStage: exposureStartingStage(rolled.startingStage + (raisedBy?.startingStageUp ?? 0), item.system.maxStage) };",
     to: "  const outcome = rolled;", breaks: "D1" },
   { file: AFFWF, name: "p.190: an interval's damage is not dealt", from: "  if (poison && withDamage) await dealStageDamage(actor, item);", to: "", breaks: "D5" },
   { file: AFFWF, name: "the end phase deals no damage", from: "    if (due) await dealStageDamage(actor, item);", to: "", breaks: "D6" },
