@@ -1832,19 +1832,26 @@
             class="specialist-skill-row"
             data-specialist-key="{{skill.key}}"
           >
-            <button
-              type="button"
-              data-action="rollSpecialistSkill"
-              data-specialist="{{skill.key}}"
-            >
-              <i class="fa-solid fa-dice-d20"></i>
+            {{!-- The name is its own field beside the roll button, not inside
+                  it (3.721.55, Graham's to-do): a text box inside a button
+                  cannot be typed in, and clicking it rolled the skill. --}}
+            <div class="specialist-skill-name">
+              <button
+                type="button"
+                data-action="rollSpecialistSkill"
+                data-specialist="{{skill.key}}"
+                data-tooltip="Roll {{skill.label}}"
+                aria-label="Roll {{skill.label}}"
+              >
+                <i class="fa-solid fa-dice-d20"></i>
+              </button>
               <input
                 type="text"
                 name="system.specialistSkills.{{skill.key}}.label"
                 value="{{skill.label}}"
                 aria-label="Specialist skill name"
               >
-            </button>
+            </div>
             <select name="system.specialistSkills.{{skill.key}}.ability">
               {{selectOptions ../abilityChoices selected=skill.ability}}
             </select>
@@ -2984,7 +2991,7 @@
             {{#if casterLevelFixed}}
               <output data-tooltip="{{casterLevelWhy}}">{{system.magic.casterLevelValue}}</output>
             {{else}}
-              <input type="number" name="system.magic.casterLevel" value="{{system.magic.casterLevel}}" min="0" data-tooltip="Caster level for spell scaling (Chapter 9). 0 = take it from your class table, or from your character level if your class has none. Anything else overrides both. Resolved: {{system.magic.casterLevelValue}} (from {{system.magic.casterLevelSource}}).">
+              <input type="number" name="system.magic.casterLevel" value="{{system.magic.casterLevel}}" min="0" data-tooltip="Caster level for spell scaling (Chapter 9). 0 = take it from a casting class or a Knight feat; a character with neither has none. Anything else is set by hand and overrides both. Resolved: {{system.magic.casterLevelValue}} (from {{system.magic.casterLevelSource}}).">
             {{/if}}
           </label>
           <label>

@@ -49,6 +49,7 @@ export async function promptSpecialistSkill() {
         <input type="radio" name="specialistSource" value="${SPECIALIST_CUSTOM_KEY}" checked style="margin:0">
         <span>Something else &mdash; name it yourself</span>
       </label>
+      <input type="text" name="specialistName" placeholder="Name (for example, Sailing)" aria-label="Specialist skill name" style="width:100%;margin:0 0 4px 22px;max-width:calc(100% - 22px)">
       <label style="display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer">
         <input type="radio" name="specialistSource" value="table" style="margin:0">
         <span>From the Specialist Skill Table</span>
@@ -67,7 +68,12 @@ export async function promptSpecialistSkill() {
           const source = root?.querySelector?.(
             'input[name="specialistSource"]:checked'
           )?.value;
-          if (source !== "table") return { custom: true };
+          // The name typed for "name it yourself" (3.721.55, Graham's to-do:
+          // there was no box for it, and the row's own name could not be edited).
+          if (source !== "table") {
+            const name = String(root?.querySelector?.('input[name="specialistName"]')?.value ?? "").trim();
+            return { custom: true, label: name };
+          }
           const label = root?.querySelector?.('select[name="specialistRow"]')?.value ?? "";
           return { custom: false, label };
         }
@@ -78,7 +84,7 @@ export async function promptSpecialistSkill() {
   });
 
   if (!result || result === "cancel") return null;
-  if (result.custom) return { label: null, ability: null, custom: true };
+  if (result.custom) return { label: result.label || null, ability: null, custom: true };
 
   // The label is resolved back through the table rather than trusted from
   // the select, so the ability can never disagree with the name.

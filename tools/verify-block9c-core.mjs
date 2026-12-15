@@ -258,7 +258,7 @@ ok("H26 (review) one release of a record at a time, freed however it ends",
     /if \(lentCut\.effectIds\.length && lentRoundKey\) \{\n\s*for \(const id of lentCut\.effectIds\) \{[\s\S]{0,200}?LENT_USED_FLAG, lentRoundKey\)/.test(exit));
   ok("H26 (ruling) …settled at the hold, told `holding`", /if \(mmx\.taken\.length \|\| ppSources\.draws\.length\) \{\n\s*const settledLines = await mmxWorkflow\.settleModuleMetamagic\(actor, mmx, ppSources\.draws, \{[\s\S]{0,400}?holding: true,/.test(exit));
   ok("H26 (ruling) its Resonance is rolled at storing: chaos, a named natural, a forced one",
-    /if \(chaos\) await rollResonanceEvent\(actor, \{ reason: "Chaos on the casting check", modifiers: resonanceContext(, trigger: "chaos")? \}\);/.test(exit) /* re-anchored at 3.721.54: E5 names the trigger */
+    /if \(chaos\) await rollResonanceEvent\(actor, \{ reason: "Chaos on the casting check", modifiers: resonanceContext(, trigger: "chaos")? \}\);/.test(exit) /* re-anchored at 3.721.55: E5 names the trigger */
     && /resonanceFace > 0 && Number\(check\?\.dice\?\.unmodified \?\? 0\) === resonanceFace/.test(exit)
     && /const forced = await forcedResonancesFrom\(\{[\s\S]{0,400}?holding: true,/.test(exit) && /for \(const event of forced\)/.test(exit));
   ok("H26 (ruling) …its context declared before the hold exit, and the release rolls no named natural",
@@ -283,8 +283,8 @@ ok("H26 the helpers reach it", ["armHold", "heldSpellsIn", "releaseHeldSpell", "
 
 /* ================================================================== Z */
 const sys = JSON.parse(read("system.json"));
-equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download], ["3.721.54", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.54/trg-prime.zip"]);
-equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.54");
+equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download], ["3.721.55", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.55/trg-prime.zip"]);
+equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.55");
 
 if (failures.length) { for (const f of failures) console.log(`  ✗ ${f}`); console.log(`verify-block9c-core: ${failures.length} failure(s) of ${checks}`); process.exit(1); }
 console.log(`verify-block9c-core: all ${checks} checks pass`);

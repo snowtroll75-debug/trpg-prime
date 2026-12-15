@@ -62,7 +62,7 @@ import {
   openArchetypePrepare
 } from "../magic/archetype-casting-workflow.mjs";
 import { clearFeatSlot, featSlotContext, openFeatSlotPick } from "../magic/feat-casting-workflow.mjs";
-import { liveFeatSlotIds } from "../magic/feat-casting.mjs";
+import { knightCastingSources, liveFeatSlotIds } from "../magic/feat-casting.mjs";
 import { memorisationContext, openMemoriseCantrip, openMemoriseSpell } from "../magic/memorisation-workflow.mjs";
 import { innateAttackFor, innateSaveFor } from "../magic/innate-printed.mjs";
 import { innateAbilityKey } from "../focus-declarations.mjs";
@@ -173,7 +173,7 @@ import {
   HOODED_FLAG, itemIsHooded, lightSourceHasHood
 } from "../light-sources.mjs";
 import {
-  abilityScoresOf, classItemOf, classMinimumShortfall, classMinimumWarning
+  abilityScoresOf, classCasts as classCastsFor, classItemOf, classMinimumShortfall, classMinimumWarning
 } from "../class-progression.mjs";
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
@@ -1088,10 +1088,19 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.bsbWhy =
       `${classBSB} from your ${system.progression?.source ?? "class"} table` +
       `${Number(system.magic?.bsb ?? 0) ? ` plus ${system.magic.bsb} of your own` : ""}.`;
-    context.casterLevelFixed = system.magic?.casterLevelSource === "class";
-    context.casterLevelWhy =
-      `Fixed by your class — ${system.progression?.source ?? "your class"} casts at ` +
-      `caster level ${system.magic?.casterLevelValue}. Clear the class to set it by hand.`;
+    // A KNIGHT FEAT'S CASTER LEVEL IS SHOWN TOO (3.721.55, Graham's to-do:
+    // "the system recognises it but does not show it"). A character whose
+    // caster level comes from Arcane Knight, Divine Knight, Noble Warrior or
+    // Primal Defender was shown the hand-set box, reading 0, while every
+    // spell used half their level. Read-only now, as a class's is.
+    const clSource = system.magic?.casterLevelSource;
+    context.casterLevelFixed = clSource === "class" || clSource === "feat";
+    context.casterLevelWhy = clSource === "feat"
+      ? `From ${knightCastingSources(Array.from(actor.items ?? [])).map((k) => k.label).join(" and ") || "a Knight feat"}: ` +
+        `half your level, rounded up (caster level ${system.magic?.casterLevelValue}).` +
+        `${system.progression?.casterLevel !== null && system.progression?.casterLevel !== undefined && classCastsFor(system.progression) ? ` It is above your class's ${system.progression.casterLevel}, so it is the one used.` : ""}`
+      : `Fixed by your class — ${system.progression?.source ?? "your class"} casts at ` +
+        `caster level ${system.magic?.casterLevelValue}. Clear the class to set it by hand.`;
 
     context.languages = languagePanel(actor);
 

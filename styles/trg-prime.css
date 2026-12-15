@@ -1649,16 +1649,25 @@
     border-bottom: 0;
   }
 
-  .trg-prime .specialist-skill-row > button:first-child {
+  .trg-prime .specialist-skill-row .specialist-skill-name {
     display: grid;
-    grid-template-columns: 21px 1fr;
-    gap: 3px;
+    grid-template-columns: 30px 1fr;
     align-items: center;
     height: 100%;
-    padding: 0 6px;
   }
 
-  .trg-prime .specialist-skill-row > button:first-child > i {
+  .trg-prime .specialist-skill-row .specialist-skill-name > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .trg-prime .specialist-skill-row .specialist-skill-name > button > i {
     color: var(--trg-gold-dark);
   }
 

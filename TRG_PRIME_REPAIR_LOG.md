@@ -1,3 +1,16 @@
+## R-0116 — Caster Level on the sheet; Specialist Skill names (3.721.55)
+
+- **Reported:** Graham's to-do (Foundry_To_Do.docx, 15 December 2026): "Caster level not being added on by Arcane Knight and other feats that grant it (the system recognises it but does not show it physically on the sheet)" and "Add a custom Specialist Skill does not allow you to change the name."
+- **Root cause:**
+  - The Magic tab showed the resolved caster level only when its source was a class. A Knight feat's caster level (Test Arcanist: 4) was used everywhere but the sheet showed the hand-set field, 0.
+  - Each Specialist Skill's name field was inside its roll button, where it cannot be typed in, and a click rolled the skill. The Add dialog's "name it yourself" had no name box, so a custom skill arrived as "New Specialist Skill" with no way to rename it.
+- **Fix:**
+  - `sheets/actor-sheet.mjs`: the box is read-only for a class or a Knight feat; the tooltip names the feat.
+  - `templates/actor/actor-sheet.hbs`: the name field beside the dice button; the hand-set field's tooltip corrected.
+  - `styles/trg-prime.css`: the name cell's layout.
+  - `specialist-skill-table-workflow.mjs`: a name box for "name it yourself", used for the new skill.
+- **Tests:** `verify-fixes-3721-55`, `mutate-fixes-3721-55`.
+
 ## R-0115 — Seams for Dreams & Shadows' archetypes (3.721.54)
 
 - **Reported:** Dreams & Shadows Block 7 audit (`docs/blocks/BLOCK7_AUDIT.md`, 15 December 2026), Q3 and Q6; Graham the same day: "Your recommendations for all but please rename the Eaveswalker Ghost Entry ability, Silent Ingress."

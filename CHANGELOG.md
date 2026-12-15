@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.55 — 15 December 2026: Caster Level on the sheet; Specialist Skill names
+
+Full notes in `release-notes-3.721.55.md` (R-0116). No migration, no compendium changes.
+
+- A Knight feat's caster level is shown on the Magic tab (it read 0 while the system used half the character's level).
+- Custom Specialist Skills can be named in the Add dialog and renamed on the sheet (the name was inside the roll button).
+
 ## 3.721.54 — 15 December 2026: seams for Dreams & Shadows' archetypes
 
 Full notes in `release-notes-3.721.54.md` (R-0115). No migration, no compendium changes. For Dreams & Shadows 0.8.0.
