@@ -887,10 +887,6 @@ function onPreMoveToken(tokenDocument, movement) {
   // refuses it after this hook has run, so nothing here may be charged or
   // recorded for it. The GM may still move tokens while paused.
   if (movePausedForUser(globalThis.game)) return true;
-  // NOT A CREATURE (3.721.54, R-0115): a module's token that is not a creature
-  // (the Detached Shadow) is not judged as one: no Stride, no AP, no Speed, no
-  // squares refused, no opportunity attack. The module polices its own move.
-  if (nonCreatureToken(tokenDocument)) return true;
   // THE GM MOVES FREELY, ASKED (3.721.18, R-0071; Graham, 5 December 2026:
   // "The GM should always be able to freely move an icon", asked each time).
   // A move by the GM's own hand that a rule below refuses is refused as
@@ -915,6 +911,10 @@ function onPreMoveToken(tokenDocument, movement) {
     ui.notifications.warn(`${tokenDocument.name} is in stasis and cannot be moved.`);
     return false;
   }
+  // NOT A CREATURE (3.721.54, R-0115): a module's token that is not a creature
+  // (the Detached Shadow) is not judged as one: no Stride, no AP, no Speed, no
+  // squares refused, no opportunity attack. The module polices its own move.
+  if (nonCreatureToken(tokenDocument)) return true;
   // TAKE COVER ENDS WHEN YOU MOVE (Chapter 4; Graham, 18 Aug 2026).
   //
   // Called at each point this hook ALLOWS a real displacement, and at

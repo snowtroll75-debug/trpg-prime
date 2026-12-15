@@ -82,7 +82,7 @@ const mod = (...p) => import(pathToFileURL(path.join(SYSTEM_ROOT, "module", ...p
   const wisp = { getFlag: (m, k) => (m === "test" && k === "wisp" ? true : undefined) };
   eq("S4d a claim that throws counts as a creature, and the claims after it still answer", [A.nonCreatureToken(plain), A.nonCreatureToken(wisp)], [false, true]);
   const MW = read("module", "combat", "movement-workflow.mjs");
-  ok("S4e it moves freely: no Stride, AP, Speed or opportunity attack", /if \(movePausedForUser\(globalThis\.game\)\) return true;\n[\s\S]{0,400}if \(nonCreatureToken\(tokenDocument\)\) return true;/.test(MW));
+  ok("S4e it moves freely: no Stride, AP, Speed or opportunity attack", /is in stasis and cannot be moved\.`\);\n    return false;\n  \}\n(?:  \/\/[^\n]*\n)+  if \(nonCreatureToken\(tokenDocument\)\) return true;\n/.test(MW) && MW.indexOf("if (nonCreatureToken(tokenDocument)) return true;") < MW.indexOf("const space = spaceRules(tokenDocument, movement);"));
   ok("S4f it occupies no square in anyone's path", /if \(other\.id === moverToken\.id\) return false;\n\s*\/\/ A token that is not a creature \(3\.721\.54\) occupies nothing\.\n\s*if \(nonCreatureToken\(other\)\) return false;/.test(MW));
   ok("S4g it makes no opportunity attack", /t\?\.actor && !nonCreatureToken\(t\) && keepByDisposition/.test(read("module", "combat", "opportunity.mjs")));
   ok("S4h it never flanks", /tokensAlliedWith\(attackerToken, \[targetToken\]\)\n[\s\S]{0,160}\.filter\(\(token\) => !nonCreatureToken\(token\)\)/.test(read("module", "combat", "attack-workflow.mjs")));
