@@ -1,13 +1,15 @@
 ## R-0115 — Seams for Dreams & Shadows' archetypes (3.721.54)
 
 - **Reported:** Dreams & Shadows Block 7 audit (`docs/blocks/BLOCK7_AUDIT.md`, 15 December 2026), Q3 and Q6; Graham the same day: "Your recommendations for all but please rename the Eaveswalker Ghost Entry ability, Silent Ingress."
-- **Root cause:** two things the core could not express. A module could add a feat with the same name as a core feat, but not retire the core's copy from the pickers. And a "when you would fall unconscious" offer could keep a creature up only by raising it above 0 HP; Entity Control prevents Dying with temporary HP alone.
+- **Root cause:** two things the core could not express. A module could add a feat with the same name as a core feat, but not retire the core's copy from the pickers. And a "when you would fall unconscious" offer could keep a creature up only by raising it above 0 HP; Entity Control prevents Dying with temporary HP alone. Found in the live test (15 December): a weapon rule's damage packet takes dice only, so Knife Fighter's flat "2 points of precision damage" was silently dropped; and every token was a creature, so the Detached Shadow was judged as one striding (AP, Speed, refused squares, opportunity attacks) and could block, threaten and flank.
 - **Fix:**
   - `module-api.mjs`: `registerSupersededFeats`, `registeredSupersededFeats`, `supersededCoreFeat`; the registry's `supersededFeats`.
   - `module-api-workflow.mjs`: the API entry.
   - `picker-filters.mjs` `withFeatGates`: hides a superseded core entry.
   - `combat/zero-hp-moment.mjs` `unconsciousOfferHeld(hp, answer)`: an answer's `held: true` holds at 0.
   - `combat/zero-hp-moment-workflow.mjs`: passes the answer and names who held the creature.
+  - `module-api.mjs`: `registerNonCreatureTokens`, `nonCreatureToken`; `combat/movement-workflow.mjs` (the move gate and occupied squares), `combat/opportunity.mjs` (who threatens) and `combat/attack-workflow.mjs` (flanking allies) ask it.
+  - `weapon-enhancements.mjs`: an answer's `precision: n`, and `enhancementPrecisionRiders`; `combat/attack-workflow.mjs` adds them to each Strike's riders.
 - **Tests:** `verify-fixes-3721-54`, `mutate-fixes-3721-54`.
 
 ## R-0114 — Seams for Dreams & Shadows' racial feats (3.721.53)

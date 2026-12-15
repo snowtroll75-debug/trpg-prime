@@ -1,3 +1,4 @@
+import { nonCreatureToken } from "../module-api.mjs";
 import { weaponGroupsOf, inWeaponGroup, inAnyWeaponGroup } from "../weapon-groups.mjs";
 import { summonedTraitsOf } from "../magic/control-register-workflow.mjs";
 import { DAMAGE_TYPES, SIZE_TABLE } from "../config.mjs";
@@ -225,7 +226,7 @@ import { actorHandle, resolveActorHandle } from "../actor-handle.mjs";
 import { lungeScopeFor } from "./lunge-scope.mjs";
 import { healsFromDamage } from "../creature-ability-rules.mjs";
 // A WEAPON'S TEMPORARY ENHANCEMENTS (3.713.0; Eldritch Arts 0.18.0, C-EA11-1).
-import { weaponEnhancementsFor } from "../weapon-enhancements.mjs";
+import { weaponEnhancementsFor, enhancementPrecisionRiders } from "../weapon-enhancements.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 
@@ -2402,6 +2403,9 @@ export async function rollWeaponAttack(actor, weapon, {
       // four facts off the token and hands them over.
       const rejectedAllies = [];
       const allies = tokensAlliedWith(attackerToken, [targetToken])
+        // A token that is not a creature never flanks (3.721.54; the Detached
+        // Shadow "cannot flank").
+        .filter((token) => !nonCreatureToken(token))
         .map((token) => {
           const origin = tokenOrigin(token);
           if (!origin) return null;
@@ -2642,6 +2646,9 @@ export async function rollWeaponAttack(actor, weapon, {
       living: targetActor ? isLivingCreature(targetActor.system ?? {}) : true
     }
   );
+  // A WEAPON'S FLAT PRECISION (3.721.54, R-0115; Knife Fighter's "2 points of
+  // precision damage … with a knife"), as flat precision riders.
+  damageRiders.push(...enhancementPrecisionRiders(weaponEnhancementsFor(weapon, actor, null, { charge: Boolean(charge), thrown: Boolean(thrownAttack) })));
 
   // Opportunist's Strike: "+1-circumstance bonus to the attack roll"
   // (+2 at 11th), once per round, agile/finesse weapons only. Appendix 1

@@ -416,6 +416,11 @@ function emptyRegistry() {
      */
     supersededFeats: new Map(),
     /**
+     * Key → (tokenDocument) => boolean (3.721.54, R-0115): a token that is not
+     * a creature — Dreams & Shadows' Detached Shadow. See `nonCreatureToken`.
+     */
+    nonCreatureTokens: new Map(),
+    /**
      * Feat key → { ability, perCopy } (3.684.0; Block 6, G21): extra daily
      * uses beside extra-uses.mjs's own table (Extra Communion, Deep Weave,
      * Extra Reservoir).
@@ -2674,6 +2679,38 @@ export function supersededCoreFeat(entry) {
   if (!name || !registry.supersededFeats?.has?.(name)) return false;
   const from = String(entry?._pack ?? entry?.pack ?? entry?.uuid ?? "");
   return /^(?:Compendium\.)?trg-prime\./.test(from);
+}
+
+/**
+ * A TOKEN THAT IS NOT A CREATURE (3.721.54, R-0115; Dreams & Shadows'
+ * Detached Shadow: "The shadow is not a creature: it has no hit points, cannot
+ * attack, cannot flank, and does not provide line of effect"). Found in the
+ * live test, 15 December 2026: the core judged a shadow token as a creature
+ * striding, so dragging it was a Stride (AP and Speed), an enemy's square
+ * refused it, and it could provoke, threaten and flank.
+ *
+ * `claims(tokenDocument)` answers true for a token the module owns. Such a
+ * token moves freely (no AP, no Speed, no squares refused, no opportunity
+ * attack), blocks nobody's path, makes no opportunity attack and never flanks.
+ * The module charges its own costs and polices its own limits. Nothing
+ * registered, nothing changes.
+ */
+export function registerNonCreatureTokens(key, claims, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof claims !== "function") { problem(`registerNonCreatureTokens: "${key}" needs a key and a claims(tokenDocument) function`); return false; }
+  registry.nonCreatureTokens.set(k, claims);
+  noteContributor(moduleId);
+  return true;
+}
+
+/** Whether a token (document or placeable) is one a module says is not a creature. Fails closed: an error is "a creature". */
+export function nonCreatureToken(token) {
+  const doc = token?.document ?? token;
+  if (!doc || !registry.nonCreatureTokens?.size) return false;
+  for (const [key, claims] of registry.nonCreatureTokens) {
+    try { if (claims(doc) === true) return true; } catch (err) { console.error(`TRG Prime | non-creature token "${key}" failed`, err); }
+  }
+  return false;
 }
 
 export function featEligibilityBlock(featName, actor) {

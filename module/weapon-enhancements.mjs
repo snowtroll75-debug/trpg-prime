@@ -79,7 +79,7 @@ const DICE = /^\d*d\d+([+-]\d+)?$/i;
  *   reloadReduction: number, labels: string[]}}
  */
 export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {}) {
-  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], fumbleDcRaise: 0, fumbleDcCut: 0, fumbleDcLabels: [], engagedDisadvantage: "", rendingVersusNonRigid: 1, rendingVersusNonRigidLabel: "", baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "" };
+  const out = { attackRows: [], itemDamage: 0, flatDamage: 0, damageLabels: [], packets: [], reloadReduction: 0, labels: [], fumbleDcRaise: 0, fumbleDcCut: 0, fumbleDcLabels: [], engagedDisadvantage: "", rendingVersusNonRigid: 1, rendingVersusNonRigidLabel: "", baseDice: 0, baseDiceLabels: [], traits: [], rangeMultiplier: 1, thrownRangePenalty: null, thrownRangePenaltyLabel: "", thrownDamageAbility: "", thrownDamageAbilityLabel: "", precision: [] };
   if (!weapon) return out;
   const facts = Object.freeze({ charge: ctx?.charge === true, thrown: ctx?.thrown === true });
   for (const { key, fn } of providers ?? registeredWeaponEnhancements()) {
@@ -116,6 +116,16 @@ export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {})
         const type = String(p?.type ?? "").trim().toLowerCase();
         if (!DICE.test(dice) || !type) continue;
         out.packets.push({ label: String(p.label ?? label), dice, type, secondaryCritical: null });
+        used = true;
+      }
+      // FLAT PRECISION DAMAGE WITH THIS WEAPON (3.721.54, R-0115; Dreams &
+      // Shadows' Knife Fighter: "you inflict 2 points of precision damage on a
+      // successful strike with a knife"). A whole number; each answer is its
+      // own row, met by the target as precision (none if immune, halved if
+      // resistant). The attack workflow adds it to the Strike's riders.
+      const precision = int(e.precision);
+      if (precision > 0) {
+        out.precision.push({ label, flat: precision });
         used = true;
       }
       const reload = int(e.reloadReduction);
@@ -198,4 +208,17 @@ export function weaponEnhancementsFor(weapon, actor, providers = null, ctx = {})
  */
 export function enhancedLoad(load, reduction) {
   return Math.max(0, int(load) - Math.max(0, int(reduction)));
+}
+
+/**
+ * A WEAPON'S FLAT PRECISION AS STRIKE RIDERS (3.721.54, R-0115): the rows
+ * `damageRidersFor` gives a flat precision rider, so the damage formula and
+ * the card treat them alike. Pure.
+ */
+export function enhancementPrecisionRiders(enhancement) {
+  return (enhancement?.precision ?? []).map((p, i) => ({
+    id: `weapon-precision-${i}`, dice: String(p.flat), count: p.flat, faces: 1, flat: p.flat,
+    label: p.label, targetUuids: [], oncePerRound: false, lowHalfExtraDice: "",
+    precision: true, targetFlatFooted: false
+  }));
 }

@@ -13,6 +13,10 @@ const PF = M("module", "picker-filters.mjs");
 const ZH = M("module", "combat", "zero-hp-moment.mjs");
 const ZW = M("module", "combat", "zero-hp-moment-workflow.mjs");
 const SYS = M("system.json");
+const WE = M("module", "weapon-enhancements.mjs");
+const AW = M("module", "combat", "attack-workflow.mjs");
+const MW = M("module", "combat", "movement-workflow.mjs");
+const OP = M("module", "combat", "opportunity.mjs");
 const CHECK = M("tools", "verify-fixes-3721-54.mjs");
 
 const MUTATIONS = [
@@ -24,6 +28,15 @@ const MUTATIONS = [
   { file: ZH, name: "held ignored", from: "return Number(hp) > 0 || answer?.held === true;", to: "return Number(hp) > 0;", breaks: "S2a" },
   { file: ZH, name: "any truthy held", from: "answer?.held === true", to: "Boolean(answer?.held)", breaks: "S2a" },
   { file: ZW, name: "the answer not passed", from: "if (unconsciousOfferHeld(hp, answer)) {", to: "if (unconsciousOfferHeld(hp)) {", breaks: "S2b" },
+  { file: WE, name: "precision dropped", from: "out.precision.push({ label, flat: precision });", to: "", breaks: "S3a" },
+  { file: WE, name: "precision once per round", from: "precision: true, targetFlatFooted: false\n  }));", to: "precision: true, targetFlatFooted: false, oncePerRound: true\n  }));", breaks: "S3c" },
+  { file: AW, name: "the Strike ignores it", from: "  damageRiders.push(...enhancementPrecisionRiders(", to: "  void (", breaks: "S3d" },
+  { file: API, name: "a non-creature claim not honoured", from: "try { if (claims(doc) === true) return true; }", to: "try { if (claims(doc) === \"yes\") return true; }", breaks: "S4c" },
+  { file: API, name: "a throwing claim stops the asking", from: "catch (err) { console.error(`TRG Prime | non-creature token \"${key}\" failed`, err); }", to: "catch (err) { return false; }", breaks: "S4d" },
+  { file: MW, name: "the shadow judged as striding", from: "  if (nonCreatureToken(tokenDocument)) return true;\n", to: "", breaks: "S4e" },
+  { file: MW, name: "the shadow blocks", from: "      if (nonCreatureToken(other)) return false;\n", to: "", breaks: "S4f" },
+  { file: OP, name: "the shadow threatens", from: "t?.actor && !nonCreatureToken(t) && keepByDisposition", to: "t?.actor && keepByDisposition", breaks: "S4g" },
+  { file: AW, name: "the shadow flanks", from: "        .filter((token) => !nonCreatureToken(token))\n", to: "", breaks: "S4h" },
   { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.54\"", to: "\"version\": \"3.721.53\"", breaks: "R3" }
 ];
 

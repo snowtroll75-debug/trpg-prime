@@ -11,6 +11,7 @@
  * person actually initiated — so a GM arranging tokens before initiative,
  * or nudging someone else's token mid-round, costs nothing.
  */
+import { nonCreatureToken } from "../module-api.mjs";
 import { askGmToMoveAnyway, gmAskingGate, gmMayBeAsked, gmMoveOverridden } from "./gm-move.mjs";
 import { stasisEffectOf } from "../magic/stasis.mjs";
 import { declaredForbiddenActions, forbiddenActionReason } from "./forbidden-actions.mjs";
@@ -664,6 +665,8 @@ function tokensOnSquares(squares, moverToken) {
     const wanted = new Set(squares.map((s) => `${s.col},${s.row}`));
     return canvas.tokens.placeables.filter((other) => {
       if (other.id === moverToken.id) return false;
+      // A token that is not a creature (3.721.54) occupies nothing.
+      if (nonCreatureToken(other)) return false;
       return tokenSquares(other).some((s) => wanted.has(`${s.col},${s.row}`));
     });
   } catch {
@@ -880,6 +883,10 @@ function movePausedForUser(gameLike) {
 
 function onPreMoveToken(tokenDocument, movement) {
   if (RESIZING.has(tokenDocument?.id)) return true;
+  // NOT A CREATURE (3.721.54, R-0115): a module's token that is not a creature
+  // (the Detached Shadow) is not judged as one: no Stride, no AP, no Speed, no
+  // squares refused, no opportunity attack. The module polices its own move.
+  if (nonCreatureToken(tokenDocument)) return true;
   // A PLAYER'S MOVE WHILE THE GAME IS PAUSED (3.669.1; found live): Foundry
   // refuses it after this hook has run, so nothing here may be charged or
   // recorded for it. The GM may still move tokens while paused.

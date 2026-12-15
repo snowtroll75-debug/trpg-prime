@@ -13,6 +13,7 @@
  * degrades to "no offer" and never blocks the move, attack, or action that
  * triggered it. The rules decisions live in the pure opportunity-rules.mjs.
  */
+import { nonCreatureToken } from "../module-api.mjs";
 import { activeToken, distanceBetween, feetFromPointToToken } from "./geometry.mjs";
 import { keepByDisposition } from "../magic/spell-template.mjs";
 import { actorReactionBlock, FLAT_FOOTED_BLOCK } from "./reactions.mjs";
@@ -188,7 +189,8 @@ function blockedReactor(token) {
 function hostileTokens(provokerToken) {
   const provDisp = Number(provokerToken?.document?.disposition ?? 0);
   return (canvas?.tokens?.placeables ?? []).filter(
-    (t) => t?.id !== provokerToken?.id && t?.actor && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
+    // A token that is not a creature (3.721.54) makes no opportunity attack.
+    (t) => t?.id !== provokerToken?.id && t?.actor && !nonCreatureToken(t) && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
   );
 }
 

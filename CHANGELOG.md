@@ -8,6 +8,8 @@ Full notes in `release-notes-3.721.54.md` (R-0115). No migration, no compendium 
 
 - A core feat a module revises under the same name is hidden from the feat pickers (Language Master).
 - A "would fall unconscious" offer may hold a creature up at 0 HP (Entity Control).
+- A module's weapon rule may add flat precision damage (Knife Fighter).
+- A module may mark its tokens as not creatures: they move freely and never block, threaten or flank (the Detached Shadow).
 
 ## 3.721.53 — 14 December 2026: seams for Dreams & Shadows' racial feats
 
