@@ -205,7 +205,7 @@ import {
 import {
   QUESTIONABLE_SOURCE_ACTION, hasQuestionableSource, questionableSourceNote
 } from "../questionable-source.mjs";
-import { GUARDED_OBJECT_DC, disableSuccesses, pickPocketAutoFail } from "../thievery.mjs";
+import { GUARDED_OBJECT_DC, disableSuccesses, guardedAttemptRaiseOf, pickPocketAutoFail } from "../thievery.mjs";
 import { misreadFlagPatch, misreadModifier, withMisread } from "../sense-motive.mjs";
 import { deletionValue } from "../deletion.mjs";
 import { maxPPPerCast } from "../magic/casting.mjs";
@@ -2340,16 +2340,37 @@ export async function resolveAction(actor, action, {
   // being blocked before the AP is spent — and the card says which half
   // of the sentence fired.
   let pickPocketSetup = null;
-  if (action.key === "pickPocket" && !skipDialog(event)) {
-    const declared = await promptPickPocket(Boolean(game.combat?.started));
+  // THE SAME RULE FOR A MODULE'S ACTION (3.721.59, R-0120). An action may
+  // declare `guardedAutoFail: true` (Dreams & Shadows' Plant Object: "As
+  // with Pick Pocket, attempting this against a creature actively fighting
+  // or specifically guarding itself automatically fails unless another
+  // ability states otherwise") and `guardedAutoFailCite` for the card. Only
+  // the "on guard" box is asked: such an action prices its own location.
+  //
+  // "UNLESS ANOTHER ABILITY STATES OTHERWISE": an item or effect may declare
+  // `guardedAttemptRaise: { actions: [keys], dc, label }` (Under Their
+  // Nose: "Instead of automatically failing, increase the check difficulty
+  // by one step (+5)"). The attempt is then rolled, the DC raised.
+  const guardedRule = action.key === "pickPocket" || action.guardedAutoFail === true;
+  if (guardedRule && !skipDialog(event)) {
+    const inCombatNow = Boolean(game.combat?.started);
+    const declared = await promptPickPocket(inCombatNow, action.key === "pickPocket"
+      ? undefined
+      : { title: `${action.name} — is the creature on guard?`, askGuarded: false, cite: action.guardedAutoFailCite ?? "" });
     if (declared === undefined) return null;
-    pickPocketSetup = {
-      ...declared,
-      autoFail: pickPocketAutoFail({
-        inCombat: Boolean(game.combat?.started),
-        onGuard: declared.onGuard
-      })
-    };
+    const autoFailReason = pickPocketAutoFail({
+      inCombat: inCombatNow,
+      onGuard: declared.onGuard
+    });
+    const raise = autoFailReason
+      ? guardedAttemptRaiseOf([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])], action.key)
+      : null;
+    pickPocketSetup = { ...declared, autoFail: raise ? "" : autoFailReason, raisedBy: raise };
+    if (raise) {
+      await postCard(actor, action.name, [
+        line(`<strong>${foundry.utils.escapeHTML(raise.label)}</strong> — ${autoFailReason}: instead of failing automatically, the DC is raised by ${raise.dc}.`)
+      ]);
+    }
 
     // AN AUTOMATIC FAILURE IS NOT ROLLED. "Your check automatically
     // fails" leaves nothing for a die to decide, and printing a Success
@@ -2365,7 +2386,9 @@ export async function resolveAction(actor, action, {
       await commitActionCost(actor, action, readied, action.apCost, action.name, { traits: action.traits });
       await postCard(actor, action.name, [
         line(`<strong>The attempt automatically fails</strong> — ${pickPocketSetup.autoFail}.`),
-        line("<em>Page 96: your check automatically fails if the creature you are stealing from is in combat or on guard.</em>")
+        line(action.key === "pickPocket"
+          ? "<em>Page 96: your check automatically fails if the creature you are stealing from is in combat or on guard.</em>"
+          : `<em>${foundry.utils.escapeHTML(action.guardedAutoFailCite || "This check automatically fails against a creature in combat or on guard.")}</em>`)
       ]);
       return null;
     }
@@ -3968,6 +3991,10 @@ export async function resolveAction(actor, action, {
   // after the opposed Perception DC has resolved.
   if (action.key === "pickPocket" && pickPocketSetup?.guarded && finalDC !== null) {
     finalDC += GUARDED_OBJECT_DC;
+  }
+  // UNDER THEIR NOSE (3.721.59): the declared raise in place of the automatic failure.
+  if (pickPocketSetup?.raisedBy && finalDC !== null) {
+    finalDC += pickPocketSetup.raisedBy.dc;
   }
 
   // Create — inventing a new formula raises the DC by 5 (Chapter 4).

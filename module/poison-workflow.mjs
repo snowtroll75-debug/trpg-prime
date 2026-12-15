@@ -21,7 +21,8 @@
  */
 
 import {
-  POISON_COAT_FLAG, afflictionItemData, applyHandsCheck, coatActive, coatHandsCheck, poisonAfflictionOf
+  POISON_COAT_FLAG, afflictionItemData, applyHandsCheck, coatActive, coatApAfter, coatHandsCheck,
+  poisonAfflictionOf, poisonCoatApDownOf
 } from "./poisons.mjs";
 import { activationCost } from "./elixirs.mjs";
 import { consumeOneUse } from "./consumable-use.mjs";
@@ -128,9 +129,14 @@ export async function usePoison(actor, item) {
       ui.notifications.warn(`Coating a weapon takes two hands (p.183); ${actor.name} has ${hands.free} free.`);
       return null;
     }
-    if (cost.ap > 0) {
+    // COATING FOR LESS (3.721.59, R-0120): an item or effect may declare
+    // `poisonCoatAPDown` (Poisoner's Hand: 1 AP less, to a minimum of 1).
+    // Only a weapon's coat is reduced; the other deliveries are not.
+    const reduction = poisonCoatApDownOf([...Array.from(actor.items ?? []), ...Array.from(actor.appliedEffects ?? actor.effects ?? [])]);
+    const coatAp = coatApAfter(cost.ap, reduction);
+    if (coatAp > 0) {
       const { spendActionPoints } = await import("./combat/action-points-workflow.mjs");
-      await spendActionPoints(actor, cost.ap, item.name);
+      await spendActionPoints(actor, coatAp, item.name);
     }
     const previous = weapon.getFlag?.(SYSTEM_ID, POISON_COAT_FLAG) ?? null;
     await weapon.setFlag(SYSTEM_ID, POISON_COAT_FLAG, {
@@ -145,11 +151,15 @@ export async function usePoison(actor, item) {
       line(`<strong>${esc(actor.name)}</strong> coats <strong>${esc(weapon.name)}</strong> with ${esc(item.name)}.`),
       line("Its next hit delivers the poison and spends the dose; with nothing hit, it dries after a minute.")
     ];
-    if (cost.ap) lines.push(line(`<em>${esc(item.system?.activation ?? "")} — ${cost.ap} AP.</em>`));
+    if (cost.ap) {
+      lines.push(line(coatAp !== cost.ap
+        ? `<em>${esc(item.system?.activation ?? "")} — ${coatAp} AP (${esc(reduction.label)}: ${cost.ap - coatAp} AP less).</em>`
+        : `<em>${esc(item.system?.activation ?? "")} — ${cost.ap} AP.</em>`));
+    }
     if (previous?.name) lines.push(line(`<em>The ${esc(previous.name)} already on it is wiped away.</em>`));
     lines.push(remainingLine(item, after));
     await postCard(actor, `${item.name} — Coat`, lines);
-    return { used: true, coated: weapon.id };
+    return { used: true, coated: weapon.id, ap: coatAp };
   }
 
   // 2b. ANY OTHER POISON REACHES ONE CREATURE.

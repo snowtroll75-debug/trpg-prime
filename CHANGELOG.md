@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.59 — 15 December 2026: seams for Dreams & Shadows Block 8
+
+Full notes in `release-notes-3.721.59.md` (R-0120). No migration, no compendium changes.
+
+- Coating a weapon with an injury poison can cost less AP (Poisoner's Hand).
+- A module's action can carry Pick Pocket's automatic failure against a creature in combat or on guard (Plant Object), and an ability can turn that failure into a raised DC (Under Their Nose).
+
 ## 3.721.58 — 15 December 2026: seams for Dreams & Shadows Block 7c
 
 Full notes in `release-notes-3.721.58.md` (R-0119). No migration, no compendium changes.

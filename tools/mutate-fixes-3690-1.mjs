@@ -22,7 +22,7 @@ const MUTATIONS = [
   { name: "C a failed hold called held", file: CW, from: "held: Boolean(holdingNow && outcome.cast) };", to: "held: Boolean(holdingNow) };" },
   { name: "C the cast never says held", file: CW, from: "held: Boolean(holdingNow && outcome.cast) };", to: "held: false };" },
   { name: "Z the version is not raised", file: SJ, from: "\"version\": \"3.721.58\"", to: "\"version\": \"3.690.0\"" },
-  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.58/trg-prime.zip", to: "releases/download/v3.690.0/trg-prime.zip" },
+  { name: "Z the download names the last release", file: SJ, from: "releases/download/v3.721.59/trg-prime.zip", to: "releases/download/v3.690.0/trg-prime.zip" },
   { name: "Z package.json is left behind", file: PJ, from: "\"version\": \"3.721.58\"", to: "\"version\": \"3.690.0\"" }
 ];
 

@@ -94,3 +94,33 @@ export function disableProgress(already, required, degree) {
   const banked = Math.min(need, Math.max(0, Math.trunc(Number(already) || 0)) + earned);
   return { banked, required: need, done: banked >= need, earned };
 }
+
+/* ------------------------------------------------------------------ *
+ * "UNLESS ANOTHER ABILITY STATES OTHERWISE" (3.721.59, R-0120)         *
+ * ------------------------------------------------------------------ */
+
+/** The flag an item or effect declares: `guardedAttemptRaise: { actions, dc, label }`. */
+const GUARDED_ATTEMPT_RAISE_FLAG = "guardedAttemptRaise";
+
+/**
+ * An action that would fail automatically against a creature in combat or
+ * on guard is rolled instead, its DC raised (Dreams & Shadows' Under Their
+ * Nose: Plant Object, "+5"). The declaration names the action keys it
+ * covers; the smallest raise among several is used. `{ dc, label }` or null.
+ */
+export function guardedAttemptRaiseOf(docs = [], actionKey = "") {
+  const key = String(actionKey ?? "");
+  if (!key) return null;
+  let best = null;
+  for (const doc of Array.isArray(docs) ? docs : Array.from(docs ?? [])) {
+    if (!doc || doc.disabled || doc.isSuppressed) continue;
+    const raw = doc.flags?.["trg-prime"]?.[GUARDED_ATTEMPT_RAISE_FLAG];
+    if (!raw || typeof raw !== "object") continue;
+    const actions = Array.isArray(raw.actions) ? raw.actions.map(String) : [];
+    if (!actions.includes(key)) continue;
+    const dc = Math.floor(Number(raw.dc));
+    if (!(dc >= 0) || dc > 20) continue;
+    if (!best || dc < best.dc) best = { dc, label: String(raw.label ?? "").trim() || "An ability" };
+  }
+  return best;
+}

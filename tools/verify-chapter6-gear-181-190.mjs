@@ -237,7 +237,8 @@ eq("B4 withdrawing a stage: a valued condition by what it added, a plain one onl
   const pw = code("module", "poison-workflow.mjs");
   ok("C5 an injury poison coats a weapon, refused without two hands, before any AP",
     /if \(poison\.delivery === "injury"\)/.test(pw)
-    && /const hands = coatHandsCheck\(actor\.items, weapon, item, size\);\s*if \(!hands\.ok\) \{[\s\S]{0,200}return null;\s*\}\s*if \(cost\.ap > 0\)/.test(pw));
+    // RE-ANCHORED 3.721.59: the AP may be reduced (Poisoner's Hand) before it is spent; still after the hands.
+    && /const hands = coatHandsCheck\(actor\.items, weapon, item, size\);\s*if \(!hands\.ok\) \{[\s\S]{0,200}return null;\s*\}\s*(\/\/[^\n]*\n\s*)*const reduction = poisonCoatApDownOf\([^\n]*\n\s*const coatAp = coatApAfter\(cost\.ap, reduction\);\n\s*if \(coatAp > 0\)/.test(pw));
   ok("C5b the coat is the weapon's flag, stamped with the clock", /await weapon\.setFlag\(SYSTEM_ID, POISON_COAT_FLAG, \{\s*name: item\.name,\s*data,\s*appliedAt:/.test(pw));
   ok("C6 any other poison needs exactly one target, then rolls its exposure save",
     /if \(targets\.length !== 1 \|\| !targets\[0\]\?\.actor\)/.test(pw)

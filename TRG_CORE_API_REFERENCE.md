@@ -130,6 +130,14 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.59
+
+Seams for Dreams & Shadows Block 8 (R-0120):
+
+- **`flags.trg-prime.poisonCoatAPDown = { by, label }`** on an item or effect: coating a weapon with an injury poison costs `by` AP less, to a minimum of 1. The largest declaration is used.
+- **A skill action's `guardedAutoFail: true`** (with `guardedAutoFailCite`): Pick Pocket's rule. Against a creature in combat, or one the player marks on guard, the attempt fails automatically with its AP spent.
+- **`flags.trg-prime.guardedAttemptRaise = { actions: [actionKeys], dc, label }`** on an item or effect: for those actions, that automatic failure becomes a roll at DC + `dc`.
+
 ## Added in 3.721.58
 
 Seams for Dreams & Shadows Block 7c (R-0119):

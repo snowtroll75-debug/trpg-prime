@@ -686,31 +686,35 @@ export async function promptGatherHerbs(allowed) {
  * @param {boolean} inCombat what the system already knows
  * @returns {Promise<{guarded:boolean, onGuard:boolean}|undefined>}
  */
-export async function promptPickPocket(inCombat) {
+export async function promptPickPocket(inCombat, { title = "Pick Pocket — where is it?", askGuarded = true, cite = "Page 96." } = {}) {
   const { DialogV2 } = foundry.applications.api;
   const warning = inCombat
-    ? `<p class="hint" style="margin:0 0 6px"><strong>The mark is in combat — this check
-        automatically fails.</strong> Page 96.</p>`
+    ? `<p class="hint" style="margin:0 0 6px"><strong>The creature is in combat — this check
+        automatically fails</strong> unless an ability says otherwise. ${foundry.utils.escapeHTML(cite)}</p>`
+    : "";
+  // A module's action (3.721.59) prices its own location, so only "on guard" is asked.
+  const guardedBox = askGuarded
+    ? `<label style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer">
+        <input type="checkbox" name="pickGuarded" style="margin:0">
+        <span>In a pocket, purse or otherwise closely guarded <strong>(DC +5)</strong></span>
+      </label>`
     : "";
   const result = await DialogV2.wait({
-    window: { title: "Pick Pocket — where is it?", icon: "fa-solid fa-hand" },
+    window: { title, icon: "fa-solid fa-hand" },
     classes: ["trg-prime"],
     position: { width: 470 },
     content: `<div class="trg-prime trg-check-dialog">
       ${warning}
-      <label style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer">
-        <input type="checkbox" name="pickGuarded" style="margin:0">
-        <span>In a pocket, purse or otherwise closely guarded <strong>(DC +5)</strong></span>
-      </label>
+      ${guardedBox}
       <label style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer">
         <input type="checkbox" name="pickOnGuard" style="margin:0">
-        <span>The creature is <strong>on guard</strong> — the check automatically fails</span>
+        <span>The creature is <strong>on guard</strong> — the check automatically fails unless an ability says otherwise</span>
       </label>
     </div>`,
     buttons: [
       {
         action: "roll",
-        label: "Lift it",
+        label: askGuarded ? "Lift it" : "Attempt it",
         icon: "fa-solid fa-hand",
         default: true,
         callback: (event, button, dialog) => {

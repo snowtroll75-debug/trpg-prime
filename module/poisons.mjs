@@ -337,3 +337,37 @@ export function conditionsToWithdraw(applied, currentValue) {
   }
   return out;
 }
+
+/* ------------------------------------------------------------------ *
+ * COATING A WEAPON FOR LESS (3.721.59, R-0120; Dreams & Shadows'      *
+ * Poisoner's Hand: "When you Activate an Injury Poison for the        *
+ * purpose of applying it to a weapon or ammunition, reduce the        *
+ * activation cost by 1 AP, to a minimum of 1 AP.")                    *
+ * ------------------------------------------------------------------ */
+
+/** The flag an item or effect declares: `poisonCoatAPDown: { by, label }`. */
+const POISON_COAT_AP_DOWN_FLAG = "poisonCoatAPDown";
+
+/**
+ * The largest declared reduction among these documents, `{ by, label }`, or
+ * null. Declarations do not stack: the book's reduction is one feat's.
+ */
+export function poisonCoatApDownOf(docs = []) {
+  let best = null;
+  for (const doc of Array.isArray(docs) ? docs : Array.from(docs ?? [])) {
+    if (!doc || doc.disabled || doc.isSuppressed) continue;
+    const raw = doc.flags?.[SYSTEM_ID]?.[POISON_COAT_AP_DOWN_FLAG];
+    if (!raw || typeof raw !== "object") continue;
+    const by = Math.floor(Number(raw.by));
+    if (!(by >= 1) || by > 10) continue;
+    if (!best || by > best.by) best = { by, label: String(raw.label ?? "").trim() || "Reduced activation" };
+  }
+  return best;
+}
+
+/** The AP to coat a weapon: the activation's, less the reduction, never below 1. Free stays free. */
+export function coatApAfter(ap, reduction) {
+  const base = Math.max(0, Math.floor(Number(ap) || 0));
+  if (!reduction || base <= 0) return base;
+  return Math.max(1, base - reduction.by);
+}

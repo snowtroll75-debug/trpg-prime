@@ -1,3 +1,11 @@
+## R-0120 — Seams for Dreams & Shadows Block 8 (3.721.59)
+
+- **Asked for:** Dreams & Shadows Block 8 ("Okay lets continue"), on the Block 8 audit's C1 and Graham's rulings of 15 December 2026 (Q1: "Enforce it, as Pick Pocket"; Q5: "One release").
+- **C1, coating a weapon for less** (poisons.mjs `poisonCoatApDownOf`, `coatApAfter`; poison-workflow.mjs): an item or effect declares `poisonCoatAPDown { by, label }`. Coating a weapon with an injury poison costs its activation less `by`, never below 1 AP; free stays free. Declarations do not stack (the largest). The other deliveries are unchanged. The card names the reduction.
+- **Q1, the automatic failure for a module's action** (combat/action-workflow.mjs, general-skill-options-workflow.mjs, thievery.mjs `guardedAttemptRaiseOf`): an action registered with `guardedAutoFail: true` (and `guardedAutoFailCite`) runs Pick Pocket's rule: it fails automatically, AP spent and not rolled, against a creature in combat or one the player says is on guard. Only the "on guard" box is asked; the module prices its own location. An item or effect may declare `guardedAttemptRaise { actions: [keys], dc, label }`: for those actions the attempt is rolled instead with the DC raised (the smallest raise among several). Pick Pocket's own dialog and +5 are unchanged; its in-combat warning now adds "unless an ability says otherwise".
+- **Re-anchored** (no check weakened): verify-chapter6-gear-181-190 C5 (the coat's AP is now reduced before it is spent, still after the hands check). Pick Pocket's automatic failure keeps its single branch, so verify-chapter4-skills-91-100 W11 is unchanged.
+- **Checks:** verify-fixes-3721-59; mutate-fixes-3721-59.
+
 ## R-0119 — Seams for Dreams & Shadows Block 7c (3.721.58)
 
 - **Asked for:** Dreams & Shadows Block 7c ("lets do it"), on the Block 7 audit's S5, S7 and Q9 ("Your recommendations for all", 15 December 2026).
