@@ -278,7 +278,11 @@ export async function checkReactionsAfter(check, verdict = null) {
   const fromDegree = degreeVerdict(degree);
   const succeeded = verdict ? Boolean(verdict.succeeded) : fromDegree.succeeded;
   const failed = verdict ? Boolean(verdict.failed) : fromDegree.failed;
-  if (!succeeded && !failed) return { check, rerolled: false, lines };
+  // A PARTIAL (3.721.64, R-0125) is put only to the reactions that asked for it (`partial: true`).
+  const partial = !verdict && degree === "partial";
+  if (!succeeded && !failed && !partial) return { check, rerolled: false, lines };
+  const asking = partial ? specs.filter((s) => s.partial === true) : specs;
+  if (!asking.length) return { check, rerolled: false, lines };
   const ctx = {
     check, actor: check.actor, type, subject: check.subject ?? "", label: check.label ?? "",
     degree, succeeded, failed, exploded: diceExploded(check.dice), total: Number(check.outcome?.total ?? 0),
@@ -287,7 +291,7 @@ export async function checkReactionsAfter(check, verdict = null) {
     critical: verdict?.critical ?? check?.strikeCritical ?? null,
     token: await tokenOf(check.actor)
   };
-  for (const spec of specs) {
+  for (const spec of asking) {
     let out = null;
     try {
       out = await spec.after(ctx);

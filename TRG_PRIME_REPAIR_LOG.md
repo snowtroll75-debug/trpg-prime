@@ -14,6 +14,7 @@
   - `wondrous-use-workflow.mjs` passes the world time and stamps a clock use once it ran.
   - `rune-actions.mjs` gives a declared rune action its `clockFrequency`. `rune-actions-workflow.mjs` `useDeclaredRune` refuses a running clock before paying, and stamps it once paid.
 - **Checked:** every frequency the core and the published modules (PoF, IT, EA, EoS) pass to the rune clock is daily, 1/minute, at will or empty.
+- **Found live** (D&S 0.15.0 test): `checkReactionsAfter` returned before asking on a Partial, which is neither success nor failure, so Bastion of the Waking Self (Graham's Q4, "Offered on the save") was never offered. `registerCheckReaction` now keeps `partial: true`, and a Partial is put only to the reactions that asked for it.
 - **Checks:** verify-fixes-3721-64; mutate-fixes-3721-64.
 
 ## R-0124 — A poison stage's conditions with their own durations, and rolled values (3.721.63)

@@ -68,6 +68,15 @@ const W = await mod("wondrous-use.mjs");
   ok("C7 stamped once paid", /if \(clock\) \{\s*const marks = clock\.runeUseUpdates\(/.test(RW));
 }
 
+/* D — a check reaction told of a Partial (found in the live drive: Bastion of the Waking Self never asked) */
+{
+  const API = read("module", "module-api.mjs");
+  ok("D1 a check reaction may ask for Partials", /partial: Boolean\(after\) && spec\?\.partial === true/.test(API));
+  const RW = read("module", "reactions", "reactions-workflow.mjs");
+  ok("D2 a Partial goes on to be asked", /const partial = !verdict && degree === "partial";\s*if \(!succeeded && !failed && !partial\) return/.test(RW));
+  ok("D3 only to the reactions that asked", /const asking = partial \? specs\.filter\(\(s\) => s\.partial === true\) : specs;/.test(RW) && /for \(const spec of asking\) \{/.test(RW));
+}
+
 /* Z — records */
 ok("Z1 repair log", /## R-0125 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("Z2 notes", ["1/hour", "1/minute", "unknown"].every((w) => read("release-notes-3.721.64.md").includes(w)));

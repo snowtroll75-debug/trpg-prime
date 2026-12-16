@@ -24,6 +24,9 @@ const MUTATIONS = [
   { file: WF, name: "the use never stamped", from: "  if (wondrousClockSpan(fk) > 0) await item.setFlag(SYSTEM_ID, WONDROUS_USED_AT_FLAG, Number(game.time?.worldTime ?? 0));", to: "", breaks: "C2" },
   { file: WF, name: "the gate asked at time zero", from: "wondrousUseRefusal(item, Number(game.time?.worldTime ?? 0))", to: "wondrousUseRefusal(item)", breaks: "C1" },
   { file: RA, name: "rune action has no clock", from: 'clockFrequency: ["1/minute", "1/hour"].includes(frequency.trim().toLowerCase())', to: 'clockFrequency: [].includes(frequency.trim().toLowerCase())', breaks: "C5" },
+  { file: M("module", "module-api.mjs"), name: "a Partial never asked for", from: ", partial: Boolean(after) && spec?.partial === true }", to: " }", breaks: "D1" },
+  { file: M("module", "reactions", "reactions-workflow.mjs"), name: "a Partial put to every reaction", from: "const asking = partial ? specs.filter((s) => s.partial === true) : specs;", to: "const asking = specs;", breaks: "D3" },
+  { file: M("module", "reactions", "reactions-workflow.mjs"), name: "a Partial dropped again", from: "  if (!succeeded && !failed && !partial) return { check, rerolled: false, lines };", to: "  if (!succeeded && !failed) return { check, rerolled: false, lines };", breaks: "D2" },
   { file: RW, name: "rune action stamped never", from: "  if (clock) {\n    const marks = clock.runeUseUpdates(", to: "  if (false) {\n    const marks = clock.runeUseUpdates(", breaks: "C7" }
 ];
 

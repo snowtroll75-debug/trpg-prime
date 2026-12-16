@@ -41,7 +41,7 @@ const MUTATIONS = [
   { name: "the lock leaves Lucky Break open", file: RW, from: "  check.saveReactionResolved = true;\n  check.fumbleRerolled = true;", to: "  check.fumbleRerolled = true;", breaks: "C7" },
   { name: "a second reaction rerolls again", file: RW, from: "    return { check: next, rerolled: true, lines };", to: "    check = next;", breaks: "C8" },
   { name: "a locked result is offered again", file: RW, from: "check.presetDice || check.locked || !specs.length) return { check, rerolled: false, lines };", to: "check.presetDice || !specs.length) return { check, rerolled: false, lines };", breaks: "C10" },
-  { name: "a Partial is offered to everyone", file: RW, from: "  if (!succeeded && !failed) return { check, rerolled: false, lines };", to: "", breaks: "C11" },
+  { name: "a Partial is offered to everyone", file: RW, from: "  const asking = partial ? specs.filter((s) => s.partial === true) : specs;", to: "  const asking = specs;", breaks: "C11" }, // re-anchored at 3.721.64 (R-0125): a Partial now goes on, to the reactions that asked
   { name: "the attack's own reroll is ignored", file: RW, from: "    if (typeof verdict?.reroll === \"function\") {", to: "    if (false) {", breaks: "C13" },
   { name: "the attack's reroll is not locked", file: RW, from: "      next = await verdict.reroll(check);\n      lockCheck(next, spec.key);", to: "      next = await verdict.reroll(check);", breaks: "C13" },
   { name: "a throwing offer stops the asking", file: RW, from: "      console.error(`TRG Prime | check reaction \"${spec.key}\" (after)`, error);\n      continue;", to: "      throw error;", breaks: "C15" },

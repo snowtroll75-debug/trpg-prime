@@ -1920,7 +1920,10 @@ export function registerCheckReaction(key, spec = {}, moduleId = null) {
   const after = typeof spec?.after === "function" ? spec.after : null;
   if (!k || (!before && !after)) { problem(`registerCheckReaction: "${key}" needs a key and a before(ctx) or after(ctx) function`); return false; }
   // ASKED WHEN THE GM SETS THE DC AFTERWARDS TOO (3.721.21): `lateDC: true`.
-  registry.checkReactions.set(k, Object.freeze({ key: k, before, after, lateDC: Boolean(after) && spec?.lateDC === true }));
+  // ASKED ON A PARTIAL TOO (3.721.64, R-0125; Dreams & Shadows Block 11, Graham's Q4: Bastion of the Waking
+  // Self turns a Partial Will save into a Success): `partial: true`. A Partial is neither a success nor a
+  // failure, so without it a reaction is never told of one.
+  registry.checkReactions.set(k, Object.freeze({ key: k, before, after, lateDC: Boolean(after) && spec?.lateDC === true, partial: Boolean(after) && spec?.partial === true }));
   noteContributor(moduleId);
   return true;
 }
