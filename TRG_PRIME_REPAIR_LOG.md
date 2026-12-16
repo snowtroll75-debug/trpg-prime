@@ -8,7 +8,8 @@
     - `applySheetTint`.
     - The colour-wheel window: a canvas wheel, Brightness and Strength sliders, a hex box, live preview. Save sets `flags.trg-prime.sheetColour`; Clear unsets it; Cancel restores.
   - **Sheet** (actor-sheet.mjs): the "Sheet Colour" header control, shown only to the owner or the GM while the setting is on; `_onRender` draws the tint.
-  - **CSS:** `.trg-sheet-tinted` lays `--trg-sheet-tint` over the parchment's own layers and draws a band of `--trg-sheet-accent` under the header.
+  - **CSS:** `.trg-sheet-tinted` lays the tint over the parchment's own layers (`--trg-sheet-tint`), over the banner and the tab bar more strongly (`--trg-sheet-tint-strong`, at most 0.85), and over the cards lightly (`--trg-sheet-tint-soft`, 0.4 of the strength); a band of `--trg-sheet-accent` runs under the header.
+  - **Found live:** the dialog's content is cleaned of canvas elements, so the wheel's canvas is made in code. The first look showed the colour only between the cards, which led to the banner, tab and card washes.
 - **Checks:** verify-fixes-3721-62; mutate-fixes-3721-62.
 
 ## R-0122 — The Death or Fatal save decides, not the row's words (3.721.61)

@@ -9,4 +9,4 @@ Each character's sheet can now carry a colour of its own, so characters are easy
   - **Save** keeps it on the character, so every player and the GM see the same colour.
   - **Clear** returns the sheet to plain parchment.
   - Closing the window or **Cancel** puts the sheet back as it was.
-- **How it looks:** the colour is laid over the parchment rather than replacing it, so the text stays on paper. A band of the colour also runs under the sheet's title bar. Strength runs from a faint wash (5%) to a strong one (80%).
+- **How it looks:** the dark banner at the top and the tab bar carry the colour most strongly. The parchment between the cards takes it at the chosen strength, and the cards themselves, which hold the text, get only a light wash, so everything stays readable. A band of the colour also runs under the sheet's title bar. Strength runs from a faint wash (5%) to a strong one (80%); even at full strength the banner keeps a little of its own colour.

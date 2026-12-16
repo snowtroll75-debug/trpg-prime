@@ -13,7 +13,7 @@ import {
 } from "./sheet-colour.mjs";
 
 const SYSTEM_ID = "trg-prime";
-const TINT_PROPS = ["--trg-sheet-tint", "--trg-sheet-accent"];
+const TINT_PROPS = ["--trg-sheet-tint", "--trg-sheet-tint-strong", "--trg-sheet-tint-soft", "--trg-sheet-accent"];
 const WHEEL = 180;
 
 export function registerSheetColourSetting() {
@@ -82,8 +82,7 @@ export async function openSheetColourPicker(actor, sheetElement) {
   const pct = (x) => Math.round(x * 100);
   const content = `
     <div class="trg-sheet-colour-picker" style="display:flex;gap:14px;align-items:flex-start">
-      <div style="position:relative;width:${WHEEL}px;height:${WHEEL}px;flex:none">
-        <canvas width="${WHEEL}" height="${WHEEL}" style="cursor:crosshair;border-radius:50%;display:block"></canvas>
+      <div class="trg-wheel-box" style="position:relative;width:${WHEEL}px;height:${WHEEL}px;flex:none">
         <div class="trg-wheel-marker" style="position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 2px 1px rgb(0 0 0 / 70%);pointer-events:none"></div>
       </div>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:150px">
@@ -113,7 +112,13 @@ export async function openSheetColourPicker(actor, sheetElement) {
     ],
     render: (event, dialog) => {
       const root = dialog.element ?? event?.target?.element;
-      const canvas = root.querySelector("canvas");
+      // MADE HERE, NOT IN THE CONTENT (found live, 16 December): the dialog's content is cleaned
+      // of canvas elements, so a wheel written into it never appears.
+      const canvas = document.createElement("canvas");
+      canvas.width = WHEEL;
+      canvas.height = WHEEL;
+      canvas.style.cssText = "cursor:crosshair;border-radius:50%;display:block";
+      root.querySelector(".trg-wheel-box").prepend(canvas);
       const marker = root.querySelector(".trg-wheel-marker");
       const value = root.querySelector("input[name=value]");
       const str = root.querySelector("input[name=strength]");

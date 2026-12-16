@@ -24,8 +24,12 @@ const MUTATIONS = [
   { file: W, name: "anyone may colour any sheet", from: "export const sheetColourAllowed = (actor) => sheetColoursEnabled() && Boolean(actor?.isOwner);", to: "export const sheetColourAllowed = (actor) => sheetColoursEnabled();", breaks: "B3" },
   { file: W, name: "a cancel leaves the preview", from: "  // Whatever happened, the sheet shows what is now stored (a cancel puts it back).\n  applySheetTint(sheetElement, actor);\n", to: "", breaks: "B8" },
   { file: W, name: "Clear keeps the colour", from: "    await actor.unsetFlag(SYSTEM_ID, SHEET_COLOUR_FLAG);\n", to: "", breaks: "B7" },
+  { file: W, name: "the canvas written into the content", from: "      root.querySelector(\".trg-wheel-box\").prepend(canvas);\n", to: "", breaks: "B9b" },
   { file: S, name: "the button shown to everyone", from: "\n      .filter((c) => c.action !== \"openSheetColour\" || sheetColourAllowed(this.actor));", to: ";", breaks: "B4" },
   { file: S, name: "the tint never drawn", from: "    applySheetTint(this.element, this.actor);\n", to: "", breaks: "B5" },
+  { file: R, name: "the banner's wash goes opaque", from: "Math.min(0.85, c.strength * 1.6)", to: "c.strength * 1.6", breaks: "A9b" },
+  { file: W, name: "the strong and soft washes left behind when cleared", from: "const TINT_PROPS = [\"--trg-sheet-tint\", \"--trg-sheet-tint-strong\", \"--trg-sheet-tint-soft\", \"--trg-sheet-accent\"];", to: "const TINT_PROPS = [\"--trg-sheet-tint\", \"--trg-sheet-accent\"];", breaks: "B10b" },
+  { file: CSS, name: "the cards untouched", from: "      linear-gradient(var(--trg-sheet-tint-soft), var(--trg-sheet-tint-soft)),\n", to: "", breaks: "B10b" },
   { file: CSS, name: "the tint replaces the parchment", from: "      linear-gradient(var(--trg-sheet-tint), var(--trg-sheet-tint)),\n", to: "      var(--trg-sheet-tint),\n", breaks: "B10" }
 ];
 

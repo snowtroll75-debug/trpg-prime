@@ -96,9 +96,15 @@ export function sheetTintStyle(raw, enabled) {
   const c = sheetColourOf(raw);
   if (!c) return null;
   const { r, g, b } = hexToRgb(c.colour);
-  const a = Math.round(c.strength * 100) / 100;
+  const round = (x) => Math.round(x * 100) / 100;
+  const a = round(c.strength);
   return {
+    // Over the parchment between the cards.
     "--trg-sheet-tint": `rgb(${r} ${g} ${b} / ${a})`,
+    // Over the dark banner and the tab bar, which carry the colour most: stronger, but never opaque.
+    "--trg-sheet-tint-strong": `rgb(${r} ${g} ${b} / ${round(Math.min(0.85, c.strength * 1.6))})`,
+    // Over the cards, which hold the text: a light wash.
+    "--trg-sheet-tint-soft": `rgb(${r} ${g} ${b} / ${round(c.strength * 0.4)})`,
     "--trg-sheet-accent": `rgb(${r} ${g} ${b})`
   };
 }
