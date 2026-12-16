@@ -1,4 +1,5 @@
 import { itemStashCapacity, stashCapacity } from "../stowage.mjs";
+import { applySheetTint, openSheetColourPicker, sheetColourAllowed } from "../sheet-colour-workflow.mjs";
 import { mergeArchetypeSlots } from "../magic/archetype-spellbook.mjs";
 import { richTextFields } from "../description-html.mjs";
 import { ALWAYS_READY_ACTOR_TYPES } from "../combat/natural-ready.mjs";
@@ -271,6 +272,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           icon: "fa-solid fa-sliders",
           label: "Universal Modifier",
           action: "openUniversalModifier"
+        },
+        // SHEET COLOUR (3.721.62, R-0123): the character's owner (or the GM), while the world setting is on.
+        {
+          icon: "fa-solid fa-palette",
+          label: "Sheet Colour",
+          action: "openSheetColour"
         }
       ]
     },
@@ -280,6 +287,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     },
     actions: {
       selectTab: TRGActorSheet.selectTab,
+      openSheetColour: TRGActorSheet.openSheetColour,
       toggleAttributeDetails: TRGActorSheet.toggleAttributeDetails,
       togglePermanentEffects: TRGActorSheet.togglePermanentEffects,
       effectGoToItem: TRGActorSheet.effectGoToItem,
@@ -426,6 +434,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // SHEET COLOUR (3.721.62, R-0123): the character's tint over the parchment, while the setting is on.
+    applySheetTint(this.element, this.actor);
     // 0, not CONST.ACTIVE_EFFECT_MODES.CUSTOM — Foundry 14 deprecated
     // accessing that enum at all ("Changes now have string types"), and
     // it warned on every single render since this call fires from every
@@ -485,9 +495,15 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** The Universal Modifier header entry is a GM tool; hide it from players. */
   _getHeaderControls() {
-    const controls = super._getHeaderControls();
+    const controls = super._getHeaderControls()
+      .filter((c) => c.action !== "openSheetColour" || sheetColourAllowed(this.actor));
     if (game.user?.isGM) return controls;
     return controls.filter((c) => c.action !== "openUniversalModifier");
+  }
+
+  /** The colour-wheel window for this character's sheet (3.721.62, R-0123). */
+  static openSheetColour() {
+    return openSheetColourPicker(this.actor, this.element);
   }
 
   /** Open the Universal Modifier with this actor pre-selected. */

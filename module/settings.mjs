@@ -1,4 +1,5 @@
 import { OPEN_ENDED } from "./dice/open-ended.mjs";
+import { registerSheetColourSetting } from "./sheet-colour-workflow.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -14,6 +15,8 @@ const SYSTEM_ID = "trg-prime";
  * notes that a roll may be top-ended or bottom-ended in specific cases.
  */
 export function registerSystemSettings() {
+  // CHARACTER SHEET COLOURS (3.721.62, R-0123): on or off for the world; each character's owner picks the colour.
+  registerSheetColourSetting();
   game.settings.register(SYSTEM_ID, "openEndedChecks", {
     name: "Open-Ended Checks",
     hint:

@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.62 — 16 December 2026: Character Sheet Colours
+
+Full notes in `release-notes-3.721.62.md` (R-0123). No migration, no compendium changes.
+
+- A world setting, *Character Sheet Colours*, lets each character's owner tint its sheet from a colour wheel (the palette button in the sheet's header). Everyone sees the same colour.
+
 ## 3.721.61 — 16 December 2026: the Death or Fatal save decides, not the row's words
 
 Full notes in `release-notes-3.721.61.md` (R-0122). No migration, no compendium changes.

@@ -35,6 +35,29 @@
       var(--trg-parchment);
   }
 
+  /*
+   * SHEET COLOUR (3.721.62, R-0123): the character's own colour, laid over the
+   * parchment at the strength its owner chose, and a band of it under the
+   * header. Set by sheet-colour-workflow.mjs only while the world setting is on.
+   */
+  .trg-prime.sheet.trg-sheet-tinted .window-content {
+    background:
+      linear-gradient(var(--trg-sheet-tint), var(--trg-sheet-tint)),
+      radial-gradient(circle at 50% 0%, rgb(255 250 229 / 86%), transparent 46%),
+      repeating-linear-gradient(
+        0deg,
+        rgb(87 52 24 / 2%) 0,
+        rgb(87 52 24 / 2%) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      var(--trg-parchment);
+  }
+
+  .trg-prime.sheet.trg-sheet-tinted .window-header {
+    box-shadow: inset 0 -3px 0 var(--trg-sheet-accent);
+  }
+
   .trg-prime.sheet .window-header {
     border-bottom: 1px solid var(--trg-gold-dark);
     color: #f6e8c0;

@@ -1,3 +1,16 @@
+## R-0123 — Character sheet colours (3.721.62)
+
+- **Asked for:** "implement some sort of ability to change the background colour of character sheets with an in-built colourwheel just to give different characters a bit of individuality. This would be an option that could be turned on and off in settings." (Graham, 16 December 2026.)
+- **Added:**
+  - **Rules** (sheet-colour.mjs, pure): hex, RGB and HSV conversions; the wheel's point ↔ hue and saturation; `sheetColourOf` (a stored choice made safe, strength 0.05–0.8); `sheetTintStyle` (the two custom properties, or none with the setting off).
+  - **Workflow** (sheet-colour-workflow.mjs):
+    - The world setting `sheetColours`, off by default; its onChange re-renders open actor sheets.
+    - `applySheetTint`.
+    - The colour-wheel window: a canvas wheel, Brightness and Strength sliders, a hex box, live preview. Save sets `flags.trg-prime.sheetColour`; Clear unsets it; Cancel restores.
+  - **Sheet** (actor-sheet.mjs): the "Sheet Colour" header control, shown only to the owner or the GM while the setting is on; `_onRender` draws the tint.
+  - **CSS:** `.trg-sheet-tinted` lays `--trg-sheet-tint` over the parchment's own layers and draws a band of `--trg-sheet-accent` under the header.
+- **Checks:** verify-fixes-3721-62; mutate-fixes-3721-62.
+
 ## R-0122 — The Death or Fatal save decides, not the row's words (3.721.61)
 
 - **Asked for:** "Please look into it" (the Dead status found in the Dreams & Shadows 0.13.0 live test), then "Yes: the save decides" (Graham, 16 December 2026).
