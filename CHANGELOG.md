@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.64 — 16 December 2026: items used 1/hour or 1/minute
+
+Full notes in `release-notes-3.721.64.md` (R-0125). No migration, no compendium changes.
+
+- Rune and wondrous item activations may be 1/hour or 1/minute, kept on the game-world clock. For Dreams & Shadows' Chapter 9.
+- An unknown frequency is refused instead of being treated as unlimited.
+
 ## 3.721.63 — 16 December 2026: a poison stage's conditions with their own durations, and rolled Bleeding
 
 Full notes in `release-notes-3.721.63.md` (R-0124). No migration, no compendium changes.

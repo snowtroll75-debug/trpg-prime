@@ -9,7 +9,8 @@
 
 import {
   WONDROUS_USED_FLAG, WORN_SINCE_FLAG, removalPenaltyDue, removalPenaltyOf, wondrousAfterChange,
-  wondrousUseOf, wondrousUsePatientRefusal, wondrousUseRefusal
+  wondrousUseOf, wondrousUsePatientRefusal, wondrousUseRefusal,
+  WONDROUS_USED_AT_FLAG, wondrousClockSpan, wondrousFrequencyKey
 } from "./wondrous-use.mjs";
 import { wondrousActive } from "./wondrous-effects.mjs";
 import { activationCost, recipientMode } from "./elixirs.mjs";
@@ -39,7 +40,7 @@ function esc(text) {
  */
 export async function useWondrousItem(actor, item) {
   const use = wondrousUseOf(item);
-  const allowed = wondrousUseRefusal(item);
+  const allowed = wondrousUseRefusal(item, Number(game.time?.worldTime ?? 0));
   if (!allowed.ok) {
     ui.notifications.warn(`${item.name} ${allowed.reason}.`);
     return null;
@@ -262,7 +263,10 @@ async function useRegisteredAbility(actor, item, use) {
   }
   const ran = await automation.use(actor, item, use);
   if (ran === false) return null;
-  if (use.frequency === "daily") await item.setFlag(SYSTEM_ID, WONDROUS_USED_FLAG, true);
-  if (use.frequency === "focus") await item.setFlag(SYSTEM_ID, "wondrousFocusExpended", true);
+  const fk = wondrousFrequencyKey(use.frequency);
+  if (fk === "daily") await item.setFlag(SYSTEM_ID, WONDROUS_USED_FLAG, true);
+  if (fk === "focus") await item.setFlag(SYSTEM_ID, "wondrousFocusExpended", true);
+  // 1/HOUR AND 1/MINUTE (3.721.64, R-0125): stamped with the world time.
+  if (wondrousClockSpan(fk) > 0) await item.setFlag(SYSTEM_ID, WONDROUS_USED_AT_FLAG, Number(game.time?.worldTime ?? 0));
   return { used: true };
 }

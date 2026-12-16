@@ -112,7 +112,8 @@ const MUTATIONS = [
 
   /* F — the Gloves' heal and the Sash */
   { file: WUSE, name: "C8 — the Gloves heal twice a day",
-    from: '  if (use.frequency === "daily" && wondrousUsedToday(item)) {\n    return { ok: false,',
+    // RE-ANCHORED (3.721.64, R-0125): the frequency is read through wondrousFrequencyKey.
+    from: '  if (fk === "daily" && wondrousUsedToday(item)) {\n    return { ok: false,',
     to: '  if (false) {\n    return { ok: false,', breaks: "F2" },
   { file: WUSE, name: "C8 — the Sash bites at once",
     from: "  return Number(now) - since >= REMOVAL_AFTER_SECONDS ? penalty.value : 0;",

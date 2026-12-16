@@ -59,7 +59,7 @@ const SKILLS = strip(read("module", "skills.mjs"));
   ok("B1 F2 — Activate Item runs a wondrous item's use",
     /if \(wondrousUseOf\(item\)\) \{\s*const \{ useWondrousItem \} = await import\("\.\/wondrous-use-workflow\.mjs"\);\s*return useWondrousItem\(actor, item\);/.test(ITEMSF));
   ok("B2 and its button says so in the Wondrous section",
-    /row\.wondrousUse = wondrousUseLabel\(item\);/.test(SHEET)
+    /row\.wondrousUse = wondrousUseLabel\(item(, Number\(game\.time\?\.worldTime \?\? 0\))?\);/.test(SHEET) /* 3.721.64 (R-0125): the world time, for the 1/hour clock */
     && /data-action="activateItem" data-tooltip="\{\{#if item\.wondrousUse\}\}\{\{item\.wondrousUse\}\}/.test(HBS));
   ok("B3 G1 — a row is marked applied only when invested and worn",
     /row\.wondrousActive = wondrousActive\(item\) && wondrousEffects\.summary\.length > 0;/.test(SHEET)

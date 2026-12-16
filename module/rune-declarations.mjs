@@ -207,7 +207,10 @@ export function runeSenses(items = []) {
 export const RUNE_USED_TODAY_FLAG = "runeUsedToday";
 const RUNE_USED_AT_FLAG = "runeUsedAt";
 
-const FREQUENCY_SECONDS = Object.freeze({ minute: 60, "1/minute": 60, round: 6, "1/round": 6 });
+// 1/HOUR (3.721.64, R-0125; Graham's ruling of 16 Dec 2026, "Core seam"): Dreams &
+// Shadows' Chapter 9 prints seventeen. Before this, an unknown frequency read as
+// unlimited; it is now refused (see `runeFrequencyAllows`).
+const FREQUENCY_SECONDS = Object.freeze({ minute: 60, "1/minute": 60, round: 6, "1/round": 6, hour: 3600, "1/hour": 3600 });
 const isDaily = (f) => ["daily", "1/day", "day"].includes(String(f ?? "daily").trim().toLowerCase());
 const isAtWill = (f) => ["atwill", "at will", ""].includes(String(f ?? "").trim().toLowerCase());
 
@@ -219,7 +222,8 @@ export function runeFrequencyAllows(markers, key, frequency, now = 0) {
   if (isAtWill(frequency)) return true;
   if (isDaily(frequency)) return !markers?.usedToday?.[key];
   const span = FREQUENCY_SECONDS[String(frequency ?? "").trim().toLowerCase()];
-  if (!span) return true;
+  // AN UNKNOWN FREQUENCY IS REFUSED (3.721.64, R-0125), not run without limit.
+  if (!span) return false;
   const stamp = markers?.usedAt?.[key];
   if (stamp === undefined || stamp === null) return true;
   return Number(now) - Number(stamp) >= span;

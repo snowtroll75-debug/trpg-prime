@@ -588,7 +588,18 @@ async function useDeclaredRune(actor, item, action) {
     ui.notifications.warn(`${item.name}: ${action.label} is expended — Refocus restores it.`);
     return null;
   }
+  // 1/MINUTE AND 1/HOUR (3.721.64, R-0125): refused before anything is paid.
+  const clockNow = Number(game.time?.worldTime ?? 0);
+  const clock = action.clockFrequency ? await import("./rune-declarations.mjs") : null;
+  if (clock && !clock.runeFrequencyAllows(clock.runeMarkersOf(item), action.key, action.clockFrequency, clockNow)) {
+    ui.notifications.warn(`${item.name}: ${action.label} is not ready again yet (${action.clockFrequency}).`);
+    return null;
+  }
   if (!await payRuneActivation(actor, action.apCost, `${item.name} — ${action.label}`)) return null;
+  if (clock) {
+    const marks = clock.runeUseUpdates(clock.runeMarkersOf(item), action.key, action.clockFrequency, clockNow);
+    for (const [flag, value] of Object.entries(marks)) await item.setFlag(SYSTEM_ID, flag, value);
+  }
   if (!action.focus && !await spendUse(item, action)) return null;
   if (action.focus) await item.update({ [`flags.${SYSTEM_ID}.runeState.focusExpended.${action.key}`]: true });
   // BY CLASS (3.673.0, C3): Harmony's "+3 if you are a Disciple or Mystic".

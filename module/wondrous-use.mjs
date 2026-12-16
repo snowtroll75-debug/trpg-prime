@@ -49,6 +49,48 @@ export function wondrousUseOf(item) {
   return limited.length ? { kind: "activate", label: item?.name ?? "Use", limited } : null;
 }
 
+/**
+ * WORLD-CLOCK FREQUENCIES (3.721.64, R-0125; Graham's ruling of 16 Dec 2026 on
+ * Dreams & Shadows' Chapter 9: "Core seam"). An activation printed "Frequency
+ * 1/hour" or "1/minute" is stamped with the world time it was used
+ * (`wondrousUsedAt`) and may be used again once that span has passed. "1/day"
+ * reads as daily. A frequency the system does not know is refused, not run
+ * without limit.
+ */
+export const WONDROUS_USED_AT_FLAG = "wondrousUsedAt";
+const CLOCK_SECONDS = Object.freeze({ "1/minute": 60, minute: 60, "1/hour": 3600, hour: 3600 });
+const KNOWN_FREQUENCIES = new Set(["daily", "focus", "atwill", ""]);
+
+/** A use's frequency in one spelling: "1/day" is "daily", "at will" is "atwill". */
+export function wondrousFrequencyKey(frequency) {
+  const f = String(frequency ?? "").trim().toLowerCase();
+  if (f === "1/day" || f === "day") return "daily";
+  if (f === "at will" || f === "atwill") return "atwill";
+  return f;
+}
+
+/** Seconds a clock frequency spans, or 0 for any other. */
+export function wondrousClockSpan(frequency) {
+  return CLOCK_SECONDS[wondrousFrequencyKey(frequency)] ?? 0;
+}
+
+/** Seconds until a clock-frequency use is ready again (0 = ready). */
+function wondrousClockLeft(item, frequency, now = 0) {
+  const span = wondrousClockSpan(frequency);
+  if (!span) return 0;
+  const stamp = item?.flags?.[SYSTEM_ID]?.[WONDROUS_USED_AT_FLAG];
+  if (stamp === undefined || stamp === null) return 0;
+  return Math.max(0, Number(stamp) + span - (Number(now) || 0));
+}
+
+/** Is this a frequency the use gate knows? */
+function knownFrequency(frequency) {
+  const f = wondrousFrequencyKey(frequency);
+  return KNOWN_FREQUENCIES.has(f) || wondrousClockSpan(f) > 0;
+}
+
+const waitText = (seconds) => (seconds >= 120 ? `${Math.ceil(seconds / 60)} minutes` : seconds > 60 ? "about 2 minutes" : `${Math.ceil(seconds)} seconds`);
+
 /** Is a Focus-frequency use spent until the next Refocus (3.626.0)? */
 function wondrousFocusSpent(item) {
   return Boolean(item?.flags?.[SYSTEM_ID]?.wondrousFocusExpended);
@@ -60,7 +102,7 @@ function wondrousUsedToday(item) {
 }
 
 /** What the use button says, or "" for an item with none. */
-export function wondrousUseLabel(item) {
+export function wondrousUseLabel(item, now = 0) {
   const use = wondrousUseOf(item);
   if (!use) return "";
   if (use.kind === "activate") {
@@ -69,10 +111,14 @@ export function wondrousUseLabel(item) {
     if (!left) return `${item.name}: used up today — renewed at daily preparation`;
     return `Use (1 minute): ${use.limited.map((u) => `${u.text}, ${u.left}/${u.perDay} left`).join("; ")}`;
   }
-  const freq = use.frequency === "daily" ? "1/day" : use.frequency === "focus" ? "Focus" : use.frequency === "atWill" ? "at will" : String(use.frequency ?? "");
+  const fk = wondrousFrequencyKey(use.frequency);
+  const freq = fk === "daily" ? "1/day" : fk === "focus" ? "Focus" : fk === "atwill" ? "at will" : String(use.frequency ?? "");
   if (use.kind === "use") {
     if (!wondrousActive(item)) return `${use.label}: invest and wear it to use (${use.activation}${freq ? `, ${freq}` : ""})`;
-    if (use.frequency === "daily" && wondrousUsedToday(item)) return `${use.label}: used today`;
+    if (!knownFrequency(use.frequency)) return `${use.label}: its frequency (${freq}) is not one the system knows`;
+    if (fk === "daily" && wondrousUsedToday(item)) return `${use.label}: used today`;
+    const wait = wondrousClockLeft(item, use.frequency, now);
+    if (wait > 0) return `${use.label}: ready again in ${waitText(wait)} (${freq})`;
     if (use.frequency === "focus" && wondrousFocusSpent(item)) return `${use.label}: expended — Refocus restores it`;
     return `${use.label} (${use.activation}${freq ? `, ${freq}` : ""})`;
   }
@@ -85,7 +131,7 @@ export function wondrousUseLabel(item) {
  * Whether the item may be used now, and why not.
  * @returns {{ok: boolean, reason?: string}}
  */
-export function wondrousUseRefusal(item) {
+export function wondrousUseRefusal(item, now = 0) {
   const use = wondrousUseOf(item);
   if (!use) return { ok: false, reason: "has nothing to use" };
   if (!wondrousActive(item)) {
@@ -94,11 +140,19 @@ export function wondrousUseRefusal(item) {
   if (use.kind === "activate" && !use.limited.some((u) => u.left > 0)) {
     return { ok: false, reason: "has no uses left today (renewed at daily preparation)" };
   }
-  if (use.frequency === "daily" && wondrousUsedToday(item)) {
+  if (use.kind !== "activate" && !knownFrequency(use.frequency)) {
+    return { ok: false, reason: `has a frequency the system does not know ("${use.frequency}"), so it is not used` };
+  }
+  const fk = wondrousFrequencyKey(use.frequency);
+  if (fk === "daily" && wondrousUsedToday(item)) {
     return { ok: false, reason: "has already been used today (1/day, renewed at daily preparation)" };
   }
-  if (use.frequency === "focus" && wondrousFocusSpent(item)) {
+  if (fk === "focus" && wondrousFocusSpent(item)) {
     return { ok: false, reason: "is expended — Refocus restores it" };
+  }
+  const wait = use.kind === "activate" ? 0 : wondrousClockLeft(item, use.frequency, now);
+  if (wait > 0) {
+    return { ok: false, reason: `is not ready again for ${waitText(wait)} (${use.frequency})` };
   }
   return { ok: true };
 }

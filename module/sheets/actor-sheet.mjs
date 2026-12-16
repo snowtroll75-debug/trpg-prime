@@ -1677,7 +1677,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           row.wondrousReported = wondrousEffects.reported;
           // INVESTED AND WORN (3.617.1, G1 of the 3.617.0 drive; R16).
           row.wondrousActive = wondrousActive(item) && wondrousEffects.summary.length > 0;
-          row.wondrousUse = wondrousUseLabel(item);
+          row.wondrousUse = wondrousUseLabel(item, Number(game.time?.worldTime ?? 0));
           groups.wondrousItems.push(row);
         } else {
           groups.gear.push(row);

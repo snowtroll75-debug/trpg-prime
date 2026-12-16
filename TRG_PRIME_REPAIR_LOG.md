@@ -1,3 +1,21 @@
+## R-0125 — World-clock frequencies (1/minute, 1/hour) for rune and wondrous activations; unknown frequencies refused (3.721.64)
+
+- **Asked by:** Dreams & Shadows Block 11 (Chapter 9: 17 entries at 1/hour, 11 at 1/minute). Graham's Q1 ruling of 16 December 2026: "Core seam 3.721.64".
+- **Found:**
+  - `rune-declarations.mjs` `runeFrequencyAllows` knew minute and round only, and returned true for anything else, so an unknown frequency ran unlimited.
+  - The wondrous use gate knew daily and Focus only.
+- **Changed:**
+  - `FREQUENCY_SECONDS` gains hour / 1/hour (3600). An unknown frequency now returns false.
+  - `wondrous-use.mjs`:
+    - `wondrousFrequencyKey`, `wondrousClockSpan`, `wondrousClockLeft`; `WONDROUS_USED_AT_FLAG` ("wondrousUsedAt", world seconds).
+    - `wondrousUseRefusal(item, now)` refuses an unknown frequency and a clock still running.
+    - `wondrousUseLabel(item, now)` counts down.
+    - "1/day" reads as daily.
+  - `wondrous-use-workflow.mjs` passes the world time and stamps a clock use once it ran.
+  - `rune-actions.mjs` gives a declared rune action its `clockFrequency`. `rune-actions-workflow.mjs` `useDeclaredRune` refuses a running clock before paying, and stamps it once paid.
+- **Checked:** every frequency the core and the published modules (PoF, IT, EA, EoS) pass to the rune clock is daily, 1/minute, at will or empty.
+- **Checks:** verify-fixes-3721-64; mutate-fixes-3721-64.
+
 ## R-0124 — A poison stage's conditions with their own durations, and rolled values (3.721.63)
 
 - **Asked for:** Dreams & Shadows Block 10 audit, Graham's Q1 ("Core seam: own durations") and Q2 ("Roll it, give Bleeding"), 16 December 2026.

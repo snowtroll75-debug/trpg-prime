@@ -336,6 +336,9 @@ function declaredRuneAction(chosen, kind) {
     energy: "",
     declared: true,
     focus: frequency === "focus",
+    // 1/MINUTE AND 1/HOUR (3.721.64, R-0125): a clock frequency, enforced by the
+    // world-time markers the declared reactions already use (rune-declarations.mjs).
+    clockFrequency: ["1/minute", "1/hour"].includes(frequency.trim().toLowerCase()) ? frequency.trim().toLowerCase() : "",
     effect: raw.effect && typeof raw.effect === "object" ? raw.effect : {}
   };
 }
