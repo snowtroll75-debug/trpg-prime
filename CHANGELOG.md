@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.60 — 16 December 2026: a sourcebook's class feat opened to another sourcebook's class
+
+Full notes in `release-notes-3.721.60.md` (R-0121). No migration, no compendium changes.
+
+- A class feat that belongs to one sourcebook's class, and is named in another class's existing-feat list, is now offered to that class too. For example, Pillars of Faith opens Echoes of Steel's Primal Endurance to the Folkwarden and the Shaman.
+
 ## 3.721.59 — 15 December 2026: seams for Dreams & Shadows Block 8
 
 Full notes in `release-notes-3.721.59.md` (R-0120). No migration, no compendium changes.

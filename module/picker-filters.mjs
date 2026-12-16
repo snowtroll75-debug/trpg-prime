@@ -1009,7 +1009,13 @@ export function buildPickerFilter(slotKey, context = {}) {
         // the class without its trait stays closed.
         const ownTraits = parseNames(entry.system?.traits);
         const openedByTrait = parseNames(traitClasses).filter((c) => ownTraits.includes(c));
-        if (!matchesSource(entry.system?.sourceClass, [className, ...openedByTrait].join(", "))) return false;
+        // A REGISTERED ACCESS LIST PASSES THE SOURCE GATE TOO (3.721.60, R-0121),
+        // as the racial branch above already does: Pillars of Faith opens Echoes
+        // of Steel's Primal Endurance (source-tagged Beastwalker) to the
+        // Folkwarden and the Shaman, and the tag refused it before the list was
+        // read. Core feats carry no source tag, so lists of them were unaffected.
+        if (!matchesSource(entry.system?.sourceClass, [className, ...openedByTrait].join(", "))
+          && !hasRegisteredFeatAccess("class", className, entry.name)) return false;
         const CLASS_NAMES = ["bard", "cleric", "crusader", "druid", "fighter", "ranger", "rogue", "wizard"];
         const ARCHETYPE_NAMES = ["adventurer", "aegis", "alchemist", "animist", "arcanist", "archer",
           "armour master", "artificer", "assassin", "blessed by the gods", "cavalier", "champion",

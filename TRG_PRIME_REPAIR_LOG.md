@@ -1,3 +1,11 @@
+## R-0121 — A registered class access passes the source gate (3.721.60)
+
+- **Asked for:** Graham approved the fix ("Yes please", 16 December 2026). It was found in the live check of Pillars of Faith 0.13.5.
+- **The bug** (picker-filters.mjs, the classFeat branch): a feat whose `sourceClass` named another class was refused before `hasRegisteredFeatAccess("class", …)` was read. As a result, Echoes of Steel's Primal Endurance (Beastwalker) was never offered to the Folkwarden or the Shaman, although Pillars of Faith's V1.2 list opens it to both. The racial branch already accepted either the tag or the list; the class branch now does the same. Core feats carry no source tag, so lists of core feats were never affected.
+- **Re-anchored:** mutate-block7-core's "an opened trait never passes the source gate" (the line is now split in two; the check is unchanged).
+- **Found on the way:** the mutation suites' "the version is not raised" anchors are written escaped (`\"version\": \"3.721.58\"`). The version raises of 3.721.59 missed them, so 96 suites reported ANCHOR MISSING for that one mutation. They now read 3.721.60. mutate-block7-core, mutate-fixes-3721-57, mutate-release-links and mutate-chapter4 were rerun: all caught.
+- **Checks:** verify-fixes-3721-60; mutate-fixes-3721-60.
+
 ## R-0120 — Seams for Dreams & Shadows Block 8 (3.721.59)
 
 - **Asked for:** Dreams & Shadows Block 8 ("Okay lets continue"), on the Block 8 audit's C1 and Graham's rulings of 15 December 2026 (Q1: "Enforce it, as Pick Pocket"; Q5: "One release").
