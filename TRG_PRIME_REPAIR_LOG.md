@@ -1,3 +1,10 @@
+## R-0122 — The Death or Fatal save decides, not the row's words (3.721.61)
+
+- **Asked for:** "Please look into it" (the Dead status found in the Dreams & Shadows 0.13.0 live test), then "Yes: the save decides" (Graham, 16 December 2026).
+- **Found:** `resolveEffectiveConditions` reads "Target dies instantly" as a `dead` tag on six rows (Bludgeoning 99, Piercing 96 and 99, Acid 99, Electricity 96, Mental 99), all Death or Fatal rows. `rollCriticalInjury` applied the row's tags after the Death/Fatal branch, whatever the save or a damage route had decided. Live: Mental 99 on a dream form routed to Dream Defeat, and the waking actor was left Dead at 12 HP, with `isDead` false.
+- **Fixed** (combat/attack.mjs `tagsAfterDeathSave`; combat/attack-workflow.mjs): on a Death or Fatal row the `dead` tag is dropped before any tag is applied. The death is the save's (Dying past the Death State, then `reapDead`) or the route's. Every other tag, and a failed save, is unchanged.
+- **Checks:** verify-fixes-3721-61; mutate-fixes-3721-61.
+
 ## R-0121 — A registered class access passes the source gate (3.721.60)
 
 - **Asked for:** Graham approved the fix ("Yes please", 16 December 2026). It was found in the live check of Pillars of Faith 0.13.5.

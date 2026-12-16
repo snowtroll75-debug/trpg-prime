@@ -20,7 +20,7 @@ const MUTATIONS = [
   { file: MG, name: "the schema not raised", from: "export const TRG_SCHEMA_VERSION = \"3.721.52\";", to: "export const TRG_SCHEMA_VERSION = \"3.721.51\";", breaks: "O3" },
   { file: DF, name: "the fix names another feat", from: "\"id\": \"arcanist-note-spellbook\",\n      \"op\": \"editEffect\",\n      \"pack\": \"feats\",\n      \"name\": \"Arcanist\",", to: "\"id\": \"arcanist-note-spellbook\",\n      \"op\": \"editEffect\",\n      \"pack\": \"feats\",\n      \"name\": \"Arcane Knight\",", breaks: "N1" },
   { file: DF, name: "the new text keeps the old card", from: "on the Magic tab (Arcanist — Memorisation card).", to: "on the Magic tab (Arcanist card).", all: true, breaks: "N3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.60\"", to: "\"version\": \"3.721.51\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.61\"", to: "\"version\": \"3.721.51\"", breaks: "R3" }
 ];
 
 function run() {

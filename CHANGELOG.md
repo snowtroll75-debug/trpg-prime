@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.61 — 16 December 2026: the Death or Fatal save decides, not the row's words
+
+Full notes in `release-notes-3.721.61.md` (R-0122). No migration, no compendium changes.
+
+- Six critical rows' "Target dies instantly" no longer applies a Dead condition of its own. A creature that makes its Death or Fatal save, or whose dream form takes the death as Dream Defeat, is no longer marked Dead.
+
 ## 3.721.60 — 16 December 2026: a sourcebook's class feat opened to another sourcebook's class
 
 Full notes in `release-notes-3.721.60.md` (R-0121). No migration, no compendium changes.

@@ -1313,6 +1313,24 @@ export function deathOrFatalSave(row, damageType, attackBonus) {
   };
 }
 
+/**
+ * THE SAVE DECIDES THE DEATH, NOT THE ROW'S WORDS (3.721.61, R-0122; found
+ * live testing Dreams & Shadows 0.13.0, 16 December 2026). Six Death and
+ * Fatal rows end "Target dies instantly", and the effect parser reads that as
+ * a Dead condition, which was applied with the row's other conditions after
+ * the save — so a creature that made its Death save, or whose dream form took
+ * the death instead (a damage route), was still marked Dead. On a Death or
+ * Fatal row the save (or the route) alone decides; the tag is dropped.
+ *
+ * @param {Array<{key: string}>} tags the row's condition tags
+ * @param {object|null} save what `deathOrFatalSave` returned
+ * @returns {Array<{key: string}>}
+ */
+export function tagsAfterDeathSave(tags, save) {
+  const list = Array.isArray(tags) ? tags : [];
+  return save ? list.filter((t) => t?.key !== "dead") : list;
+}
+
 /** Chaos on a critical injury roll: an unmodified 66. */
 export const CRITICAL_CHAOS_FACE = 66;
 

@@ -22,6 +22,7 @@ import {
   criticalBecomesSubdual,
   drAfterRendingAndPenetrating,
   deathOrFatalSave,
+  tagsAfterDeathSave,
   effectiveFumbleDC,
   extractTraitValue,
   extractVersatileType,
@@ -5185,6 +5186,9 @@ export async function rollCriticalInjury(
       applySerratedBonus(resolveEffectiveConditions(row, targetArmour), hasSerrated),
       { active: savageActive, severity, bleedBonus: savageBleedBonus }
     ), { active: skeweringActive, severity }), tableKey, DAMAGE_TYPES);
+    // A DEATH OR FATAL ROW'S "dies instantly" IS THE SAVE'S TO DECIDE (3.721.61, R-0122): the save
+    // above (or the route that answered for it) already settled it; the parsed Dead tag is dropped.
+    tags = tagsAfterDeathSave(tags, save);
     // PLANT RESISTANCE (Creature Codex; 3.631.0): "Creatures of the plant
     // type always suffer additional HP damage, bleed and recurring damage
     // results. Other critical results only affect them if the result is

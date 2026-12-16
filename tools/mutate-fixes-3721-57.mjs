@@ -56,7 +56,7 @@ const MUTATIONS = [
   { file: RG, name: "Silent Hunt's full Speed never reached", from: "  if (reach && reach.fullAt && value >= reach.fullAt) return \"strideFull\";", to: "", breaks: "Q2" },
   { file: RG, name: "Silent Hunt's half Speed never reached", from: "  if (reach && reach.halfAt && value >= reach.halfAt) return \"stride\";", to: "", breaks: "Q2" },
   { file: SP, name: "the map's offer reads no declarations", from: "      carriers: pursuitCarriers(ranger)\n", to: "      carriers: []\n", breaks: "Q5" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.60\"", to: "\"version\": \"3.721.56\"", breaks: "Z3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.61\"", to: "\"version\": \"3.721.56\"", breaks: "Z3" }
 ];
 
 function run() {
