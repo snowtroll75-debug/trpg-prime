@@ -371,3 +371,35 @@ export function coatApAfter(ap, reduction) {
   if (!reduction || base <= 0) return base;
   return Math.max(1, base - reduction.by);
 }
+
+/**
+ * A STAGE'S CONDITIONS, READY TO APPLY (3.721.63, R-0124; Dreams & Shadows
+ * Block 10, Graham's Q1 and Q2 of 16 December 2026). Pure.
+ *
+ * Each entry `{ key, value?, duration? }` becomes `{ key, label, value,
+ * duration, rollValue }`:
+ *   - an unknown condition is dropped;
+ *   - an unvalued condition's value is null;
+ *   - a valued one takes a number, or a die ("1d4": Black Lace Venom's
+ *     "1d4 bleed damage"), returned as `rollValue` for the caller to roll
+ *     when the stage takes hold (value 1 until it does);
+ *   - `duration` ("1 round") is the condition's own clock, where the stage's
+ *     conditions last different times ("confused (1 round) and sickened 1
+ *     (1 minute)"); "" means the stage's own.
+ *
+ * @param {Array<object>} conditions
+ * @param {object} registry the CONDITIONS registry (passed, so this stays pure)
+ */
+export function stageConditionPlan(conditions, registry) {
+  const out = [];
+  for (const c of Array.isArray(conditions) ? conditions : []) {
+    const def = registry?.[c?.key];
+    if (!def) continue;
+    const raw = c.value;
+    const die = typeof raw === "string" && /^\s*\d*d\d+(\s*[+-]\s*\d+)?\s*$/i.test(raw) ? raw.trim() : "";
+    const value = !def.valued ? null : die ? 1 : Math.max(1, Number(raw ?? 1) || 1);
+    out.push({ key: c.key, label: def.label, value, duration: String(c.duration ?? "").trim(), rollValue: def.valued ? die : "" });
+  }
+  return out;
+}
+

@@ -1,3 +1,12 @@
+## R-0124 — A poison stage's conditions with their own durations, and rolled values (3.721.63)
+
+- **Asked for:** Dreams & Shadows Block 10 audit, Graham's Q1 ("Core seam: own durations") and Q2 ("Roll it, give Bleeding"), 16 December 2026.
+- **Added:**
+  - **The plan** (poisons.mjs `stageConditionPlan`, pure): each stage condition `{key, value?, duration?}` is resolved against the registry. A valued condition's value may be a die, returned as `rollValue`; `duration` is the condition's own clock.
+  - **The workflow** (combat/affliction-workflow.mjs `applyPoisonConditions`): it rolls the dice when the stage takes hold, then applies one group per clock — each condition's own duration, else the stage's `conditionDuration`. The record keeps the rolled value, so `conditionsToWithdraw` takes back what was given.
+  - The core's own poisons are unchanged: no own durations, numbered values.
+- **Checks:** verify-fixes-3721-63; mutate-fixes-3721-63.
+
 ## R-0123 — Character sheet colours (3.721.62)
 
 - **Asked for:** "implement some sort of ability to change the background colour of character sheets with an in-built colourwheel just to give different characters a bit of individuality. This would be an option that could be turned on and off in settings." (Graham, 16 December 2026.)

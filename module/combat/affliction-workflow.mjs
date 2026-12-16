@@ -15,7 +15,7 @@ import {
 } from "../afflictions.mjs";
 import { rollCriticalInjury } from "./attack-workflow.mjs";
 import {
-  POISON_FLAG, conditionsToWithdraw, exposureResult, poisonCriticalSeverity, stageIntervalRounds
+  POISON_FLAG, conditionsToWithdraw, exposureResult, poisonCriticalSeverity, stageConditionPlan, stageIntervalRounds
 } from "../poisons.mjs";
 import { CONDITIONS } from "../conditions/registry.mjs";
 import { isActingClientFor } from "../acting-gm.mjs";
@@ -200,33 +200,50 @@ async function withdrawStageConditions(actor, item) {
 
 /** Put on the conditions a stage (or a one-save outcome) inflicts, and record them. */
 async function applyPoisonConditions(actor, item, entry) {
-  const tags = (entry?.conditions ?? [])
-    .filter((c) => CONDITIONS[c?.key])
-    .map((c) => ({ key: c.key, label: CONDITIONS[c.key].label, value: CONDITIONS[c.key].valued ? Number(c.value ?? 1) : null }));
-  if (!tags.length) return [];
+  // OWN DURATIONS AND ROLLED VALUES (3.721.63, R-0124; Dreams & Shadows Block 10, Graham's Q1 and Q2):
+  // a condition may carry its own `duration` ("confused (1 round) and sickened 1 (1 minute)"), and
+  // its `value` may be a die ("1d4 bleed damage": Bleeding of the rolled value). See stageConditionPlan.
+  const planned = stageConditionPlan(entry?.conditions, CONDITIONS);
+  if (!planned.length) return [];
+  for (const c of planned) {
+    if (c.rollValue) c.value = Math.max(1, Number((await new Roll(c.rollValue).evaluate()).total) || 1);
+  }
   // A TIMED CONDITION (Oil of Taggit's "Unconscious … 1d3 hours", Kamarsk's
   // "blinded for 1 hour") carries its own clock; a stage's conditions last
   // as long as the stage does, and are taken back when it changes.
-  let timing = {};
-  const durationText = String(entry.conditionDuration ?? entry.duration ?? "").trim();
-  if (durationText && !/permanent/i.test(durationText)) {
+  const timingFor = async (durationText) => {
+    if (!durationText || /permanent/i.test(durationText)) return {};
     const m = /^(\d+d\d+|\d+)\s*(round|minute|hour)s?$/i.exec(durationText);
-    if (m) {
-      const amount = /d/i.test(m[1]) ? (await new Roll(m[1]).evaluate()).total : Number(m[1]);
-      const unit = m[2].toLowerCase();
-      const seconds = amount * (unit === "round" ? 6 : unit === "minute" ? 60 : 3600);
-      timing = { spellEffect: true, spellEffectEnd: Number(game.time?.worldTime ?? 0) + seconds };
-      if (unit === "round" && game.combat?.started) timing.expiresRound = Number(game.combat.round ?? 0) + amount;
-    }
-  }
+    if (!m) return {};
+    const amount = /d/i.test(m[1]) ? (await new Roll(m[1]).evaluate()).total : Number(m[1]);
+    const unit = m[2].toLowerCase();
+    const seconds = amount * (unit === "round" ? 6 : unit === "minute" ? 60 : 3600);
+    const timing = { spellEffect: true, spellEffectEnd: Number(game.time?.worldTime ?? 0) + seconds };
+    if (unit === "round" && game.combat?.started) timing.expiresRound = Number(game.combat.round ?? 0) + amount;
+    return timing;
+  };
+  const stageText = String(entry.conditionDuration ?? entry.duration ?? "").trim();
   const { applyConditionTags, formatAppliedTags } = await import("./effect-application-workflow.mjs");
-  const before = Object.fromEntries(tags.map((t) => [t.key, Boolean(actor.hasCondition?.(t.key))]));
-  const applied = await applyConditionTags(actor, tags, timing);
+  const before = Object.fromEntries(planned.map((t) => [t.key, Boolean(actor.hasCondition?.(t.key))]));
+  const applied = [];
+  const lines = [];
+  // One application per clock: the stage's own, then each condition that names its own.
+  const groups = new Map();
+  for (const c of planned) {
+    const clock = c.duration || stageText;
+    if (!groups.has(clock)) groups.set(clock, []);
+    groups.get(clock).push({ key: c.key, label: c.label, value: c.value });
+  }
+  for (const [clock, tags] of groups) {
+    const done = await applyConditionTags(actor, tags, await timingFor(clock));
+    applied.push(...done);
+    lines.push(`${formatAppliedTags(done)}${clock ? ` (${clock})` : ""}`);
+  }
   const record = applied
     .filter((a) => !a.immune)
-    .map((a) => ({ key: a.key, value: tags.find((t) => t.key === a.key)?.value ?? null, added: !before[a.key] }));
+    .map((a) => ({ key: a.key, value: planned.find((t) => t.key === a.key)?.value ?? null, added: !before[a.key] }));
   if (item?.id && actor.items?.get?.(item.id)) await setRecord(item, { applied: record });
-  return [line(`${actor.name}: ${formatAppliedTags(applied)}${durationText ? ` (${durationText})` : ""}.`)];
+  return [line(`${actor.name}: ${lines.join("; ")}.`)];
 }
 
 /**
