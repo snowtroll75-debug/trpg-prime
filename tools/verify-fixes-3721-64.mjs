@@ -77,8 +77,19 @@ const W = await mod("wondrous-use.mjs");
   ok("D3 only to the reactions that asked", /const asking = partial \? specs\.filter\(\(s\) => s\.partial === true\) : specs;/.test(RW) && /for \(const spec of asking\) \{/.test(RW));
 }
 
+/* E — Death Mark chooses its mark from the scene (Graham, 16 Dec 2026: "It does not seem to allow the character to target their opponent") */
+{
+  const F = read("module", "feats-workflow.mjs");
+  const dm = F.slice(F.indexOf('"death mark": {'), F.indexOf('"agile display": {'));
+  ok("E1 a single Foundry target is the mark", /let markedToken = game\.user\?\.targets\?\.size === 1 \? game\.user\.targets\.first\(\) : null;/.test(dm));
+  ok("E2 with none, the core's own picker is shown before any name is asked", /if \(!markedToken\) \{\s*const \{ promptTargetSelection \} = await import\("\.\/combat\/targeting\.mjs"\);/.test(dm)
+    && dm.indexOf("promptTargetSelection(actor") < dm.indexOf('await enterText("Death Mark"'));
+  ok("E3 a cancelled picker spends nothing", /if \(!chosen\) return;/.test(dm) && dm.indexOf("if (!chosen) return;") < dm.indexOf("system.resources.ap.value"));
+  ok("E4 a single creature: two chosen is refused", /if \(picked\.length > 1\) \{\s*ui\.notifications\.warn\("Death Mark: you designate a single creature — choose one\."\);\s*return;\s*\}/.test(dm));
+}
+
 /* Z — records */
-ok("Z1 repair log", /## R-0125 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
+ok("Z1 repair log", /## R-0125 /.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0126 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("Z2 notes", ["1/hour", "1/minute", "unknown"].every((w) => read("release-notes-3.721.64.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 64; })());
 

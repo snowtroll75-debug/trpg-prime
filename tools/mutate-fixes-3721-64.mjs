@@ -27,6 +27,9 @@ const MUTATIONS = [
   { file: M("module", "module-api.mjs"), name: "a Partial never asked for", from: ", partial: Boolean(after) && spec?.partial === true }", to: " }", breaks: "D1" },
   { file: M("module", "reactions", "reactions-workflow.mjs"), name: "a Partial put to every reaction", from: "const asking = partial ? specs.filter((s) => s.partial === true) : specs;", to: "const asking = specs;", breaks: "D3" },
   { file: M("module", "reactions", "reactions-workflow.mjs"), name: "a Partial dropped again", from: "  if (!succeeded && !failed && !partial) return { check, rerolled: false, lines };", to: "  if (!succeeded && !failed) return { check, rerolled: false, lines };", breaks: "D2" },
+  { file: M("module", "feats-workflow.mjs"), name: "Death Mark asks for a typed name again", from: "      if (!markedToken) {\n        const { promptTargetSelection }", to: "      if (false) {\n        const { promptTargetSelection }", breaks: "E2" },
+  { file: M("module", "feats-workflow.mjs"), name: "Death Mark takes the first of several targets", from: "game.user?.targets?.size === 1 ? game.user.targets.first() : null;", to: "game.user?.targets?.first?.() ?? null;", breaks: "E1" },
+  { file: M("module", "feats-workflow.mjs"), name: "Death Mark marks two", from: "        if (picked.length > 1) {\n", to: "        if (false) {\n", breaks: "E4" },
   { file: RW, name: "rune action stamped never", from: "  if (clock) {\n    const marks = clock.runeUseUpdates(", to: "  if (false) {\n    const marks = clock.runeUseUpdates(", breaks: "C7" }
 ];
 

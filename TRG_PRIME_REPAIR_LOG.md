@@ -1,3 +1,13 @@
+## R-0126 — Death Mark chooses its mark from the scene (3.721.64)
+
+- **Reported by Graham**, 16 December 2026: "I need you to have a look at the Death Mark assassin ability. It does not seem to allow the character to target their opponent at the moment."
+- **Found:** `feats-workflow.mjs` "death mark" read `game.user.targets.first()`. With nothing targeted it went straight to `enterText`, a typed name: the note-only half, which no rule can scope to (no uuid). A player who had not targeted first was never offered the creatures.
+- **Changed:**
+  - A single Foundry target is taken as before.
+  - Otherwise `promptTargetSelection` (the attack's picker) is shown. Cancelling returns before the AP is spent; more than one chosen is refused ("a single creature").
+  - The typed name remains only for an empty choice.
+- **Checks:** verify-fixes-3721-64 E1–E4; mutate-fixes-3721-64.
+
 ## R-0125 — World-clock frequencies (1/minute, 1/hour) for rune and wondrous activations; unknown frequencies refused (3.721.64)
 
 - **Asked by:** Dreams & Shadows Block 11 (Chapter 9: 17 entries at 1/hour, 11 at 1/minute). Graham's Q1 ruling of 16 December 2026: "Core seam 3.721.64".

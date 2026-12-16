@@ -7385,7 +7385,30 @@ export const FEAT_AUTOMATION = {
   "death mark": {
     hint: "3 AP: designate your mark — +2 circumstance to Attack/Perception/Feint against it; deadly on agile/finesse/unarmed/close-range attacks.",
     async use(actor, item) {
-      const markedToken = game.user?.targets?.first?.() ?? null;
+      /*
+       * THE MARK IS CHOSEN FROM THE SCENE (3.721.64, R-0126; Graham, 16 December
+       * 2026: "It does not seem to allow the character to target their opponent").
+       * This took the Foundry target and, with none set, went straight to a typed
+       * name — the note-only half nothing can scope to. A player who had not
+       * targeted first was never shown the creatures at all. With no single target
+       * it now asks with the core's own picker, as an attack does; one creature is
+       * marked ("a single creature"), and only an empty choice falls back to a name.
+       */
+      let markedToken = game.user?.targets?.size === 1 ? game.user.targets.first() : null;
+      if (!markedToken) {
+        const { promptTargetSelection } = await import("./combat/targeting.mjs");
+        const chosen = await promptTargetSelection(actor, {
+          title: "Death Mark — Choose Your Mark",
+          prompt: "Choose the single creature to mark. You must be able to see and hear it."
+        });
+        if (!chosen) return;
+        const picked = Array.from(game.user?.targets ?? []);
+        if (picked.length > 1) {
+          ui.notifications.warn("Death Mark: you designate a single creature — choose one.");
+          return;
+        }
+        markedToken = picked[0] ?? null;
+      }
       const targetName = markedToken?.name ??
         await enterText("Death Mark", "Creature to mark (you must see and hear it)", "e.g. Varrok the Cruel");
       if (!targetName) return;
