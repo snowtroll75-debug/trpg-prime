@@ -165,10 +165,22 @@ async function setRecord(item, patch) {
   await item.setFlag("trg-prime", AFFLICTION_FLAG, { ...recordOf(item), ...patch });
 }
 
+/**
+ * WHAT THE AFFLICTION HOLDS: everything it recorded but a condition with its own
+ * printed duration (3.721.63, R-0124; Graham's ruling of 16 Dec 2026, "printed
+ * duration wins" over page 232's "cannot be removed while the affliction
+ * persists"). That condition's clock ends it, as the book prints; the lock and
+ * the stage withdrawal both leave it alone.
+ */
+function heldEntries(applied) {
+  return (Array.isArray(applied) ? applied : []).filter((a) => a && !a.ownClock);
+}
+
 /** Take back the conditions the affliction's current stage put on. */
 async function withdrawStageConditions(actor, item) {
-  const applied = recordOf(item).applied ?? [];
-  if (!applied.length) return;
+  const all = recordOf(item).applied ?? [];
+  if (!all.length) return;
+  const applied = heldEntries(all);
   /*
    * THE AFFLICTION'S OWN HAND (3.583.1; F1 of the 3.583.0 live drive).
    *
@@ -241,7 +253,15 @@ async function applyPoisonConditions(actor, item, entry) {
   }
   const record = applied
     .filter((a) => !a.immune)
-    .map((a) => ({ key: a.key, value: planned.find((t) => t.key === a.key)?.value ?? null, added: !before[a.key] }));
+    .map((a) => {
+      const plannedAs = planned.find((t) => t.key === a.key);
+      const entry = { key: a.key, value: plannedAs?.value ?? null, added: !before[a.key] };
+      // ITS OWN PRINTED DURATION GOVERNS IT (3.721.63, R-0124; Graham's ruling of
+      // 16 Dec 2026, "printed duration wins"): False Dawn's "confused (1 round)" is
+      // not held by page 232's lock, nor taken back by a stage change. See `heldEntries`.
+      if (plannedAs?.duration) entry.ownClock = true;
+      return entry;
+    });
   if (item?.id && actor.items?.get?.(item.id)) await setRecord(item, { applied: record });
   return [line(`${actor.name}: ${lines.join("; ")}.`)];
 }
@@ -800,7 +820,7 @@ function afflictionsHolding(actor, statusKey) {
   if (!key) return [];
   return Array.from(actor?.items ?? [])
     .filter((i) => i.type === "affliction")
-    .filter((i) => (recordOf(i).applied ?? []).some((a) => a.key === key));
+    .filter((i) => heldEntries(recordOf(i).applied).some((a) => a.key === key));
 }
 
 /** Release everything an affliction holds — its cure, and the GM's route. */

@@ -127,10 +127,10 @@ const MUTATIONS = [
   { name: "the patch version is not raised", file: SJ, from: "\"version\": \"3.721.63\"", to: "\"version\": \"3.673.0\"", breaks: "Z1" },
   // 3.673.2 (the timed rune's two cards)
   { name: "THE DEFECT: the round clock says \"expires\" over the rune's own ending", file: m("combat", "effect-application-workflow.mjs"), from: "      if (!speaksAtItsOwnEnd(effect)) expired.push(label);", to: "      expired.push(label);", breaks: "L2" },
-  { name: "the world clock says \"expires\" over the rune's own ending", file: m("combat", "effect-application-workflow.mjs"), from: "      if (!speaksAtItsOwnEnd(effect)) expired.push(statusId", to: "      if (true) expired.push(statusId", breaks: "L2" },
+  { name: "the world clock says \"expires\" over the rune's own ending", file: m("combat", "effect-application-workflow.mjs"), from: "      const speaks = !speaksAtItsOwnEnd(effect);", to: "      const speaks = true;", breaks: "L2" },
   { name: "no effect speaks for itself", file: m("combat", "effect-expiry.mjs"), from: "  return Boolean(effect?.flags?.[\"trg-prime\"]?.[RUNE_TIMER_FLAG]);", to: "  return false;", breaks: "L2" },
   { name: "every effect speaks for itself, so nothing is announced", file: m("combat", "effect-expiry.mjs"), from: "  return Boolean(effect?.flags?.[\"trg-prime\"]?.[RUNE_TIMER_FLAG]);", to: "  return true;", breaks: "L2" },
-  { name: "a silenced timer is not ended", file: m("combat", "effect-application-workflow.mjs"), from: "      if (!speaksAtItsOwnEnd(effect)) expired.push(label);", to: "      if (speaksAtItsOwnEnd(effect)) continue;\n      expired.push(label);", breaks: "L2" },
+  { name: "a silenced timer is not ended", file: m("combat", "effect-application-workflow.mjs"), from: "      // `releaseStasis`.\n      await endEffect(effect, actor);", to: "      // `releaseStasis`.\n      if (speaksAtItsOwnEnd(effect)) continue;\n      await endEffect(effect, actor);", breaks: "L2" },
   { name: "the timer's lapse says the manual ending", file: m("rune-timers-workflow.mjs"), from: "      const lapsed = how !== \"manual\";", to: "      const lapsed = false;", breaks: "L2" },
   { name: "the second patch version is not raised", file: SJ, from: "\"version\": \"3.721.63\"", to: "\"version\": \"3.673.1\"", breaks: "Z2" },
   // 3.673.3 (F3 of the 3.673.2 live test)

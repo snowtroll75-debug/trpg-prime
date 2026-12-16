@@ -696,6 +696,19 @@ function stillOn(effect, owner) {
   return Boolean(effects.get(effect?.id));
 }
 
+/**
+ * SAID ONLY ONCE IT HAS ENDED (3.721.63, R-0124; found in the Dreams & Shadows
+ * Block 10 live drive). A delete can be refused — page 232's affliction lock
+ * returns false from `preDeleteActiveEffect` — and Foundry then resolves the
+ * delete quietly. The sweeps announced the label first, so a refused effect
+ * posted "Confused expires." while staying on, and again on every tick of the
+ * clock. The label is now pushed, and the spell's items removed, only when the
+ * effect is really gone.
+ */
+function endedForReal(effect, owner) {
+  return !stillOn(effect, owner);
+}
+
 /** Claim an effect for this sweep; null when another sweep already has it. */
 function claimExpiry(effect, owner = effect?.parent) {
   const key = effect?.uuid ?? `${owner?.uuid ?? owner?.id ?? ""}.${effect?.id ?? ""}`;
@@ -765,8 +778,6 @@ export async function expireTimedConditions(actor, currentRound, { turnOf = null
     try {
       const statusId = effect.statuses?.values?.().next?.()?.value ?? null;
       const label = statusId ? (CONDITIONS[statusId]?.label ?? effect.name) : effect.name;
-      // A RUNE'S TIMER SAYS ITS OWN ENDING (3.673.1) — see speaksAtItsOwnEnd.
-      if (!speaksAtItsOwnEnd(effect)) expired.push(label);
       // THE CAST IS READ BEFORE THE EFFECT IS DELETED, because afterwards
       // there is nothing left to ask which cast it belonged to. Same order
       // as `expireSpellEffects`, for the same reason.
@@ -774,6 +785,10 @@ export async function expireTimedConditions(actor, currentRound, { turnOf = null
       // A STASIS LETS ITS CREATURE'S CLOCKS GO FIRST (3.614.1, F1) — see
       // `releaseStasis`.
       await endEffect(effect, actor);
+      // SAID ONLY ONCE IT HAS ENDED (3.721.63, R-0124) — see `endedForReal`.
+      if (!endedForReal(effect, actor)) continue;
+      // A RUNE'S TIMER SAYS ITS OWN ENDING (3.673.1) — see speaksAtItsOwnEnd.
+      if (!speaksAtItsOwnEnd(effect)) expired.push(label);
       // AND ANYTHING THE SPELL BUILT (3.514.0) — the third route, and the
       // one that was missing. See removeSpellItemsByCastId's header.
       await removeSpellItemsByCastId(actor, castId);
@@ -808,9 +823,10 @@ export async function expireAtTurnEnd(actor, { turnOf = null, round = 0, combata
     try {
       const ended = effect.statuses?.values?.().next?.()?.value ?? null;
       const endedLabel = ended ? (CONDITIONS[ended]?.label ?? effect.name) : effect.name;
-      if (!speaksAtItsOwnEnd(effect)) expired.push(endedLabel);
       const castId = effect.getFlag?.(SYSTEM_ID, CAST_ID_FLAG) ?? null;
       await endEffect(effect, actor);
+      if (!endedForReal(effect, actor)) continue;
+      if (!speaksAtItsOwnEnd(effect)) expired.push(endedLabel);
       await removeSpellItemsByCastId(actor, castId);
     } finally {
       expiring.delete(claim);
@@ -857,8 +873,8 @@ export async function expireSpellEffects(actor, worldTime) {
     if (!claim) continue;
     try {
       const statusId = effect.statuses?.values?.().next?.()?.value ?? null;
-      // A RUNE'S TIMER SAYS ITS OWN ENDING (3.673.1) — see speaksAtItsOwnEnd.
-      if (!speaksAtItsOwnEnd(effect)) expired.push(statusId ? (CONDITIONS[statusId]?.label ?? effect.name) : effect.name);
+      const said = statusId ? (CONDITIONS[statusId]?.label ?? effect.name) : effect.name;
+      const speaks = !speaksAtItsOwnEnd(effect);
       // THE CAST IS READ BEFORE THE EFFECT IS DELETED, because afterwards
       // there is nothing left to ask which cast it belonged to.
       const castId = effect.getFlag?.(SYSTEM_ID, CAST_ID_FLAG) ?? null;
@@ -869,6 +885,9 @@ export async function expireSpellEffects(actor, worldTime) {
       // there for why it must. Everything else the sweep finds is still
       // here and still ours to remove.
       if (actor.effects.get(effect.id)) await endEffect(effect, actor);
+      // SAID ONLY ONCE IT HAS ENDED (3.721.63, R-0124) — see `endedForReal`.
+      if (!endedForReal(effect, actor)) continue;
+      if (speaks) expired.push(said);
       await removeSpellItemsByCastId(actor, castId);
     } finally {
       expiring.delete(claim);

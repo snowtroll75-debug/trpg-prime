@@ -5,6 +5,9 @@
   - **The plan** (poisons.mjs `stageConditionPlan`, pure): each stage condition `{key, value?, duration?}` is resolved against the registry. A valued condition's value may be a die, returned as `rollValue`; `duration` is the condition's own clock.
   - **The workflow** (combat/affliction-workflow.mjs `applyPoisonConditions`): it rolls the dice when the stage takes hold, then applies one group per clock — each condition's own duration, else the stage's `conditionDuration`. The record keeps the rolled value, so `conditionsToWithdraw` takes back what was given.
   - The core's own poisons are unchanged: no own durations, numbered values.
+- **Found live** (D&S 0.14.0 test, 16 December 2026), both ruled by Graham the same day:
+  - **Own duration vs page 232** ("Printed duration wins"): the affliction lock (`registerAfflictionConditionLock`) refused the world-clock sweep's delete of False Dawn's 1-round Confused. The record now marks a condition with its own duration `ownClock`; `heldEntries` leaves it out of the lock and out of the stage withdrawal.
+  - **The false "expires"** ("Yes, fix it in 3.721.63"): `expireTimedConditions`, `expireAtTurnEnd` and `expireSpellEffects` pushed the label before the delete, which the lock refused quietly, so "Confused expires." was posted while the effect stayed, and again on every tick. Each now pushes the label, and removes the cast's items, only after `endedForReal` (the effect is no longer on the actor).
 - **Checks:** verify-fixes-3721-63; mutate-fixes-3721-63.
 
 ## R-0123 — Character sheet colours (3.721.62)

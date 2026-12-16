@@ -7,6 +7,8 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.63.md` (R-0124). No migration, no compendium changes.
 
 - A poison stage's condition may carry its own duration, and a condition's value may be a die (rolled when the stage takes hold). For Dreams & Shadows' Chapter 6 poisons.
+- A condition with its own printed duration ends on time; page 232's affliction lock no longer holds it (printed duration wins).
+- An effect a rule refuses to end is no longer announced as having expired.
 
 ## 3.721.62 — 16 December 2026: Character Sheet Colours
 

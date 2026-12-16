@@ -212,7 +212,7 @@ const MUTATIONS = [
   { file: AFFWF, name: "K: a stage stops applying its conditions",
     from: "  lines.push(...await applyPoisonConditions(actor, item, entry));", to: "", breaks: "K2" },
   { file: AFFWF, name: "K: withdrawal looks in the poison flag again",
-    from: "  const applied = recordOf(item).applied ?? [];", to: "  const applied = poisonOf(item)?.applied ?? [];",
+    from: "  const all = recordOf(item).applied ?? [];", to: "  const all = poisonOf(item)?.applied ?? [];",
     breaks: "K4" },
   { file: AFFWF, name: "K THE DEFECT: incubation is stamped nowhere, so it arrives at once",
     from: "    incubationEndsAt = Number(globalThis.game?.time?.worldTime ?? 0) + seconds;",

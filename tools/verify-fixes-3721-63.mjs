@@ -40,12 +40,32 @@ eq("A6 a die with a modifier is a die; words are not", [P.stageConditionPlan([{ 
   ok("B1 the stage's conditions come from the plan", /const planned = stageConditionPlan\(entry\?\.conditions, CONDITIONS\);/.test(W));
   ok("B2 a die is rolled when the stage takes hold", /if \(c\.rollValue\) c\.value = Math\.max\(1, Number\(\(await new Roll\(c\.rollValue\)\.evaluate\(\)\)\.total\) \|\| 1\);/.test(W));
   ok("B3 each condition takes its own clock, or the stage's", /const clock = c\.duration \|\| stageText;/.test(W) && /const done = await applyConditionTags\(actor, tags, await timingFor\(clock\)\);/.test(W));
-  ok("B4 the record keeps the rolled value, so the stage change takes back what it gave", /value: planned\.find\(\(t\) => t\.key === a\.key\)\?\.value \?\? null/.test(W));
+  ok("B4 the record keeps the rolled value, so the stage change takes back what it gave", /const plannedAs = planned\.find\(\(t\) => t\.key === a\.key\);/.test(W) && /value: plannedAs\?\.value \?\? null/.test(W));
+}
+
+/* C — the live drive's two findings (Graham, 16 Dec 2026) */
+{
+  const W = read("module", "combat", "affliction-workflow.mjs");
+  ok("C1 a condition with its own duration is recorded as on its own clock", /if \(plannedAs\?\.duration\) entry\.ownClock = true;/.test(W));
+  const held = /function heldEntries\(applied\) \{\s*return \(Array\.isArray\(applied\) \? applied : \[\]\)\.filter\(\(a\) => a && !a\.ownClock\);\s*\}/.exec(W);
+  ok("C2 what the affliction holds leaves out an own-clock condition", Boolean(held));
+  if (held) {
+    const heldEntries = new Function(`${held[0]}; return heldEntries;`)();
+    eq("C3 driven: confused (1 round) is not held, sickened is", heldEntries([{ key: "confused", ownClock: true }, { key: "sickened", value: 1 }]).map((a) => a.key), ["sickened"]);
+    eq("C4 driven: nothing recorded holds nothing", [heldEntries(undefined), heldEntries(null)], [[], []]);
+  }
+  ok("C5 page 232's lock reads only what is held", /\.filter\(\(i\) => heldEntries\(recordOf\(i\)\.applied\)\.some\(\(a\) => a\.key === key\)\);/.test(W));
+  ok("C6 a stage change takes back only what is held", /const applied = heldEntries\(all\);/.test(W));
+  const E = read("module", "combat", "effect-application-workflow.mjs");
+  const said = E.match(/if \(!endedForReal\(effect, actor\)\) continue;/g) ?? [];
+  eq("C7 all three sweeps speak only once the effect has gone", said.length, 3);
+  ok("C8 endedForReal asks whether it is still on", /function endedForReal\(effect, owner\) \{\s*return !stillOn\(effect, owner\);\s*\}/.test(E));
+  ok("C9 no sweep announces before it ends the effect", !/expired\.push\([^)]*\);\s*(\/\/[^\n]*\n\s*)*const castId/.test(E));
 }
 
 /* Z — records */
 ok("Z1 repair log", /## R-0124 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["own duration", "Bleeding"].every((w) => read("release-notes-3.721.63.md").includes(w)));
+ok("Z2 notes", ["own duration", "Bleeding", "printed duration wins", "expires"].every((w) => read("release-notes-3.721.63.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 63; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-63: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

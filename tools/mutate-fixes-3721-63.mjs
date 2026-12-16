@@ -9,6 +9,7 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const P = M("module", "poisons.mjs");
 const W = M("module", "combat", "affliction-workflow.mjs");
+const E = M("module", "combat", "effect-application-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-63.mjs");
 
 const MUTATIONS = [
@@ -17,7 +18,13 @@ const MUTATIONS = [
   { file: P, name: "a die kept on an unvalued condition", from: "rollValue: def.valued ? die : \"\" });", to: "rollValue: die });", breaks: "A3" },
   { file: P, name: "unknown conditions kept", from: "    if (!def) continue;\n", to: "    if (!def) { out.push({ key: c?.key }); continue; }\n", breaks: "A4" },
   { file: W, name: "the die never rolled", from: "    if (c.rollValue) c.value = Math.max(1, Number((await new Roll(c.rollValue).evaluate()).total) || 1);\n", to: "", breaks: "B2" },
-  { file: W, name: "every condition on the stage's clock", from: "const clock = c.duration || stageText;", to: "const clock = stageText;", breaks: "B3" }
+  { file: W, name: "every condition on the stage's clock", from: "const clock = c.duration || stageText;", to: "const clock = stageText;", breaks: "B3" },
+  { file: W, name: "own clock never recorded", from: "if (plannedAs?.duration) entry.ownClock = true;", to: "", breaks: "C1" },
+  { file: W, name: "own-clock conditions held after all", from: "filter((a) => a && !a.ownClock)", to: "filter((a) => a)", breaks: "C3" },
+  { file: W, name: "the lock reads the whole record", from: ".filter((i) => heldEntries(recordOf(i).applied).some(", to: ".filter((i) => (recordOf(i).applied ?? []).some(", breaks: "C5" },
+  { file: W, name: "the stage takes back own-clock conditions", from: "const applied = heldEntries(all);", to: "const applied = all;", breaks: "C6" },
+  { file: E, name: "a sweep speaks before it knows", from: "      if (!endedForReal(effect, actor)) continue;\n      if (speaks) expired.push(said);", to: "      if (speaks) expired.push(said);", breaks: "C7" },
+  { file: E, name: "endedForReal always yes", from: "  return !stillOn(effect, owner);", to: "  return true;", breaks: "C8" }
 ];
 
 function run() {

@@ -390,8 +390,11 @@ eq("J9 the Critical trade is not broken",
   ok("K3 the applied record is written for every affliction",
     /\n  if \(item\?\.id && actor\.items\?\.get\?\.\(item\.id\)\) await setRecord\(item, \{ applied: record \}\);/.test(wf),
     "one `if (poison)` here is what made every disease inert");
+  // RE-SCOPED (3.721.63, R-0124): the withdrawal still reads the same record,
+  // then leaves out a condition on its own printed clock (`heldEntries`).
   ok("K4 and withdrawal reads the same record",
-    /const applied = recordOf\(item\)\.applied \?\? \[\];/.test(wf));
+    /const applied = recordOf\(item\)\.applied \?\? \[\];/.test(wf)
+      || (/const all = recordOf\(item\)\.applied \?\? \[\];/.test(wf) && /const applied = heldEntries\(all\);/.test(wf)));
   /*
    * COMPUTED, not mentioned. `incubationEndsAt,` also appears in
    * `deadlineDue(record.incubationEndsAt, worldTime)`, so the first draft
