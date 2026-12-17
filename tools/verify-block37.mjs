@@ -322,7 +322,7 @@ async function packRows(pack) {
     && heal.indexOf("wondrousUsePatientRefusal(") < heal.indexOf("spendActionPoints") && heal.indexOf("spendActionPoints") < heal.indexOf("WONDROUS_USED_FLAG, true"));
   ok("F3b the sheet's use button runs it, and daily preparation renews it",
     // 3.617.1 (F2 of the drive): the Wondrous section's Activate button.
-    /row\.wondrousUse = wondrousUseLabel\(item(, Number\(game\.time\?\.worldTime \?\? 0\))?\);/.test(SHEET) /* 3.721.66 (R-0125): the world time, for the 1/hour clock */ && /data-action="activateItem" data-tooltip="\{\{#if item\.wondrousUse\}\}/.test(SHEETHBS)
+    /row\.wondrousUse = wondrousUseLabel\(item(, Number\(game\.time\?\.worldTime \?\? 0\))?\);/.test(SHEET) /* 3.721.67 (R-0125): the world time, for the 1/hour clock */ && /data-action="activateItem" data-tooltip="\{\{#if item\.wondrousUse\}\}/.test(SHEETHBS)
     && /unsetFlag\(SYSTEM_ID, WONDROUS_USED_FLAG\)/.test(USESF));
   // The Agile Sash.
   const sash = (sys, since) => ({ name: "Agile Sash III", system: sys,

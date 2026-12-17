@@ -56,15 +56,15 @@ const MUTATIONS = [
   { file: AS, name: "every entry records it", from: "    uninterrupted: Boolean(uninterrupted),\n", to: "    uninterrupted: true,\n", breaks: "B2" },
   { file: SW, name: "the hurt creature's own list ignores it", from: "filter((entry) => interruptedByDamage(entry) && !sustainerOf(entry));", to: "filter((entry) => entry?.sustained && !sustainerOf(entry));", breaks: "B3" },
   { file: SW, name: "the list sustained for others ignores it", from: "filter((e) => interruptedByDamage(e) && sustainerOf(e)?.uuid === uuid);", to: "filter((e) => e?.sustained && sustainerOf(e)?.uuid === uuid);", breaks: "B3" },
-  { file: CW, name: "the entry never takes it from the spell", from: "        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true,\n", to: "", breaks: "B4" },
-  { file: CW, name: "every cast is uninterrupted", from: "        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true,\n", to: "        uninterrupted: true,\n", breaks: "B4" },
+  { file: CW, name: "the entry never takes it from the spell", from: "        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true || sustainOnlyAdds(spellData),\n", to: "", breaks: "B4" }, // re-anchored at 3.721.67
+  { file: CW, name: "every cast is uninterrupted", from: "        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true || sustainOnlyAdds(spellData),\n", to: "        uninterrupted: true,\n", breaks: "B4" }, // re-anchored at 3.721.67
   { file: APIF, name: "every innate cast is marked", from: "        if (uninterrupted === true) foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.sustainUninterrupted`, true);", to: "        foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.sustainUninterrupted`, true);", breaks: "B5" },
   { file: APIF, name: "the option is not taken", from: "allowance = 0, uninterrupted = false } = {}) => {", to: "allowance = 0 } = {}) => {", breaks: "B5" },
   { file: LOG, name: "the repair is not logged", from: "## R-0074", to: "## R-00xx", breaks: "R1" },
   { file: REF, name: "the API reference omits the late DC", from: "ctx.late === true", to: "ctx.late", breaks: "R2" },
   { file: REF, name: "the API reference omits the flag", from: "`flags.trg-prime.sustainUninterrupted`; its", to: "a flag; its", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.66\"", to: "\"version\": \"3.721.20\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.66\"", to: "\"version\": \"3.721.20\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.67\"", to: "\"version\": \"3.721.20\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.67\"", to: "\"version\": \"3.721.20\"", breaks: "Z" }
 ];
 
 function run() {

@@ -67,7 +67,7 @@ import { applySpellEffects, parseSpellDuration } from "./spell-effects.mjs";
 import { narrationLines } from "./spell-narration.mjs";
 import {
   endActiveSpell, getActiveSpells, isDismissibleDuration, ppLockCondition,
-  registerActiveSpell, setActiveSpells, warpedDurationText, castWillRegister, sustainAfterWarp
+  registerActiveSpell, setActiveSpells, warpedDurationText, castWillRegister, sustainAfterWarp, sustainOnlyAdds
 } from "./active-spells.mjs";
 import { declaresSingleCasting, singleCastingLine, supersededEntries } from "./single-casting.mjs";
 import { endsStamp } from "./spell-ends.mjs";
@@ -6553,8 +6553,10 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
         // sustained spell interrupted by damage rolls Spell
         // Concentration against it.
         castingDC: dc,
-        // DAMAGE DOES NOT INTERRUPT IT (3.721.21): said by the spell as cast.
-        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true,
+        // DAMAGE DOES NOT INTERRUPT IT (3.721.21): said by the spell as cast;
+        // or its Sustain only adds to a spell whose clock runs anyway
+        // (3.721.67, R-0129: Protective Ward, Blink, Luminance).
+        uninterrupted: spell.flags?.[SYSTEM_ID]?.sustainUninterrupted === true || sustainOnlyAdds(spellData),
         /*
          * A LOCKED OR SUSTAINED SPELL GETS NO STAMP, and both refusals
          * are older decisions than this one.

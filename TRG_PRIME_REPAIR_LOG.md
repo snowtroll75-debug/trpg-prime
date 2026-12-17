@@ -1,3 +1,11 @@
+## R-0129 — A Sustain that only adds asks no Spell Concentration check (3.721.67)
+
+- **Reported by Graham**, 17 December 2026, on Protective Ward: it "forces spell concentration when the target takes damage due to it having a sustain option … the sustain is only used as an action each round to increase the radius, not continue the spell which has a static duration when cast."
+- **Found:** the HP hook (`sustain-workflow.mjs`) asks every entry `interruptedByDamage`, which is true for any `sustained` entry. Protective Ward is `sustained: true` (so the Sustain action can widen it) with a plain "1 minute" duration.
+- **Changed:** `sustainOnlyAdds(spellData)` (`active-spells.mjs`): a sustained spell whose printed duration is neither "(S)" nor "Sustained". `castSpell` registers such a cast `uninterrupted`. In the core that is Protective Ward, Blink and Luminance; no module spell has this shape.
+- **Not changed:** the spells' own data; their Sustain action (still widens / blinks / adds healing); "(S)" and "Sustained" spells, which are still interrupted by damage. Extend Spell and Temporal Extension still treat the three as sustained (an open question for Graham).
+- **Checks:** verify-fixes-3721-67; mutate-fixes-3721-67.
+
 ## R-0128 — Coup de Grace's DC from the creature being killed; the last "Easy (+2)" labels (3.721.66)
 
 - **Ruled by Graham**, 17 December 2026, answering two long-open questions: "coup de grace DC is set by the character being killed and the healing DC should be -2".
