@@ -7,6 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.67.md` (R-0129). No migration, no compendium changes.
 
 - Protective Ward no longer asks for a Spell Concentration check when its caster is hurt. Its duration is a fixed 1 minute; sustaining it only widens the ward (Graham, 17 December 2026). Blink and Luminance are built the same way and follow the same rule.
+- Extend Spell and Temporal Extension can now lengthen these three spells' duration.
 
 ## 3.721.66 — 17 December 2026: Coup de Grace's DC from the creature killed
 

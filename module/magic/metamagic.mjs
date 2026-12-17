@@ -18,6 +18,7 @@ import { addDice } from "./caster-level-mods.mjs";
 import { lingeringPerformanceLimits, lingeringRounds } from "../combat/grant-feats.mjs";
 import { metamagicRodApplies } from "../rod-powers.mjs";
 import { castOnSelfOnly } from "./self-rows.mjs";
+import { sustainOnlyAdds } from "./sustain-only-adds.mjs";
 
 /*
  * GRAHAM'S RULINGS OF 26 NOVEMBER 2026 (the spell-matrix audit, U1-U12), the
@@ -51,8 +52,14 @@ const TEMPORAL_LADDER = Object.freeze([
   { unit: "12-hour", seconds: 43200 }
 ]);
 
-/** Is this duration sustained (U5)? The flag or the printed word. */
+/**
+ * Is this duration sustained (U5)? The flag or the printed word — except a
+ * spell whose Sustain only adds (3.721.67, R-0129): its plain duration is a
+ * clock that runs anyway, so Extend Spell and Temporal Extension lengthen it
+ * (Graham, 17 December 2026).
+ */
 export function isSustainedDuration(spellData = {}) {
+  if (sustainOnlyAdds(spellData)) return false;
   return Boolean(spellData?.sustained) || /sustain/i.test(String(spellData?.duration ?? ""));
 }
 

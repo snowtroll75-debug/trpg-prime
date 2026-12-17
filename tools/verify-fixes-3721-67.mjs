@@ -7,6 +7,7 @@
  *
  *   A  sustainOnlyAdds, driven, and against the core's spells
  *   B  the cast registers such a spell uninterrupted; damage then asks nothing
+ *   C  Extend Spell and Temporal Extension lengthen it (Graham: "Yes")
  *   Z  records
  */
 import fs from "node:fs";
@@ -20,6 +21,7 @@ const ok = (label, c, d = "") => { checks += 1; if (!c) failures.push(`${label}$
 const eq = (label, a, b) => ok(label, JSON.stringify(a) === JSON.stringify(b), `expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 const read = (...p) => { try { return fs.readFileSync(path.join(SYSTEM_ROOT, ...p), "utf8"); } catch { return ""; } };
 const AS = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "magic", "active-spells.mjs")).href);
+const SOA = path.join("module", "magic", "sustain-only-adds.mjs");
 
 /* A — the rule */
 {
@@ -40,6 +42,16 @@ const AS = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "magic", 
   ok("B2 imported from active-spells", /sustainAfterWarp, sustainOnlyAdds\n\} from "\.\/active-spells\.mjs";/.test(CW));
   eq("B3 an uninterrupted sustained entry is not threatened by damage; an ordinary one is", [AS.interruptedByDamage({ sustained: true, uninterrupted: true }), AS.interruptedByDamage({ sustained: true })], [false, true]);
   ok("B4 the damage hook still asks interruptedByDamage", /getActiveSpells\(actor\)\.filter\(\(entry\) => interruptedByDamage\(entry\) && !sustainerOf\(entry\)\)/.test(read("module", "magic", "sustain-workflow.mjs")));
+}
+
+/* C — metamagic */
+{
+  const MM = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "magic", "metamagic.mjs")).href);
+  eq("C1 not a sustained duration for metamagic; (S) and Sustained still are", [MM.isSustainedDuration({ sustained: true, duration: "1 minute" }), MM.isSustainedDuration({ sustained: true, duration: "1 minute (S)" }), MM.isSustainedDuration({ sustained: true, duration: "Sustained (1 minute)" })], [false, true, true]);
+  const ids = (spellData) => MM.buildMetamagicOptions({ spellData, featNames: ["extend spell", "temporal extension"], basePP: 1 }).map((o) => o.id);
+  eq("C2 Extend and Temporal are offered on Protective Ward's shape", ids({ sustained: true, sustainType: "round", duration: "1 minute" }), ["extend", "temporal"]);
+  eq("C3 and still not on a Sustained spell", ids({ sustained: true, sustainType: "duration", duration: "Sustained (1 minute)" }), []);
+  ok("C4 one rule, one source", /export function sustainOnlyAdds/.test(read("module", "magic", "sustain-only-adds.mjs")) && /export \{ sustainOnlyAdds \} from "\.\/sustain-only-adds\.mjs";/.test(read("module", "magic", "active-spells.mjs")) && /import \{ sustainOnlyAdds \} from "\.\/sustain-only-adds\.mjs";/.test(read("module", "magic", "metamagic.mjs")));
 }
 
 /* Z — records */

@@ -7,7 +7,9 @@ import { guardFiles } from "./lib/mutation-safety.mjs";
 import { SYSTEM_ROOT } from "./lib/sources.mjs";
 
 const M = (...p) => path.join(SYSTEM_ROOT, ...p);
-const AS = M("module", "magic", "active-spells.mjs");
+const AS = M("module", "magic", "sustain-only-adds.mjs");
+const ASW = M("module", "magic", "active-spells.mjs");
+const MMF = M("module", "magic", "metamagic.mjs");
 const CW = M("module", "magic", "cast-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-67.mjs");
 
@@ -16,8 +18,9 @@ const MUTATIONS = [
   { file: AS, name: "(S) spells counted as only adding", from: "  return !/\\(S\\)/.test(d) && !/sustain/i.test(d);", to: "  return !/sustain/i.test(d);", breaks: "A2" },
   { file: AS, name: "Sustained spells counted as only adding", from: "  return !/\\(S\\)/.test(d) && !/sustain/i.test(d);", to: "  return !/\\(S\\)/.test(d);", breaks: "A2" },
   { file: AS, name: "an unsustained spell counted", from: "  if (!spellData?.sustained) return false;\n  const d", to: "  const d", breaks: "A3" },
+  { file: MMF, name: "metamagic still treats them as sustained", from: "  if (sustainOnlyAdds(spellData)) return false;\n", to: "", breaks: "C1" },
   { file: CW, name: "the cast ignores the rule", from: " || sustainOnlyAdds(spellData),", to: ",", breaks: "B1" },
-  { file: AS, name: "damage threatens an uninterrupted entry", from: "  return Boolean(entry?.sustained) && entry?.uninterrupted !== true;", to: "  return Boolean(entry?.sustained);", breaks: "B3" }
+  { file: ASW, name: "damage threatens an uninterrupted entry", from: "  return Boolean(entry?.sustained) && entry?.uninterrupted !== true;", to: "  return Boolean(entry?.sustained);", breaks: "B3" }
 ];
 
 function run() {
