@@ -752,7 +752,7 @@ ok("I1b the sheet is told", /context\.isVehicle = isVehicleActor\(this\.actor\);
     "the point pool": 'class="ability-point-banner"',
     "the attribute table": 'class="attribute-table ornate-table"',
     "BAB": "{{system.combat.bab.total}}",
-    "Reach": 'name="system.combat.reach"'
+    "Reach": 'value="{{system.combat.reach}}"'
   };
   const wrong = [];
   for (const [label, needle] of Object.entries(hidden)) {

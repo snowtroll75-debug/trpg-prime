@@ -1,3 +1,10 @@
+## R-0133 — Derived fields are not submitted (3.721.71)
+
+- **Reported by Graham**, 17 December 2026, of the ZZ SW Wizard's maximum HP: "please fix the field, I cannot having it displaying the wrong value."
+- **Found:** maximum HP is worked out in `prepareResources` every time the actor is prepared, and only that value is ever read or shown. But the sheet's read-only maximum-HP input had a `name`, so any edit on the sheet submitted the derived value and saved it into the stored data. The saved copy was then never updated until the next edit: the Test world's ZZ SW Wizard had 150 stored against a derived 130; its Bard, Cleric, Crusader and Druid had 30. A character's Conviction maximum, the Weight Allowance and Reach had the same fault.
+- **Changed:** those four inputs have no `name` (an NPC's Conviction maximum keeps its, as the GM sets it), so the form never writes them. What the sheet, the token bars and the party sheet show is unchanged: the derived value.
+- **Checks:** verify-fixes-3721-71; mutate-fixes-3721-71.
+
 ## R-0132 — The GM's feat allowance adjustment (3.721.70)
 
 - **Asked by Graham**, 17 December 2026: "an option on the GM tab of each character sheet to amend the amount of feats that a character gains … a box for each feat type (Racial, Class and General) which allows me to add or deduct feats from the character."

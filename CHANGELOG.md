@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.71 — 17 December 2026: derived fields are not saved back
+
+Full notes in `release-notes-3.721.71.md` (R-0133). No migration, no compendium changes.
+
+- Maximum HP, a character's Conviction maximum, the Weight Allowance and Reach are shown on the sheet but no longer saved back by it. They are worked out every time, so the saved copies only went stale (Graham, 17 December 2026). An NPC's Conviction maximum is still the GM's to type.
+
 ## 3.721.70 — 17 December 2026: the GM adjusts a character's feats
 
 Full notes in `release-notes-3.721.70.md` (R-0132). No migration (new fields default to 0), no compendium changes.

@@ -244,9 +244,11 @@
               aria-label="Current hit points"
             >
             <span>/</span>
+            {{!-- DERIVED FIELDS ARE NOT SUBMITTED (3.721.71): no name, so the
+                  form never writes the derived value back into the stored
+                  data, where it went stale (Graham, 17 December 2026). --}}
             <input
               type="number"
-              name="system.resources.hp.max"
               value="{{system.resources.hp.max}}"
               readonly
               data-tooltip="Derived: Size + (Constitution x level) + (HP per Level x level) + Other. Set HP per Level and Other on the Attributes tab."
@@ -352,7 +354,7 @@
             <input
               type="number" min="0"
               {{#if isNPC}}data-tooltip="An NPC's pool is the GM's to give (Chapter 12): 0 unless this is a major NPC"{{else}}readonly data-tooltip="Derived: 1, +1 per 5 levels, plus feat bonuses"{{/if}}
-              name="system.resources.conviction.max"
+              {{#if isNPC}}name="system.resources.conviction.max"{{/if}}
               value="{{system.resources.conviction.max}}"
               aria-label="Maximum conviction"
             >
@@ -852,7 +854,6 @@
             <input
               type="number"
               readonly data-tooltip="Weight Allowance: 50 + Strength x 10"
-              name="system.encumbrance.max"
               value="{{system.encumbrance.max}}"
             >
           </div>
@@ -1112,7 +1113,7 @@
             <label>
               <span>Reach</span>
               <div class="input-with-unit">
-                <input type="number" name="system.combat.reach" value="{{system.combat.reach}}" readonly data-tooltip="Derived from Size (Chapter 1). Edit the Size field on the Identity tab to change this.">
+                <input type="number" value="{{system.combat.reach}}" readonly data-tooltip="Derived from Size (Chapter 1). Edit the Size field on the Identity tab to change this.">
                 <small>ft</small>
               </div>
             </label>
