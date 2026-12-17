@@ -632,7 +632,7 @@ export async function promptGatherHerbs(allowed, herbs = []) {
   // compendiums do not hold is the GM's to set.
   const list = Array.from(herbs ?? []);
   const escHtml = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const herbOptions = list.map((h, i) => `<option value="${i}">${escHtml(h.name)} (level ${h.level}, DC ${h.dc})</option>`).join("")
+  const herbOptions = list.map((h, i) => `<option value="${i}">${escHtml(h.name)} (level ${h.level}${h.rarity ? `, ${h.rarity >= 5 ? "Rare" : "Uncommon"} +${h.rarity}` : ""}, DC ${h.dc})</option>`).join("")
     + `<option value="">A herb not listed: the GM sets the DC</option>`;
   const result = await DialogV2.wait({
     window: { title: "Gather Herbs — what are you looking for?", icon: "fa-solid fa-seedling" },

@@ -9,6 +9,7 @@
  */
 
 import { levelDC } from "./dice/resolution.mjs";
+import { rarityDCIncrease } from "./traits.mjs";
 
 /* ------------------------------------------------------------------ *
  * COVER TRACKS                                                        *
@@ -140,11 +141,16 @@ function herbGatherDC(level) {
   return levelDC(Math.trunc(n));
 }
 
-/** Whether a compendium entry is a herb: the printed "Herb" trait. */
-function isHerbEntry(entry = {}) {
+/** A compendium entry's traits as words: printed "Consumable Herb Uncommon". */
+function herbTraitWords(entry = {}) {
   const traits = entry?.traits ?? entry?.system?.traits ?? "";
   const text = Array.isArray(traits) ? traits.join(" ") : String(traits ?? "");
-  return /\bherb\b/i.test(text);
+  return text.split(/[\s,;]+/).map((w) => w.trim()).filter(Boolean);
+}
+
+/** Whether a compendium entry is a herb: the printed "Herb" trait. */
+function isHerbEntry(entry = {}) {
+  return herbTraitWords(entry).some((w) => w.toLowerCase() === "herb");
 }
 
 /**
@@ -152,8 +158,12 @@ function isHerbEntry(entry = {}) {
  * level first, then by name; one per name (the first pack listed wins), and
  * only those with a level to set the DC from.
  *
+ * AN UNCOMMON OR RARE HERB IS HARDER TO FIND: +2 or +5 on its DC (Graham, 17
+ * December 2026: "Yes it should be harder to find"), the trait's own "All
+ * checks in relation to the entity with this trait have their DC increased".
+ *
  * @param {Array<{name:string, traits:any, level:any, uuid?:string}>} entries
- * @returns {Array<{name:string, level:number, dc:number, uuid:string}>}
+ * @returns {Array<{name:string, level:number, dc:number, rarity:number, uuid:string}>}
  */
 export function herbChoices(entries = []) {
   const seen = new Set();
@@ -161,10 +171,11 @@ export function herbChoices(entries = []) {
   for (const e of Array.from(entries ?? [])) {
     if (!isHerbEntry(e)) continue;
     const name = String(e?.name ?? "").trim();
-    const dc = herbGatherDC(e?.level);
-    if (!name || dc === null || seen.has(name.toLowerCase())) continue;
+    const base = herbGatherDC(e?.level);
+    if (!name || base === null || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    out.push({ name, level: Math.trunc(Number(e.level)), dc, uuid: String(e?.uuid ?? "") });
+    const rarity = rarityDCIncrease(herbTraitWords(e).join(", "));
+    out.push({ name, level: Math.trunc(Number(e.level)), dc: base + rarity, rarity, uuid: String(e?.uuid ?? "") });
   }
   return out.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 }

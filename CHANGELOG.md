@@ -7,7 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.72.md` (R-0134). No migration, no compendium changes.
 
 - Pick Lock and Disable Device no longer pre-fill a level-based DC. The DC is the lock's or the device's, set by the GM (Graham, 17 December 2026). The check dialog opens on "Set by the GM", and the card's Set DC applies the result once the GM enters it. A targeted peril still gives Disable Device its printed Disable DC.
-- Gather Herbs' DC is the herb's own level DC, not the gatherer's (Graham, 17 December 2026). The dialog lists the compendiums' herbs with their DCs (Angelstep, level 2, DC 16; Moly, level 11, DC 25), and the card names the herb gathered. A herb not listed is the GM's to set. Cover Tracks is unchanged.
+- Gather Herbs' DC is the herb's own level DC, not the gatherer's (Graham, 17 December 2026). The dialog lists the compendiums' herbs with their DCs (Angelstep, level 2, DC 16; Moly, level 11, DC 25), and the card names the herb gathered. An Uncommon herb is +2 to find, a Rare one +5 (Graham: "it should be harder to find"; Firqueline, level 7, DC 23). A herb not listed is the GM's to set. Cover Tracks is unchanged.
 
 ## 3.721.71 — 17 December 2026: derived fields are not saved back
 

@@ -3610,7 +3610,8 @@ export async function resolveAction(actor, action, {
   // declared (a skipped dialog, or one the compendiums lack), the GM sets it.
   if (action.key === "gatherHerbs" && gatherHerbsSetup?.herb) {
     resolved.dc = gatherHerbsSetup.herb.dc;
-    resolved.label = `${gatherHerbsSetup.herb.name} (level ${gatherHerbsSetup.herb.level})`;
+    resolved.label = `${gatherHerbsSetup.herb.name} (level ${gatherHerbsSetup.herb.level}`
+      + `${gatherHerbsSetup.herb.rarity ? `, ${gatherHerbsSetup.herb.rarity >= 5 ? "Rare" : "Uncommon"} +${gatherHerbsSetup.herb.rarity}` : ""})`;
     resolved.missingTarget = false;
   }
   const { escapableEffects, escapeDCFor } = await import("../magic/encase.mjs");

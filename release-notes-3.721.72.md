@@ -15,6 +15,7 @@ Graham: "Gather Herbs should have its DC based upon the Herb you are looking for
 
 - The DC is the **herb's** level DC (its level + 14), no longer the gatherer's.
 - The dialog asks which herb this roll is for, listing the compendiums' herbs (those with the printed Herb trait) with their DCs, lowest level first: Limorsor, Kritillish and Winterbite at DC 15 up to Dream Lichen and Reglen at DC 26. A module's herbs appear too.
+- An **Uncommon** herb is +2 to find and a **Rare** one +5, as the traits say of every check relating to them (Graham: "it should be harder to find"). Firqueline, level 7 and Uncommon, is DC 23; the dialog says so.
 - "A herb not listed" leaves the DC to the GM, set in the dialog or with the card's Set DC.
 - The card names the herb and its yield. One roll per herb, as before.
 

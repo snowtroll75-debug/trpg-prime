@@ -61,14 +61,16 @@ const D = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "combat", 
     { name: "Angelstep", traits: "Consumable Herb", level: 9, uuid: "f" },
     { name: "Nameless", traits: "Herb", level: null, uuid: "g" }
   ]);
-  ok("C3 only herbs, by the printed trait; lowest level first; one per name; each with its DC", JSON.stringify(list.map((h) => [h.name, h.level, h.dc, h.uuid])) === JSON.stringify([["Angelstep", 2, 16, "b"], ["Firqueline", 7, 21, "c"], ["Moly", 11, 25, "a"]]), JSON.stringify(list));
+  ok("C3 only herbs, by the printed trait; lowest level first; one per name; each with its DC", JSON.stringify(list.map((h) => [h.name, h.level, h.dc, h.uuid])) === JSON.stringify([["Angelstep", 2, 16, "b"], ["Firqueline", 7, 23, "c"], ["Moly", 11, 25, "a"]]), JSON.stringify(list));
+  const rare = S.herbChoices([{ name: "R", traits: ["Consumable", "Herb", "Rare"], level: 3 }, { name: "U", traits: "Consumable, Herb, Uncommon", level: 3 }, { name: "C", traits: "Consumable Herb", level: 3 }]);
+  ok("C3b an Uncommon herb is +2 to find, a Rare one +5 (Graham: \"it should be harder to find\")", JSON.stringify(rare.map((h) => [h.name, h.dc, h.rarity])) === JSON.stringify([["C", 17, 0], ["R", 22, 5], ["U", 19, 2]]), JSON.stringify(rare));
   const isHerb = (traits) => S.herbChoices([{ name: "H", traits, level: 1 }]).length === 1;
   ok("C4 traits as an array are read too", isHerb(["Consumable", "Herb"]) && !isHerb(["Consumable", "Herbal"]));
   const W = read("module", "combat", "action-workflow.mjs");
   ok("C5 the declared herb sets the DC, as an override the ratchet can see", /if \(action\.key === "gatherHerbs" && gatherHerbsSetup\?\.herb\) \{\n\s*resolved\.dc = gatherHerbsSetup\.herb\.dc;/.test(W) && W.indexOf("resolved.dc = gatherHerbsSetup.herb.dc") < W.indexOf("const suggestedDC = defaultActionDC({"));
   ok("C6 the dialog is given the compendiums' herbs", /promptGatherHerbs\(\s*\n\s*herbsAtOnce\([^\n]*\),\s*\n\s*await compendiumHerbs\(\)/.test(W) && /async function compendiumHerbs\(\)[\s\S]{0,600}herbChoices\(entries\)/.test(W));
   const G = read("module", "general-skill-options-workflow.mjs");
-  ok("C7 the dialog offers each herb with its DC, and a herb not listed for the GM", /<select name="herbChoice"/.test(G) && G.includes("(level ${h.level}, DC ${h.dc})") && G.includes("A herb not listed: the GM sets the DC") && /herb: result\.herbChoice === "" \? null : \(list\[Number\(result\.herbChoice\)\] \?\? null\)/.test(G));
+  ok("C7 the dialog offers each herb with its DC, and a herb not listed for the GM", /<select name="herbChoice"/.test(G) && G.includes(", DC ${h.dc})</option>") && G.includes("Uncommon\"} +${h.rarity}") && G.includes("A herb not listed: the GM sets the DC") && /herb: result\.herbChoice === "" \? null : \(list\[Number\(result\.herbChoice\)\] \?\? null\)/.test(G));
   ok("C8 the card names the herb gathered", W.includes("of ${gatherHerbsSetup.herb ? foundry.utils.escapeHTML(gatherHerbsSetup.herb.name) : \"this herb\"}"));
 }
 
