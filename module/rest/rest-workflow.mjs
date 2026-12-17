@@ -175,7 +175,7 @@ export async function performRestForActor(actor, {
         subject: "meditation",
         actionKey: "healingTrance",
         dc: levelDC(level),
-        // "An Easy (DC +2) level-based check" — was rolling with no
+        // "An Easy (DC -2) level-based check" (the book printed "+2"; Graham, 17 Dec 2026: -2) — was rolling with no
         // difficulty (Medium) here, the path that actually applies the
         // healing. Power Recovery below is correctly Medium and stays so.
         difficulty: "easy",

@@ -78,13 +78,16 @@ export function coupDeGraceDamagePlan(outcome, { dead = false } = {}) {
 }
 
 /**
- * The save-or-die Fortitude DC — level-based off the attacker.
+ * The save-or-die Fortitude DC — level-based off THE CREATURE BEING KILLED
+ * (Graham, 17 December 2026: "coup de grace DC is set by the character being
+ * killed"). It had read the attacker's level since the action was built; the
+ * rulebook's "a Level based Fortitude Saving Throw" did not say whose.
  *
- * @param {number} attackerLevel
+ * @param {number} targetLevel
  * @returns {number}
  */
-export function coupDeGraceSaveDC(attackerLevel) {
-  return levelDC(attackerLevel);
+export function coupDeGraceSaveDC(targetLevel) {
+  return levelDC(targetLevel);
 }
 
 /**

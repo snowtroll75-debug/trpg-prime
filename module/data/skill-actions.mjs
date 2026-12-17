@@ -875,7 +875,7 @@ const RAW_SKILL_ACTIONS = [
       fumble: "",
       blunder: ""
     },
-    description: "Shout encouraging words to an ally within 30 feet, helping them recover from a mental effect. An Easy (+2) Diplomacy check. The ally is then temporarily immune to your attempts to encourage them for the next hour, and the system tracks it."
+    description: "Shout encouraging words to an ally within 30 feet, helping them recover from a mental effect. An Easy (DC -2) Diplomacy check. The ally is then temporarily immune to your attempts to encourage them for the next hour, and the system tracks it."
   },
   {
     key: "gatherInformation",
@@ -1401,7 +1401,7 @@ const RAW_SKILL_ACTIONS = [
     skills: ["meditation"],
     traits: "Concentrate, Healing, Mental",
     apCost: "1 hour",
-    // "An Easy (DC +2) level-based check" — Easy = −2 step. The real path
+    // "An Easy (DC -2) level-based check" (Graham, 17 Dec 2026: the DC is -2; the book printed "+2") — Easy = −2 step. The real path
     // is the GM-run Rest macro, which is fixed to roll this at Easy too
     // (rest-workflow.mjs); the field keeps the direct-invoke card honest.
     difficulty: "easy",
@@ -1416,7 +1416,7 @@ const RAW_SKILL_ACTIONS = [
       fumble: "",
       blunder: ""
     },
-    description: "After meditating for one hour, heal yourself of physical damage. An Easy (DC +2) level-based check using your own level. You cannot use Healing Trance again for 1 hour. Automated through the Rest macro (GM-run, covers the whole party's rest together) — invoking this directly from here rolls the check but doesn't apply anything, since the healing it boosts only happens as part of that shared rest period."
+    description: "After meditating for one hour, heal yourself of physical damage. An Easy (DC -2) level-based check using your own level. You cannot use Healing Trance again for 1 hour. Automated through the Rest macro (GM-run, covers the whole party's rest together) — invoking this directly from here rolls the check but doesn't apply anything, since the healing it boosts only happens as part of that shared rest period."
   },
   {
     key: "powerRecovery",

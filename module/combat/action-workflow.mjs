@@ -3308,8 +3308,9 @@ export async function resolveAction(actor, action, {
         // "If the target survives the attack, they must make a Level based
         // Fortitude Saving Throw or die".
         {
-          const attackerLevel = Number(actor.system?.identity?.level ?? 1);
-          const saveDC = coupDeGraceSaveDC(attackerLevel);
+          // The level of the creature being killed sets the DC (3.721.66, R-0128).
+          const targetLevel = Number(targetActor.system?.identity?.level ?? 1);
+          const saveDC = coupDeGraceSaveDC(targetLevel);
           const fortitude = Number(
             targetActor.system?.combat?.saves?.fortitude?.total ?? 0
           );

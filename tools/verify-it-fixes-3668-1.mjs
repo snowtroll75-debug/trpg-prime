@@ -30,7 +30,7 @@ api.queueFeatAutomation("ZZ Truthy Use", { hint: "h", use: async () => {}, ownsF
 const queued = api.queuedFeatAutomation();
 equal("A1 the declaration is queued, and only a true one counts", [queued.get("zz owns its use")?.ownsFocusUse, queued.get("zz default use")?.ownsFocusUse, queued.get("zz truthy use")?.ownsFocusUse], [true, false, false]);
 const apiw = read("module", "module-api-workflow.mjs");
-ok("A2 the flush carries it into the live table", /FEAT_AUTOMATION\[key\] = \{ hint: entry\.hint, use: entry\.use, module: true, (\.\.\.\(entry\.variants \? \{ variants: entry\.variants \} : \{\}\), )?\.\.\.\(entry\.ownsFocusUse === true \? \{ ownsFocusUse: true \} : \{\}\) \};/.test(apiw) /* re-scoped at 3.721.65: the variants carried for the sheet (R-0127) */);
+ok("A2 the flush carries it into the live table", /FEAT_AUTOMATION\[key\] = \{ hint: entry\.hint, use: entry\.use, module: true, (\.\.\.\(entry\.variants \? \{ variants: entry\.variants \} : \{\}\), )?\.\.\.\(entry\.ownsFocusUse === true \? \{ ownsFocusUse: true \} : \{\}\) \};/.test(apiw) /* re-scoped at 3.721.66: the variants carried for the sheet (R-0127) */);
 const fw = read("module", "feats-workflow.mjs");
 const wfd = fw.slice(fw.indexOf("async function withFocusDefault(actor, item, run) {"), fw.indexOf("export async function useFeat(actor, item) {"));
 ok("A3 the Use button neither gates nor spends for it, after the uncounted-Focus test and before the gate",

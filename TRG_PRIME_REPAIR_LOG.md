@@ -1,3 +1,11 @@
+## R-0128 — Coup de Grace's DC from the creature being killed; the last "Easy (+2)" labels (3.721.66)
+
+- **Ruled by Graham**, 17 December 2026, answering two long-open questions: "coup de grace DC is set by the character being killed and the healing DC should be -2".
+- **Coup de Grace:** `coupDeGraceSaveDC` (`combat/coup-de-grace.mjs`) took the attacker's level, and `action-workflow.mjs` passed it. It now takes the target's (`targetActor.system.identity.level`). The basic action's description says so.
+- **Healing Trance:** the roll was already Easy (−2) since 3.317.2 (`rest-workflow.mjs`, `difficulty: "easy"`). Only its description, and the same printed "+2" on Rally and on the Inferior quality's `craftDC` label, still read "+2"; they now read "Easy (DC -2)", as 3.8.1 did elsewhere.
+- **Temporal Extension:** confirmed as built (Rounds → Minutes → 10 minutes → Hours → 12 hours, half the base PP per step); Graham: ignore his Shield of Faith example. No change.
+- **Checks:** verify-fixes-3721-66; mutate-fixes-3721-66.
+
 ## R-0127 — The sheet reads the item's own automation variant (3.721.65)
 
 - **Asked by:** Dreams & Shadows Block 12 (docs/blocks/BLOCK12_AUDIT.md in that module). Graham, 17 December 2026: "Yes make the sheet change".

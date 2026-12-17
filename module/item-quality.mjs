@@ -156,7 +156,7 @@ export const QUALITY_TIERS = Object.freeze({
     maxTraits: 0,
     itemBonus: -1,
     priceHalved: true,
-    craftDC: "Easy (+2)"
+    craftDC: "Easy (DC -2)"
   }
 });
 

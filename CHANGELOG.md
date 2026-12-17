@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.66 — 17 December 2026: Coup de Grace's DC from the creature killed
+
+Full notes in `release-notes-3.721.66.md` (R-0128). No migration, no compendium changes.
+
+- Coup de Grace's save-or-die Fortitude DC is set by the level of the creature being killed, not the attacker's (Graham, 17 December 2026).
+- Healing Trance, Rally and an Inferior item's crafting DC now read "Easy (DC -2)". The rolls were already −2; only the printed "+2" was left in their text.
+
 ## 3.721.65 — 17 December 2026: each class sees its own ability
 
 Full notes in `release-notes-3.721.65.md` (R-0127). No migration, no compendium changes.

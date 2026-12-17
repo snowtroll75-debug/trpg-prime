@@ -12,9 +12,9 @@ const API = m("module-api.mjs"), APIW = m("module-api-workflow.mjs"), FW = m("fe
   T6 = m("combat", "weapon-chapter6-traits.mjs");
 const MUTATIONS = [
   // A
-  { name: "the declaration is dropped when queued", file: API, from: "use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass:", to: "use: entry.use, sourceClass:", breaks: "A1" }, // re-anchored at 3.721.65 (stale since 3.721.50)
-  { name: "any truthy declaration counts", file: API, from: "use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass:", to: "use: entry.use, ownsFocusUse: Boolean(entry.ownsFocusUse), sourceClass:", breaks: "A1" }, // re-anchored at 3.721.65 (stale since 3.721.50)
-  { name: "the flush forgets it", file: APIW, from: "module: true, ...(entry.variants ? { variants: entry.variants } : {}), ...(entry.ownsFocusUse === true ? { ownsFocusUse: true } : {}) };", to: "module: true, ...(entry.variants ? { variants: entry.variants } : {}) };", breaks: "A2" }, // re-anchored at 3.721.65
+  { name: "the declaration is dropped when queued", file: API, from: "use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass:", to: "use: entry.use, sourceClass:", breaks: "A1" }, // re-anchored at 3.721.66 (stale since 3.721.50)
+  { name: "any truthy declaration counts", file: API, from: "use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass:", to: "use: entry.use, ownsFocusUse: Boolean(entry.ownsFocusUse), sourceClass:", breaks: "A1" }, // re-anchored at 3.721.66 (stale since 3.721.50)
+  { name: "the flush forgets it", file: APIW, from: "module: true, ...(entry.variants ? { variants: entry.variants } : {}), ...(entry.ownsFocusUse === true ? { ownsFocusUse: true } : {}) };", to: "module: true, ...(entry.variants ? { variants: entry.variants } : {}) };", breaks: "A2" }, // re-anchored at 3.721.66
   { name: "the Use button still gates and spends", file: FW, from: "  if (ownsFocusUse(item)) return run();\n", to: "", breaks: "A3" },
   { name: "a core entry may declare it", file: FW, from: "  return automation?.module === true && automation?.ownsFocusUse === true;", to: "  return automation?.ownsFocusUse === true;", breaks: "A4" },
   { name: "a type table entry may declare it", file: FW, from: "  if (TYPE_AUTOMATION[item?.type]) return false;\n  const automation", to: "  const automation", breaks: "A4" },

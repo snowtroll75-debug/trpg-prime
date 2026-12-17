@@ -34,7 +34,7 @@ ok("A2 nothing is asked for an attack, a flat check, a Partial, or a card with n
 
 const api = read("module", "module-api.mjs");
 ok("A3 a reaction keeps `lateDC` only when it says so and has an `after`",
-  /registry\.checkReactions\.set\(k, Object\.freeze\(\{ key: k, before, after, lateDC: Boolean\(after\) && spec\?\.lateDC === true( , partial: Boolean\(after\) && spec\?\.partial === true)? \}\)\);/.test(api.replace(", partial:", " , partial:"))); // re-scoped at 3.721.65 (R-0125): `partial` beside it
+  /registry\.checkReactions\.set\(k, Object\.freeze\(\{ key: k, before, after, lateDC: Boolean\(after\) && spec\?\.lateDC === true( , partial: Boolean\(after\) && spec\?\.partial === true)? \}\)\);/.test(api.replace(", partial:", " , partial:"))); // re-scoped at 3.721.66 (R-0125): `partial` beside it
 
 const rw = read("module", "reactions", "reactions-workflow.mjs");
 const lateFn = rw.slice(rw.indexOf("export async function checkReactionsLate"), rw.indexOf("export async function checkReactionsAfter"));
