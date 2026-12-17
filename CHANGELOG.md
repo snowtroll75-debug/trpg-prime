@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.69 — 17 December 2026: a touch warp asks who you touch
+
+Full notes in `release-notes-3.721.69.md` (R-0131). No migration, no compendium changes.
+
+- Warping a spell you cast on yourself to touch range (Invisibility's +1 PP warp, and others like it, or the Distant Spell metamagic) now opens the target picker so you can choose the creature (Graham, 17 December 2026).
+
 ## 3.721.68 — 17 December 2026: Healing Channel's d10s on a warped Cure
 
 Full notes in `release-notes-3.721.68.md` (R-0130). No migration, no compendium changes.

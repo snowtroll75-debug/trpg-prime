@@ -2238,6 +2238,28 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   }
 
   /*
+   * A TOUCH WARP ASKS WHO IS TOUCHED (3.721.69, R-0131). Graham, 17 December
+   * 2026: "the warping option on the spell Invisibility to make it touch does
+   * not allow you to select a target." The picker above opens only for a
+   * spell that names creatures; a self-only spell (Invisibility, Shield of
+   * Faith, Darkvision and five more) never asked, and its warp — "the spells range
+   * becomes touch, and you may target another creature" (`retargetSelfRows`,
+   * or the Distant Spell metamagic) — is bought afterwards, in the warp
+   * dialog. The rows then went to whatever happened to be targeted, or to
+   * nobody. Asked here, once the warp is known and before the Spellcraft
+   * check and the PP spend, so cancelling costs nothing. The range gate
+   * below measures the creature chosen against touch.
+   */
+  if (warpMods.retargetSelfRows && !storingNow && !reaction?.presetTargets && !presetTargets
+    && !spellNeedsTarget(castShape, spell)) {
+    const touched = await promptTargetSelection(actor, {
+      title: `${spell.name} — Select Target`,
+      prompt: "Range touch: choose the creature you touch."
+    });
+    if (!touched) return null;
+  }
+
+  /*
    * WHAT THIS CAST ACTUALLY TAKES (3.518.0) — settled ONCE, here, and
    * read three times below: by the legality gate directly after it, by
    * the extra-casting-time prompt, and by the spend at the end.

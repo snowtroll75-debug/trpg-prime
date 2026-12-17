@@ -1,3 +1,10 @@
+## R-0131 — A touch warp asks who is touched (3.721.69)
+
+- **Reported by Graham**, 17 December 2026: "the warping option on the spell Invisibility to make it touch does not allow you to select a target."
+- **Found:** the target picker (`castSpellResolved`) opens before the warp dialog, and only for a spell that names creatures (`spellNeedsTarget`). A self-only spell never asked; its touch warp (`rangeOverride: "touch"`, `retargetSelfRows`) or Distant Spell is bought afterwards, and `selfRowRecipients` then gave the rows to whatever was already targeted, or to nobody.
+- **Changed:** once the warps and metamagic are settled, a cast with `retargetSelfRows` that has not been asked for a target opens the picker ("Range touch: choose the creature you touch."). Before the Spellcraft check and the PP spend, so cancelling costs nothing; the range gate then measures the chosen creature against touch. Not while storing a spell or with preset targets.
+- **Checks:** verify-fixes-3721-69; mutate-fixes-3721-69.
+
 ## R-0130 — Healing Channel's d10s reach a warped Cure's dice (3.721.68)
 
 - **Reported by Graham**, 17 December 2026: "The die increases to d10 from d8 but is still applying d8's when warped, this should also be d10's."
