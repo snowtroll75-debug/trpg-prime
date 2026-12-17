@@ -65,6 +65,11 @@ export function generalFeatPicks(level) {
  *   Flat, one-time picks bought with Endeavour (module/endeavour.mjs) —
  *   same shape as classBonusFeats: additional to the Level Table's
  *   allowance, not multiplied by anything.
+ * @param {{general: number, racial: number, class: number}} [options.gmAdjust]
+ *   The GM's own adjustment (3.721.70; Graham, 17 December 2026: "a box for
+ *   each feat type (Racial, Class and General) which allows me to add or
+ *   deduct feats"), `system.gm.featAdjust`. Whole numbers, either sign; a
+ *   group's allowance never goes below 0.
  */
 /**
  * Every item whose grants cost the character nothing.
@@ -150,7 +155,7 @@ export function spendsNoFeatPick(item, { ownedIds = new Set(), foundationIds = n
 }
 
 export function featBudget({
-  groups = {}, level = 0, featNames = [], classBonusFeats = 0, endeavourFeats = null, extraPicks = []
+  groups = {}, level = 0, featNames = [], classBonusFeats = 0, endeavourFeats = null, extraPicks = [], gmAdjust = null
 } = {}) {
   const available = featPicksByLevel(level);
   const bonuses = featPickBonuses(featNames);
@@ -158,6 +163,12 @@ export function featBudget({
     racial: Number(endeavourFeats?.racial) || 0,
     class: Number(endeavourFeats?.class) || 0,
     general: Number(endeavourFeats?.general) || 0
+  };
+  // THE GM'S OWN ADJUSTMENT (3.721.70): added or taken away, per group.
+  const gm = {
+    racial: Math.trunc(Number(gmAdjust?.racial) || 0),
+    class: Math.trunc(Number(gmAdjust?.class) || 0),
+    general: Math.trunc(Number(gmAdjust?.general) || 0)
   };
   // Picks a module's campaign option grants (3.630.0, registerFeatPickBonus).
   const extra = { racial: 0, class: 0, general: 0, archetype: 0 };
@@ -189,17 +200,25 @@ export function featBudget({
   const out = {
     racial: {
       spent: paid(groups.racialFeats),
-      available: available.racial + bonuses.racial + endeavour.racial + extra.racial
+      available: Math.max(0, available.racial + bonuses.racial + endeavour.racial + extra.racial + gm.racial)
     },
     class: {
       spent: paid(groups.classFeats) + (archetypePaid - archetypeSpent),
-      available: available.class + bonuses.class + (Number(classBonusFeats) || 0) + endeavour.class + extra.class
+      available: Math.max(0, available.class + bonuses.class + (Number(classBonusFeats) || 0) + endeavour.class + extra.class + gm.class)
     },
     general: {
       spent: paid(groups.generalFeats),
-      available: available.general + bonuses.general + endeavour.general + extra.general
+      available: Math.max(0, available.general + bonuses.general + endeavour.general + extra.general + gm.general)
     }
   };
+  // SAID ON THE BANNER when the GM has moved a number, so a player reading
+  // "3 / 4" knows why it is not the Level Table's.
+  if (gm.racial || gm.class || gm.general) {
+    out.gmAdjust = gm;
+    const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${Math.abs(n)}` : "0");
+    out.gmAdjustText = [["Racial", gm.racial], ["Class", gm.class], ["General", gm.general]]
+      .filter(([, n]) => n).map(([label, n]) => `${label} ${signed(n)}`).join(", ");
+  }
   if (extra.archetype > 0) out.archetype = { spent: archetypeSpent, available: extra.archetype };
   if (extraLabels.length) out.extraLabels = extraLabels;
   return out;

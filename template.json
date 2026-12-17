@@ -675,6 +675,11 @@
         "gm": {
           "challenge": 0,
           "challengeZero": false,
+          "featAdjust": {
+            "racial": 0,
+            "class": 0,
+            "general": 0
+          },
           "dp": 0,
           "role": "",
           "faction": "",

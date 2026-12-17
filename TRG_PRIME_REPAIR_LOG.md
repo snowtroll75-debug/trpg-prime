@@ -1,3 +1,9 @@
+## R-0132 — The GM's feat allowance adjustment (3.721.70)
+
+- **Asked by Graham**, 17 December 2026: "an option on the GM tab of each character sheet to amend the amount of feats that a character gains … a box for each feat type (Racial, Class and General) which allows me to add or deduct feats from the character."
+- **Added:** `system.gm.featAdjust.{racial,class,general}` (template.json, default 0). `featBudget` (`feats.mjs`) takes `gmAdjust` and adds it to each group's available picks, never below 0, and reports `gmAdjust` / `gmAdjustText` when any is set. The sheet passes it; the GM tab has a Feat Allowance card with the three boxes (not on a companion or familiar, whose allowance is one pool); the Feats tab's banner adds "Adjusted by the GM: …".
+- **Checks:** verify-fixes-3721-70; mutate-fixes-3721-70.
+
 ## R-0131 — A touch warp asks who is touched (3.721.69)
 
 - **Reported by Graham**, 17 December 2026: "the warping option on the spell Invisibility to make it touch does not allow you to select a target."

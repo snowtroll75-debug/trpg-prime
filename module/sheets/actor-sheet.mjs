@@ -1164,7 +1164,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       endeavourFeats: system.identity?.endeavourFeats,
       // A module's campaign option (3.630.0) — Pillars of Faith's Undead
       // Lords bonus Archetype feat, when its world setting is ticked.
-      extraPicks: registeredFeatPicks(actor)
+      extraPicks: registeredFeatPicks(actor),
+      // THE GM'S ADJUSTMENT (3.721.70), set on the GM tab.
+      gmAdjust: system.gm?.featAdjust
     });
     // A companion's allowance is the Animal Companion table's own Feats
     // column and nothing else — one pool, not the Level Table's three.

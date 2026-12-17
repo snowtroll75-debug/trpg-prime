@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.70 — 17 December 2026: the GM adjusts a character's feats
+
+Full notes in `release-notes-3.721.70.md` (R-0132). No migration (new fields default to 0), no compendium changes.
+
+- A Feat Allowance box on the GM tab of each character sheet: Racial, Class and General, each a whole number to add (+) or deduct (−) feats from what the character may take (Graham, 17 December 2026). The Feats tab's banner counts it and says when the GM has adjusted it.
+
 ## 3.721.69 — 17 December 2026: a touch warp asks who you touch
 
 Full notes in `release-notes-3.721.69.md` (R-0131). No migration, no compendium changes.

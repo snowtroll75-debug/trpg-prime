@@ -1936,7 +1936,7 @@
           {{#if featPicks.archetype}}
             <span><strong>Bonus Archetype:</strong> {{featPicks.archetype.spent}} / {{featPicks.archetype.available}}</span>
           {{/if}}
-          <span class="hint">Spent / Available, by character level (Chapter 5). Archetype feats draw from the Class pool{{#if featPicks.archetype}}, after the bonus Archetype pick{{/if}}.{{#if featPicks.extraLabels}} Campaign: {{#each featPicks.extraLabels}}{{this}}{{#unless @last}}; {{/unless}}{{/each}}.{{/if}}</span>
+          <span class="hint">Spent / Available, by character level (Chapter 5). Archetype feats draw from the Class pool{{#if featPicks.archetype}}, after the bonus Archetype pick{{/if}}.{{#if featPicks.extraLabels}} Campaign: {{#each featPicks.extraLabels}}{{this}}{{#unless @last}}; {{/unless}}{{/each}}.{{/if}}{{#if featPicks.gmAdjustText}} Adjusted by the GM: {{featPicks.gmAdjustText}}.{{/if}}</span>
         {{/if}}
       </div>
 
@@ -4020,6 +4020,26 @@
               >
             </label>
           </article>
+          {{#unless isCompanion}}{{#unless isFamiliar}}
+            <article class="ornate-card trg-feat-adjust-card">
+              <h2>Feat Allowance</h2>
+              <p class="hint">Add feats to, or take them from, what this character may take in each group. Positive adds, negative deducts; 0 leaves the Level Table's number. Shown on the Feats tab.</p>
+              <div class="field-grid three-column">
+                <label data-tooltip="Racial feats added (+) or deducted (−)">
+                  <span>Racial</span>
+                  <input type="number" step="1" name="system.gm.featAdjust.racial" value="{{system.gm.featAdjust.racial}}">
+                </label>
+                <label data-tooltip="Class feats added (+) or deducted (−)">
+                  <span>Class</span>
+                  <input type="number" step="1" name="system.gm.featAdjust.class" value="{{system.gm.featAdjust.class}}">
+                </label>
+                <label data-tooltip="General feats added (+) or deducted (−)">
+                  <span>General</span>
+                  <input type="number" step="1" name="system.gm.featAdjust.general" value="{{system.gm.featAdjust.general}}">
+                </label>
+              </div>
+            </article>
+          {{/unless}}{{/unless}}
           {{#if isNPC}}
             <article class="ornate-card trg-peril-card">
               <h2>Peril</h2>
