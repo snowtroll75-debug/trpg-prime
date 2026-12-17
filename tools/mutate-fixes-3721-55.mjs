@@ -23,7 +23,7 @@ const MUTATIONS = [
   { file: DLG, name: "no name box", from: '<input type="text" name="specialistName"', to: '<input type="hidden" name="specialistName"', breaks: "P4" },
   { file: DLG, name: "the typed name dropped", from: "return { custom: true, label: name };", to: "return { custom: true };", breaks: "P5" },
   { file: DLG, name: "the label lost on the way out", from: "if (result.custom) return { label: result.label || null, ability: null, custom: true };", to: "if (result.custom) return { label: null, ability: null, custom: true };", breaks: "P5" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.64\"", to: "\"version\": \"3.721.54\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.65\"", to: "\"version\": \"3.721.54\"", breaks: "R3" }
 ];
 
 function run() {

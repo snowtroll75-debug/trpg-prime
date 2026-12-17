@@ -210,7 +210,7 @@ Dreams & Shadows Block 6, the racial feats (R-0114). Every seam is opt-in.
 - **`chooseFrom: "physical"`** on a bonus row: Strength, Dexterity or Constitution, chosen at the cast (D12).
 - **`valueFrom: { ability, times }`** on a bonus row: the caster's ability total × times in place of `value` (D13).
 - **`registerCastCostModifier`**: a positive `ppDelta` adds to what is paid (D14).
-- **`registerFeatAutomation`**: an entry may declare `sourceClass`; same-named entries are kept side by side and picked by the item's class (D15).
+- **`registerFeatAutomation`**: an entry may declare `sourceClass`; same-named entries are kept side by side and picked by the item's class (D15). From 3.721.65 an entry may also declare `passive: true`: the sheet then shows that item the info control and its own hint instead of a Use button (R-0127).
 
 ## Changed in 3.721.49
 

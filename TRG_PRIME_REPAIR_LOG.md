@@ -1,3 +1,15 @@
+## R-0127 — The sheet reads the item's own automation variant (3.721.65)
+
+- **Asked by:** Dreams & Shadows Block 12 (docs/blocks/BLOCK12_AUDIT.md in that module). Graham, 17 December 2026: "Yes make the sheet change".
+- **Found:** Echoes of Steel's Carnivaleur (a 2 AP action) and the Dreams & Shadows Explorer (a passive) each have "Mobile Strike". Since 3.721.50 (D15) the Use picks the variant by the item's `sourceClass`, but the sheet asked `hasFeatAutomation(name)` and `featAutomationHint(name)` by name only: the Explorer's row showed a Use button, and both rows showed the two hints joined.
+- **Changed:**
+  - `registerFeatAutomation`: an entry may declare `passive: true` (nothing to press). A single passive registration keeps a one-entry `variants` list.
+  - `featAutomationVariantFor(entry, item)` (`module-api.mjs`): the item's variant, or null without variants or an item.
+  - `hasFeatAutomation`, `isPassiveAutomation` and `featAutomationHint` (`feats-workflow.mjs`) take the item: a passive variant has no Use and shows the info control; the hint is the variant's own.
+  - The sheet (ability and foundation rows) and the grants nudge pass the item; the flush (`module-api-workflow.mjs`) keeps `variants` on `FEAT_AUTOMATION`.
+  - Callers that pass no item are unchanged.
+- **Checks:** verify-fixes-3721-65; mutate-fixes-3721-65.
+
 ## R-0126 — Death Mark chooses its mark from the scene (3.721.64)
 
 - **Reported by Graham**, 16 December 2026: "I need you to have a look at the Death Mark assassin ability. It does not seem to allow the character to target their opponent at the moment."

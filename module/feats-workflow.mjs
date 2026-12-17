@@ -1633,7 +1633,7 @@ async function unwindClassSkillDelta(actor, flagKey, label, featName) {
 // was pressed. Broken since 3.204.0 and green in every harness, because
 // nothing had ever resolved an identifier. See tools/verify-lint.mjs.
 import { CLASS_SKILL_GRANTS } from "./class-skills.mjs";
-import { queuedPassiveAutomation, registeredPPGrants, registeredRacialPPEntries } from "./module-api.mjs";
+import { queuedPassiveAutomation, registeredPPGrants, registeredRacialPPEntries, featAutomationVariantFor } from "./module-api.mjs";
 import { FORMULA_BOOK_CAPACITY, hasFormulaCapacity, packItemData } from "./items.mjs";
 import { parseGrantList as parseFormulaList } from "./grants.mjs";
 import { effectiveClasses, elevatedLineageBlocked, elevatedLineageChoices, heritageMechanics } from "./feats.mjs";
@@ -8382,11 +8382,17 @@ async function useDivineAspectAll(actor, item) {
  */
 const OWN_NAMESPACE_TYPES = new Set(["divine-aspect", "wizard-school", "creature-type"]);
 
-/** Whether a feat (or an item whose whole type is automated) has a Use action. */
-export function hasFeatAutomation(name, type = "") {
+/**
+ * Whether a feat (or an item whose whole type is automated) has a Use action.
+ * Given the item (3.721.65, R-0127), a name two modules share answers for the
+ * item's own variant: a passive variant has nothing to press.
+ */
+export function hasFeatAutomation(name, type = "", item = null) {
   if (type && type in TYPE_AUTOMATION) return true;
   if (OWN_NAMESPACE_TYPES.has(type)) return false;
-  return normalise(name) in FEAT_AUTOMATION;
+  const entry = FEAT_AUTOMATION[normalise(name)];
+  if (!entry) return false;
+  return featAutomationVariantFor(entry, item)?.passive !== true;
 }
 
 /**
@@ -8629,15 +8635,19 @@ export const PASSIVE_AUTOMATION = Object.freeze({
 });
 
 /** Is this a wired passive — automated, but with nothing to press? */
-export function isPassiveAutomation(name, type = "") {
+export function isPassiveAutomation(name, type = "", item = null) {
   if (type && type in TYPE_AUTOMATION) return false;
+  if (featAutomationVariantFor(FEAT_AUTOMATION[normalise(name)], item)?.passive === true) return true;
   return normalise(name) in PASSIVE_AUTOMATION || queuedPassiveAutomation().has(normalise(name));
 }
 
 /** Hint text for the sheet tooltip. */
-export function featAutomationHint(name, type = "") {
+export function featAutomationHint(name, type = "", item = null) {
   if (type && type in TYPE_AUTOMATION) return TYPE_AUTOMATION[type].hint;
   if (OWN_NAMESPACE_TYPES.has(type)) return "";
+  // A name two modules share: the item's own variant's hint, not both joined (3.721.65).
+  const variant = featAutomationVariantFor(FEAT_AUTOMATION[normalise(name)], item);
+  if (variant) return variant.hint ?? "";
   return FEAT_AUTOMATION[normalise(name)]?.hint
     ?? PASSIVE_AUTOMATION[normalise(name)]
     ?? queuedPassiveAutomation().get(normalise(name))

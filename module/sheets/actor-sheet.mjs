@@ -1526,10 +1526,10 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // 3.265.0 exist on the item and nothing on the sheet can reach
         // them, which is exactly how the creature classes went ten
         // releases unreachable.
-        row.hasFeatAction = hasFeatAutomation(item.name) || hasCreatureActivation(item)
+        row.hasFeatAction = hasFeatAutomation(item.name, "", item) || hasCreatureActivation(item)
           || Boolean(abilityChoicesOf(item));
         if (row.hasFeatAction) {
-          row.featActionHint = featAutomationHint(item.name)
+          row.featActionHint = featAutomationHint(item.name, "", item)
             || abilityChoiceHint(item)
             || creatureActionHint(item, this.actor?.system?.identity?.level);
         }
@@ -1539,8 +1539,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // came to read as unbuilt in the first place, and 3.309.0's passive
         // card could be posted by nothing: the only caller of `useFeat` is a
         // button the sheet never rendered for a passive.
-        row.passiveAutomation = !row.hasFeatAction && isPassiveAutomation(item.name, item.type);
-        if (row.passiveAutomation) row.featActionHint = featAutomationHint(item.name, item.type);
+        row.passiveAutomation = !row.hasFeatAction && isPassiveAutomation(item.name, item.type, item);
+        if (row.passiveAutomation) row.featActionHint = featAutomationHint(item.name, item.type, item);
         // Did a FOUNDATION item hand this feat over? The feat budget
         // asks, and asking it here is the only place the source document
         // is still in scope — the row does not carry `flags`, which is
@@ -1801,10 +1801,10 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // Type as well as name: a divine aspect's Use action belongs to
         // every aspect, and its ten names are far too generic to put in
         // the feat namespace.
-        row.hasFeatAction = hasFeatAutomation(item.name, item.type) || hasCreatureActivation(item)
+        row.hasFeatAction = hasFeatAutomation(item.name, item.type, item) || hasCreatureActivation(item)
           || Boolean(abilityChoicesOf(item));
         row.featHint = row.hasFeatAction
-          ? (featAutomationHint(item.name, item.type)
+          ? (featAutomationHint(item.name, item.type, item)
             || abilityChoiceHint(item)
             || creatureActionHint(item, this.actor?.system?.identity?.level))
           : "";

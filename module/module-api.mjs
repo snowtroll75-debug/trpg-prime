@@ -2976,6 +2976,18 @@ export function pickFeatAutomationVariant(variants = [], item = null) {
   return exact ?? list.filter((v) => !String(v.sourceClass ?? "").trim()).at(-1) ?? list.at(-1) ?? null;
 }
 
+/**
+ * THE ITEM'S OWN VARIANT, FOR THE SHEET (3.721.65, R-0127; Dreams & Shadows
+ * Block 12). The Use already picked by the item; the sheet asked by name only,
+ * so an Explorer's passive Mobile Strike showed Echoes of Steel's Carnivaleur
+ * button and both hints joined. Null when the entry has no variants or no
+ * item is given — the caller then reads the entry as before.
+ */
+export function featAutomationVariantFor(entry, item = null) {
+  if (!item || !Array.isArray(entry?.variants) || !entry.variants.length) return null;
+  return pickFeatAutomationVariant(entry.variants, item);
+}
+
 export function mergeFeatAutomation(existing, incoming) {
   const variants = [...(existing?.variants ?? (existing ? [existing] : [])), incoming];
   const hints = [...new Set(variants.map((v) => v.hint).filter(Boolean))];
@@ -2990,9 +3002,12 @@ export function mergeFeatAutomation(existing, incoming) {
 export function queueFeatAutomation(name, entry, moduleId = null) {
   const key = registryKey(name);
   if (!key || typeof entry?.use !== "function") { problem(`registerFeatAutomation: "${name}" needs a name and a use() function`); return false; }
-  const incoming = { hint: String(entry.hint ?? ""), use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass: String(entry.sourceClass ?? "").trim() };
+  // `passive` (3.721.65, R-0127): this variant has nothing to press. The
+  // sheet shows it with the info control and its own hint; useFeat still
+  // calls its use(), which should only say what it does.
+  const incoming = { hint: String(entry.hint ?? ""), use: entry.use, ownsFocusUse: entry.ownsFocusUse === true, sourceClass: String(entry.sourceClass ?? "").trim(), ...(entry.passive === true ? { passive: true } : {}) };
   const existing = registry.featAutomation.get(key);
-  registry.featAutomation.set(key, existing ? mergeFeatAutomation(existing, incoming) : incoming);
+  registry.featAutomation.set(key, existing ? mergeFeatAutomation(existing, incoming) : (incoming.passive ? { ...incoming, variants: [incoming] } : incoming));
   noteContributor(moduleId);
   return true;
 }

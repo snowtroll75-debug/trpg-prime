@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.65 — 17 December 2026: each class sees its own ability
+
+Full notes in `release-notes-3.721.65.md` (R-0127). No migration, no compendium changes.
+
+- When two modules give different classes an ability of the same name, the sheet now shows each character its own: its own hint, and a Use button only if its version has something to press. A module may mark its version `passive: true`. For Dreams & Shadows' Explorer and Echoes of Steel's Carnivaleur, who both have Mobile Strike.
+
 ## 3.721.64 — 16 December 2026: items used 1/hour or 1/minute
 
 Full notes in `release-notes-3.721.64.md` (R-0125). No migration, no compendium changes.

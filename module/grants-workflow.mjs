@@ -1259,7 +1259,7 @@ async function applyAllGrantsExclusive(actor, sourceItem, { quietIfNothingNew = 
       anyRequested = true;
       lines.push(line(
         `<strong>${sourceItem.name} also has a choice to make:</strong> ` +
-        `${featAutomationHint(sourceItem.name, sourceItem.type)} — press <em>Use</em> on ${sourceItem.name}.`
+        `${featAutomationHint(sourceItem.name, sourceItem.type, sourceItem)} — press <em>Use</em> on ${sourceItem.name}.`
       ));
     }
     for (const granted of Array.from(actor.items ?? [])) {
@@ -1273,7 +1273,7 @@ async function applyAllGrantsExclusive(actor, sourceItem, { quietIfNothingNew = 
       anyRequested = true;
       lines.push(line(
         `<strong>${granted.name} needs a choice:</strong> ` +
-        `${featAutomationHint(granted.name, granted.type)} — press <em>Use</em> on ${granted.name}.`
+        `${featAutomationHint(granted.name, granted.type, granted)} — press <em>Use</em> on ${granted.name}.`
       ));
     }
   }
