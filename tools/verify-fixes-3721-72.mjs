@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * verify-fixes-3721-72 — Pick Lock and Disable Device take the GM's DC
- * (R-0134). Graham, 17 December 2026: "The system seems to generate this as
+ * verify-fixes-3721-72 — Pick Lock and Disable Device take the GM's DC, and
+ * Gather Herbs the herb's (R-0134). Graham, 17 December 2026: "The system seems to generate this as
  * a level DC at the moment which is wrong. The DC should be determined by
  * the complexity of the lock, thus GM assigned. Disable Device should also
- * be the same."
+ * be the same." And: "Gather Herbs should have its DC based upon the Herb you
+ * are looking for so also needs changing." Cover Tracks "is fine".
  *
  *   A  the default-DC rule, driven
  *   B  the workflow and the card still reach a degree
+ *   C  Gather Herbs: the herb's own level DC
  *   Z  records
  */
 import fs from "node:fs";
@@ -28,8 +30,9 @@ const D = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "combat", 
     ok(`A2 ${key}: so no "Medium (level + 14)" caption`, D.defaultDCCaption({ resolvedDC: null, suggestedDC: D.defaultActionDC({ actionKey: key, against: "none", level: 5 }), finalDC: null, level: 5 }) === null);
     ok(`A3 ${key}: a DC from elsewhere (a peril's Disable DC) still stands`, D.defaultActionDC({ actionKey: key, against: "none", resolvedDC: 23, level: 5 }) === 23);
   }
-  ok("A4 both are listed as the GM's to assign, and not as defaulting", JSON.stringify([...D.GM_ASSIGNED_DC].sort()) === JSON.stringify(["disableADevice", "pickLock"]) && !D.DEGREE_GATED_WITHOUT_DC.includes("pickLock") && !D.DEGREE_GATED_WITHOUT_DC.includes("disableADevice"));
-  ok("A5 the other defaulting actions are unchanged", D.defaultActionDC({ actionKey: "coverTracks", against: "none", level: 4 }) !== null && D.defaultActionDC({ actionKey: "studyTarget", against: "none", level: 4 }) !== null);
+  ok("A4 the three are listed as not the gatherer's level, and not as defaulting", JSON.stringify([...D.GM_ASSIGNED_DC].sort()) === JSON.stringify(["disableADevice", "gatherHerbs", "pickLock"]) && D.GM_ASSIGNED_DC.every((k) => !D.DEGREE_GATED_WITHOUT_DC.includes(k)));
+  ok("A5 Cover Tracks and the other defaulting actions are unchanged (Graham: Cover Tracks \"is fine\")", D.defaultActionDC({ actionKey: "coverTracks", against: "none", level: 4 }) === 18 && D.defaultActionDC({ actionKey: "studyTarget", against: "none", level: 4 }) !== null);
+  ok("A6 Gather Herbs gets no level pre-fill either", D.defaultActionDC({ actionKey: "gatherHerbs", against: "none", level: 9 }) === null);
 }
 
 /* B — a degree is still reached */
@@ -41,6 +44,32 @@ const D = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "combat", 
   ok("B3 the card's Set DC applies it once the GM enters the lock's DC", /async function onSetDC\(/.test(C) && /await resumeActionOutcome\(/.test(C));
   ok("B4 the successes are still counted on the degree", /action\.key === "disableADevice" \|\| action\.key === "pickLock"\) && degree\)/.test(W));
   ok("B5 a targeted peril still sets Disable Device's DC", /if \(perilTarget\?\.dc\) \{\s*\n\s*resolved\.dc = perilTarget\.dc;/.test(W));
+}
+
+/* C — Gather Herbs */
+{
+  const S = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "survival-rules.mjs")).href);
+  const dcOf = (level) => S.herbChoices([{ name: "H", traits: "Consumable Herb", level }])[0]?.dc ?? null;
+  ok("C1 a herb's DC is its own level DC", dcOf(1) === 15 && dcOf(2) === 16 && dcOf(12) === 26 && dcOf(0) === 14);
+  ok("C2 no level, no DC: the herb is not offered", [null, undefined, "", "x", -1].every((v) => dcOf(v) === null));
+  const list = S.herbChoices([
+    { name: "Moly", traits: "Consumable Herb", level: 11, uuid: "a" },
+    { name: "Angelstep", traits: "Consumable Herb", level: 2, uuid: "b" },
+    { name: "Firqueline", traits: "Consumable Herb Uncommon", level: 7, uuid: "c" },
+    { name: "Rope", traits: "Gear", level: 0, uuid: "d" },
+    { name: "Herbalism Kit", traits: "Gear", level: 1, uuid: "e" },
+    { name: "Angelstep", traits: "Consumable Herb", level: 9, uuid: "f" },
+    { name: "Nameless", traits: "Herb", level: null, uuid: "g" }
+  ]);
+  ok("C3 only herbs, by the printed trait; lowest level first; one per name; each with its DC", JSON.stringify(list.map((h) => [h.name, h.level, h.dc, h.uuid])) === JSON.stringify([["Angelstep", 2, 16, "b"], ["Firqueline", 7, 21, "c"], ["Moly", 11, 25, "a"]]), JSON.stringify(list));
+  const isHerb = (traits) => S.herbChoices([{ name: "H", traits, level: 1 }]).length === 1;
+  ok("C4 traits as an array are read too", isHerb(["Consumable", "Herb"]) && !isHerb(["Consumable", "Herbal"]));
+  const W = read("module", "combat", "action-workflow.mjs");
+  ok("C5 the declared herb sets the DC, as an override the ratchet can see", /if \(action\.key === "gatherHerbs" && gatherHerbsSetup\?\.herb\) \{\n\s*resolved\.dc = gatherHerbsSetup\.herb\.dc;/.test(W) && W.indexOf("resolved.dc = gatherHerbsSetup.herb.dc") < W.indexOf("const suggestedDC = defaultActionDC({"));
+  ok("C6 the dialog is given the compendiums' herbs", /promptGatherHerbs\(\s*\n\s*herbsAtOnce\([^\n]*\),\s*\n\s*await compendiumHerbs\(\)/.test(W) && /async function compendiumHerbs\(\)[\s\S]{0,600}herbChoices\(entries\)/.test(W));
+  const G = read("module", "general-skill-options-workflow.mjs");
+  ok("C7 the dialog offers each herb with its DC, and a herb not listed for the GM", /<select name="herbChoice"/.test(G) && G.includes("(level ${h.level}, DC ${h.dc})") && G.includes("A herb not listed: the GM sets the DC") && /herb: result\.herbChoice === "" \? null : \(list\[Number\(result\.herbChoice\)\] \?\? null\)/.test(G));
+  ok("C8 the card names the herb gathered", W.includes("of ${gatherHerbsSetup.herb ? foundry.utils.escapeHTML(gatherHerbsSetup.herb.name) : \"this herb\"}"));
 }
 
 /* Z — records */

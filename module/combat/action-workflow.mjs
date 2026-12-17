@@ -198,7 +198,7 @@ import {
 } from "../general-skill-options-workflow.mjs";
 import { auraModifier, isSensePowerAction } from "../sense-power.mjs";
 import { sneakModifiers } from "../stealth.mjs";
-import { coverTracksPenalty, herbsAtOnce, herbYield, herbYieldWeight } from "../survival-rules.mjs";
+import { coverTracksPenalty, herbsAtOnce, herbYield, herbYieldWeight, herbChoices } from "../survival-rules.mjs";
 import {
   assessTracksDC, assessTracksNote, assessTracksFailureNote
 } from "../assess-tracks.mjs";
@@ -2326,7 +2326,8 @@ export async function resolveAction(actor, action, {
   let gatherHerbsSetup = null;
   if (action.key === "gatherHerbs" && !skipDialog(event)) {
     const declared = await promptGatherHerbs(
-      herbsAtOnce(skillRanks(actor, invokedSkillKey ?? "survival"))
+      herbsAtOnce(skillRanks(actor, invokedSkillKey ?? "survival")),
+      await compendiumHerbs()
     );
     if (declared === undefined) return null;
     gatherHerbsSetup = declared;
@@ -3603,6 +3604,15 @@ export async function resolveAction(actor, action, {
   // "none"`, and here it takes its DC from what holds the creature. With
   // nothing holding it, the GM's DC stands exactly as it always has — a
   // grapple's Escape DC is the grappler's, which no pre-fill could know.
+  // GATHER HERBS: THE HERB'S OWN LEVEL DC (3.721.72; R-0134). Graham, 17
+  // December 2026: "Gather Herbs should have its DC based upon the Herb you
+  // are looking for." "Each herb has a level-based difficulty." With no herb
+  // declared (a skipped dialog, or one the compendiums lack), the GM sets it.
+  if (action.key === "gatherHerbs" && gatherHerbsSetup?.herb) {
+    resolved.dc = gatherHerbsSetup.herb.dc;
+    resolved.label = `${gatherHerbsSetup.herb.name} (level ${gatherHerbsSetup.herb.level})`;
+    resolved.missingTarget = false;
+  }
   const { escapableEffects, escapeDCFor } = await import("../magic/encase.mjs");
   const escapeHolds = action.key === "escape" ? escapableEffects(Array.from(actor.effects ?? []), SYSTEM_ID) : [];
   const escapeHoldDC = escapeDCFor(escapeHolds);
@@ -5020,10 +5030,10 @@ async function applyActionOutcome({
     const yielded = herbYield(degree, gatherHerbsSetup.soleActivity);
     lines.push(line(
       yielded
-        ? `<em>Gathers <strong>${yielded} yield${yielded === 1 ? "" : "s"}</strong> of this herb`
+        ? `<em>Gathers <strong>${yielded} yield${yielded === 1 ? "" : "s"}</strong> of ${gatherHerbsSetup.herb ? foundry.utils.escapeHTML(gatherHerbsSetup.herb.name) : "this herb"}`
           + `${gatherHerbsSetup.soleActivity ? " (including +1 for the full day)" : ""} — `
           + `${herbYieldWeight(yielded).toFixed(1)} lb.</em>`
-        : "<em>No yield from this herb.</em>"
+        : `<em>No yield of ${gatherHerbsSetup.herb ? foundry.utils.escapeHTML(gatherHerbsSetup.herb.name) : "this herb"}.</em>`
     ));
     if (gatherHerbsSetup.herbs > 1) {
       lines.push(line(
@@ -6406,6 +6416,24 @@ async function applyActionOutcome({
  * from the actor on the way back in. It is derived state, and a stored
  * copy would be one more thing able to disagree with the sheet.
  */
+/**
+ * The herbs in the Item compendiums (the printed "Herb" trait), for Gather
+ * Herbs' choice (3.721.72; R-0134). Each carries its own level DC.
+ */
+async function compendiumHerbs() {
+  const entries = [];
+  for (const pack of game.packs ?? []) {
+    if (pack.documentName !== "Item") continue;
+    try {
+      const index = await pack.getIndex({ fields: ["system.traits", "system.itemLevel"] });
+      for (const e of index) entries.push({ name: e.name, traits: e.system?.traits, level: e.system?.itemLevel, uuid: e.uuid });
+    } catch (err) {
+      console.warn(`${SYSTEM_ID} | Gather Herbs could not read ${pack.collection}`, err);
+    }
+  }
+  return herbChoices(entries);
+}
+
 function pendingOutcomeContext(actor, action, ctx) {
   return {
     actorId: actor?.id ?? null,

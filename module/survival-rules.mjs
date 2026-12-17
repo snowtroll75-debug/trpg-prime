@@ -8,6 +8,8 @@
  * nothing else.
  */
 
+import { levelDC } from "./dice/resolution.mjs";
+
 /* ------------------------------------------------------------------ *
  * COVER TRACKS                                                        *
  * ------------------------------------------------------------------ */
@@ -116,4 +118,53 @@ const HERB_YIELD_WEIGHT = 0.1;
  */
 export function herbYieldWeight(yields) {
   return Math.max(0, Math.trunc(Number(yields) || 0)) * HERB_YIELD_WEIGHT;
+}
+
+/* ------------------------------------------------------------------ *
+ * THE HERB'S OWN DC (3.721.72; R-0134)                                *
+ * ------------------------------------------------------------------ */
+
+/**
+ * "Each herb has a level-based difficulty. At the end of the time spent
+ * gathering, attempt a Survival check against each herb's difficulty."
+ * Graham, 17 December 2026: "Gather Herbs should have its DC based upon the
+ * Herb you are looking for." The herb's level DC, not the gatherer's.
+ *
+ * @param {number} level the herb's printed level
+ * @returns {number|null} null when the herb has no level to read
+ */
+function herbGatherDC(level) {
+  if (level === null || level === undefined || level === "") return null;
+  const n = Number(level);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return levelDC(Math.trunc(n));
+}
+
+/** Whether a compendium entry is a herb: the printed "Herb" trait. */
+function isHerbEntry(entry = {}) {
+  const traits = entry?.traits ?? entry?.system?.traits ?? "";
+  const text = Array.isArray(traits) ? traits.join(" ") : String(traits ?? "");
+  return /\bherb\b/i.test(text);
+}
+
+/**
+ * The herbs a gatherer may declare, from compendium index entries: lowest
+ * level first, then by name; one per name (the first pack listed wins), and
+ * only those with a level to set the DC from.
+ *
+ * @param {Array<{name:string, traits:any, level:any, uuid?:string}>} entries
+ * @returns {Array<{name:string, level:number, dc:number, uuid:string}>}
+ */
+export function herbChoices(entries = []) {
+  const seen = new Set();
+  const out = [];
+  for (const e of Array.from(entries ?? [])) {
+    if (!isHerbEntry(e)) continue;
+    const name = String(e?.name ?? "").trim();
+    const dc = herbGatherDC(e?.level);
+    if (!name || dc === null || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push({ name, level: Math.trunc(Number(e.level)), dc, uuid: String(e?.uuid ?? "") });
+  }
+  return out.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 }

@@ -224,10 +224,11 @@ ok("B7 Study Target is one of them", DEGREE_GATED_WITHOUT_DC.includes("studyTarg
 // caught all four the moment they did. The number is asserted rather
 // than bounded so that the list cannot grow by accident — every entry
 // is a DC applied to an action nobody checked if it is wrong.
-// EIGHT AT 3.721.72: Disable Device and Pick Lock moved to GM_ASSIGNED_DC,
-// whose DC is the lock's or the device's (Graham, 17 December 2026).
-ok("B8 the list is the eight the outcome section defaults, and the GM assigns two",
-  DEGREE_GATED_WITHOUT_DC.length === 8 && JSON.stringify([...GM_ASSIGNED_DC].sort()) === JSON.stringify(["disableADevice", "pickLock"])
+// SEVEN AT 3.721.72: Disable Device, Gather Herbs and Pick Lock moved to
+// GM_ASSIGNED_DC, whose DC is the lock's, the device's or the herb's (Graham,
+// 17 December 2026).
+ok("B8 the list is the seven the outcome section defaults, and three are the GM's or the herb's",
+  DEGREE_GATED_WITHOUT_DC.length === 7 && JSON.stringify([...GM_ASSIGNED_DC].sort()) === JSON.stringify(["disableADevice", "gatherHerbs", "pickLock"])
     && !GM_ASSIGNED_DC.some((k) => DEGREE_GATED_WITHOUT_DC.includes(k)),
   `${DEGREE_GATED_WITHOUT_DC.length} listed; GM assigns ${GM_ASSIGNED_DC.join(", ")}`);
 

@@ -625,9 +625,15 @@ export async function promptCoverTracks() {
  * @param {number} allowed from herbsAtOnce()
  * @returns {Promise<{herbs:number, soleActivity:boolean}|undefined>}
  */
-export async function promptGatherHerbs(allowed) {
+export async function promptGatherHerbs(allowed, herbs = []) {
   const { DialogV2 } = foundry.applications.api;
   const cap = Math.max(1, Math.trunc(Number(allowed) || 1));
+  // THE HERB SETS THE DC (3.721.72; R-0134): its own level DC. A herb the
+  // compendiums do not hold is the GM's to set.
+  const list = Array.from(herbs ?? []);
+  const escHtml = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const herbOptions = list.map((h, i) => `<option value="${i}">${escHtml(h.name)} (level ${h.level}, DC ${h.dc})</option>`).join("")
+    + `<option value="">A herb not listed: the GM sets the DC</option>`;
   const result = await DialogV2.wait({
     window: { title: "Gather Herbs — what are you looking for?", icon: "fa-solid fa-seedling" },
     classes: ["trg-prime"],
@@ -636,6 +642,10 @@ export async function promptGatherHerbs(allowed) {
       <p class="hint" style="margin:0 0 6px">Your Survival ranks let you search for
         <strong>${cap}</strong> herb${cap === 1 ? "" : "s"} at once. Each has its own
         level-based difficulty — roll once per herb.</p>
+      <label style="display:flex;align-items:center;gap:8px;margin:4px 0">
+        <span>This roll is for</span>
+        <select name="herbChoice" style="flex:1">${herbOptions}</select>
+      </label>
       <label style="display:flex;align-items:center;gap:8px;margin:4px 0">
         <input type="number" name="herbCount" value="1" min="1" max="${cap}" step="1"
           style="width:4.4em;margin:0;text-align:center">
@@ -656,7 +666,8 @@ export async function promptGatherHerbs(allowed) {
           const root = dialog?.element ?? button?.form;
           return {
             herbs: Number(root?.querySelector?.('input[name="herbCount"]')?.value) || 1,
-            soleActivity: Boolean(root?.querySelector?.('input[name="herbSole"]')?.checked)
+            soleActivity: Boolean(root?.querySelector?.('input[name="herbSole"]')?.checked),
+            herbChoice: String(root?.querySelector?.('select[name="herbChoice"]')?.value ?? "")
           };
         }
       },
@@ -667,7 +678,8 @@ export async function promptGatherHerbs(allowed) {
   if (!result || result === "cancel") return undefined;
   return {
     herbs: Math.max(1, Math.min(cap, Math.trunc(Number(result.herbs) || 1))),
-    soleActivity: Boolean(result.soleActivity)
+    soleActivity: Boolean(result.soleActivity),
+    herb: result.herbChoice === "" ? null : (list[Number(result.herbChoice)] ?? null)
   };
 }
 

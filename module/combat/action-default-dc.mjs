@@ -109,9 +109,9 @@ export const DEGREE_GATED_WITHOUT_DC = Object.freeze([
   //   disableADevice  two successes on a Critical, one on a Success
   //   pickLock        the same, for a complex lock
   //
-  // THE LAST TWO LEFT AT 3.721.72 for GM_ASSIGNED_DC below: their DC is
-  // the lock's or the device's, never a level DC (Graham, 17 December
-  // 2026).
+  // THE LAST THREE LEFT AT 3.721.72 for GM_ASSIGNED_DC below: their DC is
+  // the lock's, the device's or the herb's, never the gatherer's level DC
+  // (Graham, 17 December 2026).
   //
   // NONE OF THEM HAS A TARGET and none prints a DC: the book hands each
   // one to the GM ("the difficulty of these checks is based on factors
@@ -124,8 +124,7 @@ export const DEGREE_GATED_WITHOUT_DC = Object.freeze([
   // the DC from what the caster just declared — the effect's own DC, and
   // the item's level DC. They are the Learn a Spell case, recorded
   // above.
-  "coverTracks",
-  "gatherHerbs"
+  "coverTracks"
 ]);
 
 /**
@@ -145,9 +144,15 @@ export const DEGREE_GATED_WITHOUT_DC = Object.freeze([
  * (the successes earned, a triggered device, broken tools) once the GM
  * enters the lock's DC. A GM who knows it can type it in the dialog. A
  * targeted peril still gives Disable Device its own printed Disable DC.
+ *
+ * GATHER HERBS JOINED THEM the same day (Graham: "Gather Herbs should have
+ * its DC based upon the Herb you are looking for"): "each herb has a
+ * level-based difficulty". The herb declared in its dialog sets its own
+ * level DC (`herbGatherDC`); with none declared, the GM sets it.
  */
 export const GM_ASSIGNED_DC = Object.freeze([
   "disableADevice",
+  "gatherHerbs",
   "pickLock"
 ]);
 
