@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.72 — 17 December 2026: the GM sets a lock's DC
+
+Full notes in `release-notes-3.721.72.md` (R-0134). No migration, no compendium changes.
+
+- Pick Lock and Disable Device no longer pre-fill a level-based DC. The DC is the lock's or the device's, set by the GM (Graham, 17 December 2026). The check dialog opens on "Set by the GM", and the card's Set DC applies the result once the GM enters it. A targeted peril still gives Disable Device its printed Disable DC.
+
 ## 3.721.71 — 17 December 2026: derived fields are not saved back
 
 Full notes in `release-notes-3.721.71.md` (R-0133). No migration, no compendium changes.

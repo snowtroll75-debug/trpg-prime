@@ -1,3 +1,11 @@
+## R-0134 — Pick Lock and Disable Device take the GM's DC (3.721.72)
+
+- **Reported by Graham**, 17 December 2026: "the way the DC is generated for a Pick Lock action. The system seems to generate this as a level DC at the moment which is wrong. The DC should be determined by the complexity of the lock, thus GM assigned. Disable Device should also be the same."
+- **The book:** Pick Lock's difficulty depends "on the complexity and construction of the lock being picked (lock difficulties can be found in their descriptions)"; Disable Device's "complexity of the device" sets it. Neither is a level DC.
+- **Found:** since 3.565.0 both sat in `DEGREE_GATED_WITHOUT_DC`, so `defaultActionDC` pre-filled the acting character's level DC (Medium, level + 14) and the card captioned it so.
+- **Changed:** both move to a new `GM_ASSIGNED_DC` list in `combat/action-default-dc.mjs`: no pre-fill and no caption. The check dialog opens on "Set by the GM"; the GM can type the lock's DC there, or later with the card's Set DC, which works out the degree and applies the outcome (successes earned, a triggered device, broken tools). A targeted peril still sets Disable Device's DC. Cover Tracks, Gather Herbs and the other defaulting actions are unchanged.
+- **Checks:** verify-fixes-3721-72; mutate-fixes-3721-72. verify-action-default-dc B5, B6 and B8 re-scoped to the two lists.
+
 ## R-0133 — Derived fields are not submitted (3.721.71)
 
 - **Reported by Graham**, 17 December 2026, of the ZZ SW Wizard's maximum HP: "please fix the field, I cannot having it displaying the wrong value."

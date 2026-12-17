@@ -42,7 +42,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SYSTEM_ROOT } from "./lib/sources.mjs";
 import {
-  DEGREE_GATED_WITHOUT_DC, needsDefaultDC, defaultActionDC, defaultDCLabel,
+  DEGREE_GATED_WITHOUT_DC, GM_ASSIGNED_DC, needsDefaultDC, defaultActionDC, defaultDCLabel,
   labelIsDefault, defaultDCCaption
 } from "../module/combat/action-default-dc.mjs";
 import { levelDC } from "../module/dice/resolution.mjs";
@@ -197,6 +197,7 @@ ok("B4 Learn a Spell is recognised as setting its own DC", overrides.has("learnS
 const stranded = [...degreeGated].filter(
   (key) => against.get(key) === "none"
     && !DEGREE_GATED_WITHOUT_DC.includes(key)
+    && !GM_ASSIGNED_DC.includes(key)
     && !overrides.has(key)
 ).sort();
 ok("B5 no degree-gated action can reach its roll without a DC",
@@ -206,7 +207,7 @@ ok("B5 no degree-gated action can reach its roll without a DC",
 // AND THE LIST MUST NOT ROT IN THE OTHER DIRECTION. A key listed here
 // that is no longer degree-gated, or has gained a target, is a default
 // applied to an action nobody checked.
-const spurious = DEGREE_GATED_WITHOUT_DC.filter(
+const spurious = [...DEGREE_GATED_WITHOUT_DC, ...GM_ASSIGNED_DC].filter(
   (key) => !degreeGated.has(key) || against.get(key) !== "none"
 );
 ok("B6 every listed action is still degree-gated and still has no target",
@@ -223,8 +224,12 @@ ok("B7 Study Target is one of them", DEGREE_GATED_WITHOUT_DC.includes("studyTarg
 // caught all four the moment they did. The number is asserted rather
 // than bounded so that the list cannot grow by accident — every entry
 // is a DC applied to an action nobody checked if it is wrong.
-ok("B8 the list is the ten the outcome section actually contains",
-  DEGREE_GATED_WITHOUT_DC.length === 10, `${DEGREE_GATED_WITHOUT_DC.length} listed`);
+// EIGHT AT 3.721.72: Disable Device and Pick Lock moved to GM_ASSIGNED_DC,
+// whose DC is the lock's or the device's (Graham, 17 December 2026).
+ok("B8 the list is the eight the outcome section defaults, and the GM assigns two",
+  DEGREE_GATED_WITHOUT_DC.length === 8 && JSON.stringify([...GM_ASSIGNED_DC].sort()) === JSON.stringify(["disableADevice", "pickLock"])
+    && !GM_ASSIGNED_DC.some((k) => DEGREE_GATED_WITHOUT_DC.includes(k)),
+  `${DEGREE_GATED_WITHOUT_DC.length} listed; GM assigns ${GM_ASSIGNED_DC.join(", ")}`);
 
 /* ================================================================== *
  * C. Wired into the workflow, once, after everything else has spoken

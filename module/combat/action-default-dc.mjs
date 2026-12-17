@@ -109,6 +109,10 @@ export const DEGREE_GATED_WITHOUT_DC = Object.freeze([
   //   disableADevice  two successes on a Critical, one on a Success
   //   pickLock        the same, for a complex lock
   //
+  // THE LAST TWO LEFT AT 3.721.72 for GM_ASSIGNED_DC below: their DC is
+  // the lock's or the device's, never a level DC (Graham, 17 December
+  // 2026).
+  //
   // NONE OF THEM HAS A TARGET and none prints a DC: the book hands each
   // one to the GM ("the difficulty of these checks is based on factors
   // like the freshness of the tracks", "each herb has a level-based
@@ -121,7 +125,28 @@ export const DEGREE_GATED_WITHOUT_DC = Object.freeze([
   // the item's level DC. They are the Learn a Spell case, recorded
   // above.
   "coverTracks",
-  "gatherHerbs",
+  "gatherHerbs"
+]);
+
+/**
+ * Degree-gated actions whose DC THE GM ASSIGNS, from the thing worked on:
+ * never pre-filled (3.721.72; R-0134).
+ *
+ * Graham, 17 December 2026: "The DC should be determined by the
+ * complexity of the lock, thus GM assigned. Disable Device should also be
+ * the same." The book agrees: Pick Lock's difficulty depends "on the
+ * complexity and construction of the lock being picked (lock difficulties
+ * can be found in their descriptions)", and Disable Device's on the
+ * device. A level-based Medium had been pre-filled since 3.565.0, which
+ * made the acting character's level the lock's difficulty.
+ *
+ * They still have a degree to reach: the check dialog opens on "Set by the
+ * GM", and the card's Set DC works out the degree and applies the outcome
+ * (the successes earned, a triggered device, broken tools) once the GM
+ * enters the lock's DC. A GM who knows it can type it in the dialog. A
+ * targeted peril still gives Disable Device its own printed Disable DC.
+ */
+export const GM_ASSIGNED_DC = Object.freeze([
   "disableADevice",
   "pickLock"
 ]);
