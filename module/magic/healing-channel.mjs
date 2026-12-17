@@ -85,6 +85,27 @@ export function healingChannelFormula(formula, ranged) {
   return `${upgraded} + ${RANGED_BONUS}`;
 }
 
+/**
+ * THE WARP'S DICE, TOO (3.721.68, R-0130). Graham, 17 December 2026: "The
+ * die increases to d10 from d8 but is still applying d8's when warped, this
+ * should also be d10's." Cure's warp ("the amount of healing increases by
+ * 1d8") adds its die through `warpMods.healDice` / `damageDice`, which this
+ * feat's formula rewrite never saw, so a warped Channel Cure rolled
+ * `1d10 + 1d8`. The same "increased to d10's" applies to every d8 the cast
+ * heals with. The warp's flat step needs nothing: `warpedRowExtra` multiplies
+ * the row's own constant, already 10 here, so it grows by 10 per step.
+ *
+ * @param {object} warpMods the cast's aggregated warp mods (not changed)
+ * @returns {object} the same mods with their healing dice made d10
+ */
+export function healingChannelWarpMods(warpMods = {}) {
+  const out = { ...warpMods };
+  for (const key of ["healDice", "damageDice"]) {
+    if (typeof out[key] === "string" && out[key]) out[key] = out[key].replace(DIE_FROM, DIE_TO);
+  }
+  return out;
+}
+
 /** Does this cast qualify at all? */
 export function healingChannelApplies(spellName, hasFeat) {
   return Boolean(hasFeat) && /^cure$/i.test(String(spellName ?? "").trim());

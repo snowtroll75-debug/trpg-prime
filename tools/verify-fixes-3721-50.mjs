@@ -129,7 +129,7 @@ const MA = await mod("combat", "melee-ability.mjs");
   eq("C3 none undeclared: the last registered", API.pickFeatAutomationVariant([{ sourceClass: "A", use: 1 }, { sourceClass: "B", use: 2 }], { system: { sourceClass: "C" } }).use, 2);
   const src = read("module", "module-api.mjs");
   const wf = read("module", "module-api-workflow.mjs");
-  ok("C4 a second registration merges instead of replacing, and a merged entry replaces a flushed one", /registry\.featAutomation\.set\(key, existing \? mergeFeatAutomation\(existing, incoming\) : (incoming|\(incoming\.passive \? \{ \.\.\.incoming, variants: \[incoming\] \} : incoming\))\);/.test(src) /* re-scoped at 3.721.67: a lone passive entry keeps its variant (R-0127) */ && /if \(FEAT_AUTOMATION\[key\]\?\.module && entry\.variants\) FEAT_AUTOMATION\[key\] =/.test(wf));
+  ok("C4 a second registration merges instead of replacing, and a merged entry replaces a flushed one", /registry\.featAutomation\.set\(key, existing \? mergeFeatAutomation\(existing, incoming\) : (incoming|\(incoming\.passive \? \{ \.\.\.incoming, variants: \[incoming\] \} : incoming\))\);/.test(src) /* re-scoped at 3.721.68: a lone passive entry keeps its variant (R-0127) */ && /if \(FEAT_AUTOMATION\[key\]\?\.module && entry\.variants\) FEAT_AUTOMATION\[key\] =/.test(wf));
 }
 
 /* R — records */

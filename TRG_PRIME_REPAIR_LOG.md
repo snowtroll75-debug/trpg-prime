@@ -1,3 +1,10 @@
+## R-0130 — Healing Channel's d10s reach a warped Cure's dice (3.721.68)
+
+- **Reported by Graham**, 17 December 2026: "The die increases to d10 from d8 but is still applying d8's when warped, this should also be d10's."
+- **Found:** Healing Channel rewrites the AP mode's own formula (`healingChannelFormula`, 3.475.0), but Cure's warp ("the amount of healing increases by 1d8") adds its die later through `warpMods.damageDice`, read by `warpedHealFormula`. A Channel Cure warped once rolled `1d10 + 1d8`.
+- **Changed:** `healingChannelWarpMods(warpMods)` (`magic/healing-channel.mjs`) makes the healing dice the warps, metamagic and reagents added d10s; `castSpellResolved` applies it once they are all in. The warp's flat step is unchanged code: `warpedRowExtra` multiplies the row's own constant, which Healing Channel has already made 10, so the 30-foot version grows by 10 per warp, consistent with "increased to … +10".
+- **Checks:** verify-fixes-3721-68; mutate-fixes-3721-68.
+
 ## R-0129 — A Sustain that only adds asks no Spell Concentration check (3.721.67)
 
 - **Reported by Graham**, 17 December 2026, on Protective Ward: it "forces spell concentration when the target takes damage due to it having a sustain option … the sustain is only used as an action each round to increase the radius, not continue the spell which has a static duration when cast."

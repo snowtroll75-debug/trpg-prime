@@ -41,7 +41,7 @@ const MUTATIONS = [
   { name: "the lock leaves Lucky Break open", file: RW, from: "  check.saveReactionResolved = true;\n  check.fumbleRerolled = true;", to: "  check.fumbleRerolled = true;", breaks: "C7" },
   { name: "a second reaction rerolls again", file: RW, from: "    return { check: next, rerolled: true, lines };", to: "    check = next;", breaks: "C8" },
   { name: "a locked result is offered again", file: RW, from: "check.presetDice || check.locked || !specs.length) return { check, rerolled: false, lines };", to: "check.presetDice || !specs.length) return { check, rerolled: false, lines };", breaks: "C10" },
-  { name: "a Partial is offered to everyone", file: RW, from: "  const asking = partial ? specs.filter((s) => s.partial === true) : specs;", to: "  const asking = specs;", breaks: "C11" }, // re-anchored at 3.721.67 (R-0125): a Partial now goes on, to the reactions that asked
+  { name: "a Partial is offered to everyone", file: RW, from: "  const asking = partial ? specs.filter((s) => s.partial === true) : specs;", to: "  const asking = specs;", breaks: "C11" }, // re-anchored at 3.721.68 (R-0125): a Partial now goes on, to the reactions that asked
   { name: "the attack's own reroll is ignored", file: RW, from: "    if (typeof verdict?.reroll === \"function\") {", to: "    if (false) {", breaks: "C13" },
   { name: "the attack's reroll is not locked", file: RW, from: "      next = await verdict.reroll(check);\n      lockCheck(next, spec.key);", to: "      next = await verdict.reroll(check);", breaks: "C13" },
   { name: "a throwing offer stops the asking", file: RW, from: "      console.error(`TRG Prime | check reaction \"${spec.key}\" (after)`, error);\n      continue;", to: "      throw error;", breaks: "C15" },
@@ -131,7 +131,7 @@ const MUTATIONS = [
   { name: "Conviction is spent past the round's limit", file: APW, from: "        if (!getConvictionState(actor).ok) return false;\n        await markConvictionSpent(actor);", to: "        await markConvictionSpent(actor);", breaks: "W26" },
   { name: "castAsReaction is not exported", file: SRS, from: "export async function castAsReaction(caster, spell, targetTokenIds = [], { castQuestionsAnswered = false } = {}) {", to: "async function castAsReaction(caster, spell, targetTokenIds = [], { castQuestionsAnswered = false } = {}) {", breaks: "W27" },
   // Z
-  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.67\"", to: "\"version\": \"3.680.1\"", breaks: "Z" }
+  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.68\"", to: "\"version\": \"3.680.1\"", breaks: "Z" }
 ];
 
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-ea-block3b-core.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }

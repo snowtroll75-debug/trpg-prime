@@ -157,7 +157,7 @@ import { bardicPerformanceItem, bardicPerformSpellcraftModifiers, hasComposition
 import { intenseSpellsBonus, schoolsOf, wizardSchoolCastingDCDelta, wizardSchoolSaveDCDelta, wizardSchoolTraitMatches } from "../wizard.mjs";
 import { LAST_CAST_FLAG } from "./life-siphon.mjs";
 import {
-  healingChannelApplies, healingChannelFormula, isRangedCure
+  healingChannelApplies, healingChannelFormula, healingChannelWarpMods, isRangedCure
 } from "./healing-channel.mjs";
 import {
   offeredTypes, chosenType, typeChosenLine, typeRefusal
@@ -3239,6 +3239,12 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   if (reagentBonus.saveDC) warpMods.saveDC = (Number(warpMods.saveDC) || 0) + reagentBonus.saveDC;
   if (castOptionsApplied.saveDC) warpMods.saveDC = (Number(warpMods.saveDC) || 0) + castOptionsApplied.saveDC;
   if (reagentBonus.reliefBump) warpMods.reliefBump = (Number(warpMods.reliefBump) || 0) + reagentBonus.reliefBump;
+
+  // HEALING CHANNEL'S d10s REACH THE WARP'S DICE TOO (3.721.68, R-0130): every
+  // die the warps, metamagic and reagents above added is in by now.
+  if (healingChannelApplies(spell.name, hasHealingChannel)) {
+    Object.assign(warpMods, healingChannelWarpMods(warpMods));
+  }
 
   // ALWAYS DEFENSIVE, AT A DECLARED PRICE (3.627.0) — Faultless Casting.
   // Every cast, the innate and item ones included: "All spells you cast".

@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.68 — 17 December 2026: Healing Channel's d10s on a warped Cure
+
+Full notes in `release-notes-3.721.68.md` (R-0130). No migration, no compendium changes.
+
+- With Healing Channel, a warped Cure now adds d10s, not d8s (Graham, 17 December 2026). A Cure warped once heals 2d10, not 1d10 + 1d8; the 30-foot version's extra grows by 10 per warp.
+
 ## 3.721.67 — 17 December 2026: a Sustain that only adds asks no concentration
 
 Full notes in `release-notes-3.721.67.md` (R-0129). No migration, no compendium changes.
