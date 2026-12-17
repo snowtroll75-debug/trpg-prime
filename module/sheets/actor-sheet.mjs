@@ -68,6 +68,7 @@ import { memorisationContext, openMemoriseCantrip, openMemoriseSpell } from "../
 import { innateAttackFor, innateSaveFor } from "../magic/innate-printed.mjs";
 import { innateAbilityKey } from "../focus-declarations.mjs";
 import { elAdjustOf } from "../el-adjust.mjs";
+import { levelDC } from "../dice/resolution.mjs";
 import { rollAidAnother, rollAutoCheck } from "../skills.mjs";
 import { activateItem, investItem, rollItemDepletion } from "../magic-items-workflow.mjs";
 import { investedSlotsUsed } from "../magic-items.mjs";
@@ -610,6 +611,11 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.isNPC = actor.type === "npc";
     // ADJUSTING LEVEL (3.633.0, F&F 3.0 R13) — the GM's EL step.
     context.elAdjust = elAdjustOf(actor);
+    // THE LEVEL DC, SHOWN (3.721.73; R-0135). Graham, 17 December 2026: "A
+    // characters Level DC does not show anywhere on the character. I would
+    // like this to be shown." The same number every action rolled against
+    // this creature's Level DC uses: levelDC(identity.level), level + 14.
+    context.levelDC = levelDC(Math.max(0, Math.trunc(Number(actor.system?.identity?.level) || 0)));
     // CONVICTION IS OPTIONAL, AND AN NPC'S IS TYPED (3.619.0; Chapter 12,
     // Graham's R11).
     context.useConviction = game.settings.get("trg-prime", "useConviction") !== false;

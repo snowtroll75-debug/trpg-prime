@@ -37,7 +37,7 @@ const MUTATIONS = [
   { file: MW, name: "the shadow blocks", from: "      if (nonCreatureToken(other)) return false;\n", to: "", breaks: "S4f" },
   { file: OP, name: "the shadow threatens", from: "t?.actor && !nonCreatureToken(t) && keepByDisposition", to: "t?.actor && keepByDisposition", breaks: "S4g" },
   { file: AW, name: "the shadow flanks", from: "        .filter((token) => !nonCreatureToken(token))\n", to: "", breaks: "S4h" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.72\"", to: "\"version\": \"3.721.53\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.73\"", to: "\"version\": \"3.721.53\"", breaks: "R3" }
 ];
 
 function run() {

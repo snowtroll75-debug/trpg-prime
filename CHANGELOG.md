@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.73 — 17 December 2026: the Level DC on the sheet
+
+Full notes in `release-notes-3.721.73.md` (R-0135). No migration, no compendium changes.
+
+- Every sheet shows its Level DC (level + 14) in a small seal beside the Level, the same number checks against its Level DC use (Graham, 17 December 2026).
+
 ## 3.721.72 — 17 December 2026: the GM sets a lock's DC; a herb sets its own
 
 Full notes in `release-notes-3.721.72.md` (R-0134). No migration, no compendium changes.

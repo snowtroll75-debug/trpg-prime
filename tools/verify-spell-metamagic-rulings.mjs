@@ -60,7 +60,7 @@ equal("R1c steps left: round 4, minute 3, 10 minutes 2, hour 1, 12 hours 0",
 equal("R1d off the ladder: a day, an until, a rolled duration, instantaneous",
   ["1 day", "until your next daily preparations", "1d4 minutes", ""].map((d) => stepsSold(d)), [0, 0, 0, 0]);
 equal("R1e a sustained duration is not stepped (U5)", stepsSold("sustained (1 minute)"), 0);
-equal("R1f nor one flagged sustained", stepsSold("1 minute (S)", { sustained: true }), 0); // re-scoped at 3.721.72 (R-0129): "(S)"
+equal("R1f nor one flagged sustained", stepsSold("1 minute (S)", { sustained: true }), 0); // re-scoped at 3.721.73 (R-0129): "(S)"
 equal("R1g but a plain minute whose Sustain only adds is stepped (Graham, 17 Dec 2026)", stepsSold("1 minute", { sustained: true }), 3);
 ok("R1g past the top is refused, not clamped", MM.temporalDurationText("1 hour", 2) === null);
 // THE CLOCK READS IT: the stepped duration is what parseSpellDuration sees first.

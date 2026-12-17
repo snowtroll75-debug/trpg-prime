@@ -224,7 +224,7 @@ ok("B7 Study Target is one of them", DEGREE_GATED_WITHOUT_DC.includes("studyTarg
 // caught all four the moment they did. The number is asserted rather
 // than bounded so that the list cannot grow by accident — every entry
 // is a DC applied to an action nobody checked if it is wrong.
-// SEVEN AT 3.721.72: Disable Device, Gather Herbs and Pick Lock moved to
+// SEVEN AT 3.721.73: Disable Device, Gather Herbs and Pick Lock moved to
 // GM_ASSIGNED_DC, whose DC is the lock's, the device's or the herb's (Graham,
 // 17 December 2026).
 ok("B8 the list is the seven the outcome section defaults, and three are the GM's or the herb's",

@@ -1,3 +1,9 @@
+## R-0135 — The Level DC is shown (3.721.73)
+
+- **Asked by Graham**, 17 December 2026: "A characters Level DC does not show anywhere on the character. I would like this to be shown."
+- **Added:** the sheet's context carries `levelDC` (`levelDC(identity.level)` from `dice/resolution.mjs`, level + 14: the number every check against a creature's Level DC uses). The header shows it in a small "Level DC" seal beside the Level seal, for characters, NPCs, companions and familiars, with a tooltip saying how it is worked out.
+- **Checks:** verify-fixes-3721-73; mutate-fixes-3721-73.
+
 ## R-0134 — Pick Lock and Disable Device take the GM's DC; Gather Herbs the herb's (3.721.72)
 
 - **Reported by Graham**, 17 December 2026: "the way the DC is generated for a Pick Lock action. The system seems to generate this as a level DC at the moment which is wrong. The DC should be determined by the complexity of the lock, thus GM assigned. Disable Device should also be the same."
