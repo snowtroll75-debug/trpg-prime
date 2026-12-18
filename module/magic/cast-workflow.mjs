@@ -2492,6 +2492,56 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
    * draw is a ceiling: the rod pays what the casting turns out to cost, up
    * to it, and the caster the rest.
    */
+  /*
+   * TODAY'S SPELL ADDER USES (3.721.77, R-0139), read once in one place: by
+   * the PP test below, and by the offer after the warp. Graham, 18 December
+   * 2026, on a caster with 0 PP and a free use left being refused ("costs 1
+   * PP; only 0 remain"): "Yes you should fix that". A Spell Adder casts a
+   * spell "with no power point cost", so a pool that cannot pay is not a
+   * reason to refuse a cast an adder can.
+   */
+  const spellAdderUsesToday = async () => {
+    const { isHighMagicCasterAtAll } = await import("./high-magic.mjs");
+    const wondrous = wondrousBonusesForActor(Array.from(actor.items ?? []), {
+      className: Array.from(actor.items ?? []).find((i) => i.type === "class")?.name ?? "",
+      tradition: system.magic?.tradition ?? "",
+      // TESRA'ANVIR'S "arcane & high magic casters" (3.690.0; Block 9c).
+      highMagicCaster: isHighMagicCasterAtAll(actor)
+    }).spellAdders ?? [];
+    // ONLY THE ADDERS THAT PAY FOR THIS SPELL (3.690.0, H23): a scoped one
+    // (the Orb of Emberlight's fire spells) counts for its spells alone.
+    const { spellAdderFor } = await import("./spell-adder.mjs");
+    // AND THE FAMILIAR'S SPELL BATTERY (3.697.0), within 30 feet.
+    const { familiarSpellAdders } = await import("./spell-adder.mjs");
+    const { familiarsOf } = await import("../familiar-workflow.mjs");
+    const { activeToken, distanceBetween } = await import("../combat/geometry.mjs");
+    const casterToken = activeToken(actor);
+    const battery = familiarSpellAdders(familiarsOf(actor), {
+      distanceTo: (familiar) => {
+        const t = activeToken(familiar);
+        return casterToken && t ? distanceBetween(casterToken, t) : null;
+      }
+    });
+    const rated = spellAdderFor(withWondrousAdders(withWondrousAdders(spellAdderSources(actor), wondrous), battery), spellData.traits ?? "");
+    const spent = Number(actor.getFlag?.(SYSTEM_ID, SPELL_ADDER_USED_FLAG)) || 0;
+    return { rated, spent, left: spellAdderRemaining(rated.total, spent) };
+  };
+  // Set by the PP test when only a Spell Adder use lets the cast on: the
+  // refusal to give if the adder is then declined.
+  let ppShortForAdder = "";
+  /*
+   * May a Spell Adder pay where the pool cannot? The adder pays the spell's
+   * PP, never a surcharge, so the pool (with what is drawn) must still meet
+   * the surcharge on its own.
+   */
+  const adderCanCover = async (drawn) => !threaded
+    // NOT WHILE STORING (Spell Storing spends the pool and returns before the
+    // adder is offered) nor for a released stored spell, which pays nothing.
+    && !stored && !(storingNow && !holdingNow)
+    && spellAdderApplies({ isCantrip, isInnate, isItemCast, totalPP })
+    && surcharge.pp <= ppPool + drawn
+    && (await spellAdderUsesToday()).left > 0;
+
   let rodDraw = 0;
   let rodPaid = 0;
   const { ppSourceRodFor } = await import("../rod-powers.mjs");
@@ -2621,17 +2671,23 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   const mmxPaysOtherwise = threaded || costCut.reduction > 0 || ppSources.total > 0;
   if (mmxPaysOtherwise) {
     if (!threaded && (ritualSubstitutes ? 0 : payablePP) + surcharge.pp > ppPool + rodDraw + ppSources.total) {
-      ui.notifications.warn(
-        `${spell.name} costs ${payablePP} PP (${basePP} base + ${warpPP} warp${metamagicPP ? ` + ${metamagicPP} metamagic` : ""}${costCut.reduction ? `, less ${costCut.reduction}` : ""})${surcharge.pp ? `, and ${surcharge.labels.join(", ")}` : ""}; only ${ppPool} remain${rodDraw ? `, and ${rodDraw} from ${rodSource.name}` : ""}${ppSources.draws.filter((d) => d.drawn).map((d) => `, and ${d.drawn} by ${d.label}`).join("")}.`
-      );
-      return null;
+      const short = `${spell.name} costs ${payablePP} PP (${basePP} base + ${warpPP} warp${metamagicPP ? ` + ${metamagicPP} metamagic` : ""}${costCut.reduction ? `, less ${costCut.reduction}` : ""})${surcharge.pp ? `, and ${surcharge.labels.join(", ")}` : ""}; only ${ppPool} remain${rodDraw ? `, and ${rodDraw} from ${rodSource.name}` : ""}${ppSources.draws.filter((d) => d.drawn).map((d) => `, and ${d.drawn} by ${d.label}`).join("")}.`;
+      // A SPELL ADDER MAY PAY IT (3.721.77, R-0139): asked after the warp.
+      if (!ritualSubstitutes && await adderCanCover(rodDraw + ppSources.total)) ppShortForAdder = short;
+      else {
+        ui.notifications.warn(short);
+        return null;
+      }
     }
   } else {
     if ((ritualSubstitutes ? 0 : totalPP) + surcharge.pp > ppPool + rodDraw) {
-      ui.notifications.warn(
-        `${spell.name} costs ${totalPP} PP (${basePP} base + ${warpPP} warp${metamagicPP ? ` + ${metamagicPP} metamagic` : ""})${surcharge.pp ? `, and ${surcharge.labels.join(", ")}` : ""}; only ${ppPool} remain${rodDraw ? `, and ${rodDraw} from ${rodSource.name}` : ""}.`
-      );
-      return null;
+      const short = `${spell.name} costs ${totalPP} PP (${basePP} base + ${warpPP} warp${metamagicPP ? ` + ${metamagicPP} metamagic` : ""})${surcharge.pp ? `, and ${surcharge.labels.join(", ")}` : ""}; only ${ppPool} remain${rodDraw ? `, and ${rodDraw} from ${rodSource.name}` : ""}.`;
+      // A SPELL ADDER MAY PAY IT (3.721.77, R-0139): asked after the warp.
+      if (!ritualSubstitutes && await adderCanCover(rodDraw)) ppShortForAdder = short;
+      else {
+        ui.notifications.warn(short);
+        return null;
+      }
     }
   }
 
@@ -2910,30 +2966,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   let adderSummary = null;
   // NOT FOR A THREADED SPELL (3.684.0, S-M11): it pays nothing to be freed of.
   if (!threaded && spellAdderApplies({ isCantrip, isInnate, isItemCast, totalPP })) {
-    const { isHighMagicCasterAtAll } = await import("./high-magic.mjs");
-    const wondrous = wondrousBonusesForActor(Array.from(actor.items ?? []), {
-      className: Array.from(actor.items ?? []).find((i) => i.type === "class")?.name ?? "",
-      tradition: system.magic?.tradition ?? "",
-      // TESRA'ANVIR'S "arcane & high magic casters" (3.690.0; Block 9c).
-      highMagicCaster: isHighMagicCasterAtAll(actor)
-    }).spellAdders ?? [];
-    // ONLY THE ADDERS THAT PAY FOR THIS SPELL (3.690.0, H23): a scoped one
-    // (the Orb of Emberlight's fire spells) counts for its spells alone.
-    const { spellAdderFor } = await import("./spell-adder.mjs");
-    // AND THE FAMILIAR'S SPELL BATTERY (3.697.0), within 30 feet.
-    const { familiarSpellAdders } = await import("./spell-adder.mjs");
-    const { familiarsOf } = await import("../familiar-workflow.mjs");
-    const { activeToken, distanceBetween } = await import("../combat/geometry.mjs");
-    const casterToken = activeToken(actor);
-    const battery = familiarSpellAdders(familiarsOf(actor), {
-      distanceTo: (familiar) => {
-        const t = activeToken(familiar);
-        return casterToken && t ? distanceBetween(casterToken, t) : null;
-      }
-    });
-    const rated = spellAdderFor(withWondrousAdders(withWondrousAdders(spellAdderSources(actor), wondrous), battery), spellData.traits ?? "");
-    const spent = Number(actor.getFlag?.(SYSTEM_ID, SPELL_ADDER_USED_FLAG)) || 0;
-    const left = spellAdderRemaining(rated.total, spent);
+    const { rated, spent, left } = await spellAdderUsesToday();
     if (left > 0) {
       const take = await DialogV2.confirm({
         window: { title: "Spell Adder" },
@@ -2947,6 +2980,11 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
         spellAdderUsed = true;
         adderSummary = { left: left - 1, saved: totalPP, sources: rated.sources };
         await actor.setFlag(SYSTEM_ID, SPELL_ADDER_USED_FLAG, spent + 1);
+      } else if (ppShortForAdder) {
+        // DECLINED, AND THE PP DO NOT COVER IT (3.721.77, R-0139): the
+        // refusal the PP test would have given, given now.
+        ui.notifications.warn(ppShortForAdder);
+        return null;
       }
     }
   }

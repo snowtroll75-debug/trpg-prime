@@ -1,3 +1,11 @@
+## R-0139 — A Spell Adder pays where the pool cannot (3.721.77)
+
+- **Found in the live test of R-0138**, 18 December 2026: Valmorius 2, 0 PP and one Spell Adder use left, cast Reaper's Resonance (1 PP) and was refused "costs 1 PP (1 base + 0 warp); only 0 remain" before the adder was offered. Graham: "Yes you should fix that". A Spell Adder casts a spell "with no power point cost" (the familiars pack's Spell Battery, which defines it).
+- **Cause:** the PP test (both branches: the core's, and the one with a discount or a module's PP source) refuses before the Spell Adder is offered, which is after the warp and the target cap.
+- **Fixed** in `module/magic/cast-workflow.mjs`: the adder's uses are read by one closure, `spellAdderUsesToday`, used by the PP test and the offer. When the pool (with any rod or module draw) cannot pay but a use is left, the test lets the cast on and keeps its refusal; the offer then asks as before, and if it is declined the same refusal is given there. Nothing is spent before the offer, so a cast cancelled in between costs nothing.
+- **Not covered, deliberately:** a surcharge the pool cannot meet on its own (the adder pays the spell's PP only), a ritual variant (its PP are substituted), Spell Storing (it spends the pool and returns before the offer) and a released stored spell. The PP-per-cast cap still applies.
+- **Checks:** verify-fixes-3721-77; mutate-fixes-3721-77.
+
 ## R-0138 — A built wondrous item can be carried, not worn (3.721.76)
 
 - **Reported by Graham**, 18 December 2026: a book he built with a +1 Spell Adder did not offer a free cast. "Ah this is the issue, the item is a book and only needs to be invested to add the bonus, not held."

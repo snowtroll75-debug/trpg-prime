@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.77 — 18 December 2026: a Spell Adder pays where the pool cannot
+
+Full notes in `release-notes-3.721.77.md` (R-0139). No migration, no compendium changes.
+
+- A caster whose PP cannot pay for a spell is offered a Spell Adder use rather than refused, and refused only if they decline it (Graham, 18 December 2026).
+
 ## 3.721.76 — 18 December 2026: a wondrous item that is carried, not worn
 
 Full notes in `release-notes-3.721.76.md` (R-0138). No migration, no compendium changes.
