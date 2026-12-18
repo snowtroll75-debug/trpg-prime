@@ -1,3 +1,11 @@
+## R-0138 — A built wondrous item can be carried, not worn (3.721.76)
+
+- **Reported by Graham**, 18 December 2026: a book he built with a +1 Spell Adder did not offer a free cast. "Ah this is the issue, the item is a book and only needs to be invested to add the bonus, not held."
+- **Cause:** every wondrous item must be invested and worn (R16 of block 37, 3.617.0); only an item whose abilities are all containers was exempt. A book is carried, so its adder never counted.
+- **Added:** the wondrous item builder's "Carried, not worn" tick box (`build.carried`, stored as `flags.trg-prime.wondrous.carried`). Such an item works once invested, worn or not; with "Works without investment" too, it works whenever carried. R16 is unchanged for every item without the box. An existing built item takes it by being edited.
+- **One phrase for what an item needs** (`wondrousNeeds`: invest and wear it, wear it, invest it, carry it), used by the item's Use refusals, the sheet's item-line tooltip, the build card and the item's description.
+- **Checks:** verify-fixes-3721-76; mutate-fixes-3721-76. Re-anchored: mutate-block37 (R16) and mutate-fixes-3721-56 (E9), whose return lines now read `carried`.
+
 ## R-0137 — "Applied by hand" no longer lists what is applied (3.721.75)
 
 - **Reported by Graham**, 18 December 2026, with a screenshot of the Magic Items tab's "Applied by hand" card: "Acts as a Spell Adder +1." and "Holds 50 lbs and always weighs the same, whatever is in it."

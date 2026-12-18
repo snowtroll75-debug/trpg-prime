@@ -41,7 +41,7 @@ const MUTATIONS = [
   { file: FX, name: "the narrow bonuses not offered", from: "        out.conditionals.push({\n          kind: \"modifier\"", to: "        void ({\n          kind: \"modifier\"", breaks: "E2" },
   { file: FX, name: "every save, whatever was ticked", from: "for (const save of ticked ?? [\"fortitude\", \"reflex\", \"will\"]) {", to: "for (const save of [\"fortitude\", \"reflex\", \"will\"]) {", breaks: "E1" },
   { file: FX, name: "a race restriction ignored", from: "if (String(race ?? \"\").trim().toLowerCase() !== String(ability.requiresRace).trim().toLowerCase()) return false;", to: "", breaks: "E6" },
-  { file: FX, name: "works without investment ignored", from: "if (item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment) return Boolean(item?.system?.equipped);", to: "", breaks: "E9" },
+  { file: FX, name: "works without investment ignored", from: "if (item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment) return carried || Boolean(item?.system?.equipped);", to: "", breaks: "E9" }, // re-anchored at 3.721.76 (R-0138)
   { file: USE, name: "uses not counted", from: "return [{ index, ability, perDay, used: spent, left: Math.max(0, perDay - spent), text: describe(ability) }];", to: "return [{ index, ability, perDay, used: spent, left: perDay, text: describe(ability) }];", breaks: "W5" },
   { file: USEW, name: "the activation never ends", from: "spellEffect: true, spellEffectEnd: now + ACTIVATION_SECONDS", to: "spellEffect: false", breaks: "W6" },
   { file: DAILY, name: "the uses never renew", from: "        if (owned.getFlag?.(SYSTEM_ID, \"wondrousUses\")) await owned.unsetFlag(SYSTEM_ID, \"wondrousUses\");\n", to: "", breaks: "W7" },
@@ -53,7 +53,7 @@ const MUTATIONS = [
   { file: M("styles", "trg-prime.css"), name: "the footer floats again", from: ".trg-prime.trg-wondrous-builder .form-footer { position: static; flex: 0 0 auto; }", to: "", breaks: "S9" },
   { file: BUILD, name: "action keys lower-cased again", from: "line.actions = uniq((Array.isArray(raw.actions) ? raw.actions : []).map(clean).filter(Boolean));", to: "line.actions = uniq(list(raw.actions));", breaks: "S10" },
   { file: M("module", "magic-item-builder-workflow.mjs"), name: "no offer to keep a copy", from: "  // (found live, 15 December: the new route had returned before it).\n  await offerToSave(created);\n", to: "  // (found live, 15 December: the new route had returned before it).\n", breaks: "S11" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.75\"", to: "\"version\": \"3.721.55\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.76\"", to: "\"version\": \"3.721.55\"", breaks: "R3" }
 ];
 
 function run() {

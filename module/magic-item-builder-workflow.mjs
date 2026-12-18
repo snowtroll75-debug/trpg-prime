@@ -22,6 +22,7 @@ import {
   baseRoundProperties, findCustomPack
 } from "./magic-item-builder.mjs";
 import { promptCustomiseItem } from "./item-customize-workflow.mjs";
+import { wondrousNeeds } from "./wondrous-effects.mjs";
 // The same chooser the cast dialog offers, so a spell's warping options read
 // identically at the workbench and at the table (3.310.0).
 import { aggregateWarpSelection, buildWarpChooser } from "./magic/spell-warp.mjs";
@@ -277,7 +278,7 @@ async function buildWondrousItem(actor) {
   await postCard(actor, `${created.name} — Built`, [
     line(`<strong>${BUILDER_KINDS.wondrous.label}</strong>, level <strong>${fields.priced.level}</strong>, <strong>${fields.priced.price.toLocaleString()} gp</strong>.`),
     ...wondrousLinesInWords(build).map((text) => line(esc(text))),
-    line(`<em>${fields.wondrous.noInvestment ? "Works without investment, while worn." : "Invest and wear it for it to work."}</em>`)
+    line(`<em>${{ "carry it": "Works without investment, carried.", "wear it": "Works without investment, while worn.", "invest it": "Invest it for it to work; it need not be worn.", "invest and wear it": "Invest and wear it for it to work." }[wondrousNeeds({ flags: { [SYSTEM_ID]: { wondrous: fields.wondrous } } })]}</em>`)
   ]);
   // AND THE OFFER EVERY BUILT ITEM GETS, to keep a copy in Custom Magic Items
   // (found live, 15 December: the new route had returned before it).

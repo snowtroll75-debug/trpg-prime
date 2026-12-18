@@ -159,13 +159,14 @@ function readBuild(root) {
     usage: root.querySelector(".wb-usage")?.value?.trim() ?? "",
     description: root.querySelector(".wb-description")?.value ?? "",
     noInvestment: Boolean(root.querySelector(".wb-noinvest")?.checked),
+    carried: Boolean(root.querySelector(".wb-carried")?.checked),
     lines: Array.from(root.querySelectorAll(".trg-wb-line")).map(readLine).filter((l) => l.kind)
   };
 }
 
 /**
  * The builder. Resolves with the build (`{name, slot, weight, usage,
- * description, noInvestment, lines}`) or null.
+ * description, noInvestment, carried, lines}`) or null.
  */
 export async function openWondrousBuilder({ build = null, title = "Build a Wondrous Item", submitLabel = "Build" } = {}) {
   const { spellChoices } = await import("./magic-item-builder-workflow.mjs");
@@ -255,6 +256,7 @@ export async function openWondrousBuilder({ build = null, title = "Build a Wondr
         <label class="trg-wb-field"><span>Weight</span><input type="number" class="wb-weight" min="0" step="0.1" value="${Number(start.weight) || 0}"></label>
         <label class="trg-wb-field wide"><span>Usage</span><input type="text" class="wb-usage" value="${esc(start.usage ?? "")}" placeholder="for example, worn around the neck"></label>
         <label class="trg-wb-check wide"><input type="checkbox" class="wb-noinvest"${start.noInvestment ? " checked" : ""}> Works without investment (still has to be worn)</label>
+        <label class="trg-wb-check wide"><input type="checkbox" class="wb-carried"${start.carried ? " checked" : ""}> Carried, not worn: works without being worn or held (a book, a stone in a pouch)</label>
         <label class="trg-wb-field wide"><span>Description</span><textarea class="wb-description" rows="3">${esc(start.description ?? "")}</textarea></label>
       </div>
       <p class="hint">Each ability is priced from the Wondrous Item Cost Table. What you choose for it decides its adjustments; they are shown under it. The item's price is the sum, and its level the highest table price not above that.</p>

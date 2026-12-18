@@ -336,13 +336,28 @@ function capitalise(text) {
  * Stash Sack, "held", not worn — needs only its investment.
  */
 export function wondrousActive(item) {
+  // CARRIED, NOT WORN (3.721.76, R-0138). Graham, 18 December 2026, of a book
+  // he built with a +1 Spell Adder: "the item is a book and only needs to be
+  // invested to add the bonus, not held." A built item can say so; R16's
+  // "invested and worn" stays the rule for every item that does not.
+  const carried = Boolean(item?.flags?.[SYSTEM_ID]?.wondrous?.carried);
   // WORKS WITHOUT INVESTMENT (3.721.56, R-0117; ruling 10): a built item can
-  // say so. Worn is still required.
-  if (item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment) return Boolean(item?.system?.equipped);
+  // say so. Worn is still required, unless it is also carried.
+  if (item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment) return carried || Boolean(item?.system?.equipped);
   if (!item?.system?.invested) return false;
   const abilities = wondrousAbilitiesOf(item);
   const carriedOnly = abilities.length > 0 && abilities.every((a) => a?.kind === "container");
-  return carriedOnly || Boolean(item?.system?.equipped);
+  return carried || carriedOnly || Boolean(item?.system?.equipped);
+}
+
+/**
+ * What it takes to make this item work, in words: "invest and wear it",
+ * "wear it" (no investment), "invest it" (carried), or "carry it" (both).
+ */
+export function wondrousNeeds(item) {
+  const w = item?.flags?.[SYSTEM_ID]?.wondrous ?? {};
+  if (w.noInvestment) return w.carried ? "carry it" : "wear it";
+  return w.carried ? "invest it" : "invest and wear it";
 }
 
 /**

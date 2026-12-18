@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.76 — 18 December 2026: a wondrous item that is carried, not worn
+
+Full notes in `release-notes-3.721.76.md` (R-0138). No migration, no compendium changes.
+
+- The wondrous item builder has a "Carried, not worn" tick box: the item works once invested, without being worn or held (Graham's book with a +1 Spell Adder, 18 December 2026). Edit an existing built item to tick it. Every other item still has to be invested and worn.
+
 ## 3.721.75 — 18 December 2026: "Applied by hand" lists only what is
 
 Full notes in `release-notes-3.721.75.md` (R-0137). No migration, no compendium changes.

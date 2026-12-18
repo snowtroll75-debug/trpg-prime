@@ -2886,7 +2886,7 @@
                   <strong>{{item.name}}</strong>
                   {{#if item.wondrousAbilities.length}}
                     <small class="charge-line{{#unless item.wondrousActive}} charge-empty{{/unless}}"
-                      data-tooltip="{{#if item.wondrousActive}}Applied to the sheet now{{else}}Invest and wear the item to gain these{{/if}}">{{#each item.wondrousAbilities as |ability|}}{{#unless @first}}, {{/unless}}{{ability}}{{/each}}</small>
+                      data-tooltip="{{#if item.wondrousActive}}Applied to the sheet now{{else}}To gain these: {{item.wondrousNeeds}}{{/if}}">{{#each item.wondrousAbilities as |ability|}}{{#unless @first}}, {{/unless}}{{ability}}{{/each}}</small>
                   {{/if}}
                 </span>
               </button>

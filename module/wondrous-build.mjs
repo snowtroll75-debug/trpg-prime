@@ -398,10 +398,13 @@ export function describeLine(raw = {}, actionName = (k) => k) {
 const escHtml = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /** The item's description: Usage, investment, each ability in words, then the author's text. */
-function composedDescription({ usage = "", description = "", lines = [], noInvestment = false } = {}, actionName) {
+function composedDescription({ usage = "", description = "", lines = [], noInvestment = false, carried = false } = {}, actionName) {
+  // CARRIED (3.721.76, R-0138): need not be worn or held.
+  const how = noInvestment ? (carried ? "Works without investment, carried" : "Works without investment")
+    : (carried ? "Invested (carried; need not be worn)" : "Invested");
   const head = [
     usage ? `<p><strong>Usage</strong> ${escHtml(usage)}</p>` : "",
-    `<p><strong>${noInvestment ? "Works without investment" : "Invested"}</strong></p>`,
+    `<p><strong>${how}</strong></p>`,
     `<ul>${lines.map((l) => `<li>${escHtml(describeLine(l, actionName))}</li>`).join("")}</ul>`
   ].join("");
   return `${head}${description ? `<hr>${description}` : ""}`;
@@ -416,6 +419,7 @@ export function builtWondrousFields(build = {}, actionName) {
   const lines = (build.lines ?? []).map((l) => normaliseLine(l)).filter((l) => l.kind);
   const priced = priceBuild(lines);
   const noInvestment = Boolean(build.noInvestment);
+  const carried = Boolean(build.carried);
   return {
     name,
     priced,
@@ -427,14 +431,14 @@ export function builtWondrousFields(build = {}, actionName) {
       // The gear item has no Usage field: the description carries it, with
       // the abilities in words, above whatever was written (the build keeps
       // the raw text for editing).
-      description: composedDescription({ usage: clean(build.usage), description: String(build.description ?? ""), lines, noInvestment }, actionName),
+      description: composedDescription({ usage: clean(build.usage), description: String(build.description ?? ""), lines, noInvestment, carried }, actionName),
       traits: noInvestment ? "" : "Invested"
     },
     wondrous: {
-      base: name, tier: "", custom: true, noInvestment,
+      base: name, tier: "", custom: true, noInvestment, carried,
       abilities: buildAbilities(lines, name, actionName),
       // The build itself, so the item can be opened and edited (ruling 11).
-      build: { name, slot: clean(build.slot), weight: Math.max(0, Number(build.weight) || 0), usage: clean(build.usage), description: String(build.description ?? ""), noInvestment, lines }
+      build: { name, slot: clean(build.slot), weight: Math.max(0, Number(build.weight) || 0), usage: clean(build.usage), description: String(build.description ?? ""), noInvestment, carried, lines }
     }
   };
 }

@@ -82,7 +82,8 @@ const MUTATIONS = [
 
   /* D — wondrous */
   { file: WEFFECTS, name: "R16 — investment alone is enough (two Belts in a backpack)",
-    from: "  return carriedOnly || Boolean(item?.system?.equipped);", to: "  return true;", breaks: "D1" },
+    // Re-anchored at 3.721.76 (R-0138: the carried tick box joins the return).
+    from: "  return carried || carriedOnly || Boolean(item?.system?.equipped);", to: "  return true;", breaks: "D1" },
   { file: ACTOR, name: "A13 — the Amulet's DR is skipped from the pool again",
     from: "      if (wondrousBonus.target.startsWith(\"system.attributes.\")) continue;\n      actor.addBonus(wondrousBonus.target, wondrousBonus.entry);",
     to: "      if (wondrousBonus.target.startsWith(\"system.attributes.\")) continue;\n      if (wondrousBonus.target === \"system.combat.dr\") continue;\n      actor.addBonus(wondrousBonus.target, wondrousBonus.entry);", breaks: "D4b" },

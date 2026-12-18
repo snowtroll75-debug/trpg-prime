@@ -156,7 +156,7 @@ import {
   storedSlotValue
 } from "../effect-slots.mjs";
 import { languagePanel, openLanguageManager } from "../languages-workflow.mjs";
-import { wondrousActive, wondrousBonusesFor } from "../wondrous-effects.mjs";
+import { wondrousActive, wondrousBonusesFor, wondrousNeeds } from "../wondrous-effects.mjs";
 import { buildMagicItem } from "../magic-item-builder-workflow.mjs";
 import { bombAt } from "../alchemical.mjs";
 import { BUCKLER_ATTACK_PENALTY, isBuckler, shieldArmInUse } from "../buckler.mjs";
@@ -1714,6 +1714,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           row.wondrousReported = wondrousEffects.reported;
           // INVESTED AND WORN (3.617.1, G1 of the 3.617.0 drive; R16).
           row.wondrousActive = wondrousActive(item) && wondrousEffects.summary.length > 0;
+          // What it takes, in words (3.721.76): a carried book is only invested.
+          row.wondrousNeeds = wondrousNeeds(item);
           row.wondrousUse = wondrousUseLabel(item, Number(game.time?.worldTime ?? 0));
           groups.wondrousItems.push(row);
         } else {

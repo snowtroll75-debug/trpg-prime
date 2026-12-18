@@ -11,7 +11,7 @@
  * today's use is spent. wondrous-use-workflow.mjs rolls and heals.
  */
 
-import { describe, wondrousAbilitiesOf, wondrousActive } from "./wondrous-effects.mjs";
+import { describe, wondrousAbilitiesOf, wondrousActive, wondrousNeeds } from "./wondrous-effects.mjs";
 import { LIVING_KIND, kindGateResult } from "./kind-targeting.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -114,7 +114,7 @@ export function wondrousUseLabel(item, now = 0) {
   const fk = wondrousFrequencyKey(use.frequency);
   const freq = fk === "daily" ? "1/day" : fk === "focus" ? "Focus" : fk === "atwill" ? "at will" : String(use.frequency ?? "");
   if (use.kind === "use") {
-    if (!wondrousActive(item)) return `${use.label}: invest and wear it to use (${use.activation}${freq ? `, ${freq}` : ""})`;
+    if (!wondrousActive(item)) return `${use.label}: ${wondrousNeeds(item)} to use (${use.activation}${freq ? `, ${freq}` : ""})`;
     if (!knownFrequency(use.frequency)) return `${use.label}: its frequency (${freq}) is not one the system knows`;
     if (fk === "daily" && wondrousUsedToday(item)) return `${use.label}: used today`;
     const wait = wondrousClockLeft(item, use.frequency, now);
@@ -122,7 +122,7 @@ export function wondrousUseLabel(item, now = 0) {
     if (use.frequency === "focus" && wondrousFocusSpent(item)) return `${use.label}: expended — Refocus restores it`;
     return `${use.label} (${use.activation}${freq ? `, ${freq}` : ""})`;
   }
-  if (!wondrousActive(item)) return `${use.label}: invest and wear it to heal (${use.activation}, 1/day)`;
+  if (!wondrousActive(item)) return `${use.label}: ${wondrousNeeds(item)} to heal (${use.activation}, 1/day)`;
   if (use.frequency === "daily" && wondrousUsedToday(item)) return `${use.label}: today's heal is used`;
   return `Heal an adjacent living creature ${use.formula} (${use.activation}, 1/day)`;
 }
@@ -135,7 +135,7 @@ export function wondrousUseRefusal(item, now = 0) {
   const use = wondrousUseOf(item);
   if (!use) return { ok: false, reason: "has nothing to use" };
   if (!wondrousActive(item)) {
-    return { ok: false, reason: item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment ? "works only while worn" : "works only while invested and worn" };
+    return { ok: false, reason: `works only once you ${wondrousNeeds(item)}` };
   }
   if (use.kind === "activate" && !use.limited.some((u) => u.left > 0)) {
     return { ok: false, reason: "has no uses left today (renewed at daily preparation)" };
@@ -212,7 +212,7 @@ export function wondrousAfterChange(item, { invested, equipped } = {}) {
   };
 }
 
-/** What it takes to make this item work: investing and wearing, or (3.721.56) wearing alone. */
+/** What it takes to make this item work (3.721.76: one phrase, `wondrousNeeds`). */
 function wondrousActiveHint(item) {
-  return item?.flags?.[SYSTEM_ID]?.wondrous?.noInvestment ? "wear it" : "invest and wear it";
+  return wondrousNeeds(item);
 }
