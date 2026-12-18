@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.75 — 18 December 2026: "Applied by hand" lists only what is
+
+Full notes in `release-notes-3.721.75.md` (R-0137). No migration, no compendium changes.
+
+- The Magic Items tab's "Applied by hand" card no longer lists a wondrous item's Spell Adder or a Never-Ending Stash Sack's capacity: the system applies both. They show on the item's own line instead (Graham, 18 December 2026).
+
 ## 3.721.74 — 18 December 2026: the PC helper
 
 Full notes in `release-notes-3.721.74.md` (R-0136). No migration, no compendium changes.

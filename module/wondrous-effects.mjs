@@ -187,8 +187,24 @@ export function wondrousBonusesFor(item, context = {}) {
         const spellTraits = (Array.isArray(ability.spellTraits) ? ability.spellTraits : [])
           .map((t) => String(t ?? "").trim().toLowerCase()).filter(Boolean);
         out.spellAdders.push({ label: ability.label ?? item.name, value, ...(spellTraits.length ? { spellTraits } : {}) });
+        // NOT "APPLIED BY HAND" (3.721.75, R-0137). Graham, 18 Dec 2026: the
+        // Magic Items tab's "Applied by hand" card listed "Acts as a Spell
+        // Adder +1." for a Wizardry Ring, though the cast has paid with it
+        // since 3.332.0. The note goes on the item's own line instead; only a
+        // restricted adder, which this character cannot use, is reported.
+        out.summary.push(describe(ability));
+      } else if (value > 0) {
+        out.reported.push(`${ability.label ?? item.name}: ${describe(ability)} — not applied, this ability is restricted.`);
       }
-      out.reported.push(ability.note ?? describe(ability));
+      continue;
+    }
+    // A CONTAINER IS MODELLED TOO (3.721.75, R-0137): the Never-Ending Stash
+    // Sack's "always weighs the same" and its capacity are the Stowed tick
+    // box's (stowage.mjs, 3.617.0), so its note belongs on the item's line,
+    // not under "Applied by hand".
+    if (ability.kind === "container") {
+      const capacity = Math.max(0, Math.floor(Number(ability.capacity) || 0));
+      out.summary.push(capacity ? `Holds ${capacity.toLocaleString("en-GB")} lbs, weight unchanged` : String(ability.note ?? "").replace(/\.$/, ""));
       continue;
     }
     // BASE DR IS ARMOUR (3.617.0, Graham's R17 of block 37). Not a bonus to

@@ -1,3 +1,10 @@
+## R-0137 — "Applied by hand" no longer lists what is applied (3.721.75)
+
+- **Reported by Graham**, 18 December 2026, with a screenshot of the Magic Items tab's "Applied by hand" card: "Acts as a Spell Adder +1." and "Holds 50 lbs and always weighs the same, whatever is in it."
+- **Cause:** both abilities are flagged `reported` in `wondrous-data.mjs` from before they were modelled, and `wondrousBonusesFor` still pushed their notes into `reported`, which the card lists. A wondrous Spell Adder has paid for casts since 3.332.0 (`magic/spell-adder.mjs`); the Never-Ending Stash Sack's weight and capacity are the Stowed tick box's since 3.617.0 (`stowage.mjs`).
+- **Fixed** in `module/wondrous-effects.mjs`: a Spell Adder that applies goes on the item's own line ("Spell Adder +1"); one restricted for this character is reported as not applied, as every other restricted ability is. A container goes on the item's line ("Holds 50 lbs, weight unchanged") and is never reported. No item data changes, so existing rings and sacks read the new way at once.
+- **Checks:** verify-fixes-3721-75; mutate-fixes-3721-75.
+
 ## R-0136 — The PC helper (3.721.74)
 
 - **Asked by Graham**, 18 December 2026: "a PC helper to be added to the PC actor sheet. This helper will be an icon that the character can click on and it will show any outstanding resources that have not been spent after a level increase or at character generation."
