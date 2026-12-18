@@ -24,10 +24,12 @@ const mjs = read("module", "sheets", "actor-sheet.mjs");
 // The opening tag of every element carrying a data-action.
 const tags = [...hbs.matchAll(/<(button|a|input|select)\b[^>]*?data-action="([A-Za-z]+)"[^>]*>/gs)].map((m) => ({ action: m[2], tag: m[0] }));
 const marked = tags.filter((t) => /\sdata-player-ok(\s|>)/.test(t.tag)).map((t) => t.action).sort();
-const VIEW_ONLY = ["selectTab", "showProficiencies", "toggleAttributeDetails", "togglePermanentEffects"];
+// FIVE AT 3.721.74: the PC helper's list (showOutstanding) shows what is left
+// to spend and opens a tab; it writes nothing (R-0136).
+const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "togglePermanentEffects"];
 
 ok("A1 the tab buttons are marked", tags.some((t) => t.action === "selectTab" && /\sdata-player-ok(\s|>)/.test(t.tag)));
-ok("A2 the marked controls are exactly the four that only change what is shown", JSON.stringify(marked) === JSON.stringify(VIEW_ONLY), marked.join(","));
+ok("A2 the marked controls are exactly the five that only change what is shown", JSON.stringify(marked) === JSON.stringify(VIEW_ONLY), marked.join(","));
 ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === VIEW_ONLY.length);
 
 // Each marked handler writes nothing: no update, create, delete, flag or roll.

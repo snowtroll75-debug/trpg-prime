@@ -384,6 +384,76 @@
     font-weight: 700;
   }
 
+  /* The PC helper (3.721.74): what is still to spend. */
+  .trg-prime .pc-helper {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 2px solid var(--trg-gold-dark);
+    border-radius: 50%;
+    color: var(--trg-gold-light);
+    background: radial-gradient(circle, var(--trg-burgundy-light), var(--trg-burgundy-dark) 72%);
+    box-shadow: 0 0 0 2px rgb(39 8 13 / 85%);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .trg-prime .pc-helper.has-outstanding {
+    color: #fff4d4;
+    border-color: var(--trg-gold-light);
+    box-shadow: 0 0 0 2px rgb(39 8 13 / 85%), 0 0 8px 2px rgb(230 190 110 / 70%);
+  }
+
+  .trg-prime .pc-helper-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #b3261e;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .trg-outstanding-dialog .trg-outstanding-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trg-outstanding-dialog .trg-outstanding-list li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(0 0 0 / 15%);
+  }
+
+  .trg-outstanding-dialog .trg-outstanding-what { flex: 1; }
+  .trg-outstanding-dialog .trg-outstanding-detail { font-size: 0.9em; opacity: 0.85; }
+
+  .trg-outstanding-dialog .trg-outstanding-count {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #b3261e;
+    color: #fff;
+    font-size: 0.8em;
+    text-align: center;
+  }
+
+  .trg-outstanding-dialog .trg-outstanding-go { flex: 0 0 32px; }
+
   /* The Level DC (3.721.73), a smaller seal beside the Level. */
   .trg-prime .level-dc-badge {
     display: flex;

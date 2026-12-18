@@ -69,6 +69,7 @@ import { innateAttackFor, innateSaveFor } from "../magic/innate-printed.mjs";
 import { innateAbilityKey } from "../focus-declarations.mjs";
 import { elAdjustOf } from "../el-adjust.mjs";
 import { levelDC } from "../dice/resolution.mjs";
+import { outstandingResources } from "../outstanding-resources.mjs";
 import { rollAidAnother, rollAutoCheck } from "../skills.mjs";
 import { activateItem, investItem, rollItemDepletion } from "../magic-items-workflow.mjs";
 import { investedSlotsUsed } from "../magic-items.mjs";
@@ -319,6 +320,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       damageItem: TRGActorSheet.damageItem,
       rollSleepingInArmour: TRGActorSheet.rollSleepingInArmour,
       showProficiencies: TRGActorSheet.showProficiencies,
+      showOutstanding: TRGActorSheet.showOutstanding,
       rollLuckCheck: TRGActorSheet.rollLuckCheck,
       applyDamage: TRGActorSheet.applyDamage,
       promptSetDoomed: TRGActorSheet.promptSetDoomed,
@@ -1183,6 +1185,31 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         groups: context.itemGroups,
         bonusFeats: system.progression?.bonusFeats ?? 0
       });
+    }
+    // THE PC HELPER (3.721.74; R-0136). Graham, 18 December 2026: "an icon
+    // that the character can click on and it will show any outstanding
+    // resources that have not been spent after a level increase or at
+    // character generation." Read from the budgets above, never worked out
+    // again, so it cannot disagree with the banner it sends the player to.
+    if (context.isCharacter) {
+      const has = (type) => Array.from(actor.items ?? []).some((i) => i.type === type);
+      this._outstanding = outstandingResources({
+        missing: { race: !has("race"), background: !has("background"), class: !has("class") },
+        abilityPoints: context.hideAbilityPoints ? null : system.identity?.abilityPoints,
+        skillBudget: system.progression?.skillBudget,
+        featPicks: context.featPicks,
+        languages: context.languages,
+        repertoire: context.repertoire,
+        knownCantrips: context.knownCantrips,
+        archetypeCasting: context.archetypeCasting,
+        aspectMissing: context.aspectMissingWarning ?? null,
+        wizardSchoolMissing: Boolean(context.needsWizardSchool) && !has("wizard-school"),
+        startingWealthUnclaimed: Boolean(context.showStartingWealth)
+      });
+      context.outstanding = { count: this._outstanding.length };
+    } else {
+      this._outstanding = [];
+      context.outstanding = null;
     }
     // The DR an ordinary hit is actually reduced by, for the Summary
     // panel's headline stat. Composed by damage.mjs from the same three
@@ -2656,6 +2683,37 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * tab's actual content down the page. It is reference: read once,
    * checked occasionally, not wanted permanently on screen.
    */
+  /**
+   * THE PC HELPER'S LIST (3.721.74; R-0136): what is still to spend, each
+   * with a button to the tab that spends it. Reads the rows the last render
+   * prepared; writes nothing.
+   */
+  static async showOutstanding() {
+    const rows = Array.isArray(this._outstanding) ? this._outstanding : [];
+    const body = rows.length
+      ? `<ul class="trg-outstanding-list">${rows.map((r) => `
+          <li>
+            <span class="trg-outstanding-what"><strong>${escapeHTML(r.label)}</strong>${r.count !== null ? ` <span class="trg-outstanding-count">${r.count}</span>` : ""}<br><span class="trg-outstanding-detail">${escapeHTML(r.detail)}</span></span>
+            <button type="button" class="trg-outstanding-go" data-tab="${escapeHTML(r.tab)}" data-tooltip="Open the ${escapeHTML(r.tab)} tab"><i class="fa-solid fa-arrow-right"></i></button>
+          </li>`).join("")}</ul>`
+      : `<p class="trg-outstanding-none"><i class="fa-solid fa-circle-check"></i> Nothing left to spend: every pick, point and choice is made.</p>`;
+    const sheet = this;
+    await DialogV2.wait({
+      window: { title: `${this.actor.name} — Still to spend`, icon: "fa-solid fa-list-check" },
+      classes: ["trg-prime", "trg-outstanding-dialog"],
+      content: `<div class="trg-outstanding">${body}</div>`,
+      buttons: [{ action: "close", label: "Close", default: true }],
+      rejectClose: false,
+      render: (_event, dialog) => {
+        const root = dialog?.element ?? dialog;
+        root?.querySelectorAll?.(".trg-outstanding-go").forEach((button) => button.addEventListener("click", () => {
+          sheet.changeTab(button.dataset.tab, "primary");
+          dialog.close?.();
+        }));
+      }
+    }).catch(() => null);
+  }
+
   static async showProficiencies() {
     const actor = this.actor;
     const profile = proficiencyProfile(actor);

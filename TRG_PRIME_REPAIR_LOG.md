@@ -1,3 +1,10 @@
+## R-0136 — The PC helper (3.721.74)
+
+- **Asked by Graham**, 18 December 2026: "a PC helper to be added to the PC actor sheet. This helper will be an icon that the character can click on and it will show any outstanding resources that have not been spent after a level increase or at character generation."
+- **Added:** `module/outstanding-resources.mjs`, pure: `outstandingResources()` turns the budgets the sheet already prepares into rows {label, count, detail, tab}. Nothing is worked out a second way, so the helper cannot disagree with the banner it sends the player to. It covers: no race, background or class; unplaced ability points (creation and the +1 every third level); unspent skill points; feat picks left in each group (racial, class, general, a module's archetype pick, a companion's pool); languages left; instinctive repertoire spells, known cantrips, an archetype's cantrips and free spellbook additions; a missing Divine Aspect (the sheet's own warning); a missing Wizard School; unclaimed starting wealth.
+- **Sheet:** characters only. An icon in the header beside the Level DC glows with a count while anything is left; clicking it (players too: it writes nothing) lists the rows, each with a button that opens its tab.
+- **Checks:** verify-fixes-3721-74; mutate-fixes-3721-74. verify-fixes-3721-3 A2/A3 re-scoped: showOutstanding joins the view-only controls a player may use.
+
 ## R-0135 — The Level DC is shown (3.721.73)
 
 - **Asked by Graham**, 17 December 2026: "A characters Level DC does not show anywhere on the character. I would like this to be shown."

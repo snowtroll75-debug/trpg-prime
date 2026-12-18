@@ -34,7 +34,7 @@ ok("A2 nothing is asked for an attack, a flat check, a Partial, or a card with n
 
 const api = read("module", "module-api.mjs");
 ok("A3 a reaction keeps `lateDC` only when it says so and has an `after`",
-  /registry\.checkReactions\.set\(k, Object\.freeze\(\{ key: k, before, after, lateDC: Boolean\(after\) && spec\?\.lateDC === true( , partial: Boolean\(after\) && spec\?\.partial === true)? \}\)\);/.test(api.replace(", partial:", " , partial:"))); // re-scoped at 3.721.73 (R-0125): `partial` beside it
+  /registry\.checkReactions\.set\(k, Object\.freeze\(\{ key: k, before, after, lateDC: Boolean\(after\) && spec\?\.lateDC === true( , partial: Boolean\(after\) && spec\?\.partial === true)? \}\)\);/.test(api.replace(", partial:", " , partial:"))); // re-scoped at 3.721.74 (R-0125): `partial` beside it
 
 const rw = read("module", "reactions", "reactions-workflow.mjs");
 const lateFn = rw.slice(rw.indexOf("export async function checkReactionsLate"), rw.indexOf("export async function checkReactionsAfter"));
@@ -75,7 +75,7 @@ const sw = read("module", "magic", "sustain-workflow.mjs");
 ok("B3 both lists of threatened spells read it: the hurt creature's own, and those it sustains for others",
   /getActiveSpells\(actor\)\.filter\(\(entry\) => interruptedByDamage\(entry\) && !sustainerOf\(entry\)\);/.test(sw)
   && /getActiveSpells\(caster\)\.filter\(\(e\) => interruptedByDamage\(e\) && sustainerOf\(e\)\?\.uuid === uuid\);/.test(sw));
-ok("B4 the entry takes it from the spell as cast" /* re-scoped at 3.721.73: or its Sustain only adds (R-0129) */, /castingDC: dc,\n(        \/\/[^\n]*\n)+        uninterrupted: spell\.flags\?\.\[SYSTEM_ID\]\?\.sustainUninterrupted === true( \|\| sustainOnlyAdds\(spellData\))?,/.test(read("module", "magic", "cast-workflow.mjs")));
+ok("B4 the entry takes it from the spell as cast" /* re-scoped at 3.721.74: or its Sustain only adds (R-0129) */, /castingDC: dc,\n(        \/\/[^\n]*\n)+        uninterrupted: spell\.flags\?\.\[SYSTEM_ID\]\?\.sustainUninterrupted === true( \|\| sustainOnlyAdds\(spellData\))?,/.test(read("module", "magic", "cast-workflow.mjs")));
 const apif = read("module", "module-api-workflow.mjs");
 ok("B5 castInnateOnce marks the cast only when asked to",
   /castInnateOnce: async \(actor, spellData, \{ ability = "", tradition = "", allowance = 0, uninterrupted = false \} = \{\}\) => \{/.test(apif)

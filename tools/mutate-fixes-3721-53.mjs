@@ -48,7 +48,7 @@ const MUTATIONS = [
   { file: RW, name: "the reroll's bonus dropped", from: "for (const row of onReroll) next.applyExtraModifier(row);", to: "", breaks: "C9" },
   { file: RW, name: "a reroll's bonus on the first roll too", from: "const added = out?.reroll ? [] : reactionModifiersOf(out, spec.key);", to: "const added = reactionModifiersOf(out, spec.key);", breaks: "C9" },
   { file: M("module", "combat", "attack-workflow.mjs"), name: "an avoided Strike leaves the defence up", from: "      await consumeOneAttackEffects(targetActor, { kind: \"weapon\", melee: !isRanged, attackerUuid: actor?.uuid ?? \"\" });\n      return null;", to: "      return null;", breaks: "C10" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.73\"", to: "\"version\": \"3.721.52\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.74\"", to: "\"version\": \"3.721.52\"", breaks: "R3" }
 ];
 
 function run() {

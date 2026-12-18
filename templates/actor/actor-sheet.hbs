@@ -79,6 +79,16 @@
           <label>Level DC</label>
           <output>{{levelDC}}</output>
         </div>
+        {{!-- THE PC HELPER (3.721.74; R-0136): what is still to spend after a
+              level increase or at character generation. Characters only. --}}
+        {{#if outstanding}}
+          <button type="button" class="pc-helper{{#if outstanding.count}} has-outstanding{{/if}}" data-action="showOutstanding" data-player-ok
+            data-tooltip="{{#if outstanding.count}}{{outstanding.count}} thing{{#unless (eq outstanding.count 1)}}s{{/unless}} still to spend — click to see{{else}}Nothing left to spend{{/if}}"
+            aria-label="Still to spend">
+            <i class="fa-solid fa-list-check"></i>
+            {{#if outstanding.count}}<span class="pc-helper-count">{{outstanding.count}}</span>{{/if}}
+          </button>
+        {{/if}}
         {{!-- REST & DAILY PREPARATION (3.721.36, R-0093; Graham, 10 Dec 2026):
               Natural Healing and PP Recovery merged in. Asks how long the
               character rested, offers Healing Trance and Power Recovery where
