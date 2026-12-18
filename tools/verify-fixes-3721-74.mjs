@@ -62,7 +62,7 @@ const keys = (rows) => rows.map((r) => r.key);
   ok("B4 ability points only where the sheet shows the pool", S.includes("abilityPoints: context.hideAbilityPoints ? null : system.identity?.abilityPoints,"));
   ok("B5 the Wizard School only while none is held", S.includes('wizardSchoolMissing: Boolean(context.needsWizardSchool) && !has("wizard-school"),'));
   ok("B6 the action is registered", S.includes("showOutstanding: TRGActorSheet.showOutstanding,") && /static async showOutstanding\(\) \{/.test(S));
-  ok("B7 each row's button opens its tab", S.includes('sheet.changeTab(button.dataset.tab, "primary");'));
+  ok("B7 each row's button opens its tab through the sheet's own tab button (Foundry's changeTab finds none here; found live)", S.includes('sheet.element?.querySelector(`[data-action="selectTab"][data-group="primary"][data-tab="${button.dataset.tab}"]`)?.click();') && !S.includes("sheet.changeTab("));
 }
 
 /* C — the icon */

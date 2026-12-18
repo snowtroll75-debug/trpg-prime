@@ -23,7 +23,7 @@ const MUTATIONS = [
   { name: "starting wealth is not said", file: OR, from: '  if (s.startingWealthUnclaimed) add(', to: '  if (false) add(' },
   { name: "the helper on every actor", file: SH, from: "    if (context.isCharacter) {\n      const has = ", to: "    if (true) {\n      const has = " },
   { name: "the Wizard School asked for when one is held", file: SH, from: 'wizardSchoolMissing: Boolean(context.needsWizardSchool) && !has("wizard-school"),', to: "wizardSchoolMissing: Boolean(context.needsWizardSchool)," },
-  { name: "a row's button opens nothing", file: SH, from: '          sheet.changeTab(button.dataset.tab, "primary");', to: "" },
+  { name: "a row's button opens nothing", file: SH, from: '          sheet.element?.querySelector(`[data-action="selectTab"][data-group="primary"][data-tab="${button.dataset.tab}"]`)?.click();', to: "" },
   { name: "players cannot click the icon", file: HB, from: 'data-action="showOutstanding" data-player-ok', to: 'data-action="showOutstanding"' },
   { name: "the icon shows no count", file: HB, from: '<span class="pc-helper-count">{{outstanding.count}}</span>', to: "" }
 ];

@@ -2707,7 +2707,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       render: (_event, dialog) => {
         const root = dialog?.element ?? dialog;
         root?.querySelectorAll?.(".trg-outstanding-go").forEach((button) => button.addEventListener("click", () => {
-          sheet.changeTab(button.dataset.tab, "primary");
+          // The sheet's own tab button (its selectTab action): Foundry's
+          // changeTab finds no tab here (found live, 3.721.74).
+          sheet.element?.querySelector(`[data-action="selectTab"][data-group="primary"][data-tab="${button.dataset.tab}"]`)?.click();
           dialog.close?.();
         }));
       }
