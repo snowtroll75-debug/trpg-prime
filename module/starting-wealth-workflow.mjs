@@ -2,7 +2,8 @@ import {
   GP_PER_WEALTH_POINT,
   purseAfterGrant,
   startingWealthFor,
-  startingWealthGranted
+  startingWealthGranted,
+  startingWealthSettled
 } from "./starting-wealth.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -97,4 +98,25 @@ export async function grantStartingWealth(actor) {
     ]);
 
   return wealth;
+}
+
+/**
+ * Mark a character's starting wealth as not needed (3.721.74; R-0136), once
+ * asked. Graham, 18 December 2026: "The starting wealth should have a button
+ * to clear it if not needed." Nothing is paid; the offer and the PC helper's
+ * row go. Undone by clearing the flag (`startingWealthDismissed`).
+ */
+export async function dismissStartingWealth(actor) {
+  if (!actor) return false;
+  if (startingWealthSettled(actor)) return false;
+  const yes = await foundry.applications.api.DialogV2.confirm({
+    window: { title: "Starting wealth not needed?" },
+    content: `<p>Clear ${foundry.utils.escapeHTML(actor.name)}'s starting wealth? No coin is added, and the sheet stops offering it.</p>`,
+    yes: { label: "Not needed", icon: "fa-solid fa-xmark" },
+    no: { label: "Keep it" },
+    rejectClose: false
+  }).catch(() => false);
+  if (!yes) return false;
+  await actor.setFlag(SYSTEM_ID, "startingWealthDismissed", true);
+  return true;
 }

@@ -36,9 +36,9 @@ import { TRGCheck } from "../dice/check.mjs";
 import { TRGCombat } from "../documents/combat.mjs";
 import { TRGItem } from "../documents/item.mjs";
 import { aspectEthicsChoices, aspectMissingWarning, divinityCasterSources, secondAspectRefusal } from "../aspect-rules.mjs";
-import { startingWealthGranted } from "../starting-wealth.mjs";
+import { startingWealthSettled } from "../starting-wealth.mjs";
 import { isPeril, perilSheetView } from "../peril.mjs";
-import { breakdownText, grantStartingWealth } from "../starting-wealth-workflow.mjs";
+import { breakdownText, dismissStartingWealth, grantStartingWealth } from "../starting-wealth-workflow.mjs";
 import {
   rollWeaponAttack,
   rollWeaponDamage
@@ -329,6 +329,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollSickenedRetch: TRGActorSheet.rollSickenedRetch,
       applyAllGrants: TRGActorSheet.applyAllGrants,
       grantStartingWealth: TRGActorSheet.grantStartingWealth,
+      dismissStartingWealth: TRGActorSheet.dismissStartingWealth,
       perilDetect: TRGActorSheet.perilDetect,
       perilReset: TRGActorSheet.perilReset,
       perilTrigger: TRGActorSheet.perilTrigger,
@@ -1138,7 +1139,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const wealth = system.wealth ?? null;
     context.startingWealth = wealth;
     context.startingWealthBreakdown = wealth ? breakdownText(wealth) : "";
-    context.startingWealthTaken = startingWealthGranted(actor);
+    // TAKEN OR WAIVED (3.721.74; R-0136): "Not needed" settles it too.
+    context.startingWealthTaken = startingWealthSettled(actor);
     context.showStartingWealth = Boolean(
       wealth && actor.type === "character" && !context.startingWealthTaken
     );
@@ -2694,6 +2696,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? `<ul class="trg-outstanding-list">${rows.map((r) => `
           <li>
             <span class="trg-outstanding-what"><strong>${escapeHTML(r.label)}</strong>${r.count !== null ? ` <span class="trg-outstanding-count">${r.count}</span>` : ""}<br><span class="trg-outstanding-detail">${escapeHTML(r.detail)}</span></span>
+            ${r.clear && this.isEditable ? `<button type="button" class="trg-outstanding-clear" data-clear="${escapeHTML(r.clear)}" data-tooltip="Not needed: clear it"><i class="fa-solid fa-xmark"></i></button>` : ""}
             <button type="button" class="trg-outstanding-go" data-tab="${escapeHTML(r.tab)}" data-tooltip="Open the ${escapeHTML(r.tab)} tab"><i class="fa-solid fa-arrow-right"></i></button>
           </li>`).join("")}</ul>`
       : `<p class="trg-outstanding-none"><i class="fa-solid fa-circle-check"></i> Nothing left to spend: every pick, point and choice is made.</p>`;
@@ -2711,6 +2714,11 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           // changeTab finds no tab here (found live, 3.721.74).
           sheet.element?.querySelector(`[data-action="selectTab"][data-group="primary"][data-tab="${button.dataset.tab}"]`)?.click();
           dialog.close?.();
+        }));
+        // "NOT NEEDED" FROM THE LIST (R-0136): starting wealth can be cleared here too.
+        root?.querySelectorAll?.(".trg-outstanding-clear").forEach((button) => button.addEventListener("click", async () => {
+          if (button.dataset.clear !== "startingWealth") return;
+          if (await dismissStartingWealth(sheet.actor)) dialog.close?.();
         }));
       }
     }).catch(() => null);
@@ -2807,6 +2815,11 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * sheet, and a character built in a different order would otherwise
    * be paid a Charisma or a background short.
    */
+  /** "Not needed" (3.721.74; R-0136). */
+  static async dismissStartingWealth() {
+    return dismissStartingWealth(this.actor);
+  }
+
   static async grantStartingWealth() {
     return grantStartingWealth(this.actor);
   }

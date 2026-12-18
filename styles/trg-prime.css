@@ -452,7 +452,8 @@
     text-align: center;
   }
 
-  .trg-outstanding-dialog .trg-outstanding-go { flex: 0 0 32px; }
+  .trg-outstanding-dialog .trg-outstanding-go,
+  .trg-outstanding-dialog .trg-outstanding-clear { flex: 0 0 32px; }
 
   /* The Level DC (3.721.73), a smaller seal beside the Level. */
   .trg-prime .level-dc-badge {

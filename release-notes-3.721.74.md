@@ -14,5 +14,6 @@ Graham, 18 December 2026: "a PC helper to be added to the PC actor sheet ... an 
   - spells for an instinctive repertoire, known cantrips, an archetype caster's cantrips and free spellbook additions (Magic);
   - a missing Divine Aspect or Wizard School (Features);
   - starting wealth not yet claimed (Items).
+- **Starting wealth not needed?** A "Not needed" button beside "Take starting wealth" on the Items tab, and an × on the helper's starting-wealth row, clear it. Both ask first; no coin is added, and the record keeps that it was waived, not paid.
 - The numbers are the ones the sheet's own banners show, so the helper always agrees with the tab it opens.
 - Characters only; a player can open it on their own character. It changes nothing.

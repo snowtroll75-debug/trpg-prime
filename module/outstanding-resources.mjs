@@ -74,7 +74,10 @@ export function outstandingResources(s = {}) {
 
   if (s.aspectMissing) add("divine-aspect", "Divine Aspect", null, String(s.aspectMissing), "features");
   if (s.wizardSchoolMissing) add("wizard-school", "Wizard School", null, "Your class needs a Wizard School. Add one on the Features tab.", "features");
-  if (s.startingWealthUnclaimed) add("starting-wealth", "Starting wealth", null, "Your starting wealth has not been claimed yet.", "items");
+  if (s.startingWealthUnclaimed) {
+    add("starting-wealth", "Starting wealth", null, "Your starting wealth has not been claimed yet. Clear it if it is not needed.", "items");
+    rows[rows.length - 1].clear = "startingWealth";
+  }
 
   return rows;
 }

@@ -10,6 +10,8 @@ const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const OR = M("module", "outstanding-resources.mjs");
 const SH = M("module", "sheets", "actor-sheet.mjs");
 const HB = M("templates", "actor", "actor-sheet.hbs");
+const SWR = M("module", "starting-wealth.mjs");
+const SWW = M("module", "starting-wealth-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-74.mjs");
 
 const MUTATIONS = [
@@ -20,11 +22,17 @@ const MUTATIONS = [
   { name: "known cantrips are not counted", file: OR, from: '  if (cantrips > 0) add("cantrips",', to: '  if (cantrips > 99) add("cantrips",' },
   { name: "a free spellbook addition is not counted", file: OR, from: "    const free = Math.max(0, Math.floor(Number(a?.freeRemaining ?? 0)));", to: "    const free = 0;" },
   { name: "no Background is not said", file: OR, from: '[["race", "Race"], ["background", "Background"], ["class", "Class"]]', to: '[["race", "Race"], ["class", "Class"]]' },
-  { name: "starting wealth is not said", file: OR, from: '  if (s.startingWealthUnclaimed) add(', to: '  if (false) add(' },
+  { name: "starting wealth is not said", file: OR, from: '  if (s.startingWealthUnclaimed) {', to: '  if (false) {' },
   { name: "the helper on every actor", file: SH, from: "    if (context.isCharacter) {\n      const has = ", to: "    if (true) {\n      const has = " },
   { name: "the Wizard School asked for when one is held", file: SH, from: 'wizardSchoolMissing: Boolean(context.needsWizardSchool) && !has("wizard-school"),', to: "wizardSchoolMissing: Boolean(context.needsWizardSchool)," },
   { name: "a row's button opens nothing", file: SH, from: '          sheet.element?.querySelector(`[data-action="selectTab"][data-group="primary"][data-tab="${button.dataset.tab}"]`)?.click();', to: "" },
   { name: "players cannot click the icon", file: HB, from: 'data-action="showOutstanding" data-player-ok', to: 'data-action="showOutstanding"' },
+  { name: "a waived character counts as paid", file: SWR, from: "  return startingWealthGranted(actor) || startingWealthDismissed(actor);", to: "  return startingWealthGranted(actor);" },
+  { name: "waiving pays no-one but marks them as paid", file: SWW, from: '  await actor.setFlag(SYSTEM_ID, "startingWealthDismissed", true);\n  return true;', to: '  await actor.setFlag(SYSTEM_ID, "startingWealthGranted", true);\n  return true;' },
+  { name: "waiving without asking", file: SWW, from: "  if (!yes) return false;\n  await actor.setFlag(SYSTEM_ID, \"startingWealthDismissed\"", to: "  await actor.setFlag(SYSTEM_ID, \"startingWealthDismissed\"" },
+  { name: "the sheet keeps offering a waived wealth", file: SH, from: "    context.startingWealthTaken = startingWealthSettled(actor);", to: "    context.startingWealthTaken = Boolean(actor?.flags?.[\"trg-prime\"]?.startingWealthGranted);" },
+  { name: "the Items tab has no Not needed button", file: HB, from: '            <button type="button" data-action="dismissStartingWealth"', to: '            <button type="button" data-action="dismissStartingWealthX"' },
+  { name: "the helper row offers no clear", file: OR, from: '    rows[rows.length - 1].clear = "startingWealth";', to: "" },
   { name: "the icon shows no count", file: HB, from: '<span class="pc-helper-count">{{outstanding.count}}</span>', to: "" }
 ];
 

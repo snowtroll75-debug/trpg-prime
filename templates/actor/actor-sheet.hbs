@@ -2408,6 +2408,11 @@
               data-tooltip="Chapter 6: Charisma (negatives ignored) + background + class, &times; 50 gp. Above 1st level, Chapter 12's table by level instead. Taken once.">
               Take starting wealth
             </button>
+            {{!-- NOT NEEDED (3.721.74; R-0136): clears the offer, paying nothing. --}}
+            <button type="button" data-action="dismissStartingWealth"
+              data-tooltip="Not needed: clear the starting wealth offer without adding any coin.">
+              <i class="fa-solid fa-xmark"></i> Not needed
+            </button>
           {{/if}}
         </div>
       {{/if}}

@@ -236,6 +236,20 @@ export function startingWealthGranted(actor) {
 }
 
 /**
+ * NOT NEEDED (3.721.74; R-0136). Graham, 18 December 2026: "The starting
+ * wealth should have a button to clear it if not needed." Its own flag, so
+ * the record still says whether the coin was paid or waived.
+ */
+function startingWealthDismissed(actor) {
+  return Boolean(actor?.flags?.[SYSTEM_ID]?.startingWealthDismissed);
+}
+
+/** Taken or waived: either way, nothing is owed. */
+export function startingWealthSettled(actor) {
+  return startingWealthGranted(actor) || startingWealthDismissed(actor);
+}
+
+/**
  * What paying it out does to the purse: gold is added to whatever is
  * already there rather than replacing it.
  *

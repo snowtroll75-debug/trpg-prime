@@ -9,6 +9,8 @@
  *   A  outstandingResources, driven with rows shaped as the sheet's budgets
  *   B  the sheet feeds it the budgets it already shows, characters only
  *   C  the icon and the list
+ *   D  starting wealth "Not needed" (Graham, 18 December 2026: "The starting
+ *      wealth should have a button to clear it if not needed.")
  *   Z  records
  */
 import fs from "node:fs";
@@ -72,6 +74,23 @@ const keys = (rows) => rows.map((r) => r.key);
   ok("C2 it opens the list, a player may click it, and it counts what is left", /data-action="showOutstanding" data-player-ok/.test(H) && /<span class="pc-helper-count">\{\{outstanding\.count\}\}<\/span>/.test(H) && H.includes("{{#if outstanding.count}} has-outstanding{{/if}}"));
   const C = read("styles", "trg-prime.css");
   ok("C3 styled, and highlighted while anything is left", /\.trg-prime \.pc-helper \{/.test(C) && /\.trg-prime \.pc-helper\.has-outstanding \{/.test(C) && /\.trg-outstanding-dialog \.trg-outstanding-list li \{/.test(C));
+}
+
+/* D — starting wealth, not needed */
+{
+  const W = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "starting-wealth.mjs")).href);
+  const actor = (flags) => ({ flags: { "trg-prime": flags } });
+  ok("D1 taken or waived both settle it; neither leaves it owed", W.startingWealthSettled(actor({ startingWealthGranted: true })) && W.startingWealthSettled(actor({ startingWealthDismissed: true })) && !W.startingWealthSettled(actor({})) && !W.startingWealthSettled(null));
+  ok("D2 waiving is its own flag: a waived character has not been paid", W.startingWealthSettled(actor({ startingWealthDismissed: true })) && !W.startingWealthGranted(actor({ startingWealthDismissed: true })));
+  const SW = read("module", "starting-wealth-workflow.mjs");
+  ok("D3 'Not needed' asks first, pays nothing, and sets only the waiver", /export async function dismissStartingWealth\(actor\) \{[\s\S]{0,300}if \(startingWealthSettled\(actor\)\) return false;[\s\S]{0,700}DialogV2\.confirm\([\s\S]{0,500}if \(!yes\) return false;\n  await actor\.setFlag\(SYSTEM_ID, "startingWealthDismissed", true\);/.test(SW));
+  const S = read("module", "sheets", "actor-sheet.mjs");
+  ok("D4 the sheet stops offering it once waived", S.includes("context.startingWealthTaken = startingWealthSettled(actor);") && S.includes("dismissStartingWealth: TRGActorSheet.dismissStartingWealth,"));
+  const H = read("templates", "actor", "actor-sheet.hbs");
+  ok("D5 the Items tab has a Not needed button beside Take starting wealth, for whoever may edit", /Take starting wealth\s*\n\s*<\/button>[\s\S]{0,200}<button type="button" data-action="dismissStartingWealth"[\s\S]{0,200}Not needed\s*\n\s*<\/button>\s*\n\s*\{\{\/if\}\}/.test(H));
+  const row = run({ startingWealthUnclaimed: true })[0];
+  ok("D6 the helper's starting-wealth row offers the clear, and says so", row?.clear === "startingWealth" && /Clear it if it is not needed/.test(row.detail) && run({ languages: { remaining: 1 } })[0].clear === undefined);
+  ok("D7 the list's clear button, editable sheets only, calls the same waiver", S.includes("${r.clear && this.isEditable ? `<button type=\"button\" class=\"trg-outstanding-clear\"") && S.includes("if (await dismissStartingWealth(sheet.actor)) dialog.close?.();"));
 }
 
 /* Z — records */

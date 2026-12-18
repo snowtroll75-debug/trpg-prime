@@ -7,6 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `release-notes-3.721.74.md` (R-0136). No migration, no compendium changes.
 
 - A character's sheet has a helper icon beside the Level DC. It shows how many things are still to spend after a level increase or at character generation (glowing, with a count, while any are), and clicking it lists them, each with a button to the tab that spends it (Graham, 18 December 2026).
+- Starting wealth can be cleared when it is not needed: a "Not needed" button beside "Take starting wealth", and an × on the helper's row. It asks first and adds no coin.
 
 ## 3.721.73 — 17 December 2026: the Level DC on the sheet
 
