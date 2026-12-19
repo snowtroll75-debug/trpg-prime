@@ -1,3 +1,12 @@
+## R-0141 — Sunlight Weakness is the In Sunlight condition (3.721.79)
+
+- **Asked by Graham**, 19 December 2026: Sunlight Weakness "produces a message in the chat log every round in a combat and is very busy. I would like you to create this as a condition that the player can check on or off manually." His answers: ticking applies injured 2 and slowed 2, unticking puts back what was there; remove the scene and token Sunlit settings; Sunlight Vulnerability's damage still applied each turn while ticked, with a short card; the per-turn reminder card goes entirely.
+- **Added:** the **In Sunlight** condition (`inSunlight`, token HUD and sheet). Ticked on a creature with Sunlight Weakness or Vulnerability (`sunlightAbilityOf`, the turn-start reader), `applySunlight` applies injured 2 and slowed 2 once and records what they replaced; unticked, `liftSunlight` restores it (`sunlightRestore`, unchanged). Run by the client that ticked it, so a player needs no GM online. Ticked on any other creature it is a marker and does nothing.
+- **Turn start:** no Sunlight card at all. With In Sunlight ticked, Sunlight Vulnerability deals its 2 Essence per level with one short card. Pillars of Faith's Fast Healing stays suppressed while the weakness applies.
+- **Removed:** the Sunlight fields in Scene and Token config, their update hooks, `sunlightState`/`sunlightStateOfToken`, and both turn-start cards. Old scene and token flags are left in place, unread.
+- **Pillars of Faith 0.13.6:** Sunlight Weakness's and Unliving Vampire's text now say to tick the condition.
+- **Checks:** verify-fixes-3721-79; mutate-fixes-3721-79. verify-rolled-auras-sunlight B1, B5–B8 re-scoped (and two mutations).
+
 ## R-0140 — The item sheet no longer saves worked-out values as entered ones (3.721.78)
 
 - **Reported by Graham**, 19 December 2026: during a session a weapon with a Potency I rune reached +6 item bonus to attack.

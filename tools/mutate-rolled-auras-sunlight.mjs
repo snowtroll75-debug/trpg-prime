@@ -20,10 +20,10 @@ const MUTATIONS = [
   { name: "the collapse is lost", file: DA, from: "  if (row?.zeroHP === true || tag.key === \"zeroHP\") tag.zeroHP = true;", to: "  if (row?.zeroHP === true) tag.zeroHP = true;", breaks: "A7" },
   { name: "the rolled aura is never rolled", file: AW, from: "  const rolled = auraRolls(aura) ? await rollAuraSave(subjectToken, aura, emitterToken) : null;", to: "  const rolled = null;", breaks: "A9" },
   { name: "the save is always against a flat 10", file: AW, from: "  const dc = aura.dc || levelDC(emitterLevel);", to: "  const dc = aura.dc || 10;", breaks: "A10" },
-  { name: "the token's word does not beat the scene's", file: SU, from: "  if (token === \"shade\") return \"shade\";\n", to: "", breaks: "B1" },
+  { name: "In Sunlight is not recognised", file: SU, from: "  if (statuses instanceof Set) return statuses.has(IN_SUNLIGHT);", to: "  if (statuses instanceof Set) return false;", breaks: "B1" },
   { name: "the sun takes away an injury it did not give", file: SU, from: "    if (now > value) continue;\n", to: "", breaks: "B3" },
-  { name: "the old card is posted in the sun too", file: TS, from: "      if (state === \"sun\") { await applySunlightAtTurnStart(tokenDocument, a); continue; }", to: "      if (state === \"sun\") { await applySunlightAtTurnStart(tokenDocument, a); }", breaks: "B5" },
-  { name: "the weakness is re-applied every turn", file: SW, from: "  if (!actor.getFlag?.(SYSTEM_ID, SUNLIGHT_STATE_FLAG)?.active) {\n    const before = ", to: "  if (true) {\n    const before = ", breaks: "B6" },
+  { name: "the old card is posted again", file: TS, from: "      await sunlightVulnerabilityAtTurnStart(actor, a);\n      continue;\n", to: "      await sunlightVulnerabilityAtTurnStart(actor, a);\n", breaks: "B5" },
+  { name: "the weakness is re-applied every turn", file: SW, from: "  if (!found || actor.getFlag?.(SYSTEM_ID, SUNLIGHT_STATE_FLAG)?.active) return false;", to: "  if (!found) return false;", breaks: "B6" },
   { name: "Fast Healing ignores the sun", file: CB, from: "      .filter((e) => !(sunlit && suppressedInSunlight(e)))\n", to: "", breaks: "B8" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-rolled-auras-sunlight.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }

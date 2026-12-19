@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.79 — 19 December 2026: Sunlight Weakness is the In Sunlight condition
+
+Full notes in `release-notes-3.721.79.md` (R-0141). No migration, no compendium changes.
+
+- A new **In Sunlight** condition replaces the per-round Sunlight cards and the scene and token Sunlit settings (Graham, 19 December 2026). Ticking it on a creature with Sunlight Weakness or Vulnerability applies injured 2 and slowed 2; unticking it puts back what was there. Sunlight Vulnerability still deals its damage at the start of each turn while it is ticked, with one short card.
+
 ## 3.721.78 — 19 December 2026: a weapon's rune bonus no longer climbs
 
 Full notes in `release-notes-3.721.78.md` (R-0140). No migration, no compendium changes.

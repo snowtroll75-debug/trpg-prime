@@ -79,14 +79,14 @@ export async function announceTurnStart(tokenDocument) {
       });
       continue;
     }
-    // SUNLIGHT, WHEN THE GM HAS SAID (3.627.0): applied in the sun, lifted
-    // in the shade, and the old card only where the scene says nothing.
-    // See sunlight.mjs.
+    // SUNLIGHT IS A CONDITION THE PLAYER TICKS (3.721.79, R-0141): no card
+    // at the start of a turn, ever, but Sunlight Vulnerability's damage while
+    // In Sunlight is ticked. Graham, 19 December 2026: the per-round card was
+    // "very busy". See sunlight.mjs.
     if (a.kind === "sunlight") {
-      const { sunlightStateOfToken, applySunlightAtTurnStart, liftSunlight } = await import("./sunlight-workflow.mjs");
-      const state = sunlightStateOfToken(tokenDocument);
-      if (state === "sun") { await applySunlightAtTurnStart(tokenDocument, a); continue; }
-      if (state === "shade") { await liftSunlight(actor, "begins its turn out of the sun"); continue; }
+      const { sunlightVulnerabilityAtTurnStart } = await import("./sunlight-workflow.mjs");
+      await sunlightVulnerabilityAtTurnStart(actor, a);
+      continue;
     }
     const body = [
       a.condition ? line(`<em>${a.condition}</em>`) : "",

@@ -1,28 +1,33 @@
 /**
- * Is this creature in sunlight? (3.627.0)
- *
- * The core's turn-start card has said, since it was written, "Only if the
- * creature begins its turn in sunlight" — because "Foundry knows scene
- * darkness and token light; it does not know whether the fiction is
- * outdoors at noon" (creature-turn-start.mjs). That is still true, and
- * nothing here infers it from a darkness value.
- *
- * GRAHAM'S RULING, 7 October 2026 (Pillars of Faith, Chapter 9): the GM
- * SAYS. A scene is marked Sunlit or Not sunlit, and a token may override its
- * scene — in sunlight (a shaft through a window) or in shade (under an
- * awning). A scene marked neither is the old behaviour: the card, applied by
- * the GM. So a table that never touches the setting loses nothing.
- *
- *   Scene  flags.trg-prime.sunlight = "sunlit" | "dark" | ""   (unset)
- *   Token  flags.trg-prime.sunlight = "sun" | "shade" | ""     (as the scene)
+ * Sunlight Weakness and Vulnerability (3.627.0; reworked 3.721.79, R-0141).
  *
  * Sunlight Weakness: "If this creature begins its turn in sunlight, it is
- * injured 2 and slowed 2 for as long as it remains in the sunlight." Pillars
- * of Faith's Fast Healing: "suppressed while Sunlight Weakness applies".
+ * injured 2 and slowed 2 for as long as it remains in the sunlight." Sunlight
+ * Vulnerability adds 2 Essence damage per level each turn, and "it is also
+ * treated as having Sunlight Weakness". Pillars of Faith's Fast Healing:
+ * "suppressed while Sunlight Weakness applies".
+ *
+ * WHO SAYS A CREATURE IS IN THE SUN. Foundry knows scene darkness and token
+ * light; it does not know whether the fiction is outdoors at noon. From
+ * 3.627.0 the GM marked a scene Sunlit (or a token In sunlight), and a card
+ * was posted at the start of every turn: "Still in sunlight", or the reminder
+ * on a scene marked neither. Graham, 19 December 2026: it "produces a message
+ * in the chat log every round in a combat and is very busy. I would like you
+ * to create this as a condition that the player can check on or off
+ * manually." His answers to the questions that followed:
+ *
+ *   - ticking In Sunlight applies injured 2 and slowed 2; unticking puts back
+ *     what the creature had before;
+ *   - the scene and token Sunlit settings are removed: the condition is the
+ *     only switch;
+ *   - Sunlight Vulnerability's damage is still applied at the start of each
+ *     turn while the condition is ticked, with one short card;
+ *   - the per-turn reminder card goes entirely.
  *
  * Pure.
  */
-export const SUNLIGHT_FLAG = "sunlight";
+/** The condition a player ticks. */
+export const IN_SUNLIGHT = "inSunlight";
 /** The actor flag recording that Sunlight Weakness is on it, and what it replaced. */
 export const SUNLIGHT_STATE_FLAG = "sunlightWeakness";
 /** What Sunlight Weakness applies. */
@@ -30,21 +35,6 @@ export const SUNLIGHT_CONDITIONS = Object.freeze([
   Object.freeze({ key: "injured", value: 2 }),
   Object.freeze({ key: "slowed", value: 2 })
 ]);
-
-/**
- * "sun", "shade", or "unknown" when nobody has said.
- *
- * @param {{sceneFlag?: string, tokenFlag?: string}} flags
- */
-export function sunlightState({ sceneFlag = "", tokenFlag = "" } = {}) {
-  const token = String(tokenFlag ?? "").trim().toLowerCase();
-  if (token === "sun") return "sun";
-  if (token === "shade") return "shade";
-  const scene = String(sceneFlag ?? "").trim().toLowerCase();
-  if (scene === "sunlit") return "sun";
-  if (scene === "dark") return "shade";
-  return "unknown";
-}
 
 /**
  * The values to put back when the creature leaves the sunlight.
@@ -71,4 +61,14 @@ export function sunlightRestore(before = {}, current = {}) {
 /** Is this effect's healing rate one the sunlight suppresses? */
 export function suppressedInSunlight(effect) {
   return effect?.flags?.["trg-prime"]?.suppressedInSunlight === true;
+}
+
+/**
+ * Does a status change touch In Sunlight? `statuses` is an effect's status
+ * set (or array); the answer for the create and delete hooks.
+ */
+export function isInSunlightStatus(statuses) {
+  if (!statuses) return false;
+  if (statuses instanceof Set) return statuses.has(IN_SUNLIGHT);
+  return Array.from(statuses).includes(IN_SUNLIGHT);
 }

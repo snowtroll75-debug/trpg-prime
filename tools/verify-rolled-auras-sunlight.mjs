@@ -41,19 +41,20 @@ ok("A11 a creature that is not living is passed over, with no window opened", /i
 ok("A12 a rolled aura's whole window follows the declared rule", /\} else if \(rolled && aura\.immunitySeconds > 0\) \{\s*[\s\S]{0,200}if \(auraImmunityOpens\(aura, rolled\.succeeded\)\) \{/.test(aw));
 
 const su = await import(new URL("../module/sunlight.mjs", import.meta.url));
-equal("B1 the token's word wins, then the scene's, else nobody has said", [
-  su.sunlightState({ sceneFlag: "sunlit", tokenFlag: "shade" }), su.sunlightState({ sceneFlag: "dark", tokenFlag: "sun" }),
-  su.sunlightState({ sceneFlag: "sunlit" }), su.sunlightState({ sceneFlag: "dark" }), su.sunlightState({})], ["shade", "sun", "sun", "shade", "unknown"]);
+// B RE-SCOPED AT 3.721.79 (R-0141): the scene and token Sunlit settings and the
+// per-turn card gave way to the In Sunlight condition (Graham, 19 Dec 2026).
+// verify-fixes-3721-79 holds the condition's own checks.
+equal("B1 the scene's and token's word is gone: In Sunlight is the switch", [typeof su.sunlightState, su.IN_SUNLIGHT, su.isInSunlightStatus(new Set(["inSunlight"])), su.isInSunlightStatus(["prone"])], ["undefined", "inSunlight", true, false]);
 equal("B2 leaving the sun restores what was held before", su.sunlightRestore({ injured: 1, slowed: 0 }, { injured: 2, slowed: 2 }), { injured: 1, slowed: 0 });
 equal("B3 a condition raised past the sun's by something else is left alone", su.sunlightRestore({ injured: 0, slowed: 0 }, { injured: 4, slowed: 2 }), { slowed: 0 });
 equal("B4 a sun-shy rate is recognised", [su.suppressedInSunlight({ flags: { "trg-prime": { suppressedInSunlight: true } } }), su.suppressedInSunlight({ flags: {} })], [true, false]);
 const ts = read("module", "creature-turn-start-workflow.mjs");
-ok("B5 at turn start: applied in the sun, lifted in the shade, the old card only where nobody has said", /if \(state === "sun"\) \{ await applySunlightAtTurnStart\(tokenDocument, a\); continue; \}\s*if \(state === "shade"\) \{ await liftSunlight\(actor, "begins its turn out of the sun"\); continue; \}/.test(ts));
+ok("B5 at turn start: no card for the weakness, ever; Vulnerability's damage while ticked", /if \(a\.kind === "sunlight"\) \{\s*const \{ sunlightVulnerabilityAtTurnStart \} = await import\("\.\/sunlight-workflow\.mjs"\);\s*await sunlightVulnerabilityAtTurnStart\(actor, a\);\s*continue;\s*\}/.test(ts));
 const sw = read("module", "sunlight-workflow.mjs");
-ok("B6 the weakness records what it replaced and is applied once", /if \(!actor\.getFlag\?\.\(SYSTEM_ID, SUNLIGHT_STATE_FLAG\)\?\.active\) \{\s*const before = /.test(sw) && /await actor\.setFlag\(SYSTEM_ID, SUNLIGHT_STATE_FLAG, \{ active: true, before, source: announcement\.ability \}\);/.test(sw));
-ok("B7 a scene or token marked out of the sun lifts it at once", /Hooks\.on\("updateScene"/.test(sw) && /Hooks\.on\("updateToken"/.test(sw) && /if \(sunlightStateOfToken\(tokenDocument\) !== "sun"\) await liftSunlight\(actor, reason\);/.test(sw));
+ok("B6 the weakness records what it replaced and is applied once", /if \(!found \|\| actor\.getFlag\?\.\(SYSTEM_ID, SUNLIGHT_STATE_FLAG\)\?\.active\) return false;\s*const before = /.test(sw) && /await actor\.setFlag\(SYSTEM_ID, SUNLIGHT_STATE_FLAG, \{ active: true, before, source: found\.ability \}\);/.test(sw));
+ok("B7 unticking In Sunlight lifts it at once; the scene and token hooks are gone", /Hooks\.on\("deleteActiveEffect"/.test(sw) && /if \(actor && !inSunlight\(actor\)\) liftSunlight\(actor\)/.test(sw) && !/Hooks\.on\("updateScene"/.test(sw) && !/Hooks\.on\("updateToken"/.test(sw) && !/renderSceneConfig|renderTokenConfig/.test(sw));
 const cb = read("module", "documents", "combat.mjs");
-ok("B8 Fast Healing that the sun suppresses heals nothing in the sun", /\.filter\(\(e\) => !\(sunlit && suppressedInSunlight\(e\)\)\)/.test(cb) && /\|\| sunlightStateOfToken\(combatant\?\.token\) === "sun";/.test(cb));
+ok("B8 Fast Healing that the sun suppresses heals nothing in the sun", /\.filter\(\(e\) => !\(sunlit && suppressedInSunlight\(e\)\)\)/.test(cb) && /\|\| \(inSunlight\(actor\) && Boolean\(sunlightAbilityOf\(actor\)\)\);/.test(cb));
 ok("B9 the hooks are registered at init", /registerSunlightHooks\(\);/.test(read("scripts", "trg-prime.mjs")));
 
 const EXPECTED = 22;

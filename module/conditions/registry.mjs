@@ -70,6 +70,13 @@ export const CONDITIONS = Object.freeze({
     label: "Immobilised", valued: false, hud: true, icon: "icons/svg/padlock.svg",
     includes: ["flatFooted"]
   },
+  // IN SUNLIGHT (3.721.79, R-0141). Graham, 19 December 2026: Sunlight
+  // Weakness "produces a message in the chat log every round in a combat and
+  // is very busy. I would like you to create this as a condition that the
+  // player can check on or off manually." A marker: on a creature with
+  // Sunlight Weakness or Vulnerability, ticking it applies injured 2 and
+  // slowed 2, and unticking it puts back what was there (sunlight-workflow.mjs).
+  inSunlight: { label: "In Sunlight", valued: false, hud: true, icon: "icons/svg/light.svg" },
   injured: { label: "Injured", valued: true, hud: true, icon: "icons/svg/bones.svg" },
   invisible: { label: "Invisible", valued: false, hud: true, icon: "icons/svg/invisible.svg" },
   paralyzed: {

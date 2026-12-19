@@ -1388,12 +1388,12 @@ export class TRGCombat extends Combat {
     // 3.185.1: Fast Healer's flag was invisible to the old read).
     // A RATE THE SUNLIGHT SUPPRESSES (3.627.0): Pillars of Faith's Fast
     // Healing, "suppressed while Sunlight Weakness applies" — under the
-    // weakness, or beginning this turn in the sun (the weakness is applied
-    // by the turn-start card a moment later). See sunlight.mjs.
+    // weakness, or with In Sunlight ticked on a creature that has it
+    // (3.721.79, R-0141: the condition replaced the scene's Sunlit setting).
     const { suppressedInSunlight } = await import("../sunlight.mjs");
-    const { sunlightStateOfToken } = await import("../sunlight-workflow.mjs");
+    const { inSunlight, sunlightAbilityOf } = await import("../sunlight-workflow.mjs");
     const sunlit = Boolean(actor.getFlag?.(SYSTEM_ID, "sunlightWeakness")?.active)
-      || sunlightStateOfToken(combatant?.token) === "sun";
+      || (inSunlight(actor) && Boolean(sunlightAbilityOf(actor)));
     const healingRate = (flag) => Array.from(actor.appliedEffects ?? actor.effects ?? [])
       .filter((e) => !e.disabled)
       .filter((e) => !(sunlit && suppressedInSunlight(e)))
