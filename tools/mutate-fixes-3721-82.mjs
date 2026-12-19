@@ -20,7 +20,7 @@ const MUTATIONS = [
   { file: FW, name: "only the fumbler on unarmed 100", from: "  for (const target of [actor, ...others]) {", to: "  for (const target of [actor]) {", breaks: "B5" },
   { file: AS, name: "spells lose their magic for defences", from: "      magical: magical !== false,", to: "      magical: false,", breaks: "B6" },
   { file: FW, name: "the escape is free", from: "  await spendActionPoints(actor, String(interacts), label);\n", to: "", breaks: "C1" },
-  { file: FW, name: "the escape frees nothing", from: "  if (frees && actor.hasCondition?.(frees)) await actor.toggleStatusEffect(frees, { active: false });\n", to: "", breaks: "C2" }
+  { file: FW, name: "the escape frees nothing", from: "  if (held) await actor.toggleStatusEffect(frees, { active: false });\n", to: "", breaks: "C2" }
 ];
 
 function run() {

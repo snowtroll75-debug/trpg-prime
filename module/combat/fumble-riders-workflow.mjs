@@ -447,11 +447,12 @@ export async function resolveFumbleInteractEscape(actor, raw) {
   if (!(await ensureActionPoints(actor, String(interacts), label))) return false;
   await spendActionPoints(actor, String(interacts), label);
   const frees = raw?.frees ?? null;
-  if (frees && actor.hasCondition?.(frees)) await actor.toggleStatusEffect(frees, { active: false });
+  const held = Boolean(frees && actor.hasCondition?.(frees));
+  if (held) await actor.toggleStatusEffect(frees, { active: false });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="trg-prime trg-check-card"><p style="margin:2px 0"><strong>${actor.name} spends ${interacts} Interact action${interacts === 1 ? "" : "s"}</strong> and is free`
-      + `${frees ? `: ${CONDITIONS[frees]?.label ?? frees} removed` : ""}.</p></div>`
+      + `${held ? `: ${CONDITIONS[frees]?.label ?? frees} removed` : ""}.</p></div>`
   });
   return true;
 }

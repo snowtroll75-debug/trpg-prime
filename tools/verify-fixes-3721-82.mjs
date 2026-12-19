@@ -48,7 +48,7 @@ const CA = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "creature
 {
   const esc = fw.slice(fw.indexOf("export async function resolveFumbleInteractEscape"));
   ok("C1 1 AP per Interact, checked then spent", /if \(!\(await ensureActionPoints\(actor, String\(interacts\), label\)\)\) return false;\s*await spendActionPoints\(actor, String\(interacts\), label\);/.test(esc));
-  ok("C2 the condition named is removed", /if \(frees && actor\.hasCondition\?\.\(frees\)\) await actor\.toggleStatusEffect\(frees, \{ active: false \}\);/.test(esc));
+  ok("C2 the condition named is removed", /const held = Boolean\(frees && actor\.hasCondition\?\.\(frees\)\);\s*if \(held\) await actor\.toggleStatusEffect\(frees, \{ active: false \}\);/.test(esc) && /\$\{held \? `: \$\{CONDITIONS\[frees\]\?\.label \?\? frees\} removed` : ""\}/.test(esc));
 }
 
 /* Z */
