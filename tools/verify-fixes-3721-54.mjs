@@ -91,7 +91,7 @@ const mod = (...p) => import(pathToFileURL(path.join(SYSTEM_ROOT, "module", ...p
 
 /* R — records */
 ok("R1 repair log", /## R-0115 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["Language Master", "Entity Control", "Knife Fighter", "Detached Shadow"].every((w) => read("release-notes-3.721.54.md").includes(w)));
+ok("R2 notes", ["Language Master", "Entity Control", "Knife Fighter", "Detached Shadow"].every((w) => read("Reports/release-notes-3.721.54.md").includes(w)));
 ok("R3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 54; })());
 ok("R4 the API reference", /registerSupersededFeats/.test(read("TRG_CORE_API_REFERENCE.md")) && /`held: true`/.test(read("TRG_CORE_API_REFERENCE.md")) && /`precision: n`/.test(read("TRG_CORE_API_REFERENCE.md")) && /registerNonCreatureTokens/.test(read("TRG_CORE_API_REFERENCE.md")));
 

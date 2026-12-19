@@ -59,7 +59,7 @@ const hbs = read("templates", "actor", "actor-sheet.hbs");
 
 /* R — the records */
 ok("R1 the repair log names it", /## R-0106 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes say hiddenByDefault", /hiddenByDefault/.test(read("release-notes-3.721.45.md")));
+ok("R2 the release notes say hiddenByDefault", /hiddenByDefault/.test(read("Reports/release-notes-3.721.45.md")));
 ok("R3 the API reference documents it", /hiddenByDefault/.test(read("TRG_CORE_API_REFERENCE.md")));
 
 if (failures.length) {

@@ -64,7 +64,7 @@ const A = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "module-ap
 {
   const sys = JSON.parse(read("system.json"));
   ok("Z1 3.721.65 or later, in both places", (() => { const n = (v) => String(v).split(".").map(Number).reduce((t, x) => t * 10000 + x, 0); return n(sys.version) >= n("3.721.65"); })() && sys.download.includes(`/v${sys.version}/`)); // re-scoped at 3.721.66
-  ok("Z2 changelog, notes and repair log", /## 3\.721\.65/.test(read("CHANGELOG.md")) && /R-0127/.test(read("release-notes-3.721.65.md")) && /## R-0127/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes and repair log", /## 3\.721\.65/.test(read("CHANGELOG.md")) && /R-0127/.test(read("Reports/release-notes-3.721.65.md")) && /## R-0127/.test(read("TRG_PRIME_REPAIR_LOG.md")));
   ok("Z3 the API reference says a variant may be passive", /`passive: true`/.test(read("TRG_CORE_API_REFERENCE.md")));
 }
 

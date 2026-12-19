@@ -114,7 +114,7 @@ const book = (id, grantedBy = null) => ({ id, type: "gear", name: "Spellbook", s
 
 /* R — records */
 ok("R1 repair log", /## R-0112 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["Spellbook", "Arcanist", "Open Spellbook", "migrat"].every((w) => read("release-notes-3.721.51.md").includes(w)));
+ok("R2 notes", ["Spellbook", "Arcanist", "Open Spellbook", "migrat"].every((w) => read("Reports/release-notes-3.721.51.md").includes(w)));
 ok("R3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 51; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-51: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

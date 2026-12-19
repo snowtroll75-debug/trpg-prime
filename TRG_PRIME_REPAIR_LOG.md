@@ -1,3 +1,10 @@
+## R-0149 — Reports moved to Reports/ (3.721.87)
+
+- **Asked by Graham**, 19 December 2026: "My trg-prime system file is filling up with live-testing reports and release notes. I would like you to move all of these to an adjacent folder called Reports and moving forward place all such files in that folder." Asked, he chose the folder inside trg-prime and all the reports.
+- **Moved** 347 files to `Reports/`: release notes, live-testing reports, handovers, party-sheet reports, the token finding, and the TRG_CORE_ / TRG_PRIME_ audit and test reports. `CHANGELOG.md`, `TRG_PRIME_REPAIR_LOG.md` and `TRG_CORE_API_REFERENCE.md` stay at the root.
+- **Tools repointed:** 91 references in 76 files, and `audit-inventory`'s scan of live-testing reports.
+- **New check:** `verify-reports-folder` fails if a report lands at the root, or if this version's release notes are not in `Reports/`. No game code changed.
+
 ## R-0148 — Awareness-based target selection (3.721.86)
 
 - **Asked by Graham**, 19 December 2026, in a brief ("Awareness-Based Target Selection"): a target list holds only creatures the acting character is aware of, or that are active participants in the current combat; either is enough.

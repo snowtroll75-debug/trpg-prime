@@ -104,7 +104,7 @@ const descOf = (sys) => plain(typeof sys?.description === "object" ? sys.descrip
 
 const ruleSource = readTree(path.join(SYSTEM_ROOT, "module"), ".mjs").map((f) => stripComments(fs.readFileSync(f, "utf8"))).join("\n").toLowerCase();
 const harnessSource = readTree(path.join(SYSTEM_ROOT, "tools"), ".mjs").filter((f) => /\/verify-[^/]+\.mjs$/.test(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n").toLowerCase();
-const liveSource = fs.readdirSync(SYSTEM_ROOT).filter((f) => /^live-testing-report.*\.md$/.test(f)).map((f) => fs.readFileSync(path.join(SYSTEM_ROOT, f), "utf8")).join("\n").toLowerCase();
+const liveSource = fs.readdirSync(path.join(SYSTEM_ROOT, "Reports")).filter((f) => /^live-testing-report.*\.md$/.test(f)).map((f) => fs.readFileSync(path.join(SYSTEM_ROOT, "Reports", f), "utf8")).join("\n").toLowerCase();
 
 const composedNames = new Set();
 for (const [rel, exported] of COMPOSED_NAME_TABLES) {

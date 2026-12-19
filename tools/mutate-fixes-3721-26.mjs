@@ -17,7 +17,7 @@ const ACT = M("module", "combat", "action-workflow.mjs");
 const AW = M("module", "combat", "attack-workflow.mjs");
 const REF = M("TRG_CORE_API_REFERENCE.md");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const RN = M("release-notes-3.721.26.md");
+const RN = M("Reports/release-notes-3.721.26.md");
 const CL = M("CHANGELOG.md");
 const SJ = M("system.json");
 const PJ = M("package.json");
@@ -60,8 +60,8 @@ const MUTATIONS = [
   { file: RN, name: "the release notes omit the shield multiplier", from: "`shieldHpMultiplier: 2` is read for shields only.", to: "A new property is read for shields only.", breaks: "R4" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.26 \u2014 7 December 2026: gear a table prints", to: "## Later", breaks: "R4" },
   { file: IQ, name: "a core material declares one", from: "  adamantine: {\n    label: \"Adamantine\",", to: "  adamantine: {\n    weaponArmourRending: 1,\n    label: \"Adamantine\",", breaks: "R5/A1" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.25\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.25\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.25\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.25\"", breaks: "Z" }
 ];
 
 function run() {

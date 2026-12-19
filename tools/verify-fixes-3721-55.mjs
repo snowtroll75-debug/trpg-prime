@@ -49,7 +49,7 @@ const read = (...p) => { try { return fs.readFileSync(path.join(SYSTEM_ROOT, ...
 
 /* R — records */
 ok("R1 repair log", /## R-0116 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["Caster Level", "Specialist Skill"].every((w) => read("release-notes-3.721.55.md").includes(w)));
+ok("R2 notes", ["Caster Level", "Specialist Skill"].every((w) => read("Reports/release-notes-3.721.55.md").includes(w)));
 ok("R3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 55; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-55: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

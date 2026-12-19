@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.87 — 19 December 2026: reports moved to Reports/
+
+Full notes in `Reports/release-notes-3.721.87.md` (R-0149). No game changes, no migration.
+
+- Release notes, live-testing reports and the other reports now live in the `Reports` folder inside the system, not its root (Graham, 19 December 2026). New ones go there too.
+
 ## 3.721.86 — 19 December 2026: awareness-based target selection
 
 Full notes in `release-notes-3.721.86.md` (R-0148). No migration, no compendium changes.

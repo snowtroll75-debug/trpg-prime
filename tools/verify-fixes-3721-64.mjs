@@ -90,7 +90,7 @@ const W = await mod("wondrous-use.mjs");
 
 /* Z — records */
 ok("Z1 repair log", /## R-0125 /.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0126 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["1/hour", "1/minute", "unknown"].every((w) => read("release-notes-3.721.64.md").includes(w)));
+ok("Z2 notes", ["1/hour", "1/minute", "unknown"].every((w) => read("Reports/release-notes-3.721.64.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 64; })());
 
 if (failures.length) {

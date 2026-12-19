@@ -27,7 +27,7 @@ const UP = M("module", "combat", "unarmed-profile.mjs");
 const AF = M("module", "combat", "action-feats-workflow.mjs");
 const REF = M("TRG_CORE_API_REFERENCE.md");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const RN = M("release-notes-3.721.27.md");
+const RN = M("Reports/release-notes-3.721.27.md");
 const CL = M("CHANGELOG.md");
 const SJ = M("system.json");
 const PJ = M("package.json");
@@ -75,8 +75,8 @@ const MUTATIONS = [
   { file: REF, name: "the API reference has no section for it", from: "## Added in 3.721.27", to: "## Added later", breaks: "R2" },
   { file: RN, name: "the release notes do not name the helper", from: "`module/weapon-groups.mjs`", to: "a helper", breaks: "R3" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.27 \u2014 7 December 2026", to: "## Later", breaks: "R3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.26\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.26\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.26\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.26\"", breaks: "Z" }
 ];
 
 function run() {

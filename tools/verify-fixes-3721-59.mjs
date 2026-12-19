@@ -61,7 +61,7 @@ const TH = await mod("thievery.mjs");
 
 /* Z — records */
 ok("Z1 repair log", /## R-0120 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["Poisoner's Hand", "Plant Object", "Under Their Nose"].every((w) => read("release-notes-3.721.59.md").includes(w)));
+ok("Z2 notes", ["Poisoner's Hand", "Plant Object", "Under Their Nose"].every((w) => read("Reports/release-notes-3.721.59.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 59; })());
 ok("Z4 the API reference", /## Added in 3\.721\.59/.test(read("TRG_CORE_API_REFERENCE.md")));
 

@@ -25,7 +25,7 @@ const API = M("module", "module-api.mjs");
 const APIW = M("module", "module-api-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-50.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.50.md");
+const NOTES = M("Reports/release-notes-3.721.50.md");
 const APIREF = M("TRG_CORE_API_REFERENCE.md");
 const SYS = M("system.json");
 
@@ -65,7 +65,7 @@ const MUTATIONS = [
   { file: LOG, name: "no repair log", from: "## R-0111 ", to: "## R-9111 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("progressionOverride", "progOverride"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("proficiencyGrant", "profGrant"), breaks: "R3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.49\"", breaks: "R4" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.49\"", breaks: "R4" }
 ];
 
 function run() {

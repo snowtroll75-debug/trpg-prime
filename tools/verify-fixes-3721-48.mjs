@@ -131,7 +131,7 @@ ok("M3 read off the actor", /export function strideFeetThisTurn\(actor\) \{[\s\S
 
 /* R — records */
 ok("R1 repair log", /## R-0109 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["surpriseRoundBonusAP", "registerItemReleasePath", "flatFootedAfterStride", "targetFlatFooted"].every((w) => read("release-notes-3.721.48.md").includes(w)));
+ok("R2 notes", ["surpriseRoundBonusAP", "registerItemReleasePath", "flatFootedAfterStride", "targetFlatFooted"].every((w) => read("Reports/release-notes-3.721.48.md").includes(w)));
 ok("R3 API reference", ["surpriseRoundBonusAP", "registerItemReleasePath", "flatFootedAfterStride", "flatFrom", "targetFlatFooted"].every((w) => read("TRG_CORE_API_REFERENCE.md").includes(w)));
 ok("R4 the version", JSON.parse(read("system.json")).version === "3.721.48" || Number(JSON.parse(read("system.json")).version.split(".")[2]) > 48 || Number(JSON.parse(read("system.json")).version.split(".")[1]) > 721);
 

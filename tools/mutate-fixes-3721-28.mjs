@@ -23,7 +23,7 @@ const FRW = M("module", "combat", "fumble-riders-workflow.mjs");
 const FRR = M("module", "combat", "fumble-riders.mjs");
 const REF = M("TRG_CORE_API_REFERENCE.md");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const RN = M("release-notes-3.721.28.md");
+const RN = M("Reports/release-notes-3.721.28.md");
 const CL = M("CHANGELOG.md");
 const SJ = M("system.json");
 const PJ = M("package.json");
@@ -130,8 +130,8 @@ const MUTATIONS = [
   { file: LOG, name: "the repair log has no entry", from: "## R-0082 \u2014 Openings for firearms", to: "## Openings for firearms", breaks: "D2" },
   { file: RN, name: "the release notes do not name the table register", from: "`registerFumbleTable(key, { label, applies, rows, rollTwice })`. A confirmed", to: "A register. A confirmed", breaks: "D3" },
   { file: CL, name: "the changelog has no entry", from: "## 3.721.28 \u2014 7 December 2026", to: "## Later", breaks: "D3" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.27\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.27\"", breaks: "Z" }
 ];
 
 function run() {

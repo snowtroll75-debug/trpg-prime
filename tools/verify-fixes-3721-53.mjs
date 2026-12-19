@@ -128,7 +128,7 @@ ok("C7 the helper", /naturalHealingHP: async \(\.\.\.args\) => \(await import\("
 
 /* R — records */
 ok("R1 repair log", /## R-0114 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["Nine Lives", "Softwing Landing", "Memory Palace", "Sovereign of the Veil", "Pack Hunter", "Fortress of Self"].every((w) => read("release-notes-3.721.53.md").includes(w)));
+ok("R2 notes", ["Nine Lives", "Softwing Landing", "Memory Palace", "Sovereign of the Veil", "Pack Hunter", "Fortress of Self"].every((w) => read("Reports/release-notes-3.721.53.md").includes(w)));
 ok("R3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 53; })());
 ok("R4 the API reference", /registerDyingCheckOffer/.test(read("TRG_CORE_API_REFERENCE.md")) && /naturalHealingHP/.test(read("TRG_CORE_API_REFERENCE.md")));
 

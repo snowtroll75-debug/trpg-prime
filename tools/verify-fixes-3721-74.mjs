@@ -98,7 +98,7 @@ const keys = (rows) => rows.map((r) => r.key);
   const sys = JSON.parse(read("system.json"));
   const n = (v) => String(v).split(".").map(Number).reduce((t, x) => t * 10000 + x, 0);
   ok("Z1 3.721.74 or later, in both places", n(sys.version) >= n("3.721.74") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes and repair log", /## 3\.721\.74/.test(read("CHANGELOG.md")) && /R-0136/.test(read("release-notes-3.721.74.md")) && /## R-0136/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes and repair log", /## 3\.721\.74/.test(read("CHANGELOG.md")) && /R-0136/.test(read("Reports/release-notes-3.721.74.md")) && /## R-0136/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-74: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

@@ -15,7 +15,7 @@ const ADD = M("module", "item-add-workflow.mjs");
 const GRANT = M("module", "grant-autorun.mjs");
 const FEW = M("module", "focus-extra-workflow.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.42.md");
+const NOTES = M("Reports/release-notes-3.721.42.md");
 const CHECK = M("tools", "verify-fixes-3721-42.mjs");
 
 const MUTATIONS = [

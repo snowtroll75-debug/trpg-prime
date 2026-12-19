@@ -82,7 +82,7 @@ const ts = read("module", "creature-turn-start-workflow.mjs");
   const sys = JSON.parse(read("system.json"));
   const v = (x) => String(x).split(".").map(Number).reduce((t, y) => t * 10000 + y, 0);
   ok("Z1 3.721.79 or later, in both places", v(sys.version) >= v("3.721.79") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes and repair log", /## 3\.721\.79/.test(read("CHANGELOG.md")) && /R-0141/.test(read("release-notes-3.721.79.md")) && /## R-0141/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes and repair log", /## 3\.721\.79/.test(read("CHANGELOG.md")) && /R-0141/.test(read("Reports/release-notes-3.721.79.md")) && /## R-0141/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-79: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

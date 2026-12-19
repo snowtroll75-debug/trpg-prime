@@ -58,7 +58,7 @@ eq("N4 nothing returned: none", M.normaliseModuleModifiers("k", undefined), []);
 
 /* R — records */
 ok("R1 repair log", /## R-0108 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", /registerCheckModifier/.test(read("release-notes-3.721.47.md")));
+ok("R2 notes", /registerCheckModifier/.test(read("Reports/release-notes-3.721.47.md")));
 ok("R3 API reference", /registerCheckModifier/.test(read("TRG_CORE_API_REFERENCE.md")) && /actionTraits/.test(read("TRG_CORE_API_REFERENCE.md")));
 
 if (failures.length) { console.log(`verify-fixes-3721-47: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

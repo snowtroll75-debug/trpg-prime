@@ -60,7 +60,7 @@ ok("A10 the strength range never hides the parchment", C.STRENGTH.min > 0 && C.S
 
 /* Z — records */
 ok("Z1 repair log", /## R-0123 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["Character Sheet Colours", "colour wheel"].every((w) => read("release-notes-3.721.62.md").includes(w)));
+ok("Z2 notes", ["Character Sheet Colours", "colour wheel"].every((w) => read("Reports/release-notes-3.721.62.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 62; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-62: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

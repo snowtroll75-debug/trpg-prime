@@ -50,7 +50,7 @@ ok("W4 no other createItem hook in the core stands down on keepId alone", (() =>
 
 /* R — the records */
 ok("R1 the repair log names it", /F1[^\n]*sheet drop|sheet drop[^\n]*F1|R-0103/.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes name it", /sheet drop/i.test(read("release-notes-3.721.42.md")));
+ok("R2 the release notes name it", /sheet drop/i.test(read("Reports/release-notes-3.721.42.md")));
 
 if (failures.length) {
   process.stdout.write(`verify-fixes-3721-42: ${failures.length} of ${checks} FAILED\n${failures.map((f) => `  ✗ ${f}`).join("\n")}\n`);

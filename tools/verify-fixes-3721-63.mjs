@@ -65,7 +65,7 @@ eq("A6 a die with a modifier is a die; words are not", [P.stageConditionPlan([{ 
 
 /* Z — records */
 ok("Z1 repair log", /## R-0124 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["own duration", "Bleeding", "printed duration wins", "expires"].every((w) => read("release-notes-3.721.63.md").includes(w)));
+ok("Z2 notes", ["own duration", "Bleeding", "printed duration wins", "expires"].every((w) => read("Reports/release-notes-3.721.63.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 63; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-63: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

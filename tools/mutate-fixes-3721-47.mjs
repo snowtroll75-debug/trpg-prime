@@ -13,7 +13,7 @@ const CHECK = M("tools", "verify-fixes-3721-47.mjs");
 const CAST = M("module", "magic", "cast-workflow.mjs");
 const API = M("module", "module-api.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.47.md");
+const NOTES = M("Reports/release-notes-3.721.47.md");
 const APIREF = M("TRG_CORE_API_REFERENCE.md");
 
 const MUTATIONS = [

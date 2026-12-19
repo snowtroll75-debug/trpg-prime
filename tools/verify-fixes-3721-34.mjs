@@ -139,7 +139,7 @@ ok("F17 the drag is that Move only once the gate has let it through", /fullDefen
 
 /* The record */
 ok("R1 the repair log carries the entries", /## R-0090 /.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0091 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes and the changelog say so", /R-0090/.test(read("release-notes-3.721.34.md")) && /R-0091/.test(read("release-notes-3.721.34.md")) && /## 3\.721\.34 — 10 December 2026/.test(read("CHANGELOG.md")));
+ok("R2 the release notes and the changelog say so", /R-0090/.test(read("Reports/release-notes-3.721.34.md")) && /R-0091/.test(read("Reports/release-notes-3.721.34.md")) && /## 3\.721\.34 — 10 December 2026/.test(read("CHANGELOG.md")));
 
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

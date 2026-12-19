@@ -144,7 +144,7 @@ const H = await load("module", "sheets", "hidden-actions.mjs");
 
 /* R — records */
 ok("R1 the repair log names it", /## R-0107 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes say registerDamageRoute", /registerDamageRoute/.test(read("release-notes-3.721.46.md")));
+ok("R2 the release notes say registerDamageRoute", /registerDamageRoute/.test(read("Reports/release-notes-3.721.46.md")));
 ok("R3 the API reference documents both registers", /registerDamageRoute/.test(read("TRG_CORE_API_REFERENCE.md")) && /registerItemUseRefusal/.test(read("TRG_CORE_API_REFERENCE.md")) && /shownWhen/.test(read("TRG_CORE_API_REFERENCE.md")));
 
 if (failures.length) {

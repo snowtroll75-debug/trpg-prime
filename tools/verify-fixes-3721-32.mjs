@@ -69,7 +69,7 @@ const ref = read("TRG_CORE_API_REFERENCE.md");
 const changed = ref.slice(ref.indexOf("## Changed in 3.721.32"));
 ok("R1 the API reference says what a specific item's rune line may carry", /## Changed in 3\.721\.32/.test(ref) && /Spell Effect/.test(changed) && /specificItem/.test(changed));
 ok("R2 the repair log carries the entry", /## R-0088 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R3 the release notes and the changelog say so", /R-0088/.test(read("release-notes-3.721.32.md")) && /## 3\.721\.32 — 8 December 2026/.test(read("CHANGELOG.md")));
+ok("R3 the release notes and the changelog say so", /R-0088/.test(read("Reports/release-notes-3.721.32.md")) && /## 3\.721\.32 — 8 December 2026/.test(read("CHANGELOG.md")));
 
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

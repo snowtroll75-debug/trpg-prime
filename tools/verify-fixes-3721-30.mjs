@@ -103,7 +103,7 @@ const added = ref.slice(ref.indexOf("## Added in 3.721.30"));
 ok("R1 the API reference names both declarations under its own heading", /## Added in 3\.721\.30/.test(ref) && /itemDR/.test(added) && /thrownBash/.test(added));
 const log = read("TRG_PRIME_REPAIR_LOG.md");
 ok("R2 the repair log carries both entries", /## R-0085 /.test(log) && /## R-0086 /.test(log));
-ok("R3 the release notes and the changelog say so", /R-0085/.test(read("release-notes-3.721.30.md")) && /R-0086/.test(read("release-notes-3.721.30.md")) && /## 3\.721\.30 — 8 December 2026/.test(read("CHANGELOG.md")));
+ok("R3 the release notes and the changelog say so", /R-0085/.test(read("Reports/release-notes-3.721.30.md")) && /R-0086/.test(read("Reports/release-notes-3.721.30.md")) && /## 3\.721\.30 — 8 December 2026/.test(read("CHANGELOG.md")));
 
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

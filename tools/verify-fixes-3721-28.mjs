@@ -227,7 +227,7 @@ ok("W16 a module reaches the three registers through the API",
 const ref = read("TRG_CORE_API_REFERENCE.md");
 ok("D1 the API reference names each opening, under its own heading", /## Added in 3\.721\.28/.test(ref) && ["registerWeaponRefusal", "registerReloadStep", "registerFumbleTable", "trgPrimeWeaponReloaded", "trgPrimeAmmunitionSpent", "`reads`", "allyRangeIncrements", "loadedAmmunition", "noRecovery", "partialReload", "presetAmmunition", "halfDamage", "fumbleDc", "engagedDisadvantage", "rendingVersusNonRigid"].every((name) => ref.slice(ref.indexOf("## Added in 3.721.28")).includes(name)));
 ok("D2 the repair log has the entry", /R-0082/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /3\.721\.28/.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("D3 the release notes and the changelog say so", /registerFumbleTable/.test(read("release-notes-3.721.28.md")) && /R-0082/.test(read("release-notes-3.721.28.md")) && /## 3\.721\.28 \u2014 7 December 2026/.test(read("CHANGELOG.md")));
+ok("D3 the release notes and the changelog say so", /registerFumbleTable/.test(read("Reports/release-notes-3.721.28.md")) && /R-0082/.test(read("Reports/release-notes-3.721.28.md")) && /## 3\.721\.28 \u2014 7 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);

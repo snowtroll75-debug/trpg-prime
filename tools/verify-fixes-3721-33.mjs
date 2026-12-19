@@ -75,7 +75,7 @@ const ref = read("TRG_CORE_API_REFERENCE.md");
 const changed = ref.slice(ref.indexOf("## Changed in 3.721.33"));
 ok("R1 the API reference says both", /## Changed in 3\.721\.33/.test(ref) && /registerForcedMoveReaction/.test(changed) && /heldChange/.test(changed));
 ok("R2 the repair log carries the entry", /## R-0089 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R3 the release notes and the changelog say so", /R-0089/.test(read("release-notes-3.721.33.md")) && /## 3\.721\.33 — 9 December 2026/.test(read("CHANGELOG.md")));
+ok("R3 the release notes and the changelog say so", /R-0089/.test(read("Reports/release-notes-3.721.33.md")) && /## 3\.721\.33 — 9 December 2026/.test(read("CHANGELOG.md")));
 
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

@@ -95,7 +95,7 @@ ok("V7 the card names the shield when Spikes is not the reason, and Spikes when 
 ok("R1 the repair log records it", /## R-0079 — Gear a table prints/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /fix\/echoes-block10a-gear/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("R2 the API reference says what a material and an item may now declare", /## Added in 3\.721\.26/.test(read("TRG_CORE_API_REFERENCE.md")) && ["armourDrByType", "shieldHpMultiplier", "weaponArmourRending", "flags.trg-prime.drByType", "flags.trg-prime.bashVersatile"].every((w) => read("TRG_CORE_API_REFERENCE.md").includes(w)));
 ok("R3 the register's own comment names the three properties", ["armourDrByType", "shieldHpMultiplier", "weaponArmourRending"].every((w) => read("module", "module-api.mjs").includes(w)));
-ok("R4 the release notes and the changelog say so", /shieldHpMultiplier/.test(read("release-notes-3.721.26.md")) && /## 3\.721\.26 — 7 December 2026/.test(read("CHANGELOG.md")));
+ok("R4 the release notes and the changelog say so", /shieldHpMultiplier/.test(read("Reports/release-notes-3.721.26.md")) && /## 3\.721\.26 — 7 December 2026/.test(read("CHANGELOG.md")));
 ok("R5 no core material declares any of them: with the core alone nothing changes", Object.values(Q.MATERIALS).every((m) => !m.armourDrByType && !m.shieldHpMultiplier && !m.weaponArmourRending));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

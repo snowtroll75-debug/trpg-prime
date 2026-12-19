@@ -13,7 +13,7 @@ const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const MM = M("module", "magic", "metamagic.mjs");
 const CAST = M("module", "magic", "cast-workflow.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.43.md");
+const NOTES = M("Reports/release-notes-3.721.43.md");
 const CHECK = M("tools", "verify-fixes-3721-43.mjs");
 
 const MUTATIONS = [

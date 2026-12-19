@@ -52,7 +52,7 @@ const named = (t) => /\bname="/.test(t.replace(/\{\{#if isNPC\}\}name="[^"]*"\{\
   const sys = JSON.parse(read("system.json"));
   const n = (v) => String(v).split(".").map(Number).reduce((t, x) => t * 10000 + x, 0);
   ok("Z1 3.721.71 or later, in both places", n(sys.version) >= n("3.721.71") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes and repair log", /## 3\.721\.71/.test(read("CHANGELOG.md")) && /R-0133/.test(read("release-notes-3.721.71.md")) && /## R-0133/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes and repair log", /## 3\.721\.71/.test(read("CHANGELOG.md")) && /R-0133/.test(read("Reports/release-notes-3.721.71.md")) && /## R-0133/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-71: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

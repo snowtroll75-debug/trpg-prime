@@ -87,7 +87,7 @@ ok("W6 Intensified grows the base by its count, and adds no die to the roll of i
 
 /* R — the records */
 ok("R1 the repair log names it", /R-0104/.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes name both feats", /Empower/.test(read("release-notes-3.721.43.md")) && /Intensified/.test(read("release-notes-3.721.43.md")));
+ok("R2 the release notes name both feats", /Empower/.test(read("Reports/release-notes-3.721.43.md")) && /Intensified/.test(read("Reports/release-notes-3.721.43.md")));
 
 if (failures.length) {
   process.stdout.write(`verify-fixes-3721-43: ${failures.length} of ${checks} FAILED\n${failures.map((f) => `  ✗ ${f}`).join("\n")}\n`);

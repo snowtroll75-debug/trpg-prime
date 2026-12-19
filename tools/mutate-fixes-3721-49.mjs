@@ -21,7 +21,7 @@ const DP = M("module", "combat", "declared-precision.mjs");
 const ATK = M("module", "combat", "attack-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-49.mjs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.49.md");
+const NOTES = M("Reports/release-notes-3.721.49.md");
 const APIREF = M("TRG_CORE_API_REFERENCE.md");
 const SYS = M("system.json");
 const MCP = M("module", "magic", "mind-component.mjs");
@@ -74,7 +74,7 @@ const MUTATIONS = [
   { file: LOG, name: "no repair log", from: "## R-0110 ", to: "## R-9110 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("classSkillBonusAdjust", "classBonusAdjust"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("precisionDice", "precDice"), breaks: "R3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.87\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
 ];
 
 function run() {

@@ -67,7 +67,7 @@ ok("T14 a module reaches it through the API", /registerCastTargetRefusal: \(key,
 
 ok("R1 the repair log records R-0078", /## R-0078 — A cast refused for the targets chosen \(3\.721\.25\)/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /Graham, 6 December 2026: "Yes please"/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("R2 the API reference names it, in its table and its own section", (read("TRG_CORE_API_REFERENCE.md").match(/registerCastTargetRefusal/g) ?? []).length >= 2 && /## Added in 3\.721\.25/.test(read("TRG_CORE_API_REFERENCE.md")));
-ok("R3 the release notes and the changelog say so", /registerCastTargetRefusal/.test(read("release-notes-3.721.25.md")) && /## 3\.721\.25 — 6 December 2026/.test(read("CHANGELOG.md")));
+ok("R3 the release notes and the changelog say so", /registerCastTargetRefusal/.test(read("Reports/release-notes-3.721.25.md")) && /## 3\.721\.25 — 6 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);

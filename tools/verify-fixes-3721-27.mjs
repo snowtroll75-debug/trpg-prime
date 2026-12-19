@@ -95,7 +95,7 @@ ok("W7 nothing else of a weapon's modifiers changed", (() => { const m = Q.compu
 /* R — the record */
 ok("R1 the repair log records both", /## R-0080 — A weapon in more than one group/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0081 — A material's weight did not reach weapons/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 ok("R2 the API reference says a weapon's group may name several", /## Added in 3\.721\.27/.test(read("TRG_CORE_API_REFERENCE.md")) && /Polearm\/Spear/.test(read("TRG_CORE_API_REFERENCE.md")));
-ok("R3 the release notes and the changelog say so", /`module\/weapon-groups\.mjs` \(`weaponGroupsOf`/.test(read("release-notes-3.721.27.md")) && /weightPercent/.test(read("release-notes-3.721.27.md")) && /## 3\.721\.27 — 7 December 2026/.test(read("CHANGELOG.md")));
+ok("R3 the release notes and the changelog say so", /`module\/weapon-groups\.mjs` \(`weaponGroupsOf`/.test(read("Reports/release-notes-3.721.27.md")) && /weightPercent/.test(read("Reports/release-notes-3.721.27.md")) && /## 3\.721\.27 — 7 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);

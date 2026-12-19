@@ -134,7 +134,7 @@ const MA = await mod("combat", "melee-ability.mjs");
 
 /* R — records */
 ok("R1 repair log", /## R-0111 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["progressionOverride", "cost: { pp", "proficiencyGrant", "damageAbility", "trigger", "chooseFrom: \"physical\"", "valueFrom", "surcharge", "sourceClass"].every((w) => read("release-notes-3.721.50.md").includes(w)));
+ok("R2 notes", ["progressionOverride", "cost: { pp", "proficiencyGrant", "damageAbility", "trigger", "chooseFrom: \"physical\"", "valueFrom", "surcharge", "sourceClass"].every((w) => read("Reports/release-notes-3.721.50.md").includes(w)));
 ok("R3 API reference", ["progressionOverride", "proficiencyGrant", "damageAbility", "cost: { pp", "chooseFrom: \"physical\"", "valueFrom", "surcharge", "sourceClass"].every((w) => read("TRG_CORE_API_REFERENCE.md").includes(w)));
 ok("R4 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 50; })());
 

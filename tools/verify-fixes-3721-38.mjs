@@ -184,7 +184,7 @@ ok("W9 Craft at Level offers the same list and writes the same update",
 
 /* R — the record */
 ok("R1 the repair log carries both entries", /## R-0095 /.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0096 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes and the changelog say so", /R-0095/.test(read("release-notes-3.721.38.md")) && /R-0096/.test(read("release-notes-3.721.38.md"))
+ok("R2 the release notes and the changelog say so", /R-0095/.test(read("Reports/release-notes-3.721.38.md")) && /R-0096/.test(read("Reports/release-notes-3.721.38.md"))
   && /## 3\.721\.38 — 10 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));

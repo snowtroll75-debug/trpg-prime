@@ -63,7 +63,7 @@ ok("N3 the new text names the Spellbook and the Memorisation card, and nothing e
 
 /* R — records */
 ok("R1 repair log", /## R-0113 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 notes", ["Arcanist", "Spellbook", "note"].every((w) => read("release-notes-3.721.52.md").includes(w)));
+ok("R2 notes", ["Arcanist", "Spellbook", "note"].every((w) => read("Reports/release-notes-3.721.52.md").includes(w)));
 ok("R3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 52; })());
 
 if (failures.length) { console.log(`verify-fixes-3721-52: FAILED ${failures.length} of ${checks}`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

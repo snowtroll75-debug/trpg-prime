@@ -97,7 +97,7 @@ const RR = await mod("rest", "rest-rate.mjs");
 
 /* Z — records */
 ok("Z1 repair log", /## R-0119 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("Z2 notes", ["Decoy Line", "Borrowed Knack", "Call of the Road", "Venom in the Shadow"].every((w) => read("release-notes-3.721.58.md").includes(w)));
+ok("Z2 notes", ["Decoy Line", "Borrowed Knack", "Call of the Road", "Venom in the Shadow"].every((w) => read("Reports/release-notes-3.721.58.md").includes(w)));
 ok("Z3 the version", (() => { const [a, b, c] = JSON.parse(read("system.json")).version.split(".").map(Number); return a > 3 || b > 721 || c >= 58; })());
 ok("Z4 the API reference", /## Added in 3\.721\.58/.test(read("TRG_CORE_API_REFERENCE.md")));
 

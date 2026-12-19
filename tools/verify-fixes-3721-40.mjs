@@ -106,7 +106,7 @@ ok("S4 a hidden panel stays hidden whatever else styles it", /\.trg-prime \.skil
 
 /* R — the record */
 ok("R1 the repair log carries the entry", /## R-0100 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes and the changelog say so", /R-0100/.test(read("release-notes-3.721.40.md")) && /## 3\.721\.40 — 10 December 2026/.test(read("CHANGELOG.md")));
+ok("R2 the release notes and the changelog say so", /R-0100/.test(read("Reports/release-notes-3.721.40.md")) && /## 3\.721\.40 — 10 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);

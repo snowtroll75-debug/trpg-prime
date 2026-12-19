@@ -126,7 +126,7 @@ ok("U6 the button reaches what already drinks, applies and coats them",
 /* R — the record */
 const log = read("TRG_PRIME_REPAIR_LOG.md");
 ok("R1 the repair log carries the three entries", /## R-0097 /.test(log) && /## R-0098 /.test(log) && /## R-0099 /.test(log));
-ok("R2 the release notes and the changelog say so", /R-0097/.test(read("release-notes-3.721.39.md")) && /## 3\.721\.39 — 10 December 2026/.test(read("CHANGELOG.md")));
+ok("R2 the release notes and the changelog say so", /R-0097/.test(read("Reports/release-notes-3.721.39.md")) && /## 3\.721\.39 — 10 December 2026/.test(read("CHANGELOG.md")));
 const system = JSON.parse(read("system.json"));
 const pkg = JSON.parse(read("package.json"));
 const numeric = (v) => String(v).split(".").map(Number);

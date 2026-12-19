@@ -178,8 +178,8 @@ ok("H7 the toggle writes the character's own flag", /await this\.actor\.setFlag\
 
 /* R — the records */
 ok("R1 the repair log names it", /## R-0105 /.test(read("TRG_PRIME_REPAIR_LOG.md")));
-ok("R2 the release notes name the three changes", /Attack & Defence/.test(read("release-notes-3.721.44.md")) && /Leave/.test(read("release-notes-3.721.44.md")) && /Choose actions/.test(read("release-notes-3.721.44.md")));
-ok("R3 and Graham's rulings on the audit", /Graham's rulings on the audit/.test(read("release-notes-3.721.44.md")) && /helpless/i.test(read("release-notes-3.721.44.md")));
+ok("R2 the release notes name the three changes", /Attack & Defence/.test(read("Reports/release-notes-3.721.44.md")) && /Leave/.test(read("Reports/release-notes-3.721.44.md")) && /Choose actions/.test(read("Reports/release-notes-3.721.44.md")));
+ok("R3 and Graham's rulings on the audit", /Graham's rulings on the audit/.test(read("Reports/release-notes-3.721.44.md")) && /helpless/i.test(read("Reports/release-notes-3.721.44.md")));
 
 if (failures.length) {
   process.stdout.write(`verify-fixes-3721-44: ${failures.length} of ${checks} FAILED\n${failures.map((f) => `  ✗ ${f}`).join("\n")}\n`);

@@ -13,7 +13,7 @@ const HID = M("module", "sheets", "hidden-actions.mjs");
 const SHEET = M("module", "sheets", "actor-sheet.mjs");
 const HBS = M("templates", "actor", "actor-sheet.hbs");
 const LOG = M("TRG_PRIME_REPAIR_LOG.md");
-const NOTES = M("release-notes-3.721.45.md");
+const NOTES = M("Reports/release-notes-3.721.45.md");
 const API = M("TRG_CORE_API_REFERENCE.md");
 const CHECK = M("tools", "verify-fixes-3721-45.mjs");
 
