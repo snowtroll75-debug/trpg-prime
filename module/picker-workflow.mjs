@@ -145,6 +145,12 @@ function splitPicked(value) {
  * and the spell preparation checklist has its own rows; both mark each row
  * with the UUID of what it offers, and the description is loaded the first
  * time a row is hovered, kept for the life of the list, and shown beside it.
+ *
+ * ON THE SHEET TOO (3.721.84, R-0146). Graham, 19 December 2026: "yes to
+ * have the same hover on character sheet". Every item row's name on the
+ * character sheet carries its owned item's UUID and uses the same tooltip.
+ * An owned item can be edited, so only compendium entries are kept between
+ * hovers; a sheet item's description is read afresh each time.
  */
 const hoverDescriptions = new Map();
 
@@ -159,7 +165,7 @@ async function hoverDescriptionHtml(uuid) {
     : "";
   const name = foundry.utils.escapeHTML(String(doc?.name ?? ""));
   const html = `<div class="trg-hover-description"><h4>${name}</h4>${enriched || "<p><em>No description.</em></p>"}</div>`;
-  hoverDescriptions.set(uuid, html);
+  if (uuid.startsWith("Compendium.")) hoverDescriptions.set(uuid, html);
   return html;
 }
 
@@ -169,6 +175,9 @@ async function hoverDescriptionHtml(uuid) {
  */
 export function attachHoverDescriptions(root) {
   for (const row of root?.querySelectorAll?.("[data-uuid]") ?? []) {
+    // A sheet re-renders over the same elements; bind each one once.
+    if (row.dataset.hoverBound) continue;
+    row.dataset.hoverBound = "1";
     row.addEventListener("pointerenter", async () => {
       const html = await hoverDescriptionHtml(row.dataset.uuid);
       if (!row.matches(":hover")) return;

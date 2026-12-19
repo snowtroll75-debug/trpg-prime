@@ -1,3 +1,10 @@
+## R-0146 — Hover a sheet item's name for its description (3.721.84)
+
+- **Asked by Graham**, 19 December 2026: "yes to have the same hover on character sheet" (following R-0145).
+- **Added** in `module/sheets/actor-sheet.mjs` `_onRender`: every `.item-row[data-item-id] .item-name` gets its owned item's UUID and `attachHoverDescriptions` shows the item's description on hover, as the pickers do.
+- **Changed** in `module/picker-workflow.mjs`: only compendium descriptions are kept between hovers, because a sheet item can be edited; each element is bound once (`data-hover-bound`), because the sheet re-renders over the same elements.
+- **Checks:** verify-fixes-3721-84; mutate-fixes-3721-84.
+
 ## R-0145 — Hover a picker row for its description (3.721.83)
 
 - **Asked by Graham**, 19 December 2026: "hovering over a feat name (in the selection menu) to bring up just the description would save me having to click many times looking for the thing i wanted! This would also be useful for spells and every item that is added to the sheet."

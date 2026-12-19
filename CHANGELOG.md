@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.84 — 19 December 2026: hover a sheet item's name for its description
+
+Full notes in `release-notes-3.721.84.md` (R-0146). No migration, no compendium changes.
+
+- Hovering over the name of a feat, spell, ability, piece of equipment or any other item on the character sheet shows its description, as the selection lists do since 3.721.83 (Graham, 19 December 2026).
+
 ## 3.721.83 — 19 December 2026: hover a picker row for its description
 
 Full notes in `release-notes-3.721.83.md` (R-0145). No migration, no compendium changes.

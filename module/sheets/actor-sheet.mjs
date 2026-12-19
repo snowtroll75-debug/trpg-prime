@@ -80,7 +80,7 @@ import { rollLuckCheck } from "../luck-workflow.mjs";
 import { applyDamage, promptSetDoomed, promptSetSoulDrain } from "../combat/dying-workflow.mjs";
 import { applyAllGrants } from "../grants-workflow.mjs";
 import { hasFeatAutomation, featAutomationHint, isPassiveAutomation, recordedFeatChoice, abilityChoicesOf, abilityChoiceHint } from "../feats-workflow.mjs";
-import { addItemFromPicker, knownPrerequisiteNames } from "../picker-workflow.mjs";
+import { addItemFromPicker, attachHoverDescriptions, knownPrerequisiteNames } from "../picker-workflow.mjs";
 import {
   PICKER_SLOTS,
   archetypeProgressionBlockReason,
@@ -440,6 +440,13 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     super._onRender?.(context, options);
     // SHEET COLOUR (3.721.62, R-0123): the character's tint over the parchment, while the setting is on.
     applySheetTint(this.element, this.actor);
+    // HOVER FOR THE DESCRIPTION (3.721.84, R-0146): every item row's name
+    // shows that item's description, as the pickers do.
+    for (const name of this.element.querySelectorAll(".item-row[data-item-id] .item-name")) {
+      const item = this.actor.items.get(name.closest("[data-item-id]")?.dataset.itemId);
+      if (item) name.dataset.uuid = item.uuid;
+    }
+    attachHoverDescriptions(this.element);
     // 0, not CONST.ACTIVE_EFFECT_MODES.CUSTOM — Foundry 14 deprecated
     // accessing that enum at all ("Changes now have string types"), and
     // it warned on every single render since this call fires from every
