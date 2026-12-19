@@ -74,7 +74,7 @@ const MUTATIONS = [
   { file: LOG, name: "no repair log", from: "## R-0110 ", to: "## R-9110 ", breaks: "R1" },
   { file: NOTES, name: "notes silent", edit: (t) => t.replaceAll("classSkillBonusAdjust", "classBonusAdjust"), breaks: "R2" },
   { file: APIREF, name: "reference silent", edit: (t) => t.replaceAll("precisionDice", "precDice"), breaks: "R3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.90\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.91\"", to: "\"version\": \"3.721.48\"", breaks: "R4" }
 ];
 
 function run() {

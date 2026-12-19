@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.91 — 19 December 2026: Hunt Prey chooses its prey from a list
+
+Full notes in `Reports/release-notes-3.721.91.md` (R-0153). No migration, no compendium changes.
+
+- Hunt Prey no longer needs a target set first: with no single target, the creature is chosen from the target list, as Death Mark does (Graham, 19 December 2026).
+
 ## 3.721.90 — 19 December 2026: the aura toggle reads a trait printed in the text
 
 Full notes in `Reports/release-notes-3.721.90.md` (R-0152). No migration, no compendium changes.

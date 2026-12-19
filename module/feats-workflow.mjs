@@ -4667,15 +4667,37 @@ export const FEAT_AUTOMATION = {
   },
 
   "hunt prey": {
-    hint: "1 AP: designate your current target as your hunted prey — your class bonus rides every check against it (attacks automatically; a tickbox on other checks).",
+    hint: "1 AP: designate your hunted prey — your target, or chosen from the list when you have none — and your class bonus rides every check against it (attacks automatically; a tickbox on other checks).",
     async use(actor) {
       // Ranger, 1st (Chapter 3). "You must be able to see or hear the
       // prey, or you must be tracking the prey" is the player's own
       // clause — the button records the designation, the card repeats
       // the requirement.
-      const targetToken = game.user.targets?.first?.() ?? [...(game.user.targets ?? [])][0] ?? null;
+      /*
+       * THE PREY IS CHOSEN FROM THE SCENE (3.721.91, R-0153; Graham, 19 December
+       * 2026: "a target can instead be selected from the target drop down the same
+       * way Death Mark is implemented"). It used to stop with "target the creature
+       * first". Now, with no single target, the core's picker asks, as Death Mark
+       * does; one creature is the prey. Chosen before anything is spent, so a
+       * cancelled choice costs nothing.
+       */
+      let targetToken = game.user?.targets?.size === 1 ? game.user.targets.first() : null;
+      if (!targetToken) {
+        const { promptTargetSelection } = await import("./combat/targeting.mjs");
+        const chosen = await promptTargetSelection(actor, {
+          title: "Hunt Prey — Choose Your Prey",
+          prompt: "Choose the creature to hunt. You must be able to see or hear it, or be tracking it."
+        });
+        if (!chosen) return;
+        const picked = Array.from(game.user?.targets ?? []);
+        if (picked.length > 1) {
+          ui.notifications.warn("Hunt Prey: you designate a single creature as your prey — choose one.");
+          return;
+        }
+        targetToken = picked[0] ?? null;
+      }
       if (!targetToken?.actor) {
-        ui.notifications.warn("Hunt Prey: target the creature first, then press Use.");
+        ui.notifications.warn("Hunt Prey: no creature chosen.");
         return;
       }
       const { traitGate, recordTraitUsage } = await import("./traits-workflow.mjs");

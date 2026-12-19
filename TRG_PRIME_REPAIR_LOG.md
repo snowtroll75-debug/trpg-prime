@@ -1,3 +1,14 @@
+## R-0153 — Hunt Prey chooses its prey from a list (3.721.91)
+
+- **Asked by Graham**, 19 December 2026: "At the moment the character that uses this must select a target first. I would like to change it so that a target can instead be selected from the target drop down the same way Death Mark is implemented."
+- **Before:** Hunt Prey's Use read the user's first Foundry target and, with none, stopped: "Hunt Prey: target the creature first, then press Use."
+- **Changed** `module/feats-workflow.mjs` ("hunt prey"), as Death Mark (3.721.64, R-0126):
+  - exactly one target set: that creature, as before;
+  - otherwise the core's `promptTargetSelection` asks ("Hunt Prey — Choose Your Prey"); cancelling stops with nothing spent; more than one chosen is refused (the prey is a single creature).
+  - The choice comes before the Concentrate check and the 1 AP, so a cancelled choice costs nothing. Everything after (the flag, the class bonus, Hunter's Method, the card) is unchanged.
+- **Not changed:** Death Mark keeps a typed-name fallback for a mark with no token; Hunt Prey has none, because its bonus is scoped to the prey's token and a name would scope nothing.
+- **Checks:** verify-fixes-3721-91; mutate-fixes-3721-91.
+
 ## R-0152 — The aura toggle reads a trait printed in the text (3.721.90)
 
 - **Found by Graham**, 19 December 2026: "Okay I have just added a Marilith to the map and cannot turn aura off anywhere?"
