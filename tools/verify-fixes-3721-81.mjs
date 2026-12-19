@@ -32,7 +32,8 @@ const sheet = read("module", "sheets", "actor-sheet.mjs");
 /* B */
 {
   const ens = sw.slice(sw.indexOf("async function ensureInSunlightCondition"), sw.indexOf("async function dropInSunlightCondition"));
-  ok("B1 given only with the ability, only once, switched off", /if \(!actor \|\| !sunlightAbilityOf\(actor\) \|\| inSunlightEffects\(actor\)\.length\) return false;/.test(ens) && /ActiveEffect\.implementation\.fromStatusEffect\(IN_SUNLIGHT\)/.test(ens) && /data\.disabled = true;/.test(ens) && ens.indexOf("data.disabled = true;") < ens.indexOf("createEmbeddedDocuments"));
+  ok("B1 given only with the ability, only once, switched off", /if \(!sunlightAbilityOf\(actor\) \|\| inSunlightEffects\(actor\)\.length\) return false;/.test(ens) && /ActiveEffect\.implementation\.fromStatusEffect\(IN_SUNLIGHT\)/.test(ens) && /data\.disabled = true;/.test(ens) && ens.indexOf("data.disabled = true;") < ens.indexOf("createEmbeddedDocuments"));
+  ok("B1b one check at a time per actor (a grant adds several items at once; four were made)", /if \(ensuring\.has\(key\)\) return ensuring\.get\(key\);/.test(ens) && /ensuring\.set\(key, run\);\s*try \{ return await run; \} finally \{ ensuring\.delete\(key\); \}/.test(ens));
   ok("B2 on gaining an item (Unliving Vampire's grant), by the client that added it", /Hooks\.on\("createItem", \(item, _options, userId\) => \{\s*if \(userId !== game\.user\?\.id \|\| item\?\.parent\?\.documentName !== "Actor"\) return;\s*ensureInSunlightCondition\(item\.parent\)/.test(sw));
   ok("B3 creatures already in the world, once, by the active GM", /Hooks\.once\("ready", \(\) => \{\s*if \(!game\.user\?\.isActiveGM\) return;[\s\S]{0,120}for \(const actor of game\.actors \?\? \[\]\) await ensureInSunlightCondition\(actor\);/.test(sw));
   const drop = sw.slice(sw.indexOf("async function dropInSunlightCondition"), sw.indexOf("/**\n * In Sunlight ticked or unticked."));

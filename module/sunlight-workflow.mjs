@@ -115,13 +115,26 @@ function inSunlightEffects(actor) {
  * @returns {Promise<boolean>} whether one was created
  */
 async function ensureInSunlightCondition(actor) {
-  if (!actor || !sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;
-  const fx = await ActiveEffect.implementation.fromStatusEffect(IN_SUNLIGHT);
-  const data = fx.toObject();
-  data.disabled = true;
-  await actor.createEmbeddedDocuments("ActiveEffect", [data]);
-  return true;
+  if (!actor) return false;
+  // ONE AT A TIME PER ACTOR (found in the 3.721.81 live test): Unliving
+  // Vampire grants several items in one go, each fires createItem, and each
+  // check ran before the first condition existed: four were made. A check
+  // already running for this actor is waited on, not repeated.
+  const key = actor.uuid ?? actor.id;
+  if (ensuring.has(key)) return ensuring.get(key);
+  const run = (async () => {
+    if (!sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;
+    const fx = await ActiveEffect.implementation.fromStatusEffect(IN_SUNLIGHT);
+    const data = fx.toObject();
+    data.disabled = true;
+    await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    return true;
+  })();
+  ensuring.set(key, run);
+  try { return await run; } finally { ensuring.delete(key); }
 }
+/** Checks running, by actor. */
+const ensuring = new Map();
 
 /** The ability gone: the condition goes too, lifting the weakness first. */
 async function dropInSunlightCondition(actor) {

@@ -16,7 +16,8 @@ const MUTATIONS = [
   { file: SW, name: "switching on no longer applies", from: '    if (!effect.disabled) applySunlight(actor).catch(warn("apply"));\n', to: "", breaks: "A1" },
   { file: SW, name: "added switched off is applied anyway", from: "    if (effect.disabled) return;\n", to: "", breaks: "A2" },
   { file: SW, name: "given switched on", from: "  data.disabled = true;\n", to: "", breaks: "B1" },
-  { file: SW, name: "given to any creature", from: "  if (!actor || !sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;", to: "  if (!actor || inSunlightEffects(actor).length) return false;", breaks: "B1" },
+  { file: SW, name: "given to any creature", from: "    if (!sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;", to: "    if (inSunlightEffects(actor).length) return false;", breaks: "B1" },
+  { file: SW, name: "checks run side by side again", from: "  if (ensuring.has(key)) return ensuring.get(key);\n", to: "", breaks: "B1b" },
   { file: SW, name: "not given on gaining the ability", from: "    ensureInSunlightCondition(item.parent).catch(warn(\"add\"));", to: "", breaks: "B2" },
   { file: SW, name: "removed without lifting", from: "  await liftSunlight(actor);\n  if (ids.length)", to: "  if (ids.length)", breaks: "B4" },
   { file: AC, name: "the toggle deletes and re-adds again", from: '    if (statusId === "inSunlight") {', to: '    if (false) {', breaks: "C1" }
