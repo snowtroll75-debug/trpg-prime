@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.83 — 19 December 2026: hover a picker row for its description
+
+Full notes in `release-notes-3.721.83.md` (R-0145). No migration, no compendium changes.
+
+- Hovering over a row in any selection list (feats, spells, abilities, equipment, the spellbook and spell preparation lists) shows that entry's description beside the list (Graham, 19 December 2026), so there is no need to open each one.
+
 ## 3.721.82 — 19 December 2026: the fumble card's buttons do something
 
 Full notes in `release-notes-3.721.82.md` (R-0144). No migration, no compendium changes.

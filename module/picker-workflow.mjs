@@ -135,6 +135,51 @@ function splitPicked(value) {
 }
 
 
+/*
+ * HOVER FOR THE DESCRIPTION (3.721.83, R-0145). Graham, 19 December 2026:
+ * "hovering over a feat name (in the selection menu) to bring up just the
+ * description would save me having to click many times looking for the
+ * thing i wanted! This would also be useful for spells and every item that
+ * is added to the sheet." Every list a character picks from passes through
+ * `pickFromPack` (feats, spells, abilities, gear, the spellbook pickers),
+ * and the spell preparation checklist has its own rows; both mark each row
+ * with the UUID of what it offers, and the description is loaded the first
+ * time a row is hovered, kept for the life of the list, and shown beside it.
+ */
+const hoverDescriptions = new Map();
+
+/** The tooltip's HTML for one document: its name and its description, enriched. */
+async function hoverDescriptionHtml(uuid) {
+  if (hoverDescriptions.has(uuid)) return hoverDescriptions.get(uuid);
+  const doc = await fromUuid(uuid).catch(() => null);
+  const raw = doc?.system?.description;
+  const text = String((raw && typeof raw === "object" ? raw.value : raw) ?? "").trim();
+  const enriched = text
+    ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(text, { relativeTo: doc, secrets: false }).catch(() => text)
+    : "";
+  const name = foundry.utils.escapeHTML(String(doc?.name ?? ""));
+  const html = `<div class="trg-hover-description"><h4>${name}</h4>${enriched || "<p><em>No description.</em></p>"}</div>`;
+  hoverDescriptions.set(uuid, html);
+  return html;
+}
+
+/**
+ * Show each `[data-uuid]` row's description on hover, beside the list.
+ * @param {HTMLElement} root the dialog
+ */
+export function attachHoverDescriptions(root) {
+  for (const row of root?.querySelectorAll?.("[data-uuid]") ?? []) {
+    row.addEventListener("pointerenter", async () => {
+      const html = await hoverDescriptionHtml(row.dataset.uuid);
+      if (!row.matches(":hover")) return;
+      game.tooltip.activate(row, { html, cssClass: "trg-hover-tooltip", direction: "RIGHT" });
+    });
+    row.addEventListener("pointerleave", () => {
+      if (game.tooltip.element === row) game.tooltip.deactivate();
+    });
+  }
+}
+
 export async function pickFromPack(
   packName,
   {
@@ -180,7 +225,7 @@ export async function pickFromPack(
         .map((facet) => ` data-facet-${facet.key}="${escapeAttribute(facet.read(entry))}"`)
         .join("");
       return `
-        <label class="trg-picker-row" data-name="${entry.name.toLowerCase()}" data-price="${price ?? 0}"${facetData}>
+        <label class="trg-picker-row" data-name="${entry.name.toLowerCase()}" data-price="${price ?? 0}" data-uuid="${escapeAttribute(entry.uuid ?? `Compendium.${entry._pack}.Item.${entry._id}`)}"${facetData}>
           <input type="${multiple ? "checkbox" : "radio"}" name="picked" value="${entry._pack}|${entry._id}">
           <img src="${entry.img}" alt="" width="24" height="24">
           <span>${entry.name}</span>
@@ -275,6 +320,7 @@ export async function pickFromPack(
     const search = root.querySelector(".trg-picker-search");
     const rowEls = root.querySelectorAll(".trg-picker-row");
     if (!search) return;
+    attachHoverDescriptions(root);
 
     // ONE filter, not two. The search box and the facet menus narrow the
     // same list together, so typing "sword" with Simple selected shows

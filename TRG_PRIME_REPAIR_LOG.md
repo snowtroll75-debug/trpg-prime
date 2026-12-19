@@ -1,3 +1,10 @@
+## R-0145 — Hover a picker row for its description (3.721.83)
+
+- **Asked by Graham**, 19 December 2026: "hovering over a feat name (in the selection menu) to bring up just the description would save me having to click many times looking for the thing i wanted! This would also be useful for spells and every item that is added to the sheet."
+- **Added** in `module/picker-workflow.mjs`: `attachHoverDescriptions` shows a row's name and enriched description in Foundry's tooltip, beside the list, when the row is hovered; it is loaded the first time (`fromUuid`) and kept. Every `pickFromPack` row carries `data-uuid` (feats, spells, abilities, equipment, the spellbook pickers, every list a character picks from), and the spell preparation checklist (`memorisation-workflow.mjs`) marks its rows the same way: an owned book spell by its own UUID, a compendium spell by its pack's.
+- **Styles:** `#tooltip.trg-hover-tooltip`, at most 420 px wide and 60% of the window high, scrolling.
+- **Checks:** verify-fixes-3721-83; mutate-fixes-3721-83.
+
 ## R-0144 — The fumble card's buttons do something (3.721.82)
 
 - **Reported by Graham**, 19 December 2026: "A 100 rolled on a melee fumble produces an item on the chat card but when clicked it does nothing. This should trigger a basic save against the damage rolled."

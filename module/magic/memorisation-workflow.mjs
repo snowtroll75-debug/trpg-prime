@@ -204,7 +204,7 @@ async function promptSpellChecklist({ title, icon, introHtml, entries, target })
   const ppOptions = pps.map((pp) => `<option value="${pp}">${pp}</option>`).join("");
   const rows = entries
     .map((entry) => `
-      <label class="trg-picker-row trg-prepare-row${entry.prepared ? " trg-prepare-row-prepared" : ""}" data-pp="${entry.ppCost}">
+      <label class="trg-picker-row trg-prepare-row${entry.prepared ? " trg-prepare-row-prepared" : ""}" data-pp="${entry.ppCost}"${entry.uuid ? ` data-uuid="${entry.uuid}"` : ""}>
         <input type="checkbox" name="picked" value="${entry.id}" ${entry.prepared ? "checked" : ""}>
         <span><strong>${entry.name}</strong> <small>PP ${entry.ppCost}${entry.category ? ` — ${entry.category}` : ""}</small></span>
         ${entry.prepared ? '<span class="trg-prepare-prev">prev.</span>' : ""}
@@ -250,6 +250,8 @@ async function promptSpellChecklist({ title, icon, introHtml, entries, target })
     const root = dialogApp.element;
     const list = root.querySelector(".trg-prepare-list");
     if (!list) return;
+    // HOVER FOR THE DESCRIPTION (3.721.83, R-0145), as every picker.
+    import("../picker-workflow.mjs").then(({ attachHoverDescriptions }) => attachHoverDescriptions(root)).catch(() => {});
 
     wireSpellListFilters(root, {
       rowSelector: ".trg-prepare-row",
@@ -289,6 +291,7 @@ async function promptBookMemorisation(actor, { pool, title, icon, introHtml, tar
   const entries = pool
     .map((s) => ({
       id: s.id,
+      uuid: s.uuid,
       name: s.name,
       ppCost: Number(s.system?.ppCost ?? 0),
       category: s.system?.category ?? "",
@@ -333,6 +336,7 @@ async function promptPackMemorisation(actor, classItem, { poolEntries, existingI
   const entries = poolEntries
     .map((entry) => ({
       id: entry._id,
+      uuid: entry.uuid ?? `Compendium.${pack.collection}.Item.${entry._id}`,
       name: entry.name,
       ppCost: Number(entry.system?.ppCost ?? 0),
       category: entry.system?.category ?? "",

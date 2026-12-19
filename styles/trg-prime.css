@@ -5672,3 +5672,19 @@
 .trg-prime.trg-wondrous-builder .dialog-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
 .trg-prime.trg-wondrous-builder .form-footer { position: static; flex: 0 0 auto; }
 .trg-prime .trg-built-wondrous { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+
+/* HOVER FOR THE DESCRIPTION (3.721.83, R-0145): the picker rows' tooltip. */
+#tooltip.trg-hover-tooltip {
+  max-width: 420px;
+  max-height: 60vh;
+  overflow-y: auto;
+  text-align: left;
+  font-size: var(--font-size-13, 13px);
+  line-height: 1.35;
+}
+#tooltip.trg-hover-tooltip .trg-hover-description h4 {
+  margin: 0 0 4px;
+  font-size: var(--font-size-14, 14px);
+  border-bottom: 1px solid currentColor;
+}
+#tooltip.trg-hover-tooltip .trg-hover-description p { margin: 0 0 4px; }
