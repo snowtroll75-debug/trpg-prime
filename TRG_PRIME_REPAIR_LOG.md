@@ -1,3 +1,11 @@
+## R-0152 — The aura toggle reads a trait printed in the text (3.721.90)
+
+- **Found by Graham**, 19 December 2026: "Okay I have just added a Marilith to the map and cannot turn aura off anywhere?"
+- **Cause:** the Marilith's Aura of Command emits an aura, and its text prints "Aura of Command (aura, divinity, enchantment)", but its Traits field is blank, so `hasAuraTrait` (3.721.89) said no and the sheet showed no toggle. A survey of every pack found one other: the Khavar's Aura of Paranoia ("(aura, divinity, mental)"). Both are in the Fiends & Fables creatures pack.
+- **Changed** `module/aura-toggle.mjs`: when the Traits field is blank, `hasAuraTrait` reads the trait list printed in brackets straight after the item's name at the start of its text. A filled Traits field is still the only source when there is one.
+- **Not changed:** aura-giving feats whose own text prints no Aura trait (Harmonious Aura, Beacon of Hope, Radiant Presence and others) still get no toggle, as Graham's rule names the Aura trait.
+- **Checks:** verify-fixes-3721-90; mutate-fixes-3721-90.
+
 ## R-0151 — An aura toggle on Aura-trait feats and abilities (3.721.89)
 
 - **Asked by Graham**, 19 December 2026: "At the moment any ability with the Aura trait is always turned on. Any ability with the Aura trait needs a toggle button so that the aura can be turned off. This would be a free action."

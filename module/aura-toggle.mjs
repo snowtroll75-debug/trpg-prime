@@ -26,10 +26,31 @@ const AURA_OFF_FLAG = "auraOff";
 /** The item types that carry a switch. Spells are cast and run their duration; gear has its own states. */
 export const AURA_TOGGLE_TYPES = Object.freeze(["ability", "feat"]);
 
-/** Does the item print the Aura trait? Traits are a comma list ("Aura, Fear, Save") or an array. */
+/**
+ * The traits printed in brackets straight after the item's name at the start
+ * of its text: "Aura of Command (aura, divinity, enchantment) The Marilith
+ * emanates…". Read only when the Traits field is blank (3.721.90; found live
+ * by Graham on the Marilith, whose Traits field was empty).
+ */
+function printedTraits(item) {
+  const name = String(item?.name ?? "").trim();
+  if (!name) return [];
+  const text = String(item?.system?.description?.value ?? item?.system?.description ?? "")
+    .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  if (!text.toLowerCase().startsWith(name.toLowerCase())) return [];
+  const m = /^\s*\(([^()]{1,120})\)/.exec(text.slice(name.length));
+  return m ? m[1].split(",") : [];
+}
+
+/**
+ * Does the item print the Aura trait? Traits are a comma list ("Aura, Fear,
+ * Save") or an array; when that field is blank, the list printed after the
+ * name in its text.
+ */
 export function hasAuraTrait(item) {
   const raw = item?.system?.traits;
-  const list = Array.isArray(raw) ? raw : String(raw ?? "").split(",");
+  let list = Array.isArray(raw) ? raw : String(raw ?? "").split(",");
+  if (!list.some((t) => String(t ?? "").trim())) list = printedTraits(item);
   return list.some((t) => String(t ?? "").trim().toLowerCase() === "aura");
 }
 

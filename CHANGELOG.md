@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.90 — 19 December 2026: the aura toggle reads a trait printed in the text
+
+Full notes in `Reports/release-notes-3.721.90.md` (R-0152). No migration, no compendium changes.
+
+- An ability whose Traits field is blank but whose text prints "(aura, …)" after its name now gets the aura toggle: the Marilith's Aura of Command and the Khavar's Aura of Paranoia (found by Graham, 19 December 2026).
+
 ## 3.721.89 — 19 December 2026: an aura toggle on Aura-trait feats and abilities
 
 Full notes in `Reports/release-notes-3.721.89.md` (R-0151). No migration, no compendium changes.
