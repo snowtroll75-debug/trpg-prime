@@ -1549,6 +1549,15 @@ export async function resolveAction(actor, action, {
   // Same fix as promptTrackQuarry above: two dialogs in this function used
   // DialogV2 without binding it.
   const { DialogV2 } = foundry.applications.api;
+  // ONLY CREATURES THIS ACTOR KNOWS OF, OR THAT ARE IN THE FIGHT (3.721.86,
+  // R-0148). An action reads Foundry's own targets, set with T; any this
+  // actor may not pick are dropped before anything reads them. Not for a
+  // shared roll met by each creature of an area (`presetDice`), nor a
+  // reaction answering the creature that triggered it (`reachExempt`).
+  if (!presetDice && !reachExempt) {
+    const { dropIneligibleTargets } = await import("./target-eligibility-workflow.mjs");
+    dropIneligibleTargets(actor);
+  }
   let invokedSkillKey = requestedSkillKey;
   // Feat adjustments first, so everything downstream — trait gate, usage
   // recording, reaction gating — sees the feat's version of the action.

@@ -114,7 +114,7 @@ equal("E3 the other levels holding tokens, most first, never the one being viewe
   [[{ level: "upper", count: 3 }, { level: "cellar", count: 1 }], [{ level: "cellar", count: 1 }]]);
 ok("E4 the explanation names the other level first", /tokens are on another level: Upper Signal Room \(7\)/.test(tp.noCandidatesText({ sceneName: "Oldwatch Main, Level", otherLevels: ["Upper Signal Room (7)"] })));
 ok("E5 the picker moves to the caster's level before it says anything, then offers each other level as a button that views it and asks again",
-  /if \(!candidates\.length && await viewActorLevel\(actor\)\) \{\s*actorToken = activeToken\(actor\);\s*candidates = candidateTokens\(\);/.test(tg)
+  /if \(!candidates\.length && await viewActorLevel\(actor\)\) \{\s*actorToken = activeToken\(actor\);\s*candidates = candidateTokens\(actor\);/.test(tg) /* the actor passed since 3.721.86 (R-0148) */
   && /action: `level:\$\{level\}`/.test(tg)
   && /if \(typeof goOn === "string" && goOn\.startsWith\("level:"\)\) \{\s*await scene\.view\(\{ level: goOn\.slice\("level:"\.length\) \}\);[\s\S]{0,120}continue;/.test(tg));
 const lv = read("module", "combat", "level-view-workflow.mjs");

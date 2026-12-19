@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.86 — 19 December 2026: awareness-based target selection
+
+Full notes in `release-notes-3.721.86.md` (R-0148). No migration, no compendium changes.
+
+- Target lists for attacks, spells and abilities offer only creatures the acting character is aware of, or that are in the current combat (Graham's brief, 19 December 2026).
+- An Undetected or Unnoticed creature is unknown to everyone except allies on its side and those the GM marks with the new **Detected by…** button on its token HUD. Hidden, Concealed and Invisible creatures are still known.
+- Targets set with T, or left over from before, are checked again before an action, attack or spell uses them. Areas still catch everyone in them.
+
 ## 3.721.85 — 19 December 2026: every player character's token linked
 
 Full notes in `release-notes-3.721.85.md` (R-0147). **World migration** (schema 3.721.85); no compendium changes.

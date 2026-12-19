@@ -1418,6 +1418,15 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     });
     if (!confirmed) return null;
   }
+  // ONLY CREATURES THE CASTER KNOWS OF, OR THAT ARE IN THE FIGHT (3.721.86,
+  // R-0148), however the targets were set — the list above already offered
+  // only those; a spell that asks no question reads Foundry's own targets.
+  // Preset targets (a reaction's, a held spell's) were chosen by the rule
+  // that set them. Areas are never touched: a template catches whoever is in it.
+  if (!reaction?.presetTargets && !presetTargets) {
+    const { dropIneligibleTargets } = await import("../combat/target-eligibility-workflow.mjs");
+    dropIneligibleTargets(actor);
+  }
 
   // THE SIDE GATE, ASKED HERE FOR THE REASON THE KIND GATE BELOW IS
   // (3.432.0, widened at 3.443.1). After the target set is final, and

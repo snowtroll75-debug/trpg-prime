@@ -17,10 +17,10 @@ const MUTATIONS = [
   { file: PR, name: "the owned-copy repair dropped", from: "    id: \"arcanist-note-spellbook\", itemType: \"feat\"", to: "    id: \"arcanist-note-gone\", itemType: \"feat\"", breaks: "O1" },
   { file: PR, name: "the repair waits for another version", from: "    since: \"3.721.52\",", to: "    since: \"3.721.53\",", breaks: "O1" },
   { file: MG, name: "the effect-repairs pass not re-gated", from: "runIf(\"3.721.52\", \"declared effect repairs on owned items", to: "runIf(\"3.705.1\", \"declared effect repairs on owned items", breaks: "O3" },
-  { file: MG, name: "the schema not raised", from: "export const TRG_SCHEMA_VERSION = \"3.721.85\";", to: "export const TRG_SCHEMA_VERSION = \"3.721.51\";", breaks: "O3" },
+  { file: MG, name: "the schema not raised", from: "export const TRG_SCHEMA_VERSION = \"3.721.86\";", to: "export const TRG_SCHEMA_VERSION = \"3.721.51\";", breaks: "O3" },
   { file: DF, name: "the fix names another feat", from: "\"id\": \"arcanist-note-spellbook\",\n      \"op\": \"editEffect\",\n      \"pack\": \"feats\",\n      \"name\": \"Arcanist\",", to: "\"id\": \"arcanist-note-spellbook\",\n      \"op\": \"editEffect\",\n      \"pack\": \"feats\",\n      \"name\": \"Arcane Knight\",", breaks: "N1" },
   { file: DF, name: "the new text keeps the old card", from: "on the Magic tab (Arcanist — Memorisation card).", to: "on the Magic tab (Arcanist card).", all: true, breaks: "N3" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.85\"", to: "\"version\": \"3.721.51\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.86\"", to: "\"version\": \"3.721.51\"", breaks: "R3" }
 ];
 
 function run() {

@@ -10,6 +10,7 @@
 
 import { senseMissChance } from "../conditions/condition-rules.mjs";
 import { activeToken } from "./geometry.mjs";
+import { eligibleTargetTokens, tokenEligibility, withoutTargetGate } from "./target-eligibility-workflow.mjs";
 import {
   targetPromptText, targetRowNote, warnsOnEmptySelection, selectedTargetIds,
   EMPTY_SELECTION_WARNING, noCandidatesText, levelForActor, levelsWithTokens
@@ -49,9 +50,16 @@ const { DialogV2 } = foundry.applications.api;
  * himself. That hazard was a consequence of this filter. With the actor
  * in the list there is nothing the sweep cannot reach.
  */
-function candidateTokens() {
+function candidateTokens(actor) {
   try {
-    return canvas.tokens.placeables;
+    // ONLY THE CREATURES THIS ACTOR MAY CHOOSE (3.721.86, R-0148). Graham's
+    // brief of 19 December 2026: a target list holds what the acting
+    // character is aware of, and every combatant of the encounter, and
+    // nothing else. Graham's earlier ruling above ("a picker that silently
+    // removes a legal choice is worse") still holds for choices that ARE
+    // legal; a creature the character does not know is there is not one.
+    // The actor's own token is always kept. See target-eligibility.mjs.
+    return eligibleTargetTokens(actor, canvas.tokens.placeables);
   } catch {
     return [];
   }
@@ -137,14 +145,14 @@ export async function promptTargetSelection(
   // ITS OWN TOKEN (3.622.3; the 3.622.2 drive's F1, Graham's R1): by actor id,
   // a second unlinked copy of the same actor found the first copy's token.
   let actorToken = activeToken(actor);
-  let candidates = candidateTokens();
+  let candidates = candidateTokens(actor);
 
   // THE CASTER'S OWN LEVEL FIRST (3.666.3). A client on the wrong level of a
   // V14 scene draws no tokens; the acting creature's own level is where its
   // action happens, so the view moves there before anything is asked.
   if (!candidates.length && await viewActorLevel(actor)) {
     actorToken = activeToken(actor);
-    candidates = candidateTokens();
+    candidates = candidateTokens(actor);
   }
 
   for (let pass = 0; !candidates.length && pass < 3; pass += 1) {
@@ -186,7 +194,7 @@ export async function promptTargetSelection(
     if (typeof goOn === "string" && goOn.startsWith("level:")) {
       await scene.view({ level: goOn.slice("level:".length) });
       actorToken = activeToken(actor);
-      candidates = candidateTokens();
+      candidates = candidateTokens(actor);
       continue;
     }
     return goOn === "continue";
@@ -278,9 +286,20 @@ export async function promptTargetSelection(
     if (await confirmEmptySelection(title) === "continue") break;
   }
 
-  const selectedIds = new Set(result);
+  // CHECKED AGAIN AS IT IS CONFIRMED (3.721.86, R-0148): a creature that
+  // slipped out of sight, or out of the combat, while the dialog was open is
+  // not targeted on the strength of a list drawn before it did.
+  const stillEligible = (id) => {
+    const token = canvas.tokens?.get?.(id);
+    return Boolean(token) && tokenEligibility(actor, token).eligible;
+  };
+  const selectedIds = new Set(result.filter(stillEligible));
+  if (selectedIds.size < result.length) {
+    const left = result.length - selectedIds.size;
+    ui.notifications?.warn?.(`${left} of the chosen targets can no longer be chosen by ${actor?.name ?? "this character"} and ${left === 1 ? "was" : "were"} left out.`);
+  }
   if (game.user.updateTokenTargets) {
-    game.user.updateTokenTargets([...selectedIds]);
+    await withoutTargetGate(() => game.user.updateTokenTargets([...selectedIds]));
   } else {
     // Fallback for older Foundry versions without the bulk helper.
     //
@@ -292,9 +311,11 @@ export async function promptTargetSelection(
     // confirmed this dialog with nothing checked and swung at himself.
     // An empty confirmation means no target, and it has to be able to
     // clear every one of them to mean it.
-    for (const token of canvas.tokens?.placeables ?? []) {
-      token.setTarget(selectedIds.has(token.id), { user: game.user, releaseOthers: false });
-    }
+    await withoutTargetGate(() => {
+      for (const token of canvas.tokens?.placeables ?? []) {
+        token.setTarget(selectedIds.has(token.id), { user: game.user, releaseOthers: false });
+      }
+    });
   }
 
   return true;

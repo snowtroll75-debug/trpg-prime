@@ -18,24 +18,27 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 const TARGETING = path.join(SYSTEM_ROOT, "module", "combat", "targeting.mjs");
 const CASTING = path.join(SYSTEM_ROOT, "module", "magic", "casting.mjs");
 const CAST = path.join(SYSTEM_ROOT, "module", "magic", "cast-workflow.mjs");
+const RULE = path.join(SYSTEM_ROOT, "module", "combat", "target-eligibility.mjs");
 const CHECK = path.join(SYSTEM_ROOT, "tools", "verify-self-target.mjs");
 
 const MUTATIONS = [
   {
     file: TARGETING,
     name: "THE SHIPPED DEFECT: the caster is filtered out of their own picker",
-    from: "    return canvas.tokens.placeables;",
-    to: "    return canvas.tokens.placeables.filter((other) => other.id !== actorToken?.id);",
+    // Re-anchored at 3.721.86 (R-0148): the list now passes through the eligibility rule.
+    from: "    return eligibleTargetTokens(actor, canvas.tokens.placeables);",
+    to: "    return eligibleTargetTokens(actor, canvas.tokens.placeables).filter((other) => other.id !== actorToken?.id);",
     breaks: "A1/A2 — a Cleric cannot heal himself again"
   },
   {
-    // THE PARAMETER IS THE INVITATION. Restoring it is how the filter
-    // comes back, so the check refuses the signature too.
-    file: TARGETING,
-    name: "the candidate builder takes an acting token again",
-    from: "function candidateTokens() {",
-    to: "function candidateTokens(actorToken) {",
-    breaks: "A3 — a parameter it must not use is an invitation to use it"
+    // RE-SCOPED AT 3.721.86 (R-0148). The list takes the actor now, to keep
+    // what it is aware of; the rule's own first answer is what keeps the
+    // actor itself in its list, so that answer is what is taken away here.
+    file: RULE,
+    name: "the eligibility rule stops keeping the acting creature",
+    from: '  if (isSelf) return { eligible: true, aware: true, why: "self" };\n',
+    to: "",
+    breaks: "A3 — the actor's own token must survive every filter"
   },
   {
     file: TARGETING,
@@ -92,7 +95,7 @@ function run() {
   }
 }
 
-const guard = guardFiles([TARGETING, CASTING, CAST, CHECK]);
+const guard = guardFiles([TARGETING, CASTING, CAST, RULE, CHECK]);
 const results = [];
 try {
   if (!run()) {

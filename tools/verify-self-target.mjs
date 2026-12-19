@@ -85,9 +85,17 @@ ok("A1 the candidate list does not filter out the acting token",
 ok("A2 nor filters on any actor identity at all",
   Boolean(candidates) && !/!==\s*(actorToken|actor)\b/.test(candidates),
   "the picker offers; it does not adjudicate who may be chosen");
-ok("A3 it takes no acting-token argument to filter by",
-  /function candidateTokens\(\s*\)/.test(targeting),
-  "a parameter it must not use is an invitation to use it again");
+// RE-SCOPED AT 3.721.86 (R-0148). The list now takes the acting actor, to
+// keep only the creatures it is aware of or that are in the fight (Graham's
+// awareness brief, 19 December 2026). What this check protected — the actor's
+// own token is never filtered out — is now held where the filtering is: the
+// rule answers "self" before anything else, so the actor is always offered.
+const eligibilityRule = fs.readFileSync(path.join(SYSTEM_ROOT, "module", "combat", "target-eligibility.mjs"), "utf8");
+ok("A3 its only filter is the eligibility rule, which keeps the acting creature first",
+  /function candidateTokens\(actor\) \{\s*try \{[\s\S]*return eligibleTargetTokens\(actor, canvas\.tokens\.placeables\);/.test(targeting)
+  && /if \(isSelf\) return \{ eligible: true, aware: true, why: "self" \};/.test(eligibilityRule)
+  && eligibilityRule.indexOf('why: "self"') < eligibilityRule.indexOf("gmHiddenFromUser) return"),
+  "the actor's own token must survive every filter, the GM's secrecy included");
 
 /* ================================================================== *
  * B. The caster is visible and distinguishable

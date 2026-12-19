@@ -133,6 +133,7 @@ import { registerMaterialShift } from "../module/magic/material-shift-workflow.m
 import { registerWallSpells } from "../module/magic/wall-spell-workflow.mjs";
 import { registerTurnStartHooks } from "../module/creature-turn-start-workflow.mjs";
 import { registerSunlightHooks } from "../module/sunlight-workflow.mjs";
+import { registerTargetEligibilityHooks } from "../module/combat/target-eligibility-workflow.mjs";
 import { registerLightSettings } from "../module/light-workflow.mjs";
 import { registerAttachedLightCleanup } from "../module/light-attach-workflow.mjs";
 import { runIntegrationCheck } from "../module/foundry-integration-check.mjs";
@@ -373,6 +374,7 @@ Hooks.once("init", () => {
   // …and whether the creature IS in sunlight, as the GM marks the scene or
   // the token (3.627.0): the config fields and the lift on a change.
   registerSunlightHooks();
+  registerTargetEligibilityHooks();
   // Chapter 8: how Foundry's continuous darkness maps onto the ten
   // named light levels. A setting, because the boundaries are a
   // judgement and they should be Graham's, not mine.
