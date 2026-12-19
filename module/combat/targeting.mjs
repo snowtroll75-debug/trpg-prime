@@ -10,7 +10,7 @@
 
 import { senseMissChance } from "../conditions/condition-rules.mjs";
 import { activeToken } from "./geometry.mjs";
-import { eligibleTargetTokens, tokenEligibility, withoutTargetGate } from "./target-eligibility-workflow.mjs";
+import { eligibleTargetTokens, tokenEligibility } from "./target-eligibility-workflow.mjs";
 import {
   targetPromptText, targetRowNote, warnsOnEmptySelection, selectedTargetIds,
   EMPTY_SELECTION_WARNING, noCandidatesText, levelForActor, levelsWithTokens
@@ -59,7 +59,14 @@ function candidateTokens(actor) {
     // removes a legal choice is worse") still holds for choices that ARE
     // legal; a creature the character does not know is there is not one.
     // The actor's own token is always kept. See target-eligibility.mjs.
-    return eligibleTargetTokens(actor, canvas.tokens.placeables);
+    //
+    // …AND WHATEVER THE USER HAS TARGETED BY HAND (Graham, 19 December 2026:
+    // "Targeting manually (using shift T) should be unaffected"). The list
+    // opens with the current targets ticked; one this rule would leave out
+    // stays in it, ticked, rather than being silently taken away.
+    const manual = new Set(Array.from(game.user?.targets ?? []).map((t) => t.id));
+    const eligible = new Set(eligibleTargetTokens(actor, canvas.tokens.placeables).map((t) => t.id));
+    return canvas.tokens.placeables.filter((t) => eligible.has(t.id) || manual.has(t.id));
   } catch {
     return [];
   }
@@ -291,7 +298,7 @@ export async function promptTargetSelection(
   // not targeted on the strength of a list drawn before it did.
   const stillEligible = (id) => {
     const token = canvas.tokens?.get?.(id);
-    return Boolean(token) && tokenEligibility(actor, token).eligible;
+    return Boolean(token) && (currentlyTargeted.has(id) || tokenEligibility(actor, token).eligible);
   };
   const selectedIds = new Set(result.filter(stillEligible));
   if (selectedIds.size < result.length) {
@@ -299,7 +306,7 @@ export async function promptTargetSelection(
     ui.notifications?.warn?.(`${left} of the chosen targets can no longer be chosen by ${actor?.name ?? "this character"} and ${left === 1 ? "was" : "were"} left out.`);
   }
   if (game.user.updateTokenTargets) {
-    await withoutTargetGate(() => game.user.updateTokenTargets([...selectedIds]));
+    game.user.updateTokenTargets([...selectedIds]);
   } else {
     // Fallback for older Foundry versions without the bulk helper.
     //
@@ -311,11 +318,9 @@ export async function promptTargetSelection(
     // confirmed this dialog with nothing checked and swung at himself.
     // An empty confirmation means no target, and it has to be able to
     // clear every one of them to mean it.
-    await withoutTargetGate(() => {
-      for (const token of canvas.tokens?.placeables ?? []) {
-        token.setTarget(selectedIds.has(token.id), { user: game.user, releaseOthers: false });
-      }
-    });
+    for (const token of canvas.tokens?.placeables ?? []) {
+      token.setTarget(selectedIds.has(token.id), { user: game.user, releaseOthers: false });
+    }
   }
 
   return true;

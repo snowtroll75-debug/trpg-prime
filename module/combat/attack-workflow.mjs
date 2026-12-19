@@ -921,14 +921,6 @@ export async function rollWeaponAttack(actor, weapon, {
     prompt: targetPromptText({ isAttack: true })
   });
   if (!confirmed) return null;
-  // AND A TARGET SET SOME OTHER WAY (3.721.86, R-0148): a Strike that skipped
-  // the list (a follow-up, an action's own Strike) still never reaches a
-  // creature this actor does not know of and that is not in the fight. A
-  // reaction answers the creature that triggered it, and is left alone.
-  if (skipTargetPrompt && !isReaction) {
-    const { dropIneligibleTargets } = await import("./target-eligibility-workflow.mjs");
-    dropIneligibleTargets(actor);
-  }
 
   // Load (Chapter 6): a weapon that isn't loaded can't be fired at
   // all — checked before AP is spent, so a blocked attack doesn't

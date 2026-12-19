@@ -6,9 +6,9 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 
 Full notes in `release-notes-3.721.86.md` (R-0148). No migration, no compendium changes.
 
-- Target lists for attacks, spells and abilities offer only creatures the acting character is aware of, or that are in the current combat (Graham's brief, 19 December 2026).
+- Target lists for attacks, spells and abilities offer only creatures the acting character is aware of, or that are on the combat tracker (Graham's brief, 19 December 2026). Targeting by hand (T) is unchanged.
 - An Undetected or Unnoticed creature is unknown to everyone except allies on its side and those the GM marks with the new **Detected by…** button on its token HUD. Hidden, Concealed and Invisible creatures are still known.
-- Targets set with T, or left over from before, are checked again before an action, attack or spell uses them. Areas still catch everyone in them.
+- Areas still catch everyone in them.
 - A hostile NPC's token placed on a scene starts hidden from players and Undetected (world setting "Hostile NPCs start hidden", on by default).
 
 ## 3.721.85 — 19 December 2026: every player character's token linked

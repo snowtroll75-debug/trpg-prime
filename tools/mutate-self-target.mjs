@@ -26,8 +26,8 @@ const MUTATIONS = [
     file: TARGETING,
     name: "THE SHIPPED DEFECT: the caster is filtered out of their own picker",
     // Re-anchored at 3.721.86 (R-0148): the list now passes through the eligibility rule.
-    from: "    return eligibleTargetTokens(actor, canvas.tokens.placeables);",
-    to: "    return eligibleTargetTokens(actor, canvas.tokens.placeables).filter((other) => other.id !== actorToken?.id);",
+    from: "    return canvas.tokens.placeables.filter((t) => eligible.has(t.id) || manual.has(t.id));",
+    to: "    return canvas.tokens.placeables.filter((t) => eligible.has(t.id) || manual.has(t.id)).filter((other) => other.id !== actorToken?.id);",
     breaks: "A1/A2 — a Cleric cannot heal himself again"
   },
   {

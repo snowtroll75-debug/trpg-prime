@@ -92,7 +92,7 @@ ok("A2 nor filters on any actor identity at all",
 // rule answers "self" before anything else, so the actor is always offered.
 const eligibilityRule = fs.readFileSync(path.join(SYSTEM_ROOT, "module", "combat", "target-eligibility.mjs"), "utf8");
 ok("A3 its only filter is the eligibility rule, which keeps the acting creature first",
-  /function candidateTokens\(actor\) \{\s*try \{[\s\S]*return eligibleTargetTokens\(actor, canvas\.tokens\.placeables\);/.test(targeting)
+  /function candidateTokens\(actor\) \{\s*try \{[\s\S]*const eligible = new Set\(eligibleTargetTokens\(actor, canvas\.tokens\.placeables\)\.map\(\(t\) => t\.id\)\);\s*return canvas\.tokens\.placeables\.filter\(\(t\) => eligible\.has\(t\.id\) \|\| manual\.has\(t\.id\)\);/.test(targeting)
   && /if \(isSelf\) return \{ eligible: true, aware: true, why: "self" \};/.test(eligibilityRule)
   && eligibilityRule.indexOf('why: "self"') < eligibilityRule.indexOf("gmHiddenFromUser) return"),
   "the actor's own token must survive every filter, the GM's secrecy included");

@@ -2,10 +2,10 @@
 
 19 December 2026. No migration, no compendium changes.
 
-Graham's brief, 19 December 2026: when a character attacks, casts or uses an ability that needs a target, the list holds only creatures the character is aware of, or that are taking part in the current combat. Either is enough.
+Graham's brief, 19 December 2026: when a character attacks, casts or uses an ability that needs a target, the target list holds only creatures the character is aware of, or that are on the combat tracker. Either is enough. **Targeting by hand (T) is unchanged** (Graham: "Targeting manually (using shift T) should be unaffected").
 
 ## Who can be chosen
-| The acting character… | The creature is in this combat | In the list |
+| The acting character… | The creature is on the combat tracker | In the list |
 |---|---|---|
 | is aware of it | yes | yes |
 | is aware of it | no | yes |
@@ -17,7 +17,7 @@ Graham's brief, 19 December 2026: when a character attacks, casts or uses an abi
 - **An Undetected creature** is known to:
   - creatures on its own side (both Friendly or both Hostile), so the party still knows where the Rogue who Sneaked is;
   - anyone the GM has marked as having **detected** it (see below).
-- **In combat** means a combatant in an encounter on that creature's scene. Combat on another scene doesn't count. A combatant hidden in the tracker counts only for the GM, so a player's list never names it.
+- **On the combat tracker** means a combatant of an encounter that isn't tied to another scene: the creature's own token, or for a linked character any combatant of that actor. A combatant hidden in the tracker counts only for the GM, so a player's list never names it.
 - **A token the GM has hidden** is never offered to a player.
 
 ## Detected by…
@@ -30,9 +30,8 @@ Graham, 19 December 2026: "all NPC actors that are added to the scene begin hidd
 
 Neutral and Friendly NPCs and player characters are placed as before. A Codex creature that splits or calls allies mid-fight places its new tokens visible. The world setting **Hostile NPCs start hidden** (Game Settings, on by default) turns this off.
 
-## Everywhere targets are used
-- **Attack and spell lists** (and alchemical items and feats that ask for a target) offer only the creatures above. A creature that stops qualifying while the list is open is left out when you confirm.
-- **Targets set with T** are refused if the character you are acting as (the token you control, or a player's own character) isn't aware of the creature and it isn't in the combat.
-- **Before an action, attack or spell runs,** any target the acting character may not choose is removed, with a notice. This also happens after combat ends, a combatant is removed, or a creature becomes Undetected again.
+## Where it applies
+- **The target list** for attacks and spells (and alchemical items and feats that ask for a target) offers only the creatures above. A creature that stops qualifying while the list is open is left out when you confirm.
+- **Targeting by hand is unchanged.** A token targeted with T is never refused or removed, and if the list opens with it already ticked, it stays in the list, ticked.
 - **Areas are unchanged:** a template catches every creature in it, seen or not.
-- **The GM is not exempt:** a GM acting as an NPC uses that NPC's awareness.
+- **The GM is not exempt** in the list: a GM acting as an NPC sees that NPC's awareness.

@@ -33,9 +33,9 @@
  *   - it is on the observer's own side (both Friendly, or both Hostile):
  *     a Rogue who has Sneaked is Undetected by the enemy, not by the party
  *     who watched them go. A READING, put to Graham with the report.
- * and it is ELIGIBLE when it is known, or it is a combatant in an encounter
- * on its own scene (a hidden combatant counts only for the GM, so a target
- * list never names what the combat tracker hides).
+ * and it is ELIGIBLE when it is known, or it is on the combat tracker (a
+ * hidden combatant counts only for the GM, so a target list never names what
+ * the tracker hides from a player).
  */
 
 /** The conditions under which an observer does not know where the creature is. */
@@ -110,11 +110,4 @@ export const HOSTILE_NPCS_START_HIDDEN_SETTING = "hostileNpcsStartHidden";
  */
 export function startsHidden({ actorType = "", disposition = 0, enabled = true, keepRevealed = false } = {}) {
   return Boolean(enabled) && !keepRevealed && actorType === "npc" && Number(disposition) === HOSTILE;
-}
-
-/** The sentence for targets taken away because the actor does not know of them. */
-export function droppedTargetsText(actorName, count) {
-  const n = Math.max(0, Math.trunc(Number(count) || 0));
-  if (!n) return "";
-  return `${n === 1 ? "A target was" : `${n} targets were`} removed: ${actorName || "the acting character"} is not aware of ${n === 1 ? "it" : "them"} and ${n === 1 ? "it is" : "they are"} not in this combat.`;
 }

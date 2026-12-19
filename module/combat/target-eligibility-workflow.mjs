@@ -5,28 +5,25 @@
  *
  *   tokenEligibility(actor, token)     the rule, for one token, from this actor's side
  *   eligibleTargetTokens(actor, list)  the tokens of a list this actor may pick
- *   dropIneligibleTargets(actor)       the user's targets this actor may not pick, untargeted
- *   withoutTargetGate(fn)              targets set by a picker that already decided
- *   registerTargetEligibilityHooks     T-key targeting refused; targets revalidated when
- *                                      combat, awareness or tokens change; the GM's
- *                                      "Detected by" button on an unseen creature's token;
- *                                      a hostile NPC placed on a scene starts GM-hidden
- *                                      and Undetected (the world setting, on by default)
+ *   registerTargetEligibilityHooks     the GM's "Detected by" button on an unseen creature's
+ *                                      token, the list cleared when it is seen again; a
+ *                                      hostile NPC placed on a scene starts GM-hidden and
+ *                                      Undetected (the world setting, on by default)
  *
- * WHERE IT IS ASKED. Every attack and spell list is `promptTargetSelection`
- * (combat/targeting.mjs), which offers only eligible tokens and checks the
- * ticked ones again when the dialog is confirmed. Actions and item uses read
- * Foundry's own targets, set with T or a double right-click: the
- * `targetToken` hook refuses an ineligible one there, for the character the
- * user is acting as, and `resolveAction`, `rollAttack` and `castSpell` drop
- * any that slipped through before they read them. Areas are not touched: a
- * template catches whoever stands in it, seen or not.
+ * WHERE IT IS ASKED: THE LIST, AND ONLY THE LIST. Every attack and spell list
+ * is `promptTargetSelection` (combat/targeting.mjs), which offers only
+ * eligible tokens and checks the ticked ones again when it is confirmed.
+ * TARGETING BY HAND IS NOT TOUCHED (Graham, 19 December 2026: "Targeting
+ * manually (using shift T) should be unaffected"): a token targeted with T is
+ * neither refused nor taken away, and an action that reads Foundry's own
+ * targets reads what the user chose. Areas are not touched either: a template
+ * catches whoever stands in it, seen or not.
  */
 
 import { SYSTEM_ID } from "../content-packs.mjs";
 import {
   DETECTED_BY_FLAG, HOSTILE_NPCS_START_HIDDEN_SETTING, UNSEEN_CONDITIONS, detectedByList,
-  droppedTargetsText, startsHidden, targetEligibility
+  startsHidden, targetEligibility
 } from "./target-eligibility.mjs";
 
 /** The key an observer is listed under in a "detected by" list: its own actor, token copies apart. */
@@ -53,19 +50,27 @@ function isUnseen(token) {
 }
 
 /**
- * A combatant in an encounter on its own scene — any of the world's
- * combats, started or still being set up, so one on another scene never
- * counts. A combatant the tracker hides counts only for the GM.
+ * ON THE COMBAT TRACKER (Graham, 19 December 2026: "A character should be
+ * able to target an Actor from the dropdown if that actor is on the combat
+ * tracker"). A combatant of any of the world's encounters, started or still
+ * being set up, that is not tied to another scene: this token's own
+ * combatant, or — for a linked character, where the actor IS the creature —
+ * a combatant of the same actor. An unlinked token is its own creature and
+ * counts only by its own combatant. A combatant the tracker hides counts only
+ * for the GM, who is the only one shown it.
  */
 function inRelevantCombat(token) {
   const doc = token?.document ?? token;
   const sceneId = doc?.parent?.id ?? null;
   if (!doc?.id || !sceneId) return false;
   const gm = Boolean(game.user?.isGM);
+  const linkedActorId = doc.actorLink ? doc.actorId : null;
   for (const combat of game.combats ?? []) {
     if (combat.scene && combat.scene.id !== sceneId) continue;
     for (const c of combat.combatants ?? []) {
-      if (c.tokenId === doc.id && (c.sceneId ?? combat.scene?.id) === sceneId && (gm || !c.hidden)) return true;
+      if (!gm && c.hidden) continue;
+      if (c.tokenId === doc.id && (c.sceneId ?? combat.scene?.id) === sceneId) return true;
+      if (linkedActorId && c.actorId === linkedActorId) return true;
     }
   }
   return false;
@@ -96,78 +101,6 @@ export function tokenEligibility(actor, token, { observer = undefined } = {}) {
 export function eligibleTargetTokens(actor, tokens = []) {
   const own = observerToken(actor);
   return Array.from(tokens ?? []).filter((t) => tokenEligibility(actor, t, { observer: own }).eligible);
-}
-
-/* ------------------------------------------------------------------ */
-/* The user's own targets                                               */
-/* ------------------------------------------------------------------ */
-
-let gateSuspended = 0;
-
-/** Run `fn` with the T-key gate off: a picker that has already decided sets the targets. */
-export async function withoutTargetGate(fn) {
-  gateSuspended += 1;
-  try {
-    return await fn();
-  } finally {
-    gateSuspended -= 1;
-  }
-}
-
-function untarget(token) {
-  try {
-    token.setTarget(false, { user: game.user, releaseOthers: false });
-  } catch (error) {
-    console.warn("TRG Prime | could not untarget", error);
-  }
-}
-
-/**
- * Untarget every one of this user's targets the actor may not pick, and say
- * so once. Asked before an action, attack or spell reads the targets, so an
- * old selection, or one made some other way, cannot carry an unknown
- * creature into it.
- * @returns {number} how many were removed
- */
-export function dropIneligibleTargets(actor, { quiet = false } = {}) {
-  if (!actor) return 0;
-  const own = observerToken(actor);
-  const drop = Array.from(game.user?.targets ?? []).filter((t) => !tokenEligibility(actor, t, { observer: own }).eligible);
-  if (!drop.length) return 0;
-  gateSuspended += 1;
-  try {
-    for (const t of drop) untarget(t);
-  } finally {
-    gateSuspended -= 1;
-  }
-  if (!quiet) ui.notifications?.warn?.(droppedTargetsText(actor.name, drop.length));
-  return drop.length;
-}
-
-/**
- * Who this user is acting as, for targets set by hand: the one token they
- * control, else (a player) their own character. A GM controlling nothing, or
- * several tokens at once, is acting as nobody in particular, and nothing is
- * refused until an action names its actor.
- */
-function actingActor() {
-  const controlled = globalThis.canvas?.tokens?.controlled ?? [];
-  if (controlled.length === 1) return controlled[0]?.actor ?? null;
-  if (!controlled.length && !game.user?.isGM) return game.user?.character ?? null;
-  return null;
-}
-
-let revalidateQueued = false;
-
-/** Revalidate this user's targets once, after the current burst of changes. */
-function queueRevalidation() {
-  if (revalidateQueued) return;
-  revalidateQueued = true;
-  setTimeout(() => {
-    revalidateQueued = false;
-    const actor = actingActor();
-    if (actor && (game.user?.targets?.size ?? 0)) dropIneligibleTargets(actor);
-  }, 0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -303,32 +236,13 @@ export function registerTargetEligibilityHooks() {
     }
   });
 
-  // T-KEY TARGETING, FOR WHOEVER THE USER IS ACTING AS.
-  Hooks.on("targetToken", (user, token, targeted) => {
-    if (!targeted || gateSuspended || user?.id !== game.user?.id) return;
-    const actor = actingActor();
-    if (!actor) return;
-    if (tokenEligibility(actor, token).eligible) return;
-    gateSuspended += 1;
-    try { untarget(token); } finally { gateSuspended -= 1; }
-    ui.notifications?.warn?.(`${actor.name} is not aware of that creature, and it is not in this combat.`);
-  });
-
-  // THE CIRCUMSTANCES CHANGED: combat began or ended, a combatant came or
-  // went (or was hidden), a creature was found or stopped being unseen, a
-  // token came or went. This user's own targets are checked once.
-  for (const hook of ["deleteCombat", "deleteCombatant", "updateCombatant", "deleteToken"]) {
-    Hooks.on(hook, () => queueRevalidation());
-  }
-  Hooks.on("updateToken", (doc, change) => {
-    if (foundry.utils.hasProperty(change, `flags.${SYSTEM_ID}`) || "disposition" in (change ?? {}) || "hidden" in (change ?? {})) queueRevalidation();
-  });
-  for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
+  // THE LIST IS CLEARED WHEN THE CREATURE IS SEEN AGAIN: no Undetected, no
+  // record of who found it, so the next time it hides the search starts over.
+  for (const hook of ["deleteActiveEffect", "updateActiveEffect"]) {
     Hooks.on(hook, (effect, change) => {
       if (!touchesUnseen(effect, hook === "updateActiveEffect" ? change : null)) return;
-      queueRevalidation();
       const actor = effect?.parent;
-      if (hook !== "createActiveEffect" && actor?.documentName === "Actor") clearDetectedByWhenSeen(actor);
+      if (actor?.documentName === "Actor") clearDetectedByWhenSeen(actor);
     });
   }
 

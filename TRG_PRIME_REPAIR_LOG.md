@@ -3,13 +3,8 @@
 - **Asked by Graham**, 19 December 2026, in a brief ("Awareness-Based Target Selection"): a target list holds only creatures the acting character is aware of, or that are active participants in the current combat; either is enough.
 - **Before:** every list (`promptTargetSelection`) offered every token on the scene, GM-hidden ones included. Actions and item uses read Foundry's targets with no check.
 - **Limitation found:** awareness in TRG Prime is a set of conditions on the creature itself (Hidden, Concealed, Invisible, Undetected, Unnoticed), global rather than per observer. **Smallest extension:** a per-token "detected by" list (`flags.trg-prime.detectedBy`, observer actor uuids). The GM fills it from the unseen token's HUD ("Detected by…"), and it is cleared when the creature stops being Undetected.
-- **Rule** (`module/combat/target-eligibility.mjs`, `targetEligibility`): a target is eligible if it is the actor itself, or if it is not Undetected/Unnoticed, or if the observer is in its detected-by list, or if it is on the same side (both Friendly or both Hostile; a reading put to Graham), or if it is a combatant in an encounter on its own scene. A hidden combatant counts only for the GM. A GM-hidden token is never offered to a player.
-- **Applied** (`module/combat/target-eligibility-workflow.mjs`):
-  - `promptTargetSelection` offers only eligible tokens and checks the ticked ones again on confirm.
-  - `resolveAction` (not shared area rolls or reactions), `rollAttack` with `skipTargetPrompt` (not reactions) and `castSpell` (not preset targets) drop stale targets before reading them.
-  - A `targetToken` hook refuses T-key targeting for the character the user is acting as.
-  - Combat, combatant, token and Undetected changes revalidate the user's targets once.
-  - Areas are untouched.
+- **Rule** (`module/combat/target-eligibility.mjs`, `targetEligibility`): a target is eligible if it is the actor itself, or if it is not Undetected/Unnoticed, or if the observer is in its detected-by list, or if it is on the same side (both Friendly or both Hostile; confirmed by Graham), or if it is on the combat tracker: a combatant of an encounter not tied to another scene, matched by token, or by actor for a linked character (Graham: "A character should be able to target an Actor from the dropdown if that actor is on the combat tracker"). A hidden combatant counts only for the GM. A GM-hidden token is never offered to a player.
+- **Applied to the target list only** (`promptTargetSelection`): it offers the eligible tokens, plus any token the user has already targeted by hand, and checks the ticked ones again on confirm. **Targeting by hand is not touched** (Graham: "Targeting manually (using shift T) should be unaffected"): no T-key gate, and nothing drops a user's targets; actions, attacks and casts read them as before. Areas are untouched.
 - **Re-scoped:**
   - verify-self-target A3: the list's only filter is the rule, which keeps the actor first.
   - verify-dedicated-rows E5: `candidateTokens(actor)`.

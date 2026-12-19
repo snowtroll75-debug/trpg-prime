@@ -25,21 +25,22 @@ const MUTATIONS = [
   { file: RU, name: "a GM-hidden combatant shown to a player", from: '  if (gmHiddenFromUser) return { eligible: false, aware: false, why: "hidden by the GM" };\n', to: "", breaks: "A8" },
   { file: RU, name: "Hidden made unknown", from: 'export const UNSEEN_CONDITIONS = Object.freeze(["undetected", "unnoticed"]);', to: 'export const UNSEEN_CONDITIONS = Object.freeze(["undetected", "unnoticed", "hidden"]);', breaks: "A10" },
   { file: WF, name: "combat on any scene counts", from: "    if (combat.scene && combat.scene.id !== sceneId) continue;\n", to: "", breaks: "B3" },
-  { file: WF, name: "a hidden combatant counts for players", from: "(gm || !c.hidden)", to: "true", breaks: "B3" },
-  { file: TG, name: "the picker lists every token again", from: "    return eligibleTargetTokens(actor, canvas.tokens.placeables);", to: "    return canvas.tokens.placeables;", breaks: "C1" },
+  { file: WF, name: "a hidden combatant counts for players", from: "      if (!gm && c.hidden) continue;\n", to: "", breaks: "B3" },
+  { file: WF, name: "a linked character not matched by its actor", from: "      if (linkedActorId && c.actorId === linkedActorId) return true;\n", to: "", breaks: "B6" },
+  { file: TG, name: "the picker lists every token again", from: "    return canvas.tokens.placeables.filter((t) => eligible.has(t.id) || manual.has(t.id));", to: "    return canvas.tokens.placeables;", breaks: "C1" },
+  { file: TG, name: "a hand-targeted token taken out of the list", from: "    return canvas.tokens.placeables.filter((t) => eligible.has(t.id) || manual.has(t.id));", to: "    return canvas.tokens.placeables.filter((t) => eligible.has(t.id));", breaks: "C1" },
   { file: TG, name: "no check on confirm", from: "  const selectedIds = new Set(result.filter(stillEligible));", to: "  const selectedIds = new Set(result);", breaks: "C2" },
-  { file: AW, name: "an action reads stale targets", from: "  if (!presetDice && !reachExempt) {\n    const { dropIneligibleTargets } = await import(\"./target-eligibility-workflow.mjs\");\n    dropIneligibleTargets(actor);\n  }\n", to: "", breaks: "C4" },
-  { file: AT, name: "a Strike that skipped the list reads stale targets", from: "  if (skipTargetPrompt && !isReaction) {\n    const { dropIneligibleTargets } = await import(\"./target-eligibility-workflow.mjs\");\n    dropIneligibleTargets(actor);\n  }\n", to: "", breaks: "C5" },
-  { file: CW, name: "a cast reads stale targets", from: "  if (!reaction?.presetTargets && !presetTargets) {\n    const { dropIneligibleTargets } = await import(\"../combat/target-eligibility-workflow.mjs\");\n    dropIneligibleTargets(actor);\n  }\n", to: "", breaks: "C6" },
-  { file: WF, name: "T-key targeting not refused", from: "    if (tokenEligibility(actor, token).eligible) return;\n", to: "    return;\n", breaks: "D1" },
-  { file: WF, name: "the list survives the creature being seen", from: "    if (doc?.getFlag?.(SYSTEM_ID, DETECTED_BY_FLAG)) await doc.unsetFlag(SYSTEM_ID, DETECTED_BY_FLAG);\n", to: "", breaks: "D3" },
+  { file: TG, name: "a hand-targeted tick refused on confirm", from: "(currentlyTargeted.has(id) || tokenEligibility(actor, token).eligible)", to: "tokenEligibility(actor, token).eligible", breaks: "C2" },
+  { file: WF, name: "T-key targeting refused again", from: "  Hooks.on(\"renderTokenHUD\"", to: "  Hooks.on(\"targetToken\", () => {});\n  Hooks.on(\"renderTokenHUD\"", breaks: "C3" },
+  { file: AW, name: "an action drops the user's targets", from: "  const { DialogV2 } = foundry.applications.api;\n  let invokedSkillKey = requestedSkillKey;", to: "  const { DialogV2 } = foundry.applications.api;\n  (await import(\"./target-eligibility-workflow.mjs\"));\n  let invokedSkillKey = requestedSkillKey;", breaks: "C4" },
+  { file: WF, name: "the list survives the creature being seen", from: "    if (doc?.getFlag?.(SYSTEM_ID, DETECTED_BY_FLAG)) await doc.unsetFlag(SYSTEM_ID, DETECTED_BY_FLAG);\n", to: "", breaks: "D1" },
   { file: RU, name: "every NPC starts hidden, not only hostile ones", from: 'actorType === "npc" && Number(disposition) === HOSTILE;', to: 'actorType === "npc";', breaks: "E1" },
   { file: RU, name: "the setting ignored", from: "  return Boolean(enabled) && !keepRevealed", to: "  return !keepRevealed", breaks: "E1" },
   { file: WF, name: "not GM-hidden", from: "if (newTokenStartsHidden(tokenDocument, options)) tokenDocument.updateSource({ hidden: true });", to: "if (newTokenStartsHidden(tokenDocument, options)) void 0;", breaks: "E2" },
   { file: WF, name: "not Undetected", from: '      await actor.toggleStatusEffect("undetected", { active: true });\n', to: "", breaks: "E3" },
   { file: WF, name: "the setting off by default", from: "    type: Boolean,\n    default: true", to: "    type: Boolean,\n    default: false", breaks: "E4" },
   { file: CX, name: "a split twin hidden mid-fight", from: 'await token.parent.createEmbeddedDocuments("Token", placements, { trgKeepRevealed: true });', to: 'await token.parent.createEmbeddedDocuments("Token", placements);', breaks: "E5" },
-  { file: WF, name: "the Detected by button shown to players", from: "    if (!game.user?.isGM) return;\n    const token = hud?.object;", to: "    const token = hud?.object;", breaks: "D4" }
+  { file: WF, name: "the Detected by button shown to players", from: "    if (!game.user?.isGM) return;\n    const token = hud?.object;", to: "    const token = hud?.object;", breaks: "D2" }
 ];
 
 function run() {
