@@ -40,6 +40,7 @@ import {
 } from "./creature-auras.mjs";
 import { creatureTraits } from "./creature-traits.mjs";
 import { isActingGM } from "./acting-gm.mjs";
+import { touchesAuraSwitch } from "./aura-toggle.mjs";
 import { MAGICAL_TERRAIN_FLAG, terrainKindLabel } from "./magic/difficult-terrain.mjs";
 import { allyConditionalsInForce } from "./aura-conditionals.mjs";
 
@@ -940,7 +941,8 @@ export function registerAuraHooks() {
   // felt at the table.
   Hooks.on("updateItem", async (item, changed) => {
     if (!isActingGM() || !item.parent?.getActiveTokens) return;
-    if (!touchesAuraSource(changed)) return;
+    // A TOGGLED AURA (3.721.89): its circle comes and goes with it.
+    if (!touchesAuraSource(changed) && !touchesAuraSwitch(changed)) return;
     for (const token of item.parent.getActiveTokens()) {
       await refreshAuraRegions(token.document);
     }

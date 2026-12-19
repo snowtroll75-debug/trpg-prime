@@ -1,3 +1,15 @@
+## R-0151 — An aura toggle on Aura-trait feats and abilities (3.721.89)
+
+- **Asked by Graham**, 19 December 2026: "At the moment any ability with the Aura trait is always turned on. Any ability with the Aura trait needs a toggle button so that the aura can be turned off. This would be a free action."
+- **Before:** only an ability's Active box (item sheet) switched its aura off, and the circle on the map stayed; a feat's aura could not be switched off at all.
+- **Added** `module/aura-toggle.mjs` (rule): the switch is `flags.trg-prime.auraOff` on the item, on by default; it turns off the item's auras only, not its other declarations. An ability with Active unticked still counts as off.
+- **Changed:**
+  - `aurasOf` (creature-auras.mjs) skips an item switched off, so its saves, terrain and ally effects all stop.
+  - `updateItem` (creature-aura-workflow.mjs) redraws the circle when the switch or an ability's Active box changes.
+  - The actor sheet shows a toggle on each of the seven feat and ability tables for a feat or ability with the Aura trait that emits an aura. Clicking it flips the switch and posts "X turns Y off (a free action, 0 AP)". Turning an ability on also ticks its Active box.
+- **Not given a toggle:** spells (cast, with a duration), gear (the Censer has its own lit state; runes are commanded), and Aura-trait items with no automated aura (Telepathy, Honourable Legacy, Beacon for the Departing).
+- **Checks:** verify-fixes-3721-89; mutate-fixes-3721-89.
+
 ## R-0150 — The chat keeps hidden creatures hidden (3.721.88)
 
 - **Asked by Graham**, 19 December 2026: "This is working but the chat log still gives the game away. So I need the chat log to not show any information to players involving actors that are hidden to them."

@@ -182,6 +182,8 @@ import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../de
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
+import { aurasOf } from "../creature-auras.mjs";
+import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
 
 /** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
 function alchemicalUseVerb(section) {
@@ -398,6 +400,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       effectDelete: TRGActorSheet.effectDelete,
       openUniversalModifier: TRGActorSheet.openUniversalModifier,
       useFeat: TRGActorSheet.useFeat,
+      toggleAura: TRGActorSheet.toggleAura,
       manageLanguages: TRGActorSheet.manageLanguages
     }
   };
@@ -1585,6 +1588,21 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // button the sheet never rendered for a passive.
         row.passiveAutomation = !row.hasFeatAction && isPassiveAutomation(item.name, item.type, item);
         if (row.passiveAutomation) row.featActionHint = featAutomationHint(item.name, item.type, item);
+        // AN AURA TOGGLE (3.721.89; Graham: "Any ability with the Aura trait
+        // needs a toggle button so that the aura can be turned off. This would
+        // be a free action."). Shown only when the item puts out an aura: asked
+        // of a copy switched on, so an aura that is off still gets its button.
+        if (AURA_TOGGLE_TYPES.includes(item.type) && hasAuraTrait(item)) {
+          const own = item.flags?.["trg-prime"] ?? {};
+          const probe = { id: item.id, name: item.name, type: item.type,
+            system: { ...item.system, active: true }, flags: { "trg-prime": { ...own, auraOff: false } } };
+          const emits = aurasOf([probe], this.actor?.system?.identity?.level ?? 0).length > 0;
+          if (auraToggleable(item, emits)) {
+            row.auraToggle = true;
+            row.auraOn = !auraSwitchedOff(item);
+            row.auraToggleHint = auraToggleHint(item.name, row.auraOn);
+          }
+        }
         // Did a FOUNDATION item hand this feat over? The feat budget
         // asks, and asking it here is the only place the source document
         // is still in scope — the row does not carry `flags`, which is
@@ -2581,6 +2599,18 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async memoriseCantrip() {
     return openMemoriseCantrip(this.actor);
+  }
+
+  /** Turn an Aura-trait feat or ability on or off — a free action (3.721.89). */
+  static async toggleAura(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    if (!item || !hasAuraTrait(item)) return;
+    const turnOn = auraSwitchedOff(item);
+    await item.update(auraToggleUpdate(item, turnOn));
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      content: `<div class="trg-chat-card trg-aura-toggle"><p>${escapeHTML(auraToggleLine(this.actor.name, item.name, turnOn))}</p></div>`
+    });
   }
 
   static async useItemCharge(event, target) {

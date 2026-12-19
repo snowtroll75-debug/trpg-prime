@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.89 — 19 December 2026: an aura toggle on Aura-trait feats and abilities
+
+Full notes in `Reports/release-notes-3.721.89.md` (R-0151). No migration, no compendium changes.
+
+- Every feat or ability with the Aura trait that gives off an aura has an on/off button on the character sheet. Turning it off or on is a free action (Graham, 19 December 2026).
+
 ## 3.721.88 — 19 December 2026: the chat keeps hidden creatures hidden
 
 Full notes in `Reports/release-notes-3.721.88.md` (R-0150). No migration, no compendium changes.

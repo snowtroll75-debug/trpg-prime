@@ -1990,6 +1990,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2035,6 +2036,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2080,6 +2082,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2125,6 +2128,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2172,6 +2176,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2217,6 +2222,7 @@
                   {{else if item.passiveAutomation}}
                     <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                   {{/if}}
+                  {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                   {{#if item.usesTracked}}
                     <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                   {{/if}}
@@ -2278,6 +2284,7 @@
                 {{else if item.passiveAutomation}}
                   <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                 {{/if}}
+                {{#if item.auraToggle}}<button type="button" class="aura-toggle{{#if item.auraOn}} is-on{{/if}}" data-action="toggleAura" aria-pressed="{{#if item.auraOn}}true{{else}}false{{/if}}" data-tooltip="{{item.auraToggleHint}}"><i class="fa-{{#if item.auraOn}}solid fa-circle-dot{{else}}regular fa-circle{{/if}}"></i></button>{{/if}}
                 {{#if item.usesTracked}}
                   <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
                 {{/if}}

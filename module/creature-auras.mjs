@@ -38,6 +38,7 @@ import { declaredRuneAuras, afterStrikeOutcome } from "./rune-declarations.mjs";
 import { declaredConditionTag } from "./combat/declared-after-strikes.mjs";
 import { allyEffectOf } from "./ally-aura-effects.mjs";
 import { normaliseMoveLimits } from "./combat/aura-move-limits.mjs";
+import { auraSwitchedOff } from "./aura-toggle.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -398,7 +399,9 @@ export function aurasOf(items = [], level = 0) {
     if (!Array.isArray(declared)) continue;
     // AN ABILITY SWITCHED OFF EMITS NOTHING (3.631.0): Elemental Aura "may as
     // a Free Action turn the aura on or off" — untick the ability's Active.
-    if (item?.type === "ability" && item?.system?.active === false) continue;
+    // AND ANY AURA ITEM TURNED OFF ON THE SHEET (3.721.89; Graham: every
+    // feat or ability with the Aura trait gets a toggle, a free action).
+    if (auraSwitchedOff(item)) continue;
     declared.forEach((raw, index) => {
       // WHILE THE ITEM'S STATE RUNS (3.673.0, C9): Inner Tempest's Mystic
       // Incense Burner, "When the Mystic Incense Burner is lit … The incense

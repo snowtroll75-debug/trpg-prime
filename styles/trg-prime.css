@@ -5688,3 +5688,7 @@
   border-bottom: 1px solid currentColor;
 }
 #tooltip.trg-hover-tooltip .trg-hover-description p { margin: 0 0 4px; }
+
+/* An aura toggle on a feat or ability row (3.721.89): lit while the aura is on. */
+.trg-prime .item-controls button.aura-toggle { opacity: 0.55; }
+.trg-prime .item-controls button.aura-toggle.is-on { opacity: 1; color: #c0782a; }
