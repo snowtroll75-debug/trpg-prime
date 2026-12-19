@@ -21,9 +21,6 @@
 /** What a hidden creature is called on a player's screen. */
 export const UNSEEN_NAME = "an unseen creature";
 
-/** The speaker line of a message a player may still see from a hidden speaker. */
-export const UNSEEN_SPEAKER = "Unseen creature";
-
 /**
  * Whether a new message should be whispered to the GMs: its speaker is
  * hidden from players and the message is not already private.
