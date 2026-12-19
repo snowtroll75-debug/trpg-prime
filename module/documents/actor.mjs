@@ -2663,6 +2663,13 @@ export class TRGActor extends Actor {
       data.prototypeToken ?? {},
       { inplace: false }
     );
+    // A PLAYER CHARACTER'S TOKEN IS ALWAYS LINKED (3.721.85, R-0147). Graham,
+    // 19 December 2026: "a fix for all PC's to be linked should already be
+    // there". It was the default, but the data passed in won: a duplicated,
+    // imported or compendium character kept the unlinked token it brought, so
+    // a spell cast on its token (Fly) landed on the token's copy and never
+    // reached the character's sheet. Existing characters: migrateCharacterTokenLinks.
+    if (isCharacter) prototypeToken.actorLink = true;
 
     // AN NPC STARTS WITH NO CONVICTION (3.619.0; Chapter 12, Graham's R11):
     // the GM grants a pool to a major NPC by typing it. A copy of an NPC

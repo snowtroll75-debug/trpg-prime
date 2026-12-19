@@ -109,7 +109,8 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.721.35: and again for Guidance's and Tame's caster-level durations (Graham, 10 Dec 2026).
 // 3.721.51: the Arcanist keeps the Spellbook — existing Arcanists given or adopting one (Graham, 14 Dec 2026, Q3).
 // 3.721.52: and again, so owned Arcanist notes name the Spellbook (R-0113; the effect-repairs pass).
-export const TRG_SCHEMA_VERSION = "3.721.52";
+// 3.721.85: every player character's prototype token linked (Graham, 19 Dec 2026; R-0147).
+export const TRG_SCHEMA_VERSION = "3.721.85";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -278,6 +279,12 @@ export async function checkWorldMigration() {
     }
     if (result.stalePending?.length) {
       alsoDid.push(`${result.stalePending.reduce((n, r) => n + r.removed, 0)} queued modifier(s) removed that a dedicated rule already applies or that repeated one already queued (${result.stalePending.map((r) => `${r.owner}: ${r.removed}`).join(", ")})`);
+    }
+    if (result.tokenLinks?.length) {
+      alsoDid.push(`${result.tokenLinks.length} player character(s) given a linked token, so what happens to their token happens to their sheet (${result.tokenLinks.join(", ")})`);
+    }
+    if (result.unlinkedPlaced?.length) {
+      alsoDid.push(`${result.unlinkedPlaced.length} unlinked player-character token(s) already on a scene left as they are — each is its own copy; delete it and place the character again (${result.unlinkedPlaced.map((r) => `${r.token} (${r.actor}) on ${r.scene}`).join(", ")})`);
     }
     if (result.arcanistBooks?.length) {
       alsoDid.push(`${result.arcanistBooks.length} Arcanist(s) given or adopting their Spellbook (${result.arcanistBooks.map((r) => `${r.owner}: ${r.action}`).join(", ")})`);
@@ -974,6 +981,15 @@ export async function migrateWorldData(fromVersion = "") {
     () => migrateArcanistSpellbook([...actors, ...tokenActors]))) ?? [];
   result.arcanistBooks = arcanistBooks;
 
+  // 3.721.85 — EVERY PLAYER CHARACTER'S TOKEN LINKED (Graham, 19 Dec 2026;
+  // R-0147). The prototype token is linked, so the next token placed is the
+  // character itself. A token already on a scene unlinked is its own copy,
+  // with its own changes, and is reported, not converted.
+  const tokenLinks = (await runIf("3.721.85", "every player character's token linked",
+    () => migrateCharacterTokenLinks(actors))) ?? null;
+  result.tokenLinks = tokenLinks?.linked ?? [];
+  result.unlinkedPlaced = tokenLinks?.placed ?? [];
+
   const actorUpdates = buildUpdates(actors);
 
   for (const updates of chunk(actorUpdates, 50)) {
@@ -998,6 +1014,34 @@ export async function migrateWorldData(fromVersion = "") {
   }
 
   return result;
+}
+
+/**
+ * Link every player character's prototype token (3.721.85, R-0147). Graham,
+ * 19 December 2026: "a fix for all PC's to be linked should already be there".
+ * New characters were linked by default since 3.633.1, but one created from
+ * data that said otherwise (a duplicate, an import) kept its unlinked token.
+ * Idempotent: a linked token is left alone. Tokens already placed unlinked
+ * are listed, not converted: each holds its own changes.
+ *
+ * @returns {Promise<{linked: string[], placed: Array<{token: string, actor: string, scene: string}>}>}
+ */
+async function migrateCharacterTokenLinks(actors = []) {
+  const linked = [];
+  for (const actor of actors) {
+    if (actor?.type !== "character" || actor.prototypeToken?.actorLink !== false) continue;
+    await actor.update({ "prototypeToken.actorLink": true });
+    linked.push(actor.name);
+  }
+  const placed = [];
+  for (const scene of game.scenes ?? []) {
+    for (const token of scene.tokens ?? []) {
+      if (token.actorLink) continue;
+      const base = token.baseActor;
+      if (base?.type === "character") placed.push({ token: token.name, actor: base.name, scene: scene.name });
+    }
+  }
+  return { linked, placed };
 }
 
 /**

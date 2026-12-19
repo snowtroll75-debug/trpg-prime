@@ -1,3 +1,11 @@
+## R-0147 — Every player character's token linked (3.721.85)
+
+- **Reported by Graham**, 19 December 2026: Fly cast on Valmorious's token showed nothing on his sheet; "a fix for all PC's to be linked should already be there as I thought this had been a long time ago. If not, go ahead and fix please."
+- **Found:** since 3.633.1 a new character's prototype token defaulted to linked, but `_preCreate` let the incoming data override it, so a duplicated or imported character (Valmorious) kept an unlinked token. The spell landed on the token's own copy.
+- **Fixed** in `module/documents/actor.mjs` `_preCreate`: a character's prototype token is always linked.
+- **Migration** (schema 3.721.85, `migrateCharacterTokenLinks`): every existing character's prototype token is linked. Unlinked character tokens already on a scene are listed in the migration report, not converted, because each holds its own changes.
+- **Checks:** verify-fixes-3721-85; mutate-fixes-3721-85.
+
 ## R-0146 — Hover a sheet item's name for its description (3.721.84)
 
 - **Asked by Graham**, 19 December 2026: "yes to have the same hover on character sheet" (following R-0145).

@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.85 — 19 December 2026: every player character's token linked
+
+Full notes in `release-notes-3.721.85.md` (R-0147). **World migration** (schema 3.721.85); no compendium changes.
+
+- A player character's token is always linked to the character, including a duplicated or imported character, so a spell, damage or condition on the token shows on the sheet (Graham, 19 December 2026).
+- The migration links every existing character's token and lists any unlinked character tokens already on a scene, to be replaced.
+
 ## 3.721.84 — 19 December 2026: hover a sheet item's name for its description
 
 Full notes in `release-notes-3.721.84.md` (R-0146). No migration, no compendium changes.
