@@ -96,6 +96,22 @@ export function targetEligibility({
   return { eligible: false, aware, why: "unaware" };
 }
 
+/** The world setting: a hostile NPC's token starts GM-hidden and Undetected. */
+export const HOSTILE_NPCS_START_HIDDEN_SETTING = "hostileNpcsStartHidden";
+
+/**
+ * A NEW HOSTILE NPC STARTS HIDDEN (3.721.86, R-0148). Graham, 19 December
+ * 2026: "all NPC actors that are added to the scene begin hidden by default"
+ * — asked which hidden: "Both" (the GM's hide toggle and Undetected), and
+ * "Hostile NPCs only". Not a token a workflow places mid-fight (a Codex
+ * creature splitting or calling allies), which says so with `keepRevealed`.
+ *
+ * @param {{actorType: string, disposition: number, enabled: boolean, keepRevealed?: boolean}} facts
+ */
+export function startsHidden({ actorType = "", disposition = 0, enabled = true, keepRevealed = false } = {}) {
+  return Boolean(enabled) && !keepRevealed && actorType === "npc" && Number(disposition) === HOSTILE;
+}
+
 /** The sentence for targets taken away because the actor does not know of them. */
 export function droppedTargetsText(actorName, count) {
   const n = Math.max(0, Math.trunc(Number(count) || 0));

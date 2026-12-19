@@ -14,6 +14,7 @@
   - verify-self-target A3: the list's only filter is the rule, which keeps the actor first.
   - verify-dedicated-rows E5: `candidateTokens(actor)`.
   - mutate-self-target: two mutations re-anchored.
+- **Hostile NPCs start hidden** (Graham, 19 December 2026: "all NPC actors that are added to the scene begin hidden by default"; asked, he chose "Both", "Hostile NPCs only", and that allies on the same side still know). A token of an NPC actor placed with a Hostile disposition is GM-hidden as it is created (`preCreateToken`) and made Undetected by the client that placed it (`createToken`). World setting "Hostile NPCs start hidden", on by default. A Codex creature's split twin and the allies it calls are placed with `trgKeepRevealed`.
 - **Checks:** verify-fixes-3721-86; mutate-fixes-3721-86.
 
 ## R-0147 — Every player character's token linked (3.721.85)

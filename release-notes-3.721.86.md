@@ -23,6 +23,13 @@ Graham's brief, 19 December 2026: when a character attacks, casts or uses an abi
 ## Detected by…
 TRG Prime's detection states are conditions on the creature, not a record of who found it. When an Undetected creature has been found by someone (a Seek, a sense, a failed Sneak), the GM opens its token HUD and clicks the eye button, **Detected by…**, then ticks each creature that has found it. Those creatures may target it. The list clears itself when the creature stops being Undetected, so the next time it hides the search starts again.
 
+## Hostile NPCs start hidden
+Graham, 19 December 2026: "all NPC actors that are added to the scene begin hidden by default." A token of an NPC placed on a scene with a **Hostile** disposition starts:
+- **hidden from players** (the GM's hide toggle), and
+- **Undetected**, so once revealed the characters still aren't aware of it until it joins combat or the GM marks it as detected.
+
+Neutral and Friendly NPCs and player characters are placed as before. A Codex creature that splits or calls allies mid-fight places its new tokens visible. The world setting **Hostile NPCs start hidden** (Game Settings, on by default) turns this off.
+
 ## Everywhere targets are used
 - **Attack and spell lists** (and alchemical items and feats that ask for a target) offer only the creatures above. A creature that stops qualifying while the list is open is left out when you confirm.
 - **Targets set with T** are refused if the character you are acting as (the token you control, or a player's own character) isn't aware of the creature and it isn't in the combat.

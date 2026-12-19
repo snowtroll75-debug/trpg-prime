@@ -11,12 +11,14 @@
  *      confirm; actions, attacks and casts drop stale targets; areas untouched
  *   D  dynamic: T-key gate, revalidation hooks, the list cleared when seen,
  *      the GM's button
+ *   E  a hostile NPC placed on a scene starts GM-hidden and Undetected
+ *      (Graham: "Both", "Hostile NPCs only")
  *   Z  records
  */
 import fs from "node:fs";
 import path from "node:path";
 import { SYSTEM_ROOT } from "./lib/sources.mjs";
-import { targetEligibility, sameSide, detectedByList, droppedTargetsText, UNSEEN_CONDITIONS } from "../module/combat/target-eligibility.mjs";
+import { targetEligibility, sameSide, detectedByList, droppedTargetsText, startsHidden, UNSEEN_CONDITIONS } from "../module/combat/target-eligibility.mjs";
 
 let checks = 0;
 const failures = [];
@@ -80,6 +82,21 @@ const e = (o) => targetEligibility(o).eligible;
   ok("D3 the list is cleared when the creature is seen again (acting GM)", /if \(UNSEEN_CONDITIONS\.some\(\(id\) => actor\.hasCondition\?\.\(id\)\)\) return;/.test(wf) && /await doc\.unsetFlag\(SYSTEM_ID, DETECTED_BY_FLAG\);/.test(wf) && /if \(!isActingGM\(\)\) return;/.test(wf));
   ok("D4 the GM's Detected by button, on an unseen token only", /if \(!game\.user\?\.isGM\) return;\s*const token = hud\?\.object;\s*if \(!token \|\| !isUnseen\(token\)\) return;/.test(wf) && /Hooks\.on\("renderTokenHUD"/.test(wf));
   ok("D5 the hooks are registered", /registerTargetEligibilityHooks\(\);/.test(boot));
+}
+
+/* E — hostile NPCs start hidden */
+{
+  ok("E1 only a hostile NPC, while the setting is on, and not a token a workflow keeps revealed",
+    startsHidden({ actorType: "npc", disposition: -1 })
+    && !startsHidden({ actorType: "npc", disposition: 0 }) && !startsHidden({ actorType: "npc", disposition: 1 })
+    && !startsHidden({ actorType: "character", disposition: -1 })
+    && !startsHidden({ actorType: "npc", disposition: -1, enabled: false })
+    && !startsHidden({ actorType: "npc", disposition: -1, keepRevealed: true }));
+  ok("E2 the GM's hide toggle, set as the token is made", /Hooks\.on\("preCreateToken", \(tokenDocument, data, options\) => \{[\s\S]{0,120}if \(newTokenStartsHidden\(tokenDocument, options\)\) tokenDocument\.updateSource\(\{ hidden: true \}\);/.test(wf));
+  ok("E3 and Undetected, written once by the client that placed it", /Hooks\.on\("createToken", async \(tokenDocument, options, userId\) => \{\s*if \(userId !== game\.user\?\.id \|\| !newTokenStartsHidden\(tokenDocument, options\)\) return;[\s\S]{0,200}await actor\.toggleStatusEffect\("undetected", \{ active: true \}\);/.test(wf));
+  ok("E4 the world setting, on by default", /game\.settings\.register\(SYSTEM_ID, HOSTILE_NPCS_START_HIDDEN_SETTING, \{[\s\S]{0,400}scope: "world",\s*config: true,\s*type: Boolean,\s*default: true/.test(wf));
+  const codex = read("module", "codex-actions-workflow.mjs");
+  ok("E5 a Codex creature's split twin and called allies stay revealed", (codex.match(/createEmbeddedDocuments\("Token", (?:\[data\]|placements), \{ trgKeepRevealed: true \}\)/g) ?? []).length === 3);
 }
 
 /* Z */

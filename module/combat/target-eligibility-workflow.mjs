@@ -9,7 +9,9 @@
  *   withoutTargetGate(fn)              targets set by a picker that already decided
  *   registerTargetEligibilityHooks     T-key targeting refused; targets revalidated when
  *                                      combat, awareness or tokens change; the GM's
- *                                      "Detected by" button on an unseen creature's token
+ *                                      "Detected by" button on an unseen creature's token;
+ *                                      a hostile NPC placed on a scene starts GM-hidden
+ *                                      and Undetected (the world setting, on by default)
  *
  * WHERE IT IS ASKED. Every attack and spell list is `promptTargetSelection`
  * (combat/targeting.mjs), which offers only eligible tokens and checks the
@@ -23,7 +25,8 @@
 
 import { SYSTEM_ID } from "../content-packs.mjs";
 import {
-  DETECTED_BY_FLAG, UNSEEN_CONDITIONS, detectedByList, droppedTargetsText, targetEligibility
+  DETECTED_BY_FLAG, HOSTILE_NPCS_START_HIDDEN_SETTING, UNSEEN_CONDITIONS, detectedByList,
+  droppedTargetsText, startsHidden, targetEligibility
 } from "./target-eligibility.mjs";
 
 /** The key an observer is listed under in a "detected by" list: its own actor, token copies apart. */
@@ -257,7 +260,49 @@ function touchesUnseen(effect, change = null) {
   return UNSEEN_CONDITIONS.some((id) => statuses.has(id)) || change?.disabled !== undefined;
 }
 
+/** Whether a new token starts hidden: the setting, the actor's type, the token's own disposition. */
+function newTokenStartsHidden(tokenDocument, options = {}) {
+  let enabled = true;
+  try { enabled = game.settings.get(SYSTEM_ID, HOSTILE_NPCS_START_HIDDEN_SETTING) !== false; } catch { /* not registered yet */ }
+  return startsHidden({
+    actorType: tokenDocument?.actor?.type ?? "",
+    disposition: tokenDocument?.disposition ?? tokenDocument?._source?.disposition ?? 0,
+    enabled,
+    keepRevealed: Boolean(options?.trgKeepRevealed)
+  });
+}
+
 export function registerTargetEligibilityHooks() {
+  game.settings.register(SYSTEM_ID, HOSTILE_NPCS_START_HIDDEN_SETTING, {
+    name: "Hostile NPCs start hidden",
+    hint: "A hostile NPC's token placed on a scene starts hidden from players (the GM's hide toggle) and Undetected, so characters are not aware of it until it is revealed and detected, or joins combat.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
+  // A NEW HOSTILE NPC STARTS HIDDEN — the GM's toggle on the token as it is
+  // made, on whichever client places it…
+  Hooks.on("preCreateToken", (tokenDocument, data, options) => {
+    try {
+      if (newTokenStartsHidden(tokenDocument, options)) tokenDocument.updateSource({ hidden: true });
+    } catch (error) {
+      console.warn("TRG Prime | could not hide a new NPC token", error);
+    }
+  });
+  // …and Undetected once it exists, written by the client that placed it.
+  Hooks.on("createToken", async (tokenDocument, options, userId) => {
+    if (userId !== game.user?.id || !newTokenStartsHidden(tokenDocument, options)) return;
+    const actor = tokenDocument.actor;
+    if (!actor?.isOwner || actor.hasCondition?.("undetected")) return;
+    try {
+      await actor.toggleStatusEffect("undetected", { active: true });
+    } catch (error) {
+      console.warn("TRG Prime | could not make a new NPC Undetected", error);
+    }
+  });
+
   // T-KEY TARGETING, FOR WHOEVER THE USER IS ACTING AS.
   Hooks.on("targetToken", (user, token, targeted) => {
     if (!targeted || gateSuspended || user?.id !== game.user?.id) return;

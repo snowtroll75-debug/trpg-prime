@@ -13,6 +13,7 @@ const TG = M("module", "combat", "targeting.mjs");
 const AW = M("module", "combat", "action-workflow.mjs");
 const AT = M("module", "combat", "attack-workflow.mjs");
 const CW = M("module", "magic", "cast-workflow.mjs");
+const CX = M("module", "codex-actions-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-86.mjs");
 
 const MUTATIONS = [
@@ -32,6 +33,12 @@ const MUTATIONS = [
   { file: CW, name: "a cast reads stale targets", from: "  if (!reaction?.presetTargets && !presetTargets) {\n    const { dropIneligibleTargets } = await import(\"../combat/target-eligibility-workflow.mjs\");\n    dropIneligibleTargets(actor);\n  }\n", to: "", breaks: "C6" },
   { file: WF, name: "T-key targeting not refused", from: "    if (tokenEligibility(actor, token).eligible) return;\n", to: "    return;\n", breaks: "D1" },
   { file: WF, name: "the list survives the creature being seen", from: "    if (doc?.getFlag?.(SYSTEM_ID, DETECTED_BY_FLAG)) await doc.unsetFlag(SYSTEM_ID, DETECTED_BY_FLAG);\n", to: "", breaks: "D3" },
+  { file: RU, name: "every NPC starts hidden, not only hostile ones", from: 'actorType === "npc" && Number(disposition) === HOSTILE;', to: 'actorType === "npc";', breaks: "E1" },
+  { file: RU, name: "the setting ignored", from: "  return Boolean(enabled) && !keepRevealed", to: "  return !keepRevealed", breaks: "E1" },
+  { file: WF, name: "not GM-hidden", from: "if (newTokenStartsHidden(tokenDocument, options)) tokenDocument.updateSource({ hidden: true });", to: "if (newTokenStartsHidden(tokenDocument, options)) void 0;", breaks: "E2" },
+  { file: WF, name: "not Undetected", from: '      await actor.toggleStatusEffect("undetected", { active: true });\n', to: "", breaks: "E3" },
+  { file: WF, name: "the setting off by default", from: "    type: Boolean,\n    default: true", to: "    type: Boolean,\n    default: false", breaks: "E4" },
+  { file: CX, name: "a split twin hidden mid-fight", from: 'await token.parent.createEmbeddedDocuments("Token", placements, { trgKeepRevealed: true });', to: 'await token.parent.createEmbeddedDocuments("Token", placements);', breaks: "E5" },
   { file: WF, name: "the Detected by button shown to players", from: "    if (!game.user?.isGM) return;\n    const token = hud?.object;", to: "    const token = hud?.object;", breaks: "D4" }
 ];
 

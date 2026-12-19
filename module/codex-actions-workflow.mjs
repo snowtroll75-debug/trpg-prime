@@ -401,11 +401,11 @@ async function amorphousSplit(actor, item, spec) {
     data.x = Number(token.x) + size * Math.max(1, Number(token.width ?? 1));
     if (!token.actorLink) {
       data.delta = foundry.utils.mergeObject(data.delta ?? {}, { system: { resources: { hp: { value: other } } } });
-      await token.parent.createEmbeddedDocuments("Token", [data]);
+      await token.parent.createEmbeddedDocuments("Token", [data], { trgKeepRevealed: true });
     } else {
       const twin = await Actor.create({ ...actor.toObject(), name: `${actor.name} (split)`, _id: undefined, system: foundry.utils.mergeObject(actor.toObject().system, { resources: { hp: { value: other } } }) });
       data.actorId = twin.id; data.name = twin.name;
-      await token.parent.createEmbeddedDocuments("Token", [data]);
+      await token.parent.createEmbeddedDocuments("Token", [data], { trgKeepRevealed: true });
     }
     lines.push(line("A twin token is placed beside it."));
   } else {
@@ -465,7 +465,7 @@ async function eternalSummons(actor, item, spec) {
       ...a.prototypeToken.toObject(), actorId: a.id, name: a.name,
       x: Number(token.x) + size * ((i % 3) + 1), y: Number(token.y) + size * Math.floor(i / 3), disposition: token.disposition
     }));
-    await token.parent.createEmbeddedDocuments("Token", placements);
+    await token.parent.createEmbeddedDocuments("Token", placements, { trgKeepRevealed: true });
     lines.push(line("Placed adjacent to the summoner; dismiss (1 AP) or slay by deleting the tokens."));
   }
   await card(actor, item.name, lines);
