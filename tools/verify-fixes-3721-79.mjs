@@ -36,7 +36,8 @@ const ts = read("module", "creature-turn-start-workflow.mjs");
 
 /* B */
 {
-  ok("B1 ticking runs applySunlight, on the client that ticked it", /Hooks\.on\("createActiveEffect", \(effect, _options, userId\) => \{\s*if \(userId !== game\.user\?\.id \|\| !isInSunlightStatus\(effect\?\.statuses\)\) return;[\s\S]{0,120}applySunlight\(actor\)/.test(sw));
+  // 3.721.81: a switched-off In Sunlight added is not applied (R-0143); the body grew by that line.
+  ok("B1 ticking runs applySunlight, on the client that ticked it", /Hooks\.on\("createActiveEffect", \(effect, _options, userId\) => \{\s*if \(userId !== game\.user\?\.id \|\| !isInSunlightStatus\(effect\?\.statuses\)\) return;[\s\S]{0,260}applySunlight\(actor\)/.test(sw));
   ok("B2 only a creature with the ability, and only once", /const found = sunlightAbilityOf\(actor\);\s*if \(!found \|\| actor\.getFlag\?\.\(SYSTEM_ID, SUNLIGHT_STATE_FLAG\)\?\.active\) return false;/.test(sw));
   ok("B3 it applies the sun's conditions after recording what they replaced", sw.indexOf("await actor.setFlag(SYSTEM_ID, SUNLIGHT_STATE_FLAG") < sw.indexOf("await applyConditionTags(actor, SUNLIGHT_CONDITIONS.map"));
   ok("B4 injured 2 and slowed 2", JSON.stringify(SU.SUNLIGHT_CONDITIONS) === JSON.stringify([{ key: "injured", value: 2 }, { key: "slowed", value: 2 }]));

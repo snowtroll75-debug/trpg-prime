@@ -1,3 +1,14 @@
+## R-0143 — In Sunlight is carried switched off, and switched on and off (3.721.81)
+
+- **Reported by Graham**, 19 December 2026, after 3.721.79: "taking Unliving Vampire does not add the condition straight away. Secondly, the condition when added should always be inactive by default. Thirdly, turning the condition off does not remove Injured and Slowed."
+- **Cause of the third:** the Effects tab's switch disables an effect (`effectToggle`: `disabled: !disabled`); it does not delete it. Only `createActiveEffect` and `deleteActiveEffect` were watched, so switching In Sunlight off on the sheet left injured 2 and slowed 2 in place.
+- **Fixed** in `module/sunlight-workflow.mjs`:
+  - `updateActiveEffect`: In Sunlight switched on applies the weakness; switched off lifts it (when no other In Sunlight is on).
+  - `ensureInSunlightCondition`: a creature with Sunlight Weakness or Vulnerability is given In Sunlight, switched off, when it gains the ability (`createItem`, so Unliving Vampire's grant gives it at once) and, once at `ready` by the GM, for every actor in the world that has the ability and not the condition. Added switched off, nothing is applied.
+  - Losing the ability (`deleteItem`) lifts the weakness and removes the condition.
+- **And in `documents/actor.mjs` `toggleStatusEffect`:** for In Sunlight, a toggle with one already present switches it on or off instead of deleting it (Foundry's own toggle deleted the switched-off one on the first click and added a fresh one on the second).
+- **Checks:** verify-fixes-3721-81; mutate-fixes-3721-81. verify-fixes-3721-79 B1 widened for the new line.
+
 ## R-0142 — Press the Advantage does what it says (3.721.80)
 
 - **Reported by Graham**, 19 December 2026: "Press the Advantage the core Fighter Class ability does not seem to work at all. It displays in the chat log but doesn't do anything."

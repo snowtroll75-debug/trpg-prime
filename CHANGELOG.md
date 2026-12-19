@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.81 — 19 December 2026: In Sunlight is on the sheet, switched off
+
+Full notes in `release-notes-3.721.81.md` (R-0143). No migration, no compendium changes.
+
+- A creature with Sunlight Weakness or Vulnerability now carries In Sunlight switched off, given the moment it gains the ability (Unliving Vampire, for one) and, for creatures already in the world, when the GM loads it. Switching it on applies injured 2 and slowed 2; switching it off removes them (before, switching it off on the sheet left them).
+
 ## 3.721.80 — 19 December 2026: Press the Advantage does what it says
 
 Full notes in `release-notes-3.721.80.md` (R-0142). No migration, no compendium changes.

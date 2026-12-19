@@ -6,7 +6,18 @@
  *   applySunlight              (internal) injured 2 and slowed 2, recording what they replaced
  *   liftSunlight               (internal) put back what the sunlight replaced
  *   sunlightVulnerabilityAtTurnStart  the Essence damage, with one short card
+ *   ensureInSunlightCondition  the condition on a creature with the ability, switched off
  *   registerSunlightHooks      the In Sunlight condition ticked or unticked
+ *
+ * SWITCHED ON AND OFF ON THE SHEET (3.721.81, R-0143). Graham, 19 December
+ * 2026: "taking Unliving Vampire does not add the condition straight away";
+ * "the condition when added should always be inactive by default"; "turning
+ * the condition off does not remove Injured and Slowed". The Effects tab's
+ * switch DISABLES an effect rather than deleting it, and only creation and
+ * deletion were watched. Now a creature that gains Sunlight Weakness or
+ * Vulnerability is given In Sunlight at once, switched off; switching it on
+ * applies the weakness and off lifts it (updateActiveEffect), as adding and
+ * removing it still do. Losing the ability removes the condition.
  *
  * No card is posted for ticking or unticking: the conditions appear and go on
  * the token and the sheet, which is the whole point of the change. The only
@@ -93,6 +104,34 @@ export async function sunlightVulnerabilityAtTurnStart(actor, announcement) {
   return true;
 }
 
+/** The actor's In Sunlight effects, on or off. */
+function inSunlightEffects(actor) {
+  return Array.from(actor?.effects ?? []).filter((e) => isInSunlightStatus(e.statuses));
+}
+
+/**
+ * GIVE A CREATURE WITH THE ABILITY THE CONDITION, SWITCHED OFF (3.721.81).
+ * Nothing is applied: the player switches it on in the sun.
+ * @returns {Promise<boolean>} whether one was created
+ */
+async function ensureInSunlightCondition(actor) {
+  if (!actor || !sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;
+  const fx = await ActiveEffect.implementation.fromStatusEffect(IN_SUNLIGHT);
+  const data = fx.toObject();
+  data.disabled = true;
+  await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+  return true;
+}
+
+/** The ability gone: the condition goes too, lifting the weakness first. */
+async function dropInSunlightCondition(actor) {
+  if (!actor || sunlightAbilityOf(actor)) return false;
+  const ids = inSunlightEffects(actor).map((e) => e.id);
+  await liftSunlight(actor);
+  if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+  return ids.length > 0;
+}
+
 /**
  * In Sunlight ticked or unticked. Run by the client that made the change (a
  * player ticking it on their own character needs no GM online), so it runs
@@ -100,10 +139,38 @@ export async function sunlightVulnerabilityAtTurnStart(actor, announcement) {
  */
 export function registerSunlightHooks() {
   const actorOf = (effect) => (effect?.parent?.documentName === "Actor" ? effect.parent : null);
+  const warn = (what) => (err) => console.warn(`${SYSTEM_ID} | In Sunlight ${what} failed`, err);
   Hooks.on("createActiveEffect", (effect, _options, userId) => {
     if (userId !== game.user?.id || !isInSunlightStatus(effect?.statuses)) return;
+    // ADDED SWITCHED OFF (3.721.81): nothing until it is switched on.
+    if (effect.disabled) return;
     const actor = actorOf(effect);
-    if (actor) applySunlight(actor).catch((err) => console.warn(`${SYSTEM_ID} | In Sunlight failed`, err));
+    if (actor) applySunlight(actor).catch(warn("apply"));
+  });
+  // SWITCHED ON OR OFF ON THE SHEET (3.721.81, R-0143): the Effects tab's
+  // switch disables the effect; it is not deleted.
+  Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
+    if (userId !== game.user?.id || !isInSunlightStatus(effect?.statuses) || !("disabled" in (changes ?? {}))) return;
+    const actor = actorOf(effect);
+    if (!actor) return;
+    if (!effect.disabled) applySunlight(actor).catch(warn("apply"));
+    else if (!inSunlight(actor)) liftSunlight(actor).catch(warn("lift"));
+  });
+  // THE ABILITY GAINED OR LOST (3.721.81): Unliving Vampire granting Sunlight
+  // Weakness gives the condition, switched off, at once.
+  Hooks.on("createItem", (item, _options, userId) => {
+    if (userId !== game.user?.id || item?.parent?.documentName !== "Actor") return;
+    ensureInSunlightCondition(item.parent).catch(warn("add"));
+  });
+  Hooks.on("deleteItem", (item, _options, userId) => {
+    if (userId !== game.user?.id || item?.parent?.documentName !== "Actor") return;
+    dropInSunlightCondition(item.parent).catch(warn("remove"));
+  });
+  // CREATURES THAT ALREADY HAVE IT, once, by the GM: every actor in the world
+  // with the ability and no In Sunlight is given it, switched off.
+  Hooks.once("ready", () => {
+    if (!game.user?.isActiveGM) return;
+    (async () => { for (const actor of game.actors ?? []) await ensureInSunlightCondition(actor); })().catch(warn("add"));
   });
   Hooks.on("deleteActiveEffect", (effect, _options, userId) => {
     if (userId !== game.user?.id || !isInSunlightStatus(effect?.statuses)) return;

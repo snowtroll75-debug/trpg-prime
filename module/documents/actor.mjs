@@ -2935,6 +2935,23 @@ export class TRGActor extends Actor {
       return ok;
     }
 
+    // IN SUNLIGHT IS SWITCHED, NOT ADDED AND REMOVED (3.721.81, R-0143). A
+    // creature with Sunlight Weakness carries it switched off (Graham, 19
+    // December 2026: "the condition when added should always be inactive by
+    // default"). Foundry's toggle would delete that switched-off effect on the
+    // first click and add a fresh one on the second; this switches the one
+    // that is there instead, the way the Effects tab does.
+    if (statusId === "inSunlight") {
+      const kept = Array.from(this.effects ?? []).filter((e) => e.statuses?.has?.("inSunlight"));
+      if (kept.length) {
+        const on = kept.some((e) => !e.disabled);
+        const want = options.active ?? !on;
+        if (want === on) return want;
+        for (const e of kept) if (e.disabled === want) await e.update({ disabled: !want });
+        return want;
+      }
+    }
+
     if (!condition?.valued) return super.toggleStatusEffect(statusId, options);
 
     // RECURRING DAMAGE, BY TYPE (3.685.0, Q150): a value given with a type
