@@ -1,3 +1,11 @@
+## R-0142 — Press the Advantage does what it says (3.721.80)
+
+- **Reported by Graham**, 19 December 2026: "Press the Advantage the core Fighter Class ability does not seem to work at all. It displays in the chat log but doesn't do anything."
+- **Cause:** on each trigger (a critical hit, a successful Shove/Trip/Disarm/Grapple, an enemy disabled, or the Use button) `maybePromptPressTheAdvantage` only posted a card saying the Fighter "may Step 5 feet or Interact". Nothing made the Step free, so a drag was charged as a Stride, and nothing made the Interact.
+- **Fixed** in `combat/attack-workflow.mjs` (`askPressTheAdvantage`) and `fighter.mjs` (`pressTheAdvantageLeg`): the Fighter's owner is asked Step 5 ft / Stride (13th: half land Speed, rounded down to 5 ft) / Interact / Not now. A Step or Stride is armed as a free compound leg (no AP; a Step provokes no reactions, a Stride provokes as a Stride does; it must be the next action, `nextAction`), as Agile Display's and Skirmish's Steps are. An Interact is the core's Interact at 0 AP. Declined, the round's use is still spent ("immediately"). A client that does not own the Fighter keeps the old card.
+- **Unchanged:** the four triggers, once per round (reset at the start of the Fighter's turn), the Stride's placement rule on the card rather than in geometry.
+- **Checks:** verify-fixes-3721-80; mutate-fixes-3721-80.
+
 ## R-0141 — Sunlight Weakness is the In Sunlight condition (3.721.79)
 
 - **Asked by Graham**, 19 December 2026: Sunlight Weakness "produces a message in the chat log every round in a combat and is very busy. I would like you to create this as a condition that the player can check on or off manually." His answers: ticking applies injured 2 and slowed 2, unticking puts back what was there; remove the scene and token Sunlit settings; Sunlight Vulnerability's damage still applied each turn while ticked, with a short card; the per-turn reminder card goes entirely.

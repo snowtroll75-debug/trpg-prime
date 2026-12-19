@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.80 — 19 December 2026: Press the Advantage does what it says
+
+Full notes in `release-notes-3.721.80.md` (R-0142). No migration, no compendium changes.
+
+- Press the Advantage only posted a card (Graham, 19 December 2026: it "doesn't do anything"). Now the Fighter's player chooses: a free Step 5 ft (or, from 13th, a Stride of up to half Speed), armed for their next drag at no AP, or a free Interact.
+
 ## 3.721.79 — 19 December 2026: Sunlight Weakness is the In Sunlight condition
 
 Full notes in `release-notes-3.721.79.md` (R-0141). No migration, no compendium changes.

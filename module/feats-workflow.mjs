@@ -5168,7 +5168,7 @@ export const FEAT_AUTOMATION = {
 
 
   "press the advantage": {
-    hint: "Once per round on a trigger: free Step (Stride at 13th) or Interact. Crits and manoeuvre successes prompt automatically — press Use for a trigger the system can't see (enemy disabled, enemy fumble in reach).",
+    hint: "Once per round on a trigger: choose a free Step (Stride at 13th), armed for your next drag, or a free Interact. Crits, manoeuvre successes and enemies you disable ask automatically — press Use for an enemy fumbling in reach or another manoeuvre.",
     async use(actor) {
       // Fighter, 4th (Chapter 3). Two of the four triggers resolve at
       // the table rather than in a workflow the system watches — an

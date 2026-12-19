@@ -307,6 +307,37 @@ export function pressTheAdvantageStride(level) {
 }
 
 /**
+ * THE FREE MOVE, AS A LEG THE PLAYER'S OWN DRAG CARRIES (3.721.80, R-0142).
+ * Graham, 19 December 2026: Press the Advantage "does not seem to work at
+ * all. It displays in the chat log but doesn't do anything." The card said
+ * "you may Step"; nothing let the token do it free. Now the choice is asked
+ * and the move armed as a compound leg (compound-action-workflow.mjs), as
+ * Agile Display's and Skirmish's Steps are: no AP, and it must be the next
+ * action ("immediately"; `nextAction`).
+ *
+ *   step    5 feet, no reactions (a Step provokes none)
+ *   stride  13th level: up to half the creature's land Speed, rounded down
+ *           to a 5-foot square; a Stride, so it provokes as a Stride does.
+ *           The book's placement ("must end adjacent to an enemy, in cover,
+ *           in a flanking position, or protecting an ally") stays on the
+ *           card, not in geometry, as before.
+ *
+ * @param {"step"|"stride"} kind
+ * @param {number} landSpeed feet
+ * @param {number|null} [apAtArm] the AP pool when it is armed
+ * @returns {object|null} the leg, or null for a Stride with no Speed
+ */
+export function pressTheAdvantageLeg(kind, landSpeed = 0, apAtArm = null) {
+  const at = apAtArm === null || apAtArm === undefined ? {} : { apAtArm: Number(apAtArm) };
+  if (kind === "stride") {
+    const maxFeet = Math.floor(Math.max(0, Number(landSpeed) || 0) / 2 / 5) * 5;
+    if (maxFeet <= 0) return null;
+    return { speedKey: "land", maxFeet, provokes: true, countsAs: "stride", note: "Press the Advantage's Stride", nextAction: true, ...at };
+  }
+  return { speedKey: "land", maxFeet: 5, provokes: false, countsAs: "step", note: "Press the Advantage's Step", nextAction: true, ...at };
+}
+
+/**
  * The manoeuvre action keys whose SUCCESS the system can see and prompt
  * on: "you successfully Shove, Trip, Disarm, Grapple, or otherwise
  * succeed at a martial combat manoeuvre." The "otherwise" tail — and

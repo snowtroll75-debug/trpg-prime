@@ -152,6 +152,7 @@ import {
   hasPressTheAdvantage,
   pressTheAdvantageAvailable,
   pressTheAdvantageStride,
+  pressTheAdvantageLeg,
   weaponExemplarBonusFor,
   weaponExemplarPicks,
   weaponExemplarTierCount,
@@ -510,6 +511,16 @@ export async function maybePromptPressTheAdvantage(actor, trigger) {
   await actor.setFlag(SYSTEM_ID, "pressAdvantageUsed", true);
 
   const stride = pressTheAdvantageStride(Number(actor.system?.identity?.level ?? 0));
+  // ASKED AND DONE, NOT ONLY SAID (3.721.80, R-0142). Graham, 19 December
+  // 2026: it "displays in the chat log but doesn't do anything". The player
+  // of this Fighter (whoever runs this client and owns the actor) chooses;
+  // a Step or Stride is armed free for their next drag, an Interact is made
+  // at 0 AP. Another client (not the owner) keeps the old card. Declined,
+  // the round's use is still spent: it happens "immediately" or not at all.
+  if (actor.isOwner) {
+    const chosen = await askPressTheAdvantage(actor, trigger, stride);
+    if (chosen) return true;
+  }
   await postCard(actor, "Press the Advantage", [
     line(`<strong>Trigger:</strong> ${trigger}.`),
     line(stride
@@ -519,6 +530,60 @@ export async function maybePromptPressTheAdvantage(actor, trigger) {
     line("<em>Once per round — it happens now or not at all; resets at the start of your turn.</em>")
   ]);
   return true;
+}
+
+/**
+ * The Press the Advantage choice (3.721.80, R-0142): Step, Stride (13th),
+ * Interact, or Not now. Returns the choice made, or "" when declined (the
+ * caller then posts nothing more: the dialog was the prompt).
+ */
+async function askPressTheAdvantage(actor, trigger, stride) {
+  const { DialogV2 } = foundry.applications.api;
+  // Read as the compound legs read it (compound-action-workflow.mjs speedsOf).
+  const land = actor.system?.combat?.movement?.land;
+  const speed = Number(typeof land === "object" ? land?.total ?? land?.base : land) || 0;
+  const strideLeg = stride ? pressTheAdvantageLeg("stride", speed) : null;
+  const buttons = [
+    { action: "step", label: "Step 5 ft", icon: "fa-solid fa-shoe-prints", default: true },
+    ...(strideLeg ? [{ action: "stride", label: `Stride ${strideLeg.maxFeet} ft`, icon: "fa-solid fa-person-running" }] : []),
+    { action: "interact", label: "Interact", icon: "fa-solid fa-hand" },
+    { action: "no", label: "Not now", icon: "fa-solid fa-xmark" }
+  ];
+  const choice = await DialogV2.wait({
+    window: { title: "Press the Advantage" },
+    classes: ["trg-prime"],
+    content: `<div class="trg-prime"><p><strong>${foundry.utils.escapeHTML(trigger)}.</strong></p>`
+      + `<p>Free action, now or not at all (once per round):</p>`
+      + `<ul><li><strong>Step</strong> 5 feet (no reactions)</li>`
+      + (strideLeg ? `<li><strong>Stride</strong> up to ${strideLeg.maxFeet} feet (half your Speed); it must end adjacent to an enemy, in cover, in a flanking position, or protecting an ally</li>` : "")
+      + `<li><strong>Interact</strong> with something that relates directly to the combat: drawing a weapon, changing grip, drawing ammunition, opening or closing a door, grabbing an item, switching weapons, or manipulating battlefield gear</li></ul></div>`,
+    buttons,
+    rejectClose: false
+  }).catch(() => null);
+  if (!choice || choice === "no") {
+    await postCard(actor, "Press the Advantage", [line(`<strong>Trigger:</strong> ${trigger}.`), line("<em>Not taken: it happens now or not at all.</em>")]);
+    return "no";
+  }
+  if (choice === "interact") {
+    const { BASIC_ACTIONS } = await import("../data/basic-actions.mjs");
+    const interact = BASIC_ACTIONS.find((a) => a.key === "interact");
+    if (interact) {
+      const { resolveAction } = await import("./action-workflow.mjs");
+      await resolveAction(actor, { ...interact, apCost: "0", name: "Interact (Press the Advantage)" });
+      return choice;
+    }
+  }
+  const leg = pressTheAdvantageLeg(choice === "stride" ? "stride" : "step", speed, Number(actor.system?.resources?.ap?.value ?? 0));
+  const { armCompoundLeg } = await import("./compound-action-workflow.mjs");
+  await armCompoundLeg(actor, leg, "Press the Advantage");
+  await postCard(actor, "Press the Advantage", [
+    line(`<strong>Trigger:</strong> ${trigger}.`),
+    line(choice === "stride"
+      ? `<strong>Stride up to ${leg.maxFeet} ft</strong>, free: drag the token now. It must end adjacent to an enemy, in cover, in a flanking position, or protecting an ally.`
+      : "<strong>Step 5 ft</strong>, free and provoking no reactions: drag the token now."),
+    line("<em>It must be your next action; anything else first and it is gone.</em>")
+  ]);
+  return choice;
 }
 
 /**
