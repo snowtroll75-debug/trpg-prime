@@ -1,3 +1,12 @@
+## R-0144 — The fumble card's buttons do something (3.721.82)
+
+- **Reported by Graham**, 19 December 2026: "A 100 rolled on a melee fumble produces an item on the chat card but when clicked it does nothing. This should trigger a basic save against the damage rolled."
+- **Cause:** `applyFumbleRiders` (3.582.0) printed two buttons on the Fumble! card, `fumbleLevelDCSave` (every table's 100: "Make a basic Fortitude Saving throw with a DC equal to your Level DC (Hard) inflicting damage to yourself and a potential critical based upon the result") and `fumbleInteractEscape` ("until you spend 2 Interact actions to free yourself"), and stored their flags. Nothing listened for either.
+- **Fixed:** both are bound in `dice/check-card-interactions.mjs`, beside the critical rows' buttons, and retire once done.
+  - The save (`resolveFumbleLevelDCSave`): the weapon's damage is rolled once (base dice + BAB dice + Strength, none for a missile weapon; kept on the card at the fumble), and each creature saving makes the basic save against it through `basicSaveHit`, which every basic save uses: the degree's share of the damage and its critical. As a weapon's blow (neither magical nor an area: `basicSaveHit` gains `magical`/`area`, default true). Unarmed 100's "All targets including yourself" is the fumbler and the creatures they have targeted.
+  - The escape (`resolveFumbleInteractEscape`): 1 AP per Interact, checked and spent in an encounter; the condition the row named is removed.
+- **Checks:** verify-fixes-3721-82; mutate-fixes-3721-82.
+
 ## R-0143 — In Sunlight is carried switched off, and switched on and off (3.721.81)
 
 - **Reported by Graham**, 19 December 2026, after 3.721.79: "taking Unliving Vampire does not add the condition straight away. Secondly, the condition when added should always be inactive by default. Thirdly, turning the condition off does not remove Injured and Slowed."

@@ -335,10 +335,18 @@ export async function applyFumbleRiders(actor, row, { weapon = null, category = 
   const save = levelDCSaveRider(effect);
   if (save) {
     const level = Number(actor.system?.identity?.level ?? 1);
+    // THE DAMAGE THE BLOW DEALS (3.721.82, R-0144): the weapon's own roll,
+    // base dice + BAB dice + Strength (not for a missile weapon), as the
+    // creature rolls it (creature-area.mjs `weaponDamageFormula`), kept on
+    // the card so the button rolls what the attack would have.
+    const { weaponDamageFormula } = await import("../creature-area.mjs");
+    const strength = category === "missile" ? 0 : Number(actor.system?.attributes?.strength?.total ?? 0);
     flags.fumbleLevelDCSave = {
       save: save.save,
       scope: save.scope,
       dc: fumbleSaveDC(level),
+      formula: weapon ? weaponDamageFormula(weapon, { bab: Number(actor.system?.combat?.bab?.total ?? 0), strength }) : `1d4${strength ? (strength > 0 ? `+${strength}` : `${strength}`) : ""}`,
+      baseDamage: String(weapon?.system?.damage ?? "1d4"),
       damageType: weaponDamageType(weapon) || "bludgeoning",
       actorHandle: actorHandle(actor, actor?.token ?? actor?.getActiveTokens?.()?.[0] ?? null)
     };
@@ -373,4 +381,77 @@ export async function applyFumbleRiders(actor, row, { weapon = null, category = 
   }
 
   return flags;
+}
+
+/**
+ * THE LEVEL DC SAVE, WHEN ITS BUTTON IS PRESSED (3.721.82, R-0144). Graham,
+ * 19 December 2026: "A 100 rolled on a melee fumble produces an item on the
+ * chat card but when clicked it does nothing. This should trigger a basic
+ * save against the damage rolled." The button was printed from 3.582.0 with
+ * nothing listening for it.
+ *
+ * The weapon's damage is rolled once; each creature saving makes the basic
+ * save against that total (`basicSaveHit`, the rule every basic save uses:
+ * the degree's share, and "a potential critical based upon the result"),
+ * as a weapon's blow, neither magical nor an area. "All targets including
+ * yourself" (unarmed 100) is the fumbler and the creatures they have
+ * targeted.
+ *
+ * @param {Actor} actor the fumbler
+ * @param {object} raw the card's `fumbleLevelDCSave` flag
+ * @returns {Promise<string[]>} the card's lines
+ */
+export async function resolveFumbleLevelDCSave(actor, raw) {
+  const roll = await new Roll(String(raw?.formula || "1d4")).evaluate();
+  const others = raw?.scope === "everyone"
+    ? Array.from(game.user?.targets ?? []).map((t) => t.actor).filter((a) => a && a !== actor)
+    : [];
+  const { basicSaveHit } = await import("../magic/area-save-workflow.mjs");
+  const saved = [];
+  for (const target of [actor, ...others]) {
+    const hit = await basicSaveHit({
+      caster: actor, target, save: raw.save, dc: Number(raw.dc), label: "Fumble",
+      amount: roll.total, type: raw.damageType || "bludgeoning", baseDamage: raw.baseDamage || "",
+      magical: false, area: false
+    });
+    saved.push(hit.line);
+  }
+  const saveName = raw.save === "reflex" ? "Reflex" : raw.save === "will" ? "Will" : "Fortitude";
+  const lines = [
+    `<strong>The blow:</strong> ${roll.formula} = <strong>${roll.total} ${raw.damageType || "bludgeoning"}</strong>; basic ${saveName} save, DC ${raw.dc} (Level DC, Hard).`,
+    ...saved,
+    ...(raw.scope === "everyone" && !others.length ? ["<em>No other creature targeted: only the fumbler saved.</em>"] : [])
+  ];
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    rolls: [roll],
+    content: `<div class="trg-prime trg-check-card"><header class="check-header"><div class="check-heading">`
+      + `<span class="check-actor">${actor.name}</span><h3>Fumble — the blow</h3></div></header>`
+      + lines.map((l) => `<p style="margin:2px 0">${l}</p>`).join("") + `</div>`
+  });
+  return lines;
+}
+
+/**
+ * "UNTIL YOU SPEND 2 INTERACT ACTIONS TO FREE YOURSELF", WHEN ITS BUTTON IS
+ * PRESSED (3.721.82, R-0144): the button had nothing listening for it
+ * either. Each Interact is 1 AP; in an encounter the AP must be there and
+ * are spent; the condition the row named is removed.
+ *
+ * @returns {Promise<boolean>} whether it was done
+ */
+export async function resolveFumbleInteractEscape(actor, raw) {
+  const interacts = Math.max(1, Math.trunc(Number(raw?.interacts) || 1));
+  const { ensureActionPoints, spendActionPoints } = await import("./action-points-workflow.mjs");
+  const label = `Free yourself (${interacts} Interact)`;
+  if (!(await ensureActionPoints(actor, String(interacts), label))) return false;
+  await spendActionPoints(actor, String(interacts), label);
+  const frees = raw?.frees ?? null;
+  if (frees && actor.hasCondition?.(frees)) await actor.toggleStatusEffect(frees, { active: false });
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="trg-prime trg-check-card"><p style="margin:2px 0"><strong>${actor.name} spends ${interacts} Interact action${interacts === 1 ? "" : "s"}</strong> and is free`
+      + `${frees ? `: ${CONDITIONS[frees]?.label ?? frees} removed` : ""}.</p></div>`
+  });
+  return true;
 }

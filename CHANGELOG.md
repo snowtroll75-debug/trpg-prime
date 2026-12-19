@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.82 — 19 December 2026: the fumble card's buttons do something
+
+Full notes in `release-notes-3.721.82.md` (R-0144). No migration, no compendium changes.
+
+- The save button on a fumble 100 did nothing (Graham, 19 December 2026). It now rolls the weapon's damage and makes the basic save against it: the degree decides the share, and a bad result rolls a critical injury. The "spend 2 Interact actions to free yourself" button did nothing either; it now spends the AP and removes the condition.
+
 ## 3.721.81 — 19 December 2026: In Sunlight is on the sheet, switched off
 
 Full notes in `release-notes-3.721.81.md` (R-0143). No migration, no compendium changes.

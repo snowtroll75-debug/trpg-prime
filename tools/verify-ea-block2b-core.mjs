@@ -210,7 +210,8 @@ const quiet = (fn) => async (...a) => { const e = console.error; console.error =
   ok("H keepsSpellbook is Learn a Spell's own test", /keepsSpellbook: async \(actor\) => \(await import\("\.\/magic\/learn-spell-workflow\.mjs"\)\)\.learnSpellEligible\(actor\),/.test(apw));
   const asw = read("module", "magic", "area-save-workflow.mjs");
   ok("H a basic save's damage may bypass every defence (vital sacrifice), the save still deciding how much",
-    /export async function basicSaveHit\(\{ caster = null, target, save, dc, label, formula = "", amount = null, type, baseDamage = "", ignoreDefences = false \}\) \{/.test(asw)
+    // 3.721.82 (R-0144) adds `magical`/`area` after it, defaulting as before.
+    /export async function basicSaveHit\(\{ caster = null, target, save, dc, label, formula = "", amount = null, type, baseDamage = "", ignoreDefences = false, magical = true, area = true \}\) \{/.test(asw)
     && /const packet = ignoreDefences \? \{ taken: dealt, immune: false \} : resolveAgainstDefences\(target\.system \?\? \{\}, \{/.test(asw)
     && /let dealt = Math\.floor\(base \* bs\.damageMultiplier\);/.test(asw));
   const learn = await imp("magic/learn-spell.mjs");

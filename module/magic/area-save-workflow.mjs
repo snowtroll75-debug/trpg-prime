@@ -28,7 +28,7 @@
  * @param {string} [opts.baseDamage] the spell's Base Damage, for a critical's extra dice
  * @returns {Promise<{line: string, degree: string, taken: number}>}
  */
-export async function basicSaveHit({ caster = null, target, save, dc, label, formula = "", amount = null, type, baseDamage = "", ignoreDefences = false }) {
+export async function basicSaveHit({ caster = null, target, save, dc, label, formula = "", amount = null, type, baseDamage = "", ignoreDefences = false, magical = true, area = true }) {
   const { TRGCheck } = await import("../dice/check.mjs");
   const { basicSavingThrow } = await import("../dice/resolution.mjs");
   const { criticalBonusDamage } = await import("./spell-damage.mjs");
@@ -85,8 +85,10 @@ export async function basicSaveHit({ caster = null, target, save, dc, label, for
     const packet = ignoreDefences ? { taken: dealt, immune: false } : resolveAgainstDefences(target.system ?? {}, {
       amount: dealt, type,
       creatureTypeSystem: ownedCreatureTypeSystem(target),
-      magical: true,
-      area: true
+      // A WEAPON'S BLOW IS NEITHER (3.721.82): the melee fumble's self-hit
+      // passes both false; every spell and area keeps the defaults.
+      magical: magical !== false,
+      area: area !== false
     });
     // Bracers of Armour absorb what their DR stopped (3.617.0, R17).
     const { drainBracers } = await import("../bracers-workflow.mjs");

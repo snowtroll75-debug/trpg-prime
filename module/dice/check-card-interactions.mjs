@@ -1547,6 +1547,38 @@ export function registerCheckCardListeners() {
      * leave a creature that had briefly been Injured for anything else
      * reading the state.
      */
+    /*
+     * THE TWO FUMBLE BUTTONS (3.721.82, R-0144). Printed on the Fumble! card
+     * from 3.582.0 with nothing listening: Graham, 19 December 2026, "when
+     * clicked it does nothing". The Level DC save (every table's 100) and the
+     * "spend 2 Interact actions to free yourself" escape. Each retires once
+     * done, as the critical rows' buttons beside them do.
+     */
+    for (const actionKey of ["fumbleLevelDCSave", "fumbleInteractEscape"]) {
+      for (const button of html.querySelectorAll?.(`[data-action="${actionKey}"]`) ?? []) {
+        if (message.getFlag(SYSTEM_ID, actionKey)?.applied) { button.disabled = true; continue; }
+        bindOnce(button, "click", async (event) => {
+          event.preventDefault();
+          const raw = message.getFlag(SYSTEM_ID, actionKey);
+          if (!raw || raw.applied) return;
+          const actor = await resolveActorHandle(raw.actorHandle);
+          if (!actor) { ui.notifications.warn("The creature on this card could not be found."); return; }
+          button.disabled = true;
+          try {
+            const { resolveFumbleLevelDCSave, resolveFumbleInteractEscape } = await import("../combat/fumble-riders-workflow.mjs");
+            const done = actionKey === "fumbleLevelDCSave"
+              ? await resolveFumbleLevelDCSave(actor, raw)
+              : await resolveFumbleInteractEscape(actor, raw);
+            if (done === false) { button.disabled = false; return; }
+            await message.setFlag(SYSTEM_ID, actionKey, { ...raw, applied: true });
+          } catch (err) {
+            button.disabled = false;
+            throw err;
+          }
+        });
+      }
+    }
+
     for (const button of html.querySelectorAll?.('[data-action="criticalRowEscape"]') ?? []) {
       bindOnce(button, "click", async (event) => {
         event.preventDefault();
