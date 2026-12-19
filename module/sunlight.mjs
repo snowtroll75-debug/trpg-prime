@@ -39,19 +39,36 @@ export const SUNLIGHT_CONDITIONS = Object.freeze([
 /**
  * The values to put back when the creature leaves the sunlight.
  *
- * What it held before is restored — unless something else has since raised
- * a condition past what the sunlight set, in which case that is left alone:
- * the sun is not taking away an injury the sun did not give.
+ * TAKE OFF WHAT THE SUN ADDED (3.721.79, R-0141), when `after` (what the
+ * creature held just after the sun's conditions went on) is recorded.
+ * Injured ADDS: a creature already injured 1 becomes injured 3 in the sun,
+ * and the old rule below read that 3 as "raised past the sun's 2 by
+ * something else" and left it, so the creature kept 2 Injured the sun had
+ * given. Found in the 3.721.79 live test. The sun's share is after − before;
+ * whatever has happened since, that share comes off and nothing more: the
+ * sun is not taking away an injury the sun did not give.
+ *
+ * WITHOUT `after` (a weakness applied before 3.721.79): the old rule. What
+ * it held before is restored, unless the value is now past what the sun
+ * sets, which is left alone.
  *
  * @param {object} before {key: value} held when the sunlight was applied
  * @param {object} current {key: value} held now
+ * @param {object|null} [after] {key: value} held just after it was applied
  * @returns {object} {key: value} to set (0 = remove)
  */
-export function sunlightRestore(before = {}, current = {}) {
+export function sunlightRestore(before = {}, current = {}, after = null) {
   const out = {};
+  const n = (o, key) => Math.max(0, Math.trunc(Number(o?.[key]) || 0));
   for (const { key, value } of SUNLIGHT_CONDITIONS) {
-    const now = Math.max(0, Math.trunc(Number(current?.[key]) || 0));
-    const was = Math.max(0, Math.trunc(Number(before?.[key]) || 0));
+    const now = n(current, key);
+    const was = n(before, key);
+    if (after) {
+      const share = Math.max(0, n(after, key) - was);
+      const target = Math.max(0, now - share);
+      if (target !== now) out[key] = target;
+      continue;
+    }
     if (now > value) continue;
     if (now !== was) out[key] = was;
   }

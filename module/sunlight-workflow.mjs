@@ -48,6 +48,10 @@ async function applySunlight(actor) {
   const { applyConditionTags } = await import("./combat/effect-application-workflow.mjs");
   const { conditionLabel } = await import("./conditions/condition-rules.mjs");
   await applyConditionTags(actor, SUNLIGHT_CONDITIONS.map((c) => ({ ...c, label: conditionLabel(c.key) })), {});
+  // AND WHAT IT HELD AFTER, so unticking takes off exactly the sun's share
+  // (Injured adds: 1 becomes 3). See sunlightRestore.
+  const after = Object.fromEntries(SUNLIGHT_CONDITIONS.map(({ key }) => [key, Number(actor.getConditionValue?.(key) ?? 0)]));
+  await actor.setFlag(SYSTEM_ID, SUNLIGHT_STATE_FLAG, { active: true, before, after, source: found.ability });
   return true;
 }
 
@@ -56,7 +60,7 @@ async function liftSunlight(actor) {
   const state = actor?.getFlag?.(SYSTEM_ID, SUNLIGHT_STATE_FLAG);
   if (!state?.active) return false;
   const current = Object.fromEntries(SUNLIGHT_CONDITIONS.map(({ key }) => [key, Number(actor.getConditionValue?.(key) ?? 0)]));
-  const restore = sunlightRestore(state.before ?? {}, current);
+  const restore = sunlightRestore(state.before ?? {}, current, state.after ?? null);
   await actor.unsetFlag(SYSTEM_ID, SUNLIGHT_STATE_FLAG);
   for (const [key, value] of Object.entries(restore)) {
     if (value > 0) await actor.toggleStatusEffect(key, { value, force: true });

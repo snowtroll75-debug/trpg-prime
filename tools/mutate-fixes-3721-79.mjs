@@ -20,6 +20,9 @@ const MUTATIONS = [
   { file: SW, name: "unticking lifts while another tick remains", from: "    if (actor && !inSunlight(actor)) liftSunlight(actor)", to: "    if (actor) liftSunlight(actor)", breaks: "C1" },
   { file: SW, name: "Weakness alone damages", from: '  if (announcement?.severity !== "vulnerability" || !(announcement.amount > 0)) return false;', to: '  if (!(announcement?.amount > 0)) return false;', breaks: "D2" },
   { file: SW, name: "Vulnerability damages out of the sun", from: "  if (!actor || !inSunlight(actor)) return false;", to: "  if (!actor) return false;", breaks: "D2" },
+  { file: M("module", "sunlight.mjs"), name: "the sun's share is never taken off (the old rule only)", from: "    if (after) {", to: "    if (false) {", breaks: "C4" },
+  { file: M("module", "sunlight.mjs"), name: "everything since is taken off too", from: "      const target = Math.max(0, now - share);", to: "      const target = Math.max(0, n(before, key));", breaks: "C5" },
+  { file: SW, name: "what it held after is not recorded", from: "{ active: true, before, after, source: found.ability }", to: "{ active: true, before, source: found.ability }", breaks: "C7" },
   { file: TW, name: "the old card comes back", from: "      await sunlightVulnerabilityAtTurnStart(actor, a);\n      continue;\n", to: "      await sunlightVulnerabilityAtTurnStart(actor, a);\n", breaks: "D1" }
 ];
 

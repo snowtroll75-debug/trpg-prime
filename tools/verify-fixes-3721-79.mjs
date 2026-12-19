@@ -50,8 +50,15 @@ const ts = read("module", "creature-turn-start-workflow.mjs");
 {
   ok("C1 unticking lifts it, unless still ticked by another effect", /Hooks\.on\("deleteActiveEffect", \(effect, _options, userId\) => \{\s*if \(userId !== game\.user\?\.id \|\| !isInSunlightStatus\(effect\?\.statuses\)\) return;[\s\S]{0,120}if \(actor && !inSunlight\(actor\)\) liftSunlight\(actor\)/.test(sw));
   const lift = sw.slice(sw.indexOf("async function liftSunlight"), sw.indexOf("export async function sunlightVulnerabilityAtTurnStart"));
-  ok("C2 restored through sunlightRestore, and no card", /const restore = sunlightRestore\(state\.before \?\? \{\}, current\);/.test(lift) && !/ChatMessage|card\(/.test(lift));
+  ok("C2 restored through sunlightRestore, and no card", /const restore = sunlightRestore\(state\.before \?\? \{\}, current, state\.after \?\? null\);/.test(lift) && !/ChatMessage|card\(/.test(lift));
   ok("C3 ticking posts no card either", !/ChatMessage|card\(/.test(sw.slice(sw.indexOf("async function applySunlight"), sw.indexOf("async function liftSunlight"))));
+  // Found in the live test: Injured adds, so injured 1 became 3, and the old restore kept the 3.
+  const r = (b, c, a) => JSON.stringify(SU.sunlightRestore(b, c, a));
+  ok("C4 unticking takes off exactly the sun's share: injured 1 → 3 in the sun → 1 again", r({ injured: 1, slowed: 0 }, { injured: 3, slowed: 2 }, { injured: 3, slowed: 2 }) === JSON.stringify({ injured: 1, slowed: 0 }));
+  ok("C5 what was added since the sun stays", r({ injured: 1, slowed: 0 }, { injured: 5, slowed: 2 }, { injured: 3, slowed: 2 }) === JSON.stringify({ injured: 3, slowed: 0 }));
+  ok("C6 a higher value the sun did not raise is untouched", r({ injured: 0, slowed: 3 }, { injured: 2, slowed: 3 }, { injured: 2, slowed: 3 }) === JSON.stringify({ injured: 0 }));
+  ok("C7 the workflow records what it held after, and hands it to the restore", /await actor\.setFlag\(SYSTEM_ID, SUNLIGHT_STATE_FLAG, \{ active: true, before, after, source: found\.ability \}\);/.test(sw) && /sunlightRestore\(state\.before \?\? \{\}, current, state\.after \?\? null\)/.test(sw));
+  ok("C8 a weakness recorded before 3.721.79 (no after) is restored the old way", r({ injured: 1, slowed: 0 }, { injured: 2, slowed: 2 }) === JSON.stringify({ injured: 1, slowed: 0 }) && r({ injured: 0, slowed: 0 }, { injured: 4, slowed: 2 }) === JSON.stringify({ slowed: 0 }));
 }
 
 /* D */
