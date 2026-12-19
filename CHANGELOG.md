@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.88 — 19 December 2026: the chat keeps hidden creatures hidden
+
+Full notes in `Reports/release-notes-3.721.88.md` (R-0150). No migration, no compendium changes.
+
+- A hidden creature's own chat messages go to the GM only. Players see a message that mentions a hidden creature with "an unseen creature" in place of its name and no picture of it (Graham, 19 December 2026).
+
 ## 3.721.87 — 19 December 2026: reports moved to Reports/
 
 Full notes in `Reports/release-notes-3.721.87.md` (R-0149). No game changes, no migration.

@@ -1,3 +1,14 @@
+## R-0150 — The chat keeps hidden creatures hidden (3.721.88)
+
+- **Asked by Graham**, 19 December 2026: "This is working but the chat log still gives the game away. So I need the chat log to not show any information to players involving actors that are hidden to them."
+- **Hidden to a player:** a token the GM has hidden, or a combatant the combat tracker hides.
+- **Added** `module/chat-secrecy.mjs` (rule) and `module/chat-secrecy-workflow.mjs` (hooks):
+  - **A hidden creature's own message** (speaker token hidden, or a linked actor whose tokens on the scene are all hidden) is made a whisper to the GMs in `preCreateChatMessage`, on the creating GM client. Its text never reaches a player.
+  - **A message that mentions one**, on a player's client (`renderChatMessageHTML`): each hidden name (unless a visible creature shares it) reads "an unseen creature", in text and in title/alt/tooltip attributes, and the hidden creature's pictures are removed.
+  - Revealing or hiding a token, or a combatant, re-draws the last 100 messages on players' screens.
+  - The GM's view is unchanged.
+- **Checks:** verify-fixes-3721-88; mutate-fixes-3721-88.
+
 ## R-0149 — Reports moved to Reports/ (3.721.87)
 
 - **Asked by Graham**, 19 December 2026: "My trg-prime system file is filling up with live-testing reports and release notes. I would like you to move all of these to an adjacent folder called Reports and moving forward place all such files in that folder." Asked, he chose the folder inside trg-prime and all the reports.
