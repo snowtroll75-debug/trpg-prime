@@ -1,3 +1,12 @@
+## R-0140 — The item sheet no longer saves worked-out values as entered ones (3.721.78)
+
+- **Reported by Graham**, 19 December 2026: during a session a weapon with a Potency I rune reached +6 item bonus to attack.
+- **Cause:** `_applyRunes` sets `system.attackBonus` to the entered value (`_source`) plus the runes' bonus, every preparation, correctly. The item sheet's Attack Bonus box showed that derived total under the stored field's name, and the sheet submits every field on any change (`submitOnChange`). So each save of the weapon's sheet, for any reason, wrote the total back as the entered value, and the rune was added on top again: +1, +2 … +6 after five saves. The same leak as R-0133 (the Wizard's HP field), on the item sheet.
+- **Same leak, two more fields:** a companion's natural attack grown by size (`_resizeNaturalAttack`): the grown damage saved as printed, and grown again from it; a natural attack's always-ready `equipped`, saved as stored.
+- **Fixed** in `module/sheets/item-sheet.mjs` and `templates/item/item-sheet.hbs`: the three boxes show and save the entered value (`_source`). Beside them: "+1 from runes: +N in all", the grown damage at its size, and "always ready".
+- **Not repaired automatically:** an entered bonus already inflated cannot be told from one a GM typed on purpose. A weapon that climbed should have its Attack Bonus box set back (to 0 for a pack weapon).
+- **Checks:** verify-fixes-3721-78; mutate-fixes-3721-78.
+
 ## R-0139 — A Spell Adder pays where the pool cannot (3.721.77)
 
 - **Found in the live test of R-0138**, 18 December 2026: Valmorius 2, 0 PP and one Spell Adder use left, cast Reaper's Resonance (1 PP) and was refused "costs 1 PP (1 base + 0 warp); only 0 remain" before the adder was offered. Graham: "Yes you should fix that". A Spell Adder casts a spell "with no power point cost" (the familiars pack's Spell Battery, which defines it).

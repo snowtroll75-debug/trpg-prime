@@ -36,7 +36,7 @@
           </label>
           <label class="checkbox-field">
             <span>Equipped</span>
-            <input type="checkbox" name="system.equipped" {{checked system.equipped}}>
+            <input type="checkbox" name="system.equipped" {{checked source.equipped}}>{{#if naturalAlwaysReady}}<small class="hint" data-tooltip="A natural attack is always ready; this box is only what is stored.">always ready</small>{{/if}}
           </label>
           <label class="checkbox-field">
             <span>Invested</span>
@@ -62,8 +62,8 @@
       <article class="ornate-card">
         <h2>Weapon</h2>
         <div class="field-grid four-column">
-          <label><span>Attack Bonus</span><input type="number" name="system.attackBonus" value="{{system.attackBonus}}"></label>
-          <label><span>Damage</span><input type="text" name="system.damage" value="{{system.damage}}"></label>
+          <label><span>Attack Bonus</span><input type="number" name="system.attackBonus" value="{{source.attackBonus}}"{{#if runeAttackBonus}} data-tooltip="As entered. Its runes add +{{runeAttackBonus}} (item), so attacks use +{{system.attackBonus}}."{{/if}}>{{#if runeAttackBonus}}<small class="hint">+{{runeAttackBonus}} from runes: +{{system.attackBonus}} in all</small>{{/if}}</label>
+          <label><span>Damage</span><input type="text" name="system.damage" value="{{source.damage}}"{{#if grownNaturalDamage}} data-tooltip="As printed. Grown to {{system.naturalSize}}, it deals {{grownNaturalDamage}}."{{/if}}>{{#if grownNaturalDamage}}<small class="hint">{{grownNaturalDamage}} at {{system.naturalSize}}</small>{{/if}}</label>
           <label><span>Damage Type</span>
             <select name="system.damageType">
               {{selectOptions damageTypeChoices selected=system.damageType}}
@@ -383,7 +383,7 @@
       <article class="ornate-card">
         <h2>Ammunition</h2>
         <div class="field-grid two-column">
-          <label><span>Damage</span><input type="text" name="system.damage" value="{{system.damage}}"></label>
+          <label><span>Damage</span><input type="text" name="system.damage" value="{{source.damage}}"></label>
           <label><span>Armour Rending</span><input type="number" name="system.armourRending" value="{{system.armourRending}}"></label>
           <label><span>Compatible Weapon Group</span><input type="text" name="system.compatibleWeaponGroup" value="{{system.compatibleWeaponGroup}}"></label>
           <label><span>Item Level</span><input type="number" name="system.itemLevel" value="{{system.itemLevel}}"></label>

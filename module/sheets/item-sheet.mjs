@@ -135,6 +135,20 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const context = await super._prepareContext(options);
     context.item = this.item;
     context.system = this.item.system;
+    // WHAT WAS ENTERED, NOT WHAT IS WORKED OUT (3.721.78, R-0140). Graham,
+    // 19 December 2026: a weapon with a Potency I rune reached +6 item bonus
+    // in a session. The Attack Bonus box showed `system.attackBonus`, which
+    // prepareDerivedData sets to the entered value PLUS the runes', and the
+    // sheet submits every field on any change, so each save wrote the total
+    // back as the entered value and the rune was added again: +1, +2 … +6.
+    // The same leak for a companion's grown natural-attack damage (grown
+    // again from the grown value) and a natural attack's always-ready
+    // `equipped`. The 3.721.71 Wizard HP bug, on the item sheet.
+    context.source = this.item._source?.system ?? {};
+    context.runeAttackBonus = Number(this.item.system?.runeAttackBonus ?? 0) || 0;
+    context.grownNaturalDamage = this.item.system?.naturalSize && this.item.system?.damage !== context.source.damage
+      ? String(this.item.system.damage ?? "") : "";
+    context.naturalAlwaysReady = Boolean(this.item.system?.equipped) && !context.source.equipped;
     context.editable = this.isEditable;
     context.typeLabel =
       this.item.type.charAt(0).toUpperCase() + this.item.type.slice(1);

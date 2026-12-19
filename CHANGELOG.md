@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.78 — 19 December 2026: a weapon's rune bonus no longer climbs
+
+Full notes in `release-notes-3.721.78.md` (R-0140). No migration, no compendium changes.
+
+- Saving a runed weapon's item sheet wrote the rune's bonus into the weapon's own Attack Bonus, so a Potency I weapon gained +1 each save (Graham saw +6 in a session). The box now shows and saves only what was entered, with the rune's bonus shown beside it. The same fix for a companion's grown natural-attack damage and a natural attack's "equipped". A weapon already affected needs its Attack Bonus set back by hand.
+
 ## 3.721.77 — 18 December 2026: a Spell Adder pays where the pool cannot
 
 Full notes in `release-notes-3.721.77.md` (R-0139). No migration, no compendium changes.
