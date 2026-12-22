@@ -449,7 +449,7 @@ eq("F3 the fumble table: melee, missile, thrown or unarmed",
   ["melee", "missile", "thrown", "unarmed", "unarmed", "thrown"]);
 ok("F3b the attack's fumble reads it, with the throw",
   /const category = fumbleTableFor\(swung, \{ thrown \}\);/.test(attackSrc)
-  && /rollFumbleCheck\(actor, weapon, \{ dcHalved: outcome\.fumbleDcHalved, weaponData, thrown: thrownAttack(?:, rerollOffered: !fumbleRerolled|, confirmed: fumbleConfirmedEarly)? \}\)/.test(attackSrc));
+  && /rollFumbleCheck\(actor, weapon, \{ dcHalved: outcome\.fumbleDcHalved, weaponData, thrown: thrownAttack(?:, rerollOffered: !fumbleRerolled|, confirmed: fumbleConfirmedEarly)?(?:, attackFace: [^\n]*?, melee: !isRanged)? \}\)/.test(attackSrc));
 /*
  * F4 PINNED TO ITS OWN CALL SITE AT 3.586.3.
  *

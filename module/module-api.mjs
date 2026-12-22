@@ -147,6 +147,12 @@ function emptyRegistry() {
     itemUseRefusal: new Map(),
     checkModifier: new Map(),
     /**
+     * Key → { active() } (CP-8; Codex 3.16, Chapter 28): a module's optional
+     * Chaos Results rules. Asked by `chaosRulesActive` each time, so the
+     * module's own setting turns them on and off. See `registerChaosRules`.
+     */
+    chaosRules: new Map(),
+    /**
      * Key → async (ctx) => {modifiers?, lines?} (3.672.0): asked before a
      * casting's check is rolled — Inner Tempest's Spiritual Distraction. See
      * magic/spell-check-gates.mjs.
@@ -1299,6 +1305,40 @@ export function registerCheckModifier(key, fn, moduleId = null) {
 /** [key, fn] pairs, in registration order. */
 export function registeredCheckModifiers() {
   return Array.from(registry.checkModifier.entries());
+}
+
+/**
+ * CHAPTER 28 CHAOS RESULTS (CP-8; TRG Prime Codex 3.16, optional rules;
+ * approved by Graham, 22 December 2026). The core flags Chaos and otherwise
+ * leaves the check as its total gives it. A module that carries Chapter 28
+ * registers here, and while its `active()` answers true:
+ *   - a skill check or saving throw that is Chaos is a Success, whatever
+ *     its total ("Replace the normal degree of success with Success, not
+ *     Critical or Heroic"): dice/check.mjs;
+ *   - an attack's unmodified 1 whose Fumble Check also shows an unmodified
+ *     1 is Chaos and not a fumble ("resolve Chaos instead of a confirmed
+ *     Fumble"): combat/attack-workflow.mjs, which announces it on
+ *     `trgPrimeAttackChaos`.
+ * With nothing registered, or `active()` false, nothing changes.
+ *
+ * @param {string} key
+ * @param {{active: () => boolean}} spec
+ */
+export function registerChaosRules(key, spec = {}, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof spec?.active !== "function") { problem(`registerChaosRules: "${key}" needs a key and an active() function`); return false; }
+  registry.chaosRules.set(k, spec);
+  noteContributor(moduleId);
+  return true;
+}
+
+/** Whether any registered module's Chapter 28 rules are in force right now. */
+export function chaosRulesActive() {
+  for (const spec of registry.chaosRules?.values?.() ?? []) {
+    // A module's fault is not the check's: a throwing `active` reads as off.
+    try { if (spec.active() === true) return true; } catch { /* off */ }
+  }
+  return false;
 }
 
 /** The first refusal reason for this use, or "". */

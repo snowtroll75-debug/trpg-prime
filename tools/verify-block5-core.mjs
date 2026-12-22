@@ -86,16 +86,17 @@ const mod = (...p) => import(new URL(`../module/${p.join("/")}`, import.meta.url
     /if \(check\.actor && !check\.flat && !check\.fumbleRerolled && !check\.presetDice && \["skill", "save"\]\.includes\(check\.type\)\n\s*&& (?:check\.outcome\?\.degree\?\.key === "fumble"|\["fumble", "blunder"\]\.includes\(check\.outcome\?\.degree\?\.key\)|rerollable)\) \{[\s\S]{0,420}offerFumbleReroll\(check\.actor, check\.type(?:, \{ degree: firstDegree(?:, subject: check\.subject)? \})?\);\n\s*if \(taken\) \{\n\s*check\.fumbleRerolled = true;\n\s*await check\.reroll\(\);/.test(ck));
   const aw = read("module", "combat", "attack-workflow.mjs");
   const early = aw.indexOf("  let fumbleConfirmedEarly = null;");
+  // D3 and D5 re-anchored for CP-8 (R-0154): the Fumble Check is told the attack's unmodified die and how it was made.
   ok("D3 an attack's fumble is confirmed and the reroll offered straight after the roll, for one who could take it",
     early > aw.indexOf("  let check = await TRGCheck.roll(attackCheckConfig);")
-    && /if \(risk && fumbleRerollAvailable\(actor, "attack"\)\) \{\n[^\n]*\n\s*fumbleConfirmedEarly = await confirmAttackFumble\(actor, weapon, \{ dcHalved, weaponData \}\);/.test(aw));
+    && /if \(risk && fumbleRerollAvailable\(actor, "attack"\)\) \{\n[^\n]*\n\s*fumbleConfirmedEarly = await confirmAttackFumble\(actor, weapon, \{ dcHalved, weaponData, attackFace: face, melee: !isRanged, thrown: thrownAttack \}\);/.test(aw));
   ok("D4 …rerolled IN PLACE, before the Strike spends anything (found in review): its ammunition, Aim, Aid, a once-rider, the multiple attack count",
     /check = await TRGCheck\.roll\(\{ \.\.\.attackCheckConfig, conditionalChoices: check\.conditionalChoices \?\? \[\], allowConviction: false(?:, checkReactionsBeforeAsked: true(?:, reactionAdvantages: check\.reactionAdvantages \?\? \[\](?:, reactionModifiers: check\.reactionModifiers \?\? \[\])?)?)? \}\);\n\s*fumbleRerolled = true;\n\s*fumbleConfirmedEarly = null;/.test(aw)
     && ["  const spinCarried = Math.max(0, Number(weaponData.spinBonus ?? 0));", "  if (aidDefence) await consumeAidBonus(targetActor, aidDefence.effect);", "    await setSharedMapCount(actor, attackIndex + mapSteps);"].every((n) => aw.indexOf(n) > early)
     && !/return rollWeaponAttack\(actor, weapon, \{\n\s*\.\.\.callOptions/.test(aw));
   ok("D5 a fumble confirmed early is not checked again; one averted early is not tabled",
-    /const fumbled = await rollFumbleCheck\(actor, weapon, \{ dcHalved: outcome\.fumbleDcHalved, weaponData, thrown: thrownAttack, confirmed: fumbleConfirmedEarly \}\);/.test(aw)
-    && /if \(confirmed === false\) return null;\n(?:[^\n]*\n){1,6}?\s*if \(confirmed !== true && !\(await confirmAttackFumble\(actor, weapon, \{ dcHalved, weaponData \}\)\)\) return null;\n\s*return fumbleTableAfterConfirmation\(actor, weapon, category\);/.test(aw));
+    /const fumbled = await rollFumbleCheck\(actor, weapon, \{ dcHalved: outcome\.fumbleDcHalved, weaponData, thrown: thrownAttack, confirmed: fumbleConfirmedEarly, attackFace: Math\.floor\(Number\(check\?\.dice\?\.unmodified \?\? 0\) \|\| 0\), melee: !isRanged \}\);/.test(aw)
+    && /if \(confirmed === false\) return null;\n(?:[^\n]*\n){1,6}?\s*if \(confirmed !== true && !\(await confirmAttackFumble\(actor, weapon, \{ dcHalved, weaponData, attackFace, melee, thrown \}\)\)\) return null;\n\s*return fumbleTableAfterConfirmation\(actor, weapon, category\);/.test(aw));
   const wf = read("module", "fumble-reroll-workflow.mjs");
   ok("D6 the reroll costs the reaction in combat and a counted use", /if \(row\.reaction && inCombat && !\(await spendReaction\(actor, row\.label, \{ traits: String\(row\.item\.system\?\.traits \?\? ""\) \}\)\)\) return null;/.test(wf) && /await row\.item\.update\(\{ "system\.usesValue": Math\.max\(0, itemUsesRemaining\(row\.item\) - 1\) \}\);/.test(wf));
 }

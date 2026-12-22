@@ -38,7 +38,7 @@ const MUTATIONS = [
   { name: "the attack's fumble is never confirmed early", file: AW, from: "    if (risk && fumbleRerollAvailable(actor, \"attack\")) {", to: "    if (false) {", breaks: "D3" },
   { name: "THE DEFECT: the reroll re-runs the whole Strike", file: AW, from: "          check = await TRGCheck.roll({ ...attackCheckConfig, conditionalChoices: check.conditionalChoices ?? [], allowConviction: false, checkReactionsBeforeAsked: true, reactionAdvantages: check.reactionAdvantages ?? [], reactionModifiers: check.reactionModifiers ?? [] });\n          fumbleRerolled = true;", to: "          return rollWeaponAttack(actor, weapon, { ...callOptions, apPaid: true, fumbleRerolled: true });\n          fumbleRerolled = true;", breaks: "D4" },
   { name: "the reroll may be offered again on the reroll", file: AW, from: "          fumbleRerolled = true;\n          fumbleConfirmedEarly = null;", to: "          fumbleConfirmedEarly = null;", breaks: "D4" },
-  { name: "a fumble confirmed early is checked again", file: AW, from: "thrown: thrownAttack, confirmed: fumbleConfirmedEarly });", to: "thrown: thrownAttack });", breaks: "D5" },
+  { name: "a fumble confirmed early is checked again", file: AW, from: "thrown: thrownAttack, confirmed: fumbleConfirmedEarly, attackFace:", to: "thrown: thrownAttack, attackFace:", breaks: "D5" },
   { name: "a fumble averted early is tabled anyway", file: AW, from: "  if (confirmed === false) return null;\n", to: "", breaks: "D5" },
   { name: "the reroll costs no reaction", file: FRW, from: "  if (row.reaction && inCombat && !(await spendReaction(actor, row.label, { traits: String(row.item.system?.traits ?? \"\") }))) return null;\n", to: "", breaks: "D6" },
   // E — C5

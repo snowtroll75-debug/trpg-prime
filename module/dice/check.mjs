@@ -203,6 +203,9 @@ export class TRGCheck {
     // and each further one is handed that same die (`presetDice`) to meet its
     // own DB with. Nothing is rolled again, so nothing can differ.
     this.presetDice = config.presetDice ?? null;
+    // CP-8: a caller whose check keeps its own Chaos rule passes `false`,
+    // and Chapter 28's "Chaos is a Success" is not applied to it.
+    this.chaosSuccess = config.chaosSuccess;
     // AND ITS CONVICTION DIE (3.669.1): the first creature's +1d6, if spent,
     // met again here; a later creature is never asked for its own.
     this.presetConvictionDie = Math.max(0, Math.trunc(Number(config.presetConvictionDie) || 0));
@@ -711,6 +714,7 @@ export class TRGCheck {
       chaos: chaosEnabled && this.dice.chaos,
       auto: difficulty?.auto ?? null
     };
+    await this.#chaosIsSuccess();
 
     this.outcome = this.#conditionForced(applyDegreeShift(buildOutcome({
       dieTotal: this.dice.total,
@@ -746,6 +750,32 @@ export class TRGCheck {
     return outcome;
   }
 
+  /**
+   * A CHAOS RESULT IS A SUCCESS (CP-8; TRG Prime Codex 3.16, Chapter 28,
+   * optional rules; approved by Graham, 22 December 2026): "Replace the
+   * normal degree of success with Success, not Critical or Heroic … Where
+   * it uses the Bonus Check Table, use the Success bonus." Only while a
+   * module's Chapter 28 rules are in force (`registerChaosRules`), only for
+   * a skill check or a saving throw, and never where the difficulty already
+   * decides the result or the caller keeps its own Chaos rule
+   * (`chaosSuccess: false`). Written into `auto`, which `buildOutcome`
+   * already reads as a forced Success with the Success Bonus Check value,
+   * and which the card stores, so a card rebuilt by a Conviction die or a
+   * late DC keeps it.
+   */
+  async #chaosIsSuccess() {
+    const said = "Chaos (Codex Chapter 28): the result is a Success, whatever the total.";
+    // A reroll asks again: an earlier throw's line does not outlive it.
+    if ((this.extraDetailLines ?? []).includes(said)) this.extraDetailLines = this.extraDetailLines.filter((text) => text !== said);
+    const args = this._outcomeArgs;
+    if (!args?.chaos || args.auto || this.flat || this.chaosSuccess === false) return;
+    if (!["skill", "save"].includes(this.type)) return;
+    const { chaosRulesActive } = await import("../module-api.mjs");
+    if (!chaosRulesActive()) return;
+    args.auto = "success";
+    this.#sayOnce(said);
+  }
+
   #sayOnce(text) {
     if ((this.extraDetailLines ?? []).includes(text)) return;
     this.extraDetailLines = [...(this.extraDetailLines ?? []), text];
@@ -764,8 +794,12 @@ export class TRGCheck {
     this.dice = this.die === "d100" ? await this.#rollD100() : await this.#rollD20();
     this._outcomeArgs = {
       ...(this._outcomeArgs ?? {}),
-      chaos: setting("chaosResults", false) && this.dice.chaos
+      chaos: setting("chaosResults", false) && this.dice.chaos,
+      // CP-8: the first throw may have been a Chaos Success; this one is
+      // read afresh from the difficulty, then asked the same question.
+      auto: DIFFICULTY_BY_KEY[this.difficulty]?.auto ?? null
     };
+    await this.#chaosIsSuccess();
     this.outcome = this.#conditionForced(applyDegreeShift(buildOutcome({
       dieTotal: this.dice.total,
       modifiers: this.modifiers,
@@ -1616,7 +1650,9 @@ export class TRGCheck {
     if (check.actor && !check.flat && check.outcome?.degree?.key) {
       globalThis.Hooks?.callAll?.("trgPrimeCheckResolved", {
         actor: check.actor, type: check.type, subject: check.subject, degree: check.outcome.degree.key,
-        traits: check.traits, sourceUuid: check.sourceUuid || "", label: check.label || ""
+        traits: check.traits, sourceUuid: check.sourceUuid || "", label: check.label || "",
+        // CP-8: the check was flagged Chaos (the "Chaos Results" setting).
+        chaos: Boolean(check.outcome.chaos)
       });
     }
 

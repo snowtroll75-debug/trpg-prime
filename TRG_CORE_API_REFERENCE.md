@@ -130,6 +130,15 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.92
+
+A seam for Codex Chapter 28 Chaos Results (CP-8, R-0154):
+
+- **`registerChaosRules(key, { active })`**: `active()` is asked each time and must return `true` for the rules to apply; a module reads its own setting there. While any registered module is active: a `skill` or `save` check flagged Chaos resolves as a Success (through `auto: "success"`, so the Bonus Check value is the Success one and a rebuilt card keeps it); an attack's unmodified 1 whose Fumble Check shows an unmodified 1 is Chaos and no fumble. A caller whose check keeps its own Chaos rule passes `chaosSuccess: false` to `TRGCheck.roll`.
+- **`trgPrimeAttackChaos`** (new hook): `{ attacker, weapon, trigger: "fumble-check", melee, thrown }`, fired in place of the fumble.
+- **`trgPrimeStrikeResolved`** carries `unmodified`, the attack's unmodified die.
+- **`trgPrimeCheckResolved`** carries `chaos`.
+
 ## Added in 3.721.59
 
 Seams for Dreams & Shadows Block 8 (R-0120):

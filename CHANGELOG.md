@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.92 — 22 December 2026: a seam for Codex Chapter 28 Chaos Results (CP-8)
+
+Full notes in `Reports/release-notes-3.721.92.md` (R-0154). No migration, no compendium changes. With no module registered, nothing changes.
+
+- New on the module API: `registerChaosRules(key, { active })`. While a registered module's `active()` is true:
+  - a skill check or saving throw flagged Chaos is a Success, whatever its total;
+  - an attack's unmodified 1 whose Fumble Check also shows an unmodified 1 is Chaos and not a fumble; announced on the new hook `trgPrimeAttackChaos`.
+- `trgPrimeStrikeResolved` carries `unmodified`; `trgPrimeCheckResolved` carries `chaos`.
+
 ## 3.721.91 — 19 December 2026: Hunt Prey chooses its prey from a list
 
 Full notes in `Reports/release-notes-3.721.91.md` (R-0153). No migration, no compendium changes.

@@ -50,7 +50,7 @@ import {
   registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare, registerDamageRoute, registerItemUseRefusal, registerCheckModifier, registerItemReleasePath,
   registerSpellCheckGate,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
-  registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
+  registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerChaosRules, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
   registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
@@ -195,6 +195,8 @@ export function buildModuleApi() {
     registerForcedMoveReaction: (key, react, moduleId) => registerForcedMoveReaction(key, react, moduleId),
     registerReloadStep: (key, step, moduleId) => registerReloadStep(key, step, moduleId),
     registerFumbleTable: (key, spec, moduleId) => registerFumbleTable(key, spec, moduleId),
+    // CP-8 (Codex Chapter 28): a module's optional Chaos Results rules.
+    registerChaosRules: (key, spec, moduleId) => registerChaosRules(key, spec, moduleId),
     // …AND ONCE THE TARGETS ARE FINAL (3.721.25): asked after the cast's own target picker.
     registerCastTargetRefusal: (key, refuse, moduleId) => registerCastTargetRefusal(key, refuse, moduleId),
     // A TELEPORT LATER THAN ITS CAST (3.685.1): no Spatial Awareness card at

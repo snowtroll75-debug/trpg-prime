@@ -42,7 +42,8 @@ const aw = read("module", "combat", "attack-workflow.mjs");
 // RE-ANCHORED AT 3.689.0: the hook also carries the natural die and the fumble (H22), so the span is longer.
 // A6 re-anchored at 3.721.16 (D57: the Strike says whether it was melee; D61's moved hit before the return).
 // …and at 3.721.58 (the announcement names its declared precision and range band): the window to the return is 6600.
-ok("A6 every Strike spends them after it has resolved, damage included", /check\.attackFumbled = confirmedFumble;[\s\S]{0,2400}await consumeOneAttackEffects\(targetActor, \{ kind: "weapon", melee: !isRanged, attackerUuid: actor\?\.uuid \?\? "" \}\);\s*\}\s*\/\/ A STRIKE RESOLVED \(3\.668\.0\)[^]{0,6600}?\n  return check;\n\}/.test(aw));
+// …and for CP-8 (R-0154: the announcement carries the attack's unmodified die): the window to the return is 6800.
+ok("A6 every Strike spends them after it has resolved, damage included", /check\.attackFumbled = confirmedFumble;[\s\S]{0,2400}await consumeOneAttackEffects\(targetActor, \{ kind: "weapon", melee: !isRanged, attackerUuid: actor\?\.uuid \?\? "" \}\);\s*\}\s*\/\/ A STRIKE RESOLVED \(3\.668\.0\)[^]{0,6800}?\n  return check;\n\}/.test(aw));
 ok("A7 …and so do a spell attack, a bomb and a spiritual weapon", /consumeOneAttackEffects\(targetActor, \{ kind: "spell", attackerUuid: actor\?\.uuid \?\? "" \}\)/.test(read("module", "magic", "cast-workflow.mjs"))
   && /consumeOneAttackEffects\(targetActor, \{ kind: "bomb", attackerUuid: actor\?\.uuid \?\? "" \}\)/.test(read("module", "alchemical-workflow.mjs"))
   && /consumeOneAttackEffects\(targetActor, \{ kind: "spiritualWeapon", attackerUuid: caster\?\.uuid \?\? "" \}\)/.test(read("module", "magic", "spiritual-weapon-workflow.mjs")));

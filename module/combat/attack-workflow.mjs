@@ -1,4 +1,4 @@
-import { nonCreatureToken } from "../module-api.mjs";
+import { nonCreatureToken, chaosRulesActive } from "../module-api.mjs";
 import { weaponGroupsOf, inWeaponGroup, inAnyWeaponGroup } from "../weapon-groups.mjs";
 import { summonedTraitsOf } from "../magic/control-register-workflow.mjs";
 import { DAMAGE_TYPES, SIZE_TABLE } from "../config.mjs";
@@ -3224,7 +3224,7 @@ export async function rollWeaponAttack(actor, weapon, {
     const { fumbleRerollAvailable } = await import("../fumble-reroll-workflow.mjs");
     if (risk && fumbleRerollAvailable(actor, "attack")) {
       const dcHalved = !(face <= window);
-      fumbleConfirmedEarly = await confirmAttackFumble(actor, weapon, { dcHalved, weaponData });
+      fumbleConfirmedEarly = await confirmAttackFumble(actor, weapon, { dcHalved, weaponData, attackFace: face, melee: !isRanged, thrown: thrownAttack });
       if (fumbleConfirmedEarly) {
         const { offerFumbleReroll } = await import("../fumble-reroll-workflow.mjs");
         const taken = await offerFumbleReroll(actor, "attack");
@@ -4367,7 +4367,8 @@ export async function rollWeaponAttack(actor, weapon, {
   if (outcome.fumbleRisk && !presetDice) {
     // CONFIRMED ALREADY (3.669.0) when Fortune's Reversal was asked and
     // declined: the fumble check is not rolled twice.
-    const fumbled = await rollFumbleCheck(actor, weapon, { dcHalved: outcome.fumbleDcHalved, weaponData, thrown: thrownAttack, confirmed: fumbleConfirmedEarly });
+    // CP-8: the Fumble Check is told the attack's own unmodified die and reach, for Chapter 28.
+    const fumbled = await rollFumbleCheck(actor, weapon, { dcHalved: outcome.fumbleDcHalved, weaponData, thrown: thrownAttack, confirmed: fumbleConfirmedEarly, attackFace: Math.floor(Number(check?.dice?.unmodified ?? 0) || 0), melee: !isRanged });
     confirmedFumble = Boolean(fumbled);
     // A WEAPON FUMBLE, ANNOUNCED (3.689.0, H22; Eldritch Arts' weapon runes'
     // drawbacks: Aetherfang "If the weapon is fumbled, the wielder takes 2d6
@@ -4513,6 +4514,8 @@ export async function rollWeaponAttack(actor, weapon, {
       attacker: actor, target: targetActor, weapon,
       hits: Boolean(outcome?.hits) && strikeLands, critical: outcome?.critical?.severity ?? null,
       melee: !isRanged, thrown: Boolean(thrownByDistance) || String(weaponData.attackMode ?? "").trim().toLowerCase() === "thrown",
+      // CP-8: the attack's unmodified die (Chapter 28 asks a 20 for Chaos).
+      unmodified: Math.floor(Number(check?.dice?.unmodified ?? 0) || 0),
       // 3.721.15 (D50): a thrown Strike that takes the bearer's melee benefits.
       meleeBenefits: !isRanged || Boolean(thrownAsMeleeLabel), thrownAsMelee: thrownAsMeleeLabel,
       isReaction: Boolean(isReaction), mapFrozen: Boolean(mapFrozen), optionLabel: String(optionLabel ?? ""),
@@ -6014,7 +6017,7 @@ function viciousStarves(actor, weapon) {
   return Boolean(defences?.resistances?.has?.("essence") || defences?.immunities?.has?.("essence"));
 }
 
-export async function rollFumbleCheck(actor, weapon, { dcHalved = false, weaponData = null, thrown = false, confirmed = null } = {}) {
+export async function rollFumbleCheck(actor, weapon, { dcHalved = false, weaponData = null, thrown = false, confirmed = null, attackFace = 0, melee = true } = {}) {
   // THE CHECK ALREADY MADE (3.669.0): `confirmed` true or false when the
   // Strike confirmed the fumble early, for Fortune's Reversal. False: it was
   // averted, and its card already said so.
@@ -6023,7 +6026,7 @@ export async function rollFumbleCheck(actor, weapon, { dcHalved = false, weaponD
   // unarmed, by what was swung and whether it was thrown.
   const swung = weaponData ?? weapon.system ?? {};
   const category = fumbleTableFor(swung, { thrown });
-  if (confirmed !== true && !(await confirmAttackFumble(actor, weapon, { dcHalved, weaponData }))) return null;
+  if (confirmed !== true && !(await confirmAttackFumble(actor, weapon, { dcHalved, weaponData, attackFace, melee, thrown }))) return null;
   return fumbleTableAfterConfirmation(actor, weapon, category);
 }
 
@@ -6032,7 +6035,7 @@ export async function rollFumbleCheck(actor, weapon, { dcHalved = false, weaponD
  * fumble, the check, and "Fumble Averted". Resolves true when the fumble
  * stands. The Strike asks it early when Fortune's Reversal could answer.
  */
-async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData = null } = {}) {
+async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData = null, attackFace = 0, melee = true, thrown = false } = {}) {
   // THE WEAPON AS IT WAS SWUNG (3.575.0): metal bracers make an Unarmed
   // Strike a gauntlet attack, with the gauntlet's fumble DC. The caller
   // passes what it attacked with; the document is the fallback.
@@ -6104,6 +6107,26 @@ async function confirmAttackFumble(actor, weapon, { dcHalved = false, weaponData
     await postCard(actor, "Fumble", [
       line(`<strong>${weapon.name} is Vicious, and its magic must be fed.</strong> ${actor.name} resists essence, so the 1 is an automatic fumble — no check.`)
     ]);
+  }
+
+  /*
+   * CHAOS, NOT A FUMBLE (CP-8; TRG Prime Codex 3.16, Chapter 28, optional
+   * rules; approved by Graham, 22 December 2026): "UNMODIFIED 1: Make the
+   * normal Fumble Check … If its unmodified die shows 1, resolve Chaos
+   * instead of a confirmed Fumble. The initial attack still misses … An
+   * unmodified 2 which triggers a Fumble Check due to non-proficiency does
+   * not qualify." Only while a module's Chapter 28 rules are in force. It
+   * leaves by the averted path: no fumble table, no `trgPrimeWeaponFumble`,
+   * and no fumble for Double Slice to read ("A Chaos result is not a
+   * Fumble for the rule which makes the other Strike miss"). Vicious's
+   * automatic fumble rolls no check, so it has no die to be Chaos.
+   */
+  if (check && attackFace === 1 && Number(check.dice?.unmodified) === 1 && chaosRulesActive()) {
+    await postCard(actor, "Chaos", [
+      line("The Fumble Check shows an unmodified 1: Chaos instead of a fumble (Codex Chapter 28). The attack is a miss.")
+    ]);
+    Hooks.callAll("trgPrimeAttackChaos", { attacker: actor, weapon, trigger: "fumble-check", melee: Boolean(melee), thrown: Boolean(thrown) });
+    return false;
   }
 
   if (check?.outcome?.degree?.success) {
