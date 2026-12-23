@@ -3891,10 +3891,13 @@
           <input
             type="text"
             name="system.details.traits"
-            value="{{system.details.traits}}"
+            value="{{traitsStored}}"
             placeholder="Mindless, Construct, Evil, Undead…"
             data-tooltip="Appendix 3 traits this creature itself carries. Mindless applies -25 racial to Intelligence and Charisma and grants immunity to mental effects and damage; Construct grants immunity to Essence; an alignment trait (Good, Evil, Chaos, Order) determines which aligned damage can harm it."
           >
+          {{#if traitsGranted}}
+            <p class="hint trg-defence-granted" data-tooltip="Added by effects on this creature (its race, feats, abilities, items, conditions). Not typed here, so not saved here: change the effect to change these.">Also from effects: {{traitsGranted}}</p>
+          {{/if}}
 
           {{!-- GRANTED TRAITS (3.314.0). Shown BESIDE the input, never in it.
                 A Form spell's traits are derived from the active effect that

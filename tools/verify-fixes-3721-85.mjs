@@ -28,7 +28,7 @@ const mig = read("module", "migration.mjs");
   const fn = mig.slice(mig.indexOf("async function migrateCharacterTokenLinks"), mig.indexOf("export async function migrateLevelXP"));
   ok("B1 only an unlinked character's prototype is linked", /if \(actor\?\.type !== "character" \|\| actor\.prototypeToken\?\.actorLink !== false\) continue;\s*await actor\.update\(\{ "prototypeToken\.actorLink": true \}\);/.test(fn));
   ok("B2 placed unlinked character tokens are listed, never updated", /if \(token\.actorLink\) continue;[\s\S]*if \(base\?\.type === "character"\) placed\.push\(/.test(fn) && !/token\.update\(/.test(fn));
-  ok("B3 the pass runs at schema 3.721.85", /export const TRG_SCHEMA_VERSION = "3\.721\.85";/.test(mig) && /runIf\("3\.721\.85", "every player character's token linked",\s*\(\) => migrateCharacterTokenLinks\(actors\)\)/.test(mig));
+  ok("B3 the pass runs at schema 3.721.85", /export const TRG_SCHEMA_VERSION = "3\.721\.(?:8[5-9]|9\d)";/ /* 3.721.85 or later: raised at 3.721.95 (R-0157) */.test(mig) && /runIf\("3\.721\.85", "every player character's token linked",\s*\(\) => migrateCharacterTokenLinks\(actors\)\)/.test(mig));
   ok("B4 …and its report names both lists", /result\.tokenLinks\?\.length/.test(mig) && /result\.unlinkedPlaced\?\.length/.test(mig));
 }
 

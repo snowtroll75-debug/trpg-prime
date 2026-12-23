@@ -106,3 +106,22 @@ export function defenceEntriesAddedBy(change, key) {
   if (String(change?.key ?? "") !== `system.combat.${key}`) return [];
   return defenceListEntries(change?.value);
 }
+
+/**
+ * The entries an effect change adds to the Creature Traits line: the value of
+ * a change on `system.details.traits` (", Vesperyn").
+ *
+ * NEW at 3.721.95. The traits line had the fault 3.666.4 fixed for the three
+ * defence lists and was left out of that fix: the sheet's Creature Traits box
+ * was filled from the derived value and saved on every change, so a feat or
+ * race that grants a trait this way stored one more copy at each save. Graham,
+ * 23 December 2026: "why Vesperyn 51 times?" The same three rules apply
+ * (`tidyDefenceList`, `grantedDefenceEntries`, `bakedDefenceList`).
+ *
+ * @param {object} change an Active Effect change
+ * @returns {string[]}
+ */
+export function traitEntriesAddedBy(change) {
+  if (String(change?.key ?? "") !== "system.details.traits") return [];
+  return defenceListEntries(change?.value);
+}

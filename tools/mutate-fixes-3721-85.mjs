@@ -15,7 +15,7 @@ const MUTATIONS = [
   { file: AC, name: "the incoming data wins again", from: "    if (isCharacter) prototypeToken.actorLink = true;\n", to: "", breaks: "A1" },
   { file: MG, name: "every actor linked, NPCs too", from: 'if (actor?.type !== "character" || actor.prototypeToken?.actorLink !== false) continue;', to: "if (actor.prototypeToken?.actorLink !== false) continue;", breaks: "B1" },
   { file: MG, name: "placed copies converted", from: 'if (base?.type === "character") placed.push({ token: token.name, actor: base.name, scene: scene.name });', to: 'if (base?.type === "character") { placed.push({ token: token.name, actor: base.name, scene: scene.name }); await token.update({ actorLink: true }); }', breaks: "B2" },
-  { file: MG, name: "the schema not bumped", from: 'export const TRG_SCHEMA_VERSION = "3.721.85";', to: 'export const TRG_SCHEMA_VERSION = "3.721.52";', breaks: "B3" },
+  { file: MG, name: "the schema not bumped", from: 'export const TRG_SCHEMA_VERSION = "3.721.95";', to: 'export const TRG_SCHEMA_VERSION = "3.721.52";', breaks: "B3" },
   { file: MG, name: "the placed copies not reported", from: "    if (result.unlinkedPlaced?.length) {", to: "    if (false) {", breaks: "B4" }
 ];
 

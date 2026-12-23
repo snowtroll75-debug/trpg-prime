@@ -732,6 +732,14 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       [key, tidyDefenceList(storedCombat[key])]));
     context.defenceGranted = Object.fromEntries(DEFENCE_LIST_KEYS.map((key) =>
       [key, grantedDefenceEntries(system.combat?.[key], storedCombat[key]).join(", ")]));
+    // THE CREATURE TRAITS BOX TOO (3.721.95). It showed the derived line, so
+    // a feat or race that adds a trait by effect (Vesperyn, Unliving,
+    // Half-Orc) had it stored once more at every save: one character held
+    // "Vesperyn" 107 times. The box holds what was typed; what effects add
+    // is listed under it.
+    const storedTraits = actor._source?.system?.details?.traits;
+    context.traitsStored = tidyDefenceList(storedTraits);
+    context.traitsGranted = grantedDefenceEntries(system.details?.traits, storedTraits).join(", ");
     context.showEffectInternals = Boolean(actor.getFlag(SYSTEM_ID, SHOW_INTERNALS_FLAG));
     // Whether the Attributes breakdown (folded into Summary, 3.219.0) is
     // open. An INSTANCE flag, not an actor flag: this sheet submits on

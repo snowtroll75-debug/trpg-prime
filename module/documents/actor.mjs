@@ -3392,13 +3392,6 @@ function actorStatRowEntries(actor) {
 }
 
 function prepareTextLists(system) {
-  const tidy = (value) =>
-    String(value ?? "")
-      .split(/[,;]/)
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .join(", ");
-
   // EACH ENTRY ONCE (3.666.4). The old sheet saved the derived list, so an
   // effect's entries could be stored as well as granted, and read
   // "disease, poison, disease, poison". See defence-lists.mjs.
@@ -3407,7 +3400,10 @@ function prepareTextLists(system) {
       if (typeof system.combat[key] === "string") system.combat[key] = tidyDefenceList(system.combat[key]);
     }
   }
+  // THE TRAITS LINE TOO (3.721.95). Feats and races add to it the same way,
+  // and the old sheet stored what they add: a character read "Vesperyn" 51
+  // times. Each trait once, the first spelling kept.
   if (system.details && typeof system.details.traits === "string") {
-    system.details.traits = tidy(system.details.traits);
+    system.details.traits = tidyDefenceList(system.details.traits);
   }
 }

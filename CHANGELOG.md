@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.95 — 23 December 2026: a granted trait is no longer stored again at every save
+
+Full notes in `Reports/release-notes-3.721.95.md` (R-0157).
+
+- **The Creature Traits box holds what was typed.** It showed the line with effects already added, and the sheet saves the whole form on every change, so a feat, race or ability that grants a trait by effect (Vesperyn, Unliving, Half-Orc) had it stored once more at each save. Graham, 23 December 2026: "why Vesperyn 51 times?" What effects add is now listed under the box, read only, as it is for Resistances, Immunities and Weaknesses since 3.666.4.
+- **Each trait reads once**, whatever is stored.
+- **Existing characters are cleaned** the first time a Gamesmaster opens the world: a stored line with a repeated trait loses its repeats and the traits its effects still grant. A line with no repeat is left exactly as typed. The migration notice names each actor changed.
+- No trait a character has is lost: the effect goes on granting it.
+
 ## 3.721.94 — 23 December 2026: Average Party Level rounds down (CR-1)
 
 Full notes in `Reports/release-notes-3.721.94.md` (R-0156).

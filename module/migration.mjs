@@ -110,7 +110,8 @@ const WORLD_SCHEMA_SETTING = "worldSchemaVersion";
 // 3.721.51: the Arcanist keeps the Spellbook — existing Arcanists given or adopting one (Graham, 14 Dec 2026, Q3).
 // 3.721.52: and again, so owned Arcanist notes name the Spellbook (R-0113; the effect-repairs pass).
 // 3.721.85: every player character's prototype token linked (Graham, 19 Dec 2026; R-0147).
-export const TRG_SCHEMA_VERSION = "3.721.85";
+// 3.721.95: stored Creature Traits lines cleaned of the copies their effects grant (Graham, 23 Dec 2026; R-0157).
+export const TRG_SCHEMA_VERSION = "3.721.95";
 
 /**
  * Register the hidden world setting used to determine whether a migration is
@@ -294,6 +295,9 @@ export async function checkWorldMigration() {
     }
     if (result.bakedDefences?.length) {
       alsoDid.push(`${result.bakedDefences.length} stored defence list(s) cleaned of copies their effects already grant (${result.bakedDefences.map((r) => `${r.owner}: ${r.list}`).join(", ")})`);
+    }
+    if (result.bakedTraits?.length) {
+      alsoDid.push(`${result.bakedTraits.length} Creature Traits line(s) cleaned of copies their effects already grant (${result.bakedTraits.map((r) => `${r.owner}: ${r.from} entries to ${r.to ? `"${r.to}"` : "none typed"}`).join(", ")})`);
     }
     if (result.focusDefaults?.length) {
       alsoDid.push(`${result.focusDefaults.length} Focus feat(s) and abilit(ies) with no use count given their one use (${result.focusDefaults.map((r) => `${r.owner}: ${r.item}`).join(", ")})`);
@@ -989,6 +993,14 @@ export async function migrateWorldData(fromVersion = "") {
     () => migrateCharacterTokenLinks(actors))) ?? null;
   result.tokenLinks = tokenLinks?.linked ?? [];
   result.unlinkedPlaced = tokenLinks?.placed ?? [];
+
+  // 3.721.95 — EFFECT ENTRIES BAKED INTO THE STORED CREATURE TRAITS LINE
+  // (Graham, 23 Dec 2026: "why Vesperyn 51 times?"; R-0157). The fault
+  // 3.666.4 fixed for the defence lists, on the one line it left out. See
+  // defence-lists.mjs and migrateBakedTraits.
+  const bakedTraits = (await runIf("3.721.95", "feat, race and ability traits baked into the stored Creature Traits line",
+    () => migrateBakedTraits(actors, tokenActors))) ?? [];
+  result.bakedTraits = bakedTraits;
 
   const actorUpdates = buildUpdates(actors);
 
@@ -2681,6 +2693,47 @@ async function migrateBakedDefenceLists(actors = [], tokenActors = []) {
       await actor.update(update);
     } catch (error) {
       console.error(`TRG Prime | baked defence lists could not be cleaned for "${actor.name}"`, error);
+    }
+  }
+  return report;
+}
+
+/**
+ * A stored Creature Traits line that effects' entries were baked into
+ * (3.721.95).
+ *
+ * The traits line had the fault 3.666.4 fixed for the defence lists: the
+ * sheet's box was filled from the derived line and saved on every change, so
+ * a feat or race that adds a trait by effect had it stored once more at each
+ * save (Graham's Valmorious held "Vesperyn" 107 times). Cleaned by the same
+ * rule, `bakedDefenceList`: a line with a repeated trait loses its repeats and
+ * every trait an effect on the actor still grants; a line with no repeat is
+ * the GM's typing and is not touched.
+ *
+ * Not exported: the harness reads it by source. World actors and unlinked
+ * tokens.
+ *
+ * @returns {Promise<Array<{owner: string, from: number, to: string}>>}
+ */
+async function migrateBakedTraits(actors = [], tokenActors = []) {
+  const { bakedDefenceList, traitEntriesAddedBy } = await import("./defence-lists.mjs");
+  const report = [];
+  for (const actor of [...actors, ...tokenActors]) {
+    const stored = actor?._source?.system?.details?.traits;
+    if (typeof stored !== "string" || !stored.trim()) continue;
+    const effects = typeof actor.allApplicableEffects === "function"
+      ? Array.from(actor.allApplicableEffects())
+      : Array.from(actor.effects ?? []);
+    const granted = effects
+      .filter((e) => !e?.disabled)
+      .flatMap((e) => Array.from(e?.changes ?? []).flatMap((c) => traitEntriesAddedBy(c)));
+    const cleaned = bakedDefenceList(stored, granted);
+    if (cleaned === null || cleaned === stored) continue;
+    try {
+      await actor.update({ "system.details.traits": cleaned });
+      report.push({ owner: actor.name, from: stored.split(/[,;]/).filter((part) => part.trim()).length, to: cleaned });
+    } catch (error) {
+      console.error(`TRG Prime | the baked Creature Traits line could not be cleaned for "${actor.name}"`, error);
     }
   }
   return report;
