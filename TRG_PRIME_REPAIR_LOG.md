@@ -1,3 +1,12 @@
+## R-0156 — Average Party Level rounds down (3.721.94; CR-1)
+
+- **Ruled by Graham**, 22 December 2026, on the TRG Prime Codex audit's question about rounding: "The default as explained in the Core Rulebook is always round down unless a specific rule states otherwise." Released on his word, 23 December 2026: "Yes please release".
+- **Before:** `averagePartyLevel` in `module/rewards.mjs` returned `Math.floor(exact + 0.5)`: the nearest level, a half rounding up. Levels 7, 7, 6, 6 gave APL 7.
+- **Changed:** it returns `Math.floor(exact)`. One line and its comment. The exact average is still returned.
+- **Not changed:** its two callers, `module/party-dashboard.mjs` and `module/party-rewards-workflow.mjs`; the EL − APL table; Effective Level.
+- **Harness:** `verify-block38-rewards` A8 re-anchored to the ruling (7/7/6/6 gives 6; 4/5 gives 4; 5/5/5/6 and 6/6/6/5 give 5) and `mutate-block38-rewards` now breaks it both ways (nearest, and up). `verify-party-sheet-stage2` D3 re-anchored (3.5 gives 3). No new pair: the rule is one the existing pair already holds.
+- **Checks:** `verify:names`, `verify:callers` and `verify:self` pass. All 509 per-rule verify files pass (every one but `verify-checks-read-source`, which does not finish in the container it was run in). Of the 505 mutation files, 13 were run: the 7 that read `rewards.mjs` or the party sheet's summary and 6 others that carry the version anchor; all 13 pass. The other 492 were not run. A static count of every mutation anchor against `rewards.mjs` shows only the two re-anchored here changed. Not run live before release.
+
 ## R-0155 — A level rule a module can supply (3.721.93; CP-1 and CP-2)
 
 - **Asked by Graham**, 23 December 2026, on the TRG Prime Codex module's proposals CP-1 and CP-2: "1. Yes"; and on Class Bonus for creatures, "2. Yes, class bonus keeps increasing in the same increments". Released on his word the same day: "Yes, please merge".

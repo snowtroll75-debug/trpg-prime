@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.94 — 23 December 2026: Average Party Level rounds down (CR-1)
+
+Full notes in `Reports/release-notes-3.721.94.md` (R-0156).
+
+- **Average Party Level rounds down.** It rounded to the nearest level, a half up: levels 7, 7, 6, 6 read as APL 7. Graham, 22 December 2026: "The default as explained in the Core Rulebook is always round down unless a specific rule states otherwise." They now read as APL 6.
+- **Who sees a difference:** a party whose average level has a fraction of one half or more. Its APL is one lower, so the same encounter sits one row higher on the EL − APL table. The party sheet's summary and the rewards card both read the one function.
+- The exact average is still shown beside it.
+
 ## 3.721.93 — 23 December 2026: a level rule a module can supply (CP-1, CP-2)
 
 Full notes in `Reports/release-notes-3.721.93.md` (R-0155).
