@@ -38,6 +38,8 @@ const sheet = read("module", "sheets", "actor-sheet.mjs");
   ok("B3 creatures already in the world, once, by the active GM", /Hooks\.once\("ready", \(\) => \{\s*if \(!game\.user\?\.isActiveGM\) return;[\s\S]{0,120}for \(const actor of game\.actors \?\? \[\]\) await ensureInSunlightCondition\(actor\);/.test(sw));
   const drop = sw.slice(sw.indexOf("async function dropInSunlightCondition"), sw.indexOf("/**\n * In Sunlight ticked or unticked."));
   ok("B4 losing the ability lifts the weakness, then removes the condition", /if \(!actor \|\| sunlightAbilityOf\(actor\)\) return false;/.test(drop) && drop.indexOf("await liftSunlight(actor);") > 0 && drop.indexOf("await liftSunlight(actor);") < drop.indexOf("deleteEmbeddedDocuments") && /Hooks\.on\("deleteItem"[\s\S]{0,200}dropInSunlightCondition\(item\.parent\)/.test(sw));
+  // B4b ADDED with the fix that follows 3.721.95 (R-0158): a template coming off removes its items in one go.
+  ok("B4b one removal at a time per actor (a Vampire template coming off logged seventeen failures)", /if \(dropping\.has\(key\)\) return dropping\.get\(key\);/.test(drop) && /dropping\.set\(key, run\);\s*try \{ return await run; \} finally \{ dropping\.delete\(key\); \}/.test(drop) && drop.indexOf("if (dropping.has(key))") < drop.indexOf("inSunlightEffects(actor)"));
 }
 
 /* C */

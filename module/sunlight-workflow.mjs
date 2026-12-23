@@ -139,11 +139,24 @@ const ensuring = new Map();
 /** The ability gone: the condition goes too, lifting the weakness first. */
 async function dropInSunlightCondition(actor) {
   if (!actor || sunlightAbilityOf(actor)) return false;
-  const ids = inSunlightEffects(actor).map((e) => e.id);
-  await liftSunlight(actor);
-  if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
-  return ids.length > 0;
+  // ONE AT A TIME PER ACTOR HERE TOO (found live, 23 December 2026). A
+  // template taken off removes its items in one go, each fires deleteItem,
+  // and each read the condition before the first had deleted it: a Vampire
+  // template coming off logged "In Sunlight remove failed ... does not
+  // exist" seventeen times. The character was right; the console was not.
+  const key = actor.uuid ?? actor.id;
+  if (dropping.has(key)) return dropping.get(key);
+  const run = (async () => {
+    const ids = inSunlightEffects(actor).map((e) => e.id);
+    await liftSunlight(actor);
+    if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+    return ids.length > 0;
+  })();
+  dropping.set(key, run);
+  try { return await run; } finally { dropping.delete(key); }
 }
+/** Removals running, by actor. */
+const dropping = new Map();
 
 /**
  * In Sunlight ticked or unticked. Run by the client that made the change (a

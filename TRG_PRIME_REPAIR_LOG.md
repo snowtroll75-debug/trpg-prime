@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0159 — The In Sunlight condition is removed once (not yet released)
+
+- **Found** in the TRG Prime Codex's live checks, 23 December 2026; fix asked for by Graham the same day ("Yes please"). To go out with the next release.
+- **What was wrong:** when a creature loses its Sunlight ability, `dropInSunlightCondition` in `module/sunlight-workflow.mjs` removes its In Sunlight condition. A template coming off (Fiends & Fables' Vampire) deletes its items in one go; each deletion ran the removal, and each read the condition before the first had deleted it. Seventeen of them then failed with "In Sunlight remove failed ... does not exist" in the console. The character ended up correct.
+- **Changed:** one removal at a time per actor, as `ensureInSunlightCondition` has had for adding it since 3.721.81. A removal already running for the actor is waited on.
+- **Harness:** `verify-fixes-3721-81` B4b; `mutate-fixes-3721-81` gains "removals run side by side again" and its "removed without lifting" mutation is re-anchored. Both pass, with `verify-`/`mutate-fixes-3721-79` and `-rolled-auras-sunlight`; `verify:names` and `verify:callers` pass. The rest of the harness was not re-run for this change.
+- **Live** (Foundry v14 build 367, world "Test", the changed file installed for the check and the released file put back afterwards): Vampire applied to a copy of a player character and removed. Before: 17 warnings. After: none; the condition and the Sunlight Weakness ability both gone.
+
 ## R-0157 — A granted trait is no longer stored again at every save (3.721.95)
 
 - **Asked by Graham**, 23 December 2026, of a character whose traits read "Vesperyn" 51 times: "why Vesperyn 51 times?" Fix and release on his word the same day: "Yes make the traits fix".

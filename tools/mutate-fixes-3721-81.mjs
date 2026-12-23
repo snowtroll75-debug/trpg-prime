@@ -19,7 +19,8 @@ const MUTATIONS = [
   { file: SW, name: "given to any creature", from: "    if (!sunlightAbilityOf(actor) || inSunlightEffects(actor).length) return false;", to: "    if (inSunlightEffects(actor).length) return false;", breaks: "B1" },
   { file: SW, name: "checks run side by side again", from: "  if (ensuring.has(key)) return ensuring.get(key);\n", to: "", breaks: "B1b" },
   { file: SW, name: "not given on gaining the ability", from: "    ensureInSunlightCondition(item.parent).catch(warn(\"add\"));", to: "", breaks: "B2" },
-  { file: SW, name: "removed without lifting", from: "  await liftSunlight(actor);\n  if (ids.length)", to: "  if (ids.length)", breaks: "B4" },
+  { file: SW, name: "removed without lifting", from: "    await liftSunlight(actor);\n    if (ids.length)", to: "    if (ids.length)", breaks: "B4" },
+  { file: SW, name: "removals run side by side again", from: "  if (dropping.has(key)) return dropping.get(key);\n", to: "", breaks: "B4b" },
   { file: AC, name: "the toggle deletes and re-adds again", from: '    if (statusId === "inSunlight") {', to: '    if (false) {', breaks: "C1" }
 ];
 
