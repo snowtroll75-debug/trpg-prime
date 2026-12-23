@@ -8,3 +8,8 @@
 
 ## Checks
 
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- All 511 per-rule verify files pass on this version, `verify-checks-read-source` included (11 minutes).
+- Mutation files: 107 of 506 run on this version, all pass: every one that carries the version or schema anchor and the three that read the Sunlight workflow. The other 399 passed on 3.721.95 or on the branch this release was built from (R-0158), and a static count of every mutation anchor against the one changed source file, `module/sunlight-workflow.mjs`, shows only the two re-anchored here moved.
+- Live, before release, with the changed file installed for the check (Foundry v14 build 367, world "Test"): Vampire applied to and removed from a copy of a player character with no console warning, where there were seventeen; the condition and the Sunlight Weakness ability both gone.
+- The schema version stays at 3.721.95: the tools that mutate the schema stamp keep that anchor.
