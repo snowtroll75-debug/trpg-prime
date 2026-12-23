@@ -132,7 +132,7 @@ const speedOf = (a) => Number(a.system?.combat?.movement?.land?.total ?? 0);
   const one = D.partySummary({ rows: [row("Solo", 4, 30)], coinGP: 1.234 });
   equal("D2 one member: APL is their level, the pace their Speed, coin to the copper", [one.members, one.apl.apl, one.speed, one.pacedBy, one.coinGP], [1, 4, 30, "Solo", 1.23]);
   const six = D.partySummary({ rows: [row("A", 1, 30), row("B", 2, 25), row("C", 3, 30), row("D", 4, 20), row("E", 5, 35), row("F", 6, 20)], coinGP: 0 });
-  equal("D3 six members: APL 3.5 rounds to 4; the FIRST of the slowest sets the pace", [six.members, six.apl.apl, six.apl.exact, six.speed, six.pacedBy], [6, 4, 3.5, 20, "D"]);
+  equal("D3 six members: APL 3.5 rounds down to 3 (CR-1); the FIRST of the slowest sets the pace", [six.members, six.apl.apl, six.apl.exact, six.speed, six.pacedBy], [6, 3, 3.5, 20, "D"]);
   const mixed = [];
   for (let i = 0; i < 20; i += 1) mixed.push(row(`M${i}`, (i % 10) + 1, 25 + (i % 3) * 5, { isNPC: i % 4 === 0 }));
   mixed.push({ name: "(missing actor)", missing: true, status: "missing" }, { name: "Rex", missing: true, status: "ineligible" });

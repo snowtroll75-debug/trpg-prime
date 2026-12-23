@@ -82,8 +82,9 @@ const TEMPLATE = JSON.parse(read("template.json"));
     R.encounterSummary({ creatures: [], apl: 3, threat: "veryEasy", members: 4 }).budget === 400
     && R.encounterSummary({ creatures: [{ el: 3 }], apl: 3, threat: "veryEasy", members: 4 }).total === 400);
   const apl = R.averagePartyLevel([4, 5, 5, 6]);
-  ok("A8 APL is the average of the members' levels, rounded half up", apl.apl === 5 && apl.members === 4
-    && R.averagePartyLevel([4, 5]).apl === 5 && R.averagePartyLevel([4, 4, 5]).apl === 4 && R.averagePartyLevel([]).apl === 0);
+  ok("A8 APL is the average of the members' levels, rounded down (Graham, 22 December 2026)", apl.apl === 5 && apl.members === 4
+    && R.averagePartyLevel([4, 5]).apl === 4 && R.averagePartyLevel([4, 4, 5]).apl === 4 && R.averagePartyLevel([]).apl === 0
+    && R.averagePartyLevel([7, 7, 6, 6]).apl === 6 && R.averagePartyLevel([7, 7, 6, 6]).exact === 6.5 && R.averagePartyLevel([5, 5, 5, 6]).apl === 5 && R.averagePartyLevel([6, 6, 6, 5]).apl === 5);
   ok("A9 R3 — Effective Level is the GM's box, or the level while it is blank",
     R.effectiveLevelOf({ gm: { challenge: 7 }, identity: { level: 3 } }) === 7
     && R.effectiveLevelOf({ gm: { challenge: 0 }, identity: { level: 3 } }) === 3);

@@ -90,9 +90,13 @@ export function threatLevel(key) {
 
 /**
  * Average Party Level: "adding the total levels … together and dividing by
- * the number of party members (include any permanent NPCs)". Rounded to the
- * nearest level, a half rounding up, because the XP table is read by whole
- * levels; the exact average is returned too, for the sheet.
+ * the number of party members (include any permanent NPCs)". ROUNDED DOWN
+ * (Graham, 22 December 2026: "the default as explained in the Core Rulebook
+ * is always round down unless a specific rule states otherwise"), because
+ * the XP table is read by whole levels and Chapter 12 states no other
+ * rounding. Until then this rounded to the nearest level, a half up: levels
+ * 7, 7, 6, 6 read as APL 7 where the book gives 6. The exact average is
+ * returned too, for the sheet.
  *
  * @param {number[]} levels
  * @returns {{apl: number, exact: number, members: number}}
@@ -101,7 +105,7 @@ export function averagePartyLevel(levels = []) {
   const list = (Array.isArray(levels) ? levels : []).map((level) => Math.max(0, Number(level) || 0));
   if (!list.length) return { apl: 0, exact: 0, members: 0 };
   const exact = list.reduce((sum, level) => sum + level, 0) / list.length;
-  return { apl: Math.floor(exact + 0.5), exact: Math.round(exact * 100) / 100, members: list.length };
+  return { apl: Math.floor(exact), exact: Math.round(exact * 100) / 100, members: list.length };
 }
 
 /**
