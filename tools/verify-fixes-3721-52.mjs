@@ -58,7 +58,7 @@ ok("N3 the new text names the Spellbook and the Memorisation card, and nothing e
     [PR.effectRepairUpdate(repair, { name: "Arcanist", description: fix?.from }), PR.effectRepairUpdate(repair, { name: "Arcanist", description: fix?.to }), PR.effectRepairUpdate(repair, { name: "Arcanist Book", description: fix?.from })],
     [{ description: fix?.to }, null, null]);
   const mg = read("module", "migration.mjs");
-  ok("O3 the effect-repairs pass and the schema are re-gated to 3.721.52", /const effectRepairs = \(await runIf\("3\.721\.52", "declared effect repairs on owned items \([^"]*the Arcanist note\)",\s*\(\) => migrateOwnedEffectRepairs\(actors, tokenActors, Array\.from\(game\.items \?\? \[\]\)\)\)\)/.test(mg) && /export const TRG_SCHEMA_VERSION = "3\.721\.(?:52|85)";/.test(mg) /* 3.721.85 raised it again (R-0147) */);
+  ok("O3 the effect-repairs pass and the schema are re-gated to 3.721.52", /const effectRepairs = \(await runIf\("3\.721\.52", "declared effect repairs on owned items \([^"]*the Arcanist note\)",\s*\(\) => migrateOwnedEffectRepairs\(actors, tokenActors, Array\.from\(game\.items \?\? \[\]\)\)\)\)/.test(mg) && /export const TRG_SCHEMA_VERSION = "3\.721\.(?:52|85|95)";/.test(mg) /* 3.721.85 raised it again (R-0147) */);
 }
 
 /* R — records */

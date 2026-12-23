@@ -60,7 +60,7 @@ const book = (id, grantedBy = null) => ({ id, type: "gear", name: "Spellbook", s
   eq("M4 a granted book needs nothing (a class's, or the Arcanist's)", [AS.archetypeBookNeed([feat("Arcanist", "a"), book("b", "w")])?.action, AS.archetypeBookNeed([feat("Arcanist", "a"), book("b", "a")])?.action], ["none", "none"]);
   const mg = read("module", "migration.mjs");
   ok("M5 gated at 3.721.51 over world and token actors, and reported", /runIf\("3\.721\.51", "the Arcanist given or adopting the Spellbook",\s*\(\) => migrateArcanistSpellbook\(\[\.\.\.actors, \.\.\.tokenActors\]\)\)/.test(mg) && /result\.arcanistBooks\?\.length/.test(mg));
-  ok("M6 the schema version moved on", /export const TRG_SCHEMA_VERSION = "3\.721\.(?:51|52|85)";/.test(mg));
+  ok("M6 the schema version moved on", /export const TRG_SCHEMA_VERSION = "3\.721\.(?:51|52|85|95)";/.test(mg));
   ok("M7 adoption stamps; a grant copies the pack's Spellbook, stamped", /if \(need\.action === "adopt"\) \{\s*await actor\.updateEmbeddedDocuments\("Item", \[\{ _id: need\.bookId, \[`flags\.trg-prime\.grantedBy`\]: archetypeBookStamp\(feat\) \}\]\);/.test(mg)
     && /e\.name === ARCHETYPE_BOOK_GEAR/.test(mg) && /grantedBy: archetypeBookStamp\(feat\)[\s\S]{0,40}\} \};\s*await actor\.createEmbeddedDocuments\("Item", \[data\]\);/.test(mg));
 }
