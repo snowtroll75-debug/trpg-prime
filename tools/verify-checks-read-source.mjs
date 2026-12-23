@@ -189,7 +189,17 @@ const EXCUSED = new Map([
   // ── READ ONLY ON A PATH THIS RUN DOES NOT TAKE ───────────────────
   ["verify-rules-have-callers.mjs :: system.json",
     "read only inside the --update branch, to stamp the version onto the "
-    + "rewritten ratchet file; an ordinary run never opens it."]
+    + "rewritten ratchet file; an ordinary run never opens it."],
+  // Found 23 December 2026, the first time this file was given long enough to
+  // finish in its container (12 minutes). All four are absence-only.
+  ["verify-fixes-3721-79.mjs :: module/sunlight.mjs",
+    "E1 asserts the old Scene/Token state names are absent; the module's rules are tested by importing it."],
+  ["verify-fixes-3721-86.mjs :: module/combat/action-workflow.mjs",
+    "C4 asserts actions do not read the target-eligibility rule."],
+  ["verify-fixes-3721-86.mjs :: module/combat/attack-workflow.mjs",
+    "C4 asserts attacks do not read the target-eligibility rule."],
+  ["verify-fixes-3721-86.mjs :: module/magic/cast-workflow.mjs",
+    "C4 asserts casts do not read the target-eligibility rule."]
 ]);
 
 function runBlanked(check, abs) {
