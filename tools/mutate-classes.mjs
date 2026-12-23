@@ -64,8 +64,9 @@ const MUTATIONS = [
   {
     file: CONFIG,
     name: "A2 the twentieth row stops rising",
-    from: "  if (lvl >= 20) return 6;",
-    to: "  if (lvl >= 20) return 5;",
+    // Re-anchored for CP-2 (R-0155): the twentieth row now reads the campaign's epic flag.
+    from: "  if (lvl >= 20) return epic ? 6 + Math.floor((lvl - 20) / 5) : 6;",
+    to: "  if (lvl >= 20) return epic ? 6 + Math.floor((lvl - 20) / 5) : 5;",
     breaks: "A3/A7/A8 — the last band is the one no character reaches until it matters most"
   },
   {

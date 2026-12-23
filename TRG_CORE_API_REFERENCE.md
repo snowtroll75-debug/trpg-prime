@@ -130,6 +130,18 @@ Listen with `Hooks.on(name, payload => …)`. Each is fired with `Hooks.callAll`
 | `trgPrimeTurnEnded` | 1 |
 | `trgPrimeWeaponFumble` | 1 |
 
+## Added in 3.721.93
+
+A module's level rule (CP-1 and CP-2, R-0155):
+
+- **`registerLevelRule(key, spec, moduleId)`** on `game.trgPrime.modules`. `spec` gives any of:
+  - `xpPerLevel(actor)`: the XP a level costs this character. Asked whenever a character's level, or the XP for its next level, is derived. An answer that is not a number of at least 1,000 is passed over and the core's 10,000 stands.
+  - `maxLevel()`: the campaign's highest level. An answer below 20 is passed over.
+  - `extendProgression({ classItem, level, row, rows })`: the class table's row for a level past its last printed one, as an object of the columns that change (`bab`, `bdb`, `bsb`, `casterLevel`, `fortitude`, `reflex`, `will`, `pp`, `bonusFeats`), or null. The answer is laid over the last printed row; `system.progression.extended` is then true and `capped` false.
+- A rule that throws never stops a character: the core's own figure is used.
+- While the campaign maximum is above 20, Class Bonus continues past +6 for every actor (+7 at 25th, +8 at 30th, +1 every five levels).
+- NPC levels are still their own stored field; only characters derive a level from XP.
+
 ## Added in 3.721.92
 
 A seam for Codex Chapter 28 Chaos Results (CP-8, R-0154):

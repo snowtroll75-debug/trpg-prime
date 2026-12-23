@@ -10,6 +10,7 @@ import { elAdjustHP, elAdjustOf, elAdjustRows } from "../el-adjust.mjs";
 import { runeKindOf, runesCountFor } from "../rune-bearing.mjs";
 import { shieldDefenceWithPotency } from "../runes.mjs";
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS, SIZE_TABLE, TRADITIONS, classBonusForLevel, deriveLevelFromXP, hitPointMax, levelForXP } from "../config.mjs";
+import { levelRuleFor } from "../module-api.mjs";
 import { abilityBaseRange, abilityPointSummary, clampSkillRanks } from "../attributes.mjs";
 import { investmentSlots } from "../magic-items.mjs";
 import { controlBonusPerLevelFor, controlLevelCap, declaredControlLevelBonus } from "../magic/casting.mjs";
@@ -833,9 +834,10 @@ export function prepareIdentity(system, actor) {
   const identity = system.identity;
   if (!identity) return;
 
-  deriveLevelFromXP(identity, actor?.type);
+  deriveLevelFromXP(identity, actor?.type, actor);
 
-  identity.classBonus = classBonusForLevel(identity.level ?? 0);
+  // CP-2: past the twentieth row only in a campaign that plays past 20.
+  identity.classBonus = classBonusForLevel(identity.level ?? 0, { epic: levelRuleFor(actor).maxLevel > 20 });
 }
 
 /**
@@ -2532,7 +2534,7 @@ export class TRGActor extends Actor {
     const incomingXP = foundry.utils.getProperty(changed, "system.identity.xp.value");
     if (incomingXP === undefined || !convictionEnabled()) return;
     const fromLevel = Number(this.system?.identity?.level ?? 0);
-    const toLevel = levelForXP(incomingXP);
+    const toLevel = levelForXP(incomingXP, levelRuleFor(this));
     if (!(toLevel > fromLevel)) return;
     const resource = this.system?.resources?.conviction ?? {};
     const bonus = Number(resource.max ?? 0) - convictionMax(fromLevel);
@@ -2597,7 +2599,7 @@ export class TRGActor extends Actor {
     const incomingXP = foundry.utils.getProperty(changed, "system.identity.xp.value");
     const level = incomingXP === undefined
       ? Number(this.system?.identity?.level ?? 0)
-      : levelForXP(incomingXP);
+      : levelForXP(incomingXP, levelRuleFor(this));
     const range = abilityBaseRange(level);
 
     const clamped = [];
@@ -2742,7 +2744,7 @@ export class TRGActor extends Actor {
       // on any character levelled by XP (a 12th-level Bard read 1, max 1),
       // and the point a new level brought was clamped away at once.
       const baseLevel = this.type === "character" && this.system.identity?.xp
-        ? levelForXP(this.system.identity.xp.value)
+        ? levelForXP(this.system.identity.xp.value, levelRuleFor(this))
         : (this.system.identity?.level ?? 0);
       conviction.max = convictionMax(baseLevel) +
         divineResolveBonus(this) + warriorsResolveBonus(this) + scoundrelsLuckBonus(this) +

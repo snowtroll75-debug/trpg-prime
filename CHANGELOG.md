@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.93 — 23 December 2026: a level rule a module can supply (CP-1, CP-2)
+
+Full notes in `Reports/release-notes-3.721.93.md` (R-0155).
+
+- **A module can supply a character's level rule.** `registerLevelRule(key, { xpPerLevel(actor), maxLevel(), extendProgression(ctx) })` on the module API. The core asks it for the XP a level costs a character (TRG Prime Codex 3.16, Chapter 11: "XP required per level = 10,000 × XP Factor"), the campaign's highest level (Chapter 26: "Agree the permitted maximum level for the campaign"), and a class table's row past its last printed one.
+- **With nothing registered the core is unchanged:** 10,000 XP a level, 20 levels, and a level past the table reads its last row. An answer that throws, an XP cost below 1,000 and a maximum below 20 are passed over.
+- **Class Bonus past 20th level**, only in a campaign whose maximum is above 20, and then for every creature: "+7 at 25th level, +8 at 30th level and by +1 every five levels thereafter."
+- Feat picks, ability increases, the Conviction Pool, invested items, Hit Points and Skill Points were already formulas and are untouched.
+
 ## 3.721.92 — 22 December 2026: a seam for Codex Chapter 28 Chaos Results (CP-8)
 
 Full notes in `Reports/release-notes-3.721.92.md` (R-0154). No migration, no compendium changes. With no module registered, nothing changes.

@@ -11,7 +11,7 @@
  * Array indices could never provide this guarantee, because an index changes
  * whenever the collection is reordered or an entry is inserted.
  */
-import { registeredClass } from "./module-api.mjs";
+import { registeredClass, levelRuleFor } from "./module-api.mjs";
 
 export const ATTRIBUTE_KEYS = [
   "strength",
@@ -215,10 +215,14 @@ export const SIZE_TABLE = {
  * source-text check happened to name — four of the six bands could be
  * changed without a single check going red.
  */
-export function classBonusForLevel(level) {
+export function classBonusForLevel(level, { epic = false } = {}) {
   const lvl = Math.max(Number(level) || 0, 0);
   if (lvl < 1) return 0;
-  if (lvl >= 20) return 6;
+  // PAST THE TWENTIETH ROW (CP-2; Codex 3.16, Chapter 26, optional rule):
+  // "Class Bonus increases to +7 at 25th level, +8 at 30th level and by +1
+  // every five levels thereafter." Read only where the caller says the
+  // campaign plays past 20; otherwise the table's last row stands.
+  if (lvl >= 20) return epic ? 6 + Math.floor((lvl - 20) / 5) : 6;
   if (lvl >= 15) return 5;
   if (lvl >= 10) return 4;
   if (lvl >= 5) return 3;
@@ -296,16 +300,32 @@ export const XP_PER_LEVEL = 10000;
 export const MAX_CHARACTER_LEVEL = 20;
 
 /** The Level a total XP figure resolves to. Never below 1st. */
-export function levelForXP(xp) {
+export function levelForXP(xp, rule = null) {
+  const { xpPerLevel, maxLevel } = levelRule(rule);
   const value = Math.max(0, Number(xp) || 0);
-  const level = Math.floor(value / XP_PER_LEVEL);
-  return Math.min(Math.max(level, 1), MAX_CHARACTER_LEVEL);
+  const level = Math.floor(value / xpPerLevel);
+  return Math.min(Math.max(level, 1), maxLevel);
+}
+
+/**
+ * A LEVEL RULE, MADE SAFE (CP-1). `rule` is `{ xpPerLevel, maxLevel }` from
+ * `levelRuleFor(actor)`, or null for the core's own 10,000 and 20. Read
+ * here once so no caller can divide by zero or cap a character below 20.
+ */
+function levelRule(rule) {
+  const xp = Number(rule?.xpPerLevel);
+  const top = Number(rule?.maxLevel);
+  return {
+    xpPerLevel: Number.isFinite(xp) && xp >= 1000 ? Math.round(xp) : XP_PER_LEVEL,
+    maxLevel: Number.isFinite(top) && top >= MAX_CHARACTER_LEVEL ? Math.floor(top) : MAX_CHARACTER_LEVEL
+  };
 }
 
 /** The XP total AT which a given Level is first reached. */
-export function xpForLevel(level) {
-  const lvl = Math.min(Math.max(Math.round(Number(level) || 0), 1), MAX_CHARACTER_LEVEL);
-  return lvl * XP_PER_LEVEL;
+export function xpForLevel(level, rule = null) {
+  const { xpPerLevel, maxLevel } = levelRule(rule);
+  const lvl = Math.min(Math.max(Math.round(Number(level) || 0), 1), maxLevel);
+  return lvl * xpPerLevel;
 }
 
 /**
@@ -314,9 +334,10 @@ export function xpForLevel(level) {
  * at the twentieth level has no next threshold to show, so this returns
  * their own current-level figure rather than inventing a 21st row.
  */
-export function xpForNextLevel(level) {
-  const lvl = Math.min(Math.max(Math.round(Number(level) || 0), 1), MAX_CHARACTER_LEVEL);
-  return xpForLevel(Math.min(lvl + 1, MAX_CHARACTER_LEVEL));
+export function xpForNextLevel(level, rule = null) {
+  const { maxLevel } = levelRule(rule);
+  const lvl = Math.min(Math.max(Math.round(Number(level) || 0), 1), maxLevel);
+  return xpForLevel(Math.min(lvl + 1, maxLevel), rule);
 }
 
 /**
@@ -336,10 +357,12 @@ export function xpForNextLevel(level) {
  * @param {object} identity system.identity — mutated in place.
  * @param {string} actorType "character" or "npc".
  */
-export function deriveLevelFromXP(identity, actorType) {
+export function deriveLevelFromXP(identity, actorType, actor = null) {
   if (actorType !== "character" || !identity?.xp) return;
-  identity.level = levelForXP(identity.xp.value);
-  identity.xp.max = xpForNextLevel(identity.level);
+  // A MODULE'S LEVEL RULE (CP-1): the Codex's XP Factor and campaign maximum.
+  const rule = levelRuleFor(actor);
+  identity.level = levelForXP(identity.xp.value, rule);
+  identity.xp.max = xpForNextLevel(identity.level, rule);
 }
 
 export function hitPointMax({ size, conTotal, level, hpPerLevel, other }) {

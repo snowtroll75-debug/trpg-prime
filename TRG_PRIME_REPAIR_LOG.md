@@ -1,3 +1,16 @@
+## R-0155 — A level rule a module can supply (3.721.93; CP-1 and CP-2)
+
+- **Asked by Graham**, 23 December 2026, on the TRG Prime Codex module's proposals CP-1 and CP-2: "1. Yes"; and on Class Bonus for creatures, "2. Yes, class bonus keeps increasing in the same increments". Released on his word the same day: "Yes, please merge".
+- **Before:** a character's level came from two fixed numbers, `XP_PER_LEVEL` (10,000) and `MAX_CHARACTER_LEVEL` (20); a level past a class table read its last row; Class Bonus stopped at 6. A module could change none of them.
+- **Changed**, all inert unless a module registers:
+  - `module/module-api.mjs`: registry `levelRules`; `registerLevelRule(key, { xpPerLevel, maxLevel, extendProgression })`; `levelRuleFor(actor)`; `extendedProgressionRow(ctx)`. Published in `module/module-api-workflow.mjs`.
+  - `module/config.mjs`: `levelForXP`, `xpForLevel`, `xpForNextLevel` and `deriveLevelFromXP` take the rule, defaulting to the core's own; `classBonusForLevel(level, { epic })`.
+  - `module/documents/actor.mjs`: `prepareIdentity` and the three other places that read a level from XP pass `levelRuleFor`; Class Bonus is asked with `epic` when the campaign maximum is above 20, for every actor type.
+  - `module/class-progression.mjs`: a level past the table asks `extendedProgressionRow`; `extended` on the resolved row.
+- **Not changed:** feat picks, ability increases, Conviction, invested items, Hit Points and Skill Points (already formulas); `rewards.mjs`'s treasure guide and starting wealth, which stop at 20; NPC levels.
+- **Harness:** new pair `tools/verify-cp1-level-rule.mjs` (27 checks; the registry, the level arithmetic and the class row are driven; the actor document is read) and `tools/mutate-cp1-level-rule.mjs` (21 mutations, all caught). Re-anchored for the changed lines: `verify-block38-rewards` D2 and L1, and one mutation in `mutate-classes`.
+- **Checks:** `verify:names`, `verify:callers` and `verify:self` pass. All 509 per-rule verify files pass (every one but `verify-checks-read-source`, which does not finish in the container it was run in). Of the 505 mutation files, the 75 that read a changed file were run: 70 pass and 5 fail exactly as they did before the change (`mutate-block9c-core`, `-ea-block6c-core`, `-fixes-3721-5`, `-fixes-3721-64`, `-module-feats`); the other 430 were not run. Every quoted `from:` anchor in all of them was counted in the five changed files before and after, and only the re-anchored one in `mutate-classes` differs. At 3.721.93 the three structural checks and the 509 verify files were run again and pass. Live in Foundry 14.367 with the Codex module 0.13.0 (that module's CODEX_TEST_REPORT.md, L1 to L10): a Human Fighter to Level 30, a Level 25 creature's Class Bonus, and everything back to 20 with the rules off.
+
 ## R-0154 — A seam for Codex Chapter 28 Chaos Results (3.721.92; CP-8)
 
 - **Asked by Graham**, 22 December 2026, approving the TRG Prime Codex module's proposal CP-8: "Yes make the core change please." Released on his word the same day: "you are authorised to publish".

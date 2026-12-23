@@ -136,9 +136,10 @@ const TEMPLATE = JSON.parse(read("template.json"));
     && C.convictionAfterLevelling({ fromLevel: 4, toLevel: 6, value: 1, max: 2 }) === 2
     && C.convictionAfterLevelling({ fromLevel: 4, toLevel: 5, value: 2, max: 2 }) === 2
     && C.convictionAfterLevelling({ fromLevel: 5, toLevel: 4, value: 1, max: 1 }) === 1);
+  // D2 and L1 re-anchored for CP-1 (R-0155): a level is read from XP under the character's level rule.
   ok("D2 written into the XP update itself, with a card after",
     /this\.#convictionOnLevelling\(changed, options\);/.test(ACTOR)
-    && /const toLevel = levelForXP\(incomingXP\);/.test(ACTOR)
+    && /const toLevel = levelForXP\(incomingXP, levelRuleFor\(this\)\);/.test(ACTOR)
     && /foundry\.utils\.setProperty\(changed, "system\.resources\.conviction\.value", after\);/.test(ACTOR)
     && /const levelled = options\?\.trgConvictionLevelled;/.test(ACTOR));
   const holder = { items: [{ type: "feat", name: "Hero’s Fortune" }] };
@@ -185,7 +186,7 @@ const TEMPLATE = JSON.parse(read("template.json"));
 {
   const AWARD = strip(read("module", "endeavour-award.mjs"));
   ok("L1 F1 — the maximum is read from the level XP gives, not the stored field",
-    /const baseLevel = this\.type === "character" && this\.system\.identity\?\.xp\s*\? levelForXP\(this\.system\.identity\.xp\.value\)/.test(ACTOR)
+    /const baseLevel = this\.type === "character" && this\.system\.identity\?\.xp\s*\? levelForXP\(this\.system\.identity\.xp\.value, levelRuleFor\(this\)\)/.test(ACTOR)
     && /conviction\.max = convictionMax\(baseLevel\) \+/.test(ACTOR));
   ok("L2 F2 — one set of award buttons: asked again after the last await",
     /if \(!awards\.length\) return;\s*if \(card\.querySelector\("\.endeavour-award"\)\) return;/.test(AWARD));

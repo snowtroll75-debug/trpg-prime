@@ -34,6 +34,7 @@
  */
 
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS } from "./config.mjs";
+import { extendedProgressionRow } from "./module-api.mjs";
 
 /** Chapter 3 tops the printed tables out at 20. */
 export const MAX_TABLE_LEVEL = 20;
@@ -169,7 +170,16 @@ export function progressionRow(classItem, level) {
 export function resolveClassProgression(classItem, level) {
   const found = progressionRow(classItem, level);
   if (!found) return null;
-  const { row, capped } = found;
+  let { row, capped } = found;
+  // A ROW PAST THE PRINTED TABLE (CP-2; Codex 3.16, Chapter 26: "Use the
+  // character's actual class table at 20th level as the starting point").
+  // A module's level rule may answer with the columns that move; the last
+  // printed row supplies the rest. With no answer the clamp stands, and says so.
+  let extended = false;
+  if (capped) {
+    const more = extendedProgressionRow({ classItem, level: Math.floor(Number(level) || 0), row, rows: classItem?.system?.progression ?? [] });
+    if (more) { row = { ...row, ...more }; capped = false; extended = true; }
+  }
 
   const resolved = {
     source: String(classItem?.name ?? "Class"),
@@ -177,6 +187,8 @@ export function resolveClassProgression(classItem, level) {
     level: Math.max(1, Math.floor(Number(level) || 0)),
     rowLevel: toNumber(row.level),
     capped,
+    // The row is a module's extension of the table (CP-2), not a printed one.
+    extended,
     // Per level, before Constitution / Intelligence respectively.
     hitPoints: toNumber(classItem?.system?.hitPoints),
     skillPoints: toNumber(classItem?.system?.skillPoints),

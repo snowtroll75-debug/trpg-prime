@@ -153,6 +153,12 @@ function emptyRegistry() {
      */
     chaosRules: new Map(),
     /**
+     * Key → { xpPerLevel(actor)?, maxLevel()?, extendProgression(ctx)? }
+     * (CP-1 and CP-2; Codex 3.16, Chapters 11 and 26): a module's optional
+     * level rules. See `registerLevelRule`.
+     */
+    levelRules: new Map(),
+    /**
      * Key → async (ctx) => {modifiers?, lines?} (3.672.0): asked before a
      * casting's check is rolled — Inner Tempest's Spiritual Distraction. See
      * magic/spell-check-gates.mjs.
@@ -1330,6 +1336,76 @@ export function registerChaosRules(key, spec = {}, moduleId = null) {
   registry.chaosRules.set(k, spec);
   noteContributor(moduleId);
   return true;
+}
+
+/**
+ * A MODULE'S LEVEL RULES (CP-1 and CP-2; TRG Prime Codex 3.16, optional rules).
+ * Chapter 11: "For a player character, the XP Multiplier changes the
+ * cumulative XP required for each level … XP required per level = 10,000 ×
+ * XP Factor." Chapter 26: "Epic advancement is an optional campaign rule
+ * allowing a PC to advance beyond the Core Level Table … Agree the permitted
+ * maximum level for the campaign."
+ *
+ * A spec may give any of:
+ *   `xpPerLevel(actor)`  the XP a level costs this character (the core's
+ *                        10,000 when it answers nothing usable);
+ *   `maxLevel()`         the campaign's highest level (the core's 20 when it
+ *                        answers nothing usable; never below 20);
+ *   `extendProgression({ classItem, level, row, rows })`  the class table's
+ *                        row for a level past its last printed one, as an
+ *                        object of the columns it changes, or null.
+ * With none registered the core is unchanged: 10,000 XP a level, 20 levels,
+ * and a level past the table reads its last row.
+ */
+export function registerLevelRule(key, spec = {}, moduleId = null) {
+  const k = registryKey(key);
+  const parts = ["xpPerLevel", "maxLevel", "extendProgression"].filter((name) => typeof spec?.[name] === "function");
+  if (!k || !parts.length) { problem(`registerLevelRule: "${key}" needs a key and at least one of xpPerLevel, maxLevel or extendProgression`); return false; }
+  registry.levelRules.set(k, spec);
+  noteContributor(moduleId);
+  return true;
+}
+
+/** The core's own level rule, and what every answer is checked against. */
+const CORE_LEVEL_RULE = Object.freeze({ xpPerLevel: 10000, maxLevel: 20 });
+
+/**
+ * The level rule for a character: `{ xpPerLevel, maxLevel }`. A module's
+ * fault is not the character's: an answer that throws, or is not a usable
+ * number, leaves the core's figure standing. Where two modules answer, the
+ * last registered that gives a usable figure is read.
+ */
+export function levelRuleFor(actor = null) {
+  let xpPerLevel = CORE_LEVEL_RULE.xpPerLevel;
+  let maxLevel = CORE_LEVEL_RULE.maxLevel;
+  for (const spec of registry.levelRules?.values?.() ?? []) {
+    try {
+      const xp = typeof spec.xpPerLevel === "function" ? Number(spec.xpPerLevel(actor)) : NaN;
+      if (Number.isFinite(xp) && xp >= 1000) xpPerLevel = Math.round(xp);
+    } catch { /* the core's */ }
+    try {
+      const top = typeof spec.maxLevel === "function" ? Number(spec.maxLevel()) : NaN;
+      if (Number.isFinite(top) && top >= CORE_LEVEL_RULE.maxLevel) maxLevel = Math.floor(top);
+    } catch { /* the core's */ }
+  }
+  return { xpPerLevel, maxLevel };
+}
+
+/**
+ * A class table's row for a level past its last printed one, from the first
+ * registered rule that answers; null when none does.
+ */
+export function extendedProgressionRow(ctx) {
+  for (const spec of registry.levelRules?.values?.() ?? []) {
+    if (typeof spec.extendProgression !== "function") continue;
+    try {
+      const row = spec.extendProgression(ctx);
+      if (row && typeof row === "object") return row;
+    } catch (err) {
+      console.warn("TRG Prime | a module's progression extension failed", err);
+    }
+  }
+  return null;
 }
 
 /** Whether any registered module's Chapter 28 rules are in force right now. */
