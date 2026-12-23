@@ -2,7 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.95 — 23 December 2026: a granted trait is no longer stored again at every save
+## 3.721.96 — 23 December 2026: the In Sunlight condition is removed once; harness debt cleared
+
+Full notes in `Reports/release-notes-3.721.96.md` (R-0158, R-0159).
+
+- **No more "In Sunlight remove failed" in the console.** Taking a template that carries a Sunlight ability off a creature (Fiends & Fables' Vampire) tried to remove its In Sunlight condition once for every item deleted; all but the first failed, seventeen times over. It is removed once. The creature was always left correct; only the console was wrong.
+- **Nothing else changes in play.** No migration, no compendium changes.
+- **Harness:** sixteen mutation files whose anchors had gone stale are re-anchored, three checks tightened, and every mutation file passes.
+
+: a granted trait is no longer stored again at every save
 
 Full notes in `Reports/release-notes-3.721.95.md` (R-0157).
 
