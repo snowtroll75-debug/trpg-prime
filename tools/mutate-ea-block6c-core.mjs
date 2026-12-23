@@ -18,7 +18,7 @@ const MUTATIONS = [
   // Z — G7, the 0 HP moment
   { name: "a subdual knock-out is not asked when it would be massive", file: ZH, from: "  if (subdual) return true;\n", to: "", breaks: "Z1" },
   { name: "THE RULING (Q109): an outright kill is asked too", file: ZH, from: "  return !massive && !noDeathState;", to: "  return !noDeathState;", breaks: "Z1/Z9" },
-  { name: "0 HP counts as standing", file: ZH, from: "  return Number(hp) > 0;", to: "  return Number(hp) >= 0;", breaks: "Z2/Z11" },
+  { name: "0 HP counts as standing", file: ZH, from: "  return Number(hp) > 0 || answer?.held === true;", to: "  return Number(hp) >= 0 || answer?.held === true;", breaks: "Z2/Z11" }, // re-anchored 23 December 2026: 3.721.54 added "held at 0"
   { name: "a waiver outlives its Dying", file: ZH, from: "  if (typeof spec !== \"object\" || String(spec.effect ?? \"\") !== String(dyingEffectId)) return null;", to: "  if (typeof spec !== \"object\") return null;", breaks: "Z4" },
   { name: "THE RULING (Q128): the offer is asked before the blow lands", file: ZHW, from: "  await actor.update({ \"system.resources.hp.value\": 0 });\n  const lines = [];", to: "  const lines = [];", breaks: "Z8/Z11" },
   { name: "every offer is asked, applies or not", file: ZHW, from: "      if (!spec.applies || await spec.applies(ctx)) live.push(spec);", to: "      live.push(spec);", breaks: "Z7" },

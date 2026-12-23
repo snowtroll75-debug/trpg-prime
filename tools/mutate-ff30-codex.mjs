@@ -36,7 +36,8 @@ const MUTATIONS = [
   { name: "the opt-out is ignored", file: INH, from: "  if (own.codexInherit === false) return null;\n", to: "", breaks: "A20" },
   { name: "a damage aura without a type still rolls", file: CA, from: "  if (!type) return null;\n  const out = { formula, type, basic: raw.basic !== false };", to: "  const out = { formula, type, basic: raw.basic !== false };", breaks: "A22" },
   { name: "a damage aura does not roll", file: CA, from: "Object.keys(aura.conditions).length) || aura?.damage || aura?.damageByDegree", to: "Object.keys(aura.conditions).length) || aura?.damageByDegree", breaks: "A23" },
-  { name: "a switched-off ability still emits", file: CA, from: "    if (item?.type === \"ability\" && item?.system?.active === false) continue;\n", to: "", breaks: "A24" },
+  // Re-anchored 23 December 2026: 3.721.89 moved the rule into aura-toggle.mjs (auraSwitchedOff).
+  { name: "a switched-off ability still emits", file: m("aura-toggle.mjs"), from: "  return item?.type === \"ability\" && item?.system?.active === false;", to: "  return false;", breaks: "A24" },
   { name: "the cooldown never refuses", file: AREA, from: "  if (cooldownSeconds > 0 && Number.isFinite(last) && worldTime - last < cooldownSeconds) {", to: "  if (false) {", breaks: "A25" },
   { name: "the borrowed breath keeps no type", file: AREA, from: "  if (source) out.damage = { formula: dmgOf(source).formula, type: dmgOf(source).type ?? \"\" };", to: "  if (source) out.damage = { formula: dmgOf(source).formula };", breaks: "A26" },
   { name: "the extra base die is dropped", file: AREA, from: "  const dice = Number(m[1] || 1) + bonusDamageDice(bab) + Math.max(0, extraDice);", to: "  const dice = Number(m[1] || 1) + bonusDamageDice(bab);", breaks: "A27" },

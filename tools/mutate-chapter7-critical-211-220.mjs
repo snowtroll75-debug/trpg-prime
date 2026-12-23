@@ -238,7 +238,8 @@ const MUTATIONS = [
   { file: CASTWF, name: "I THE DEFECT: the casting lockout is not honoured",
     from: "    if (refusal.blocked && !drunkPotion) {", to: "    if (false) {", breaks: "J8" },
   { file: CASTR, name: "I: a verbal lockout blocks every spell, not only verbal ones",
-    from: "  if (scopes.includes(\"verbal\") && spellData?.components?.verbal && !isInnate) {",
+    // Re-anchored 23 December 2026: the condition gained the Mind Component clause.
+    from: "  if (scopes.includes(\"verbal\") && spellData?.components?.verbal && !isInnate && !actorMindComponent(actor, spellData, isInnate)) {",
     to: "  if (scopes.includes(\"verbal\")) {", breaks: "I11" },
   { file: CASTR, name: "I: a total lockout becomes a concentration prompt",
     from: "  if (scopes.includes(\"spells\")) {", to: "  if (false) {", breaks: "I12" },

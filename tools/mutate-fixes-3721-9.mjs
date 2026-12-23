@@ -62,7 +62,7 @@ const MUTATIONS = [
   { file: RW, name: "a reroll answer's modifiers are added instead", from: "    const added = out?.reroll ? [] : reactionModifiersOf(out, spec.key);", to: "    const added = reactionModifiersOf(out, spec.key);", breaks: "C1" },
   { file: RW, name: "the bonus is pushed without rebuilding the outcome", from: "      for (const row of added) check.applyExtraModifier(row);", to: "      for (const row of added) check.modifiers.push(row);", breaks: "C1" },
   { file: RW, name: "the asking goes on after a bonus", from: "      return { check, rerolled: false, modified: true, lines };\n    }\n    if (!out?.reroll) continue;", to: "    }\n    if (!out?.reroll) continue;", breaks: "C2" },
-  { file: RW, name: "a bonus is reported as a reroll", from: "      return { check, rerolled: false, modified: true, lines };", to: "      return { check, rerolled: true, modified: true, lines };", breaks: "C2" },
+  { file: RW, name: "a bonus is reported as a reroll", from: "      return { check, rerolled: false, modified: true, lines };\n    }\n    if (!out?.reroll) continue;", to: "      return { check, rerolled: true, modified: true, lines };\n    }\n    if (!out?.reroll) continue;", breaks: "C2" }, // re-anchored 23 December 2026: the degree-shift answer returns the same object
   { file: AT, name: "an attack keeps its old outcome", from: "    if (answered.rerolled || answered.modified) {", to: "    if (answered.rerolled) {", breaks: "C7" },
   { file: SO, name: "any creature is flat-footed to the bearer", from: "    if (uuids.includes(uuid)) return", to: "    if (uuids.length) return", breaks: "D2" },
   { file: SO, name: "a disabled effect still declares", from: "    if (!effect || effect.disabled) continue;\n    const spec = effect.flags?.[\"trg-prime\"]?.flatFootedTargets;", to: "    if (!effect) continue;\n    const spec = effect.flags?.[\"trg-prime\"]?.flatFootedTargets;", breaks: "D4" },
@@ -86,7 +86,7 @@ const MUTATIONS = [
   { file: OP, name: "the approach replaces the departure offer", from: "    await offerAttacksOfOpportunity(moverToken, left, \"movement\");\n", to: "", breaks: "E8" },
   { file: OP, name: "the card gives no reason", from: "  approach: \"moving into a square adjacent to you\",\n", to: "", breaks: "E9" },
   { file: OP, name: "an ineligible reactor is offered", from: "    const elig = eligibleReactor(enemy);\n    if (elig) reactors.push(elig);\n  }\n  // Nobody is told", to: "    reactors.push({ token: enemy, actor: enemy.actor });\n  }\n  // Nobody is told", breaks: "E10" },
-  { file: API, name: "the API reference is silent", from: "## Added in 3.721.9", to: "## Added later", breaks: "F1" },
+  { file: API, name: "the API reference is silent", from: "## Added in 3.721.9\n", to: "## Added later\n", breaks: "F1" }, // re-anchored 23 December 2026: 3.721.92 and 3.721.93 have headings that begin the same; F1 now wants this heading whole
   { file: LOG, name: "the repair is not logged", from: "## R-0062 \u2014 Five seams", to: "## Five seams", breaks: "F2" },
   { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.95\"", to: "\"version\": \"3.721.8\"", breaks: "Z" },
   { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.95\"", to: "\"version\": \"3.721.8\"", breaks: "Z" }

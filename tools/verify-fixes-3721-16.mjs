@@ -94,7 +94,7 @@ ok("F3 the Strike names its mode", /\{ attackKind: "weapon", attackMode: isRange
 const OA = await load("module", "combat", "one-attack.mjs");
 const meleeSpec = OA.oneAttackSpec({ against: "melee" });
 ok("G1 spent by a melee Strike only", meleeSpec.against === "melee" && OA.oneAttackUsedBy(meleeSpec, { kind: "weapon", melee: true }) === true && OA.oneAttackUsedBy(meleeSpec, { kind: "weapon", melee: false }) === false && OA.oneAttackUsedBy(meleeSpec, { kind: "spell", melee: true }) === false && OA.oneAttackUsedBy(meleeSpec, { kind: "weapon" }) === false);
-ok("G2 the Strike says whether it was melee, and the relay carries it", /consumeOneAttackEffects\(targetActor, \{ kind: "weapon", melee: !isRanged, attackerUuid: actor\?\.uuid \?\? "" \}\);/.test(atk) && /\.\.\.\(payload\.event\?\.melee === true \? \{ melee: true \} : \{\}\)/.test(read("module", "combat", "target-relay.mjs")));
+ok("G2 the Strike says whether it was melee, and the relay carries it", /consumeOneAttackEffects\(targetActor, \{ kind: "weapon", melee: !isRanged, attackerUuid: actor\?\.uuid \?\? "" \}\);/.test(atk) && !/consumeOneAttackEffects\(targetActor, \{ kind: "weapon", attackerUuid/.test(atk) /* every weapon call says: there are two since 3.721.53 */ && /\.\.\.\(payload\.event\?\.melee === true \? \{ melee: true \} : \{\}\)/.test(read("module", "combat", "target-relay.mjs")));
 
 /* ---- H. D58 one creature, moving away -------------------------------------- */
 const OR = await load("module", "combat", "opportunity-rules.mjs");

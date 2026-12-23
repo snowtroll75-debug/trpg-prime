@@ -59,8 +59,9 @@ const MUTATIONS = [
   {
     file: EA,
     name: "W1 THE WORLD CLOCK STOPS TAKING AWAY WHAT THE SPELL BUILT",
-    from: "if (actor.effects.get(effect.id)) await endEffect(effect, actor);\n      await removeSpellItemsByCastId(actor, castId);",
-    to: "if (actor.effects.get(effect.id)) await endEffect(effect, actor);",
+    // Re-anchored 23 December 2026: 3.721.63 put the "ended for real" check and the announcement between the two.
+    from: "      if (speaks) expired.push(said);\n      await removeSpellItemsByCastId(actor, castId);",
+    to: "      if (speaks) expired.push(said);",
     breaks: "W1c/A1 — the half that already worked stops working"
   },
   {

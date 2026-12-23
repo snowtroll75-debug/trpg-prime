@@ -111,7 +111,7 @@ ok("E10 it is an ordinary attack of opportunity: the reaction, the eligibility, 
 
 /* ---- F. the seams are written down -------------------------------------- */
 const api = read("TRG_CORE_API_REFERENCE.md");
-ok("F1 the API reference names all five", ["degreeShift", "criticalRaise", "flatFootedTargets", "opportunityOnApproach", "after the roll"].every((w) => api.includes(w)) && api.includes("3.721.9"));
+ok("F1 the API reference names all five", ["degreeShift", "criticalRaise", "flatFootedTargets", "opportunityOnApproach", "after the roll"].every((w) => api.includes(w)) && /^## Added in 3\.721\.9$/m.test(api) /* the heading whole: "3.721.9" alone is also in 3.721.92 and 3.721.93 */);
 const log = read("TRG_PRIME_REPAIR_LOG.md");
 ok("F2 the repair log records R-0062", /R-0062/.test(log) && /3\.721\.9/.test(log));
 

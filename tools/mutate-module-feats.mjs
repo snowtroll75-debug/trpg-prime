@@ -37,7 +37,8 @@ const MUTATIONS = [
   { name: "an aura's actions are dropped", file: AURA,
     from: "  const reach = actions.length ? { checkTypes, actions } : { checkTypes };", to: "  const reach = { checkTypes };", breaks: "C6 — Lantern of the Bloom reaches every skill check" },
   { name: "a feat cannot grant a weapon", file: GW,
-    from: "    { field: \"grantedWeapons\", pack: \"companions\" }\n  ],\n  // Appendix 4", to: "  ],\n  // Appendix 4", breaks: "D1 — Hunter's Fangs hands over nothing" }
+    // Re-anchored 23 December 2026: 3.721.51 put the Arcanist's Spellbook grant after it.
+    from: "    { field: \"grantedWeapons\", pack: \"companions\" },\n    // THE ARCANIST'S SPELLBOOK", to: "    // THE ARCANIST'S SPELLBOOK", breaks: "D1 — Hunter's Fangs hands over nothing" }
 ];
 
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-module-feats.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }

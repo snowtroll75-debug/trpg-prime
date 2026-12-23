@@ -40,12 +40,9 @@ const MUTATIONS = [
                 {{else if item.passiveAutomation}}
                   <button type="button" class="passive-info" data-action="useFeat" data-tooltip="{{item.featActionHint}}"><i class="fa-solid fa-circle-info"></i></button>
                 {{/if}}
-                {{#if item.usesTracked}}
-                  <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
-                {{/if}}`,
-    to: `                {{#if item.usesTracked}}
-                  <button type="button" data-action="useItemCharge" data-tooltip="Use a charge"><i class="fa-solid fa-bolt-lightning"></i></button>
-                {{/if}}`, breaks: "A4" },
+                {{#if item.auraToggle}}`,
+    // Re-anchored 23 December 2026: 3.721.89 put the aura toggle between the Use control and the charge button.
+    to: `                {{#if item.auraToggle}}`, breaks: "A4" },
 
   /* ── B: the handlers doing nothing ─────────────────────────────── */
   { file: FEATS, name: "B: Death Mark records a name again, and nothing can scope to it",

@@ -40,7 +40,7 @@ const MUTATIONS = [
   { name: "L3 the title says unarmed", file: path.join("module", "combat", "action-workflow.mjs"), from: "label: `${action.name} — ${madeWith || kind.label}`,", to: "label: `${action.name} — ${kind.label}`," },
   { name: "CD2 the weapon filter ignored", file: DR, from: "  if ((rider.weaponNames ?? []).length && (spell || !rider.weaponNames.some((n) => name === n || name.startsWith(`${n} `) || name.startsWith(`${n}(`)))) return false;\n", to: "" },
   { name: "CD2 the living filter ignored", file: DR, from: "  if (rider.targetLiving && !living) return false;\n", to: "" },
-  { name: "CD2 a typed rider joins the weapon's formula", file: DR, from: "  return (riders ?? []).filter((r) => !r.damageType).map((r) => ` + ${r.dice}`).join(\"\");", to: "  return (riders ?? []).map((r) => ` + ${r.dice}`).join(\"\");" },
+  { name: "CD2 a typed rider joins the weapon's formula", file: DR, from: "  return (riders ?? []).filter((r) => !r.damageType && !r.precision).map((r) => ` + ${r.dice}`).join(\"\");", to: "  return (riders ?? []).filter((r) => !r.precision).map((r) => ` + ${r.dice}`).join(\"\");" }, // re-anchored 23 December 2026: precision riders are set apart now
   { name: "CD2 the Strike does not say the weapon", file: AW, from: "      weaponName: weapon?.name ?? \"\",\n      living: targetActor ? isLivingCreature(targetActor.system ?? {}) : true", to: "      living: targetActor ? isLivingCreature(targetActor.system ?? {}) : true" },
   { name: "CD2 typed riders never packeted", file: AW, from: "    ...(replacingFlat ? [] : typedRiderPackets(damageRiders ?? []))\n", to: "" },
   { name: "CD2 criticals lay nothing", file: AW, from: "        if (rider.onCritical.conditions.length) {", to: "        if (false) {" },

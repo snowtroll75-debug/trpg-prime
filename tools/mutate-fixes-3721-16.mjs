@@ -75,7 +75,9 @@ const MUTATIONS = [
   // D57
   { file: OA, name: "melee is any weapon", from: "  if (spec.against === \"melee\") return kind === \"weapon\" && event.melee === true;", to: "  if (spec.against === \"melee\") return kind === \"weapon\";", breaks: "G1" },
   { file: OA, name: "melee unknown", from: "    : declared === \"melee\" ? \"melee\"\n", to: "", breaks: "G1" },
-  { file: ATK, name: "the Strike does not say", from: "{ kind: \"weapon\", melee: !isRanged, attackerUuid", to: "{ kind: \"weapon\", attackerUuid", breaks: "G2" },
+  // Re-anchored 23 December 2026: 3.721.53 added a second call (a Strike a flat check ends early). Each must say; G2 now refuses a call that does not.
+  { file: ATK, name: "the Strike does not say", from: "{ kind: \"weapon\", melee: !isRanged, attackerUuid: actor?.uuid ?? \"\" });\n  }\n  // A STRIKE RESOLVED", to: "{ kind: \"weapon\", attackerUuid: actor?.uuid ?? \"\" });\n  }\n  // A STRIKE RESOLVED", breaks: "G2" },
+  { file: ATK, name: "the Strike a flat check ends does not say", from: "{ kind: \"weapon\", melee: !isRanged, attackerUuid: actor?.uuid ?? \"\" });\n      return null;", to: "{ kind: \"weapon\", attackerUuid: actor?.uuid ?? \"\" });\n      return null;", breaks: "G2" },
   { file: REL, name: "the relay drops it", from: "...(payload.event?.melee === true ? { melee: true } : {})", to: "", breaks: "G2" },
   // D58
   { file: OR, name: "any mover", from: "    if (only.length && !only.includes(String(moverUuid ?? \"\"))) continue;\n", to: "", breaks: "H1" },
