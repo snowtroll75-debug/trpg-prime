@@ -5,7 +5,7 @@
 - **Changed, the same three parts as 3.666.4:** `module/sheets/actor-sheet.mjs` and `templates/actor/actor-sheet.hbs`: the box is filled from the stored line (`traitsStored`) and what effects add is listed under it (`traitsGranted`). `module/documents/actor.mjs` `prepareTextLists`: the derived line is de-duplicated by `tidyDefenceList` (its own non-de-duplicating tidy removed). `module/migration.mjs` `migrateBakedTraits`, gated at 3.721.95, schema raised from 3.721.85: a stored line with a repeat is cleaned by `bakedDefenceList` against the traits the actor's enabled effects add (`traitEntriesAddedBy`, new in `module/defence-lists.mjs`). World actors and unlinked tokens.
 - **Not changed:** `creatureTraits()` and everything that reads traits (they already split, trim and take each once); `details.grantedTraits`; the granting effects; compendium actors (fixed when next saved, since the sheet now saves only what was typed).
 - **Harness:** new pair `verify-baked-traits` (17 checks) and `mutate-baked-traits` (16 mutations). `verify-fixes-3721-85` B3 and `verify-fixes-3721-39` accept the raised schema; `mutate-fixes-3721-85` re-anchored to it.
-- **Checks:** recorded in `Reports/release-notes-3.721.95.md`.
+- **Checks:** `verify:names`, `verify:callers`, `verify:self` pass; 510 verify files pass (all but `verify-checks-read-source`, not finished in the container); 14 of 507 mutation files run, all pass, 493 not run. Detail in `Reports/release-notes-3.721.95.md`.
 
 ## R-0156 — Average Party Level rounds down (3.721.94; CR-1)
 
