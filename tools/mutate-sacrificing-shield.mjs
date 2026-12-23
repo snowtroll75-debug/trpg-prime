@@ -111,8 +111,9 @@ const MUTATIONS = [
   {
     file: DYING,
     name: "P1 THE GATE IS NEVER REACHED",
-    from: "  if (!redirected) {",
-    to: "  if (false) {",
+    // Re-anchored 23 December 2026: damage routes (3.721.x) put a second, identical guard above this one.
+    from: "  if (!redirected) {\n    const redirect = await redirectWithShield(actor, amount);",
+    to: "  if (false) {\n    const redirect = await redirectWithShield(actor, amount);",
     breaks: "P1/L2 — the spell would go back to doing nothing at all"
   },
   {
@@ -160,8 +161,9 @@ const MUTATIONS = [
   {
     file: DYING,
     name: "L2 the guard is dropped at the permission relay",
-    from: "    return relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName }, () =>",
-    to: "    return relayDamage(actor, damage, { isCritical, nonlethal, damageTypes, sourceLevel, sourceName }, () =>",
+    // Re-anchored 23 December 2026: the token hit rides along since 3.721.46.
+    from: "    return relayDamage(actor, damage, { isCritical, nonlethal, redirected, damageTypes, sourceLevel, sourceName, tokenUuid }, () =>",
+    to: "    return relayDamage(actor, damage, { isCritical, nonlethal, damageTypes, sourceLevel, sourceName, tokenUuid }, () =>",
     breaks: "L3 — the loop would reappear on whichever client owns the caster"
   },
 

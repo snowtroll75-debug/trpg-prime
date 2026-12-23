@@ -43,8 +43,9 @@ const MUTATIONS = [
     file: E,
     name: "H4 healActor stops asking the relay",
     // RE-ANCHORED 2 Oct 2026 (3.611.0): Death's Defiance's option rides along.
-    from: "    if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf }, null);",
-    to: "    if (false) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf }, null);",
+    // Re-anchored 23 December 2026: the token healed rides along since 3.721.46.
+    from: "    if (needsRelay(actor)) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf, tokenUuid }, null);",
+    to: "    if (false) return relayHeal(actor, amount, { magical, noDyingFatigue, dyingHalf, tokenUuid }, null);",
     breaks: "H4 — Cure on another player's character would be refused again"
   },
   {

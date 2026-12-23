@@ -208,7 +208,9 @@ ok("L1 THE REDIRECTED WOUND CROSSES NO WARD",
   DYING.includes("{ redirected: true }"),
   "two casters warding each other would hand the same five points back and forth forever");
 ok("L2 the guard is what gates the whole block",
-  DYING.includes("if (!redirected) {"),
+  // TIGHTENED 23 December 2026: damage routes carry the same guard, so its bare
+  // presence no longer says the ward's block is the one gated.
+  /if \(!redirected\) \{\s*const redirect = await redirectWithShield\(actor, amount\);/.test(DYING),
   "a flag nothing reads is not a guard");
 ok("L3 the option survives the permission relay",
   // RE-PINNED 3.721.46: the token hit rides along (D&S Block 2a, D1).

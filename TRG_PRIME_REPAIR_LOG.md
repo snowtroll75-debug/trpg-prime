@@ -1,3 +1,12 @@
+## R-0158 — Sixteen mutation files re-anchored (not yet released)
+
+- **Asked by Graham**, 23 December 2026, of the mutation files that were failing before the day's work: "Yes please". Harness only: no module, template, pack or version change. To go out with the next release.
+- **What was wrong:** a mutation names the exact source text it breaks. In 16 files, 19 of those texts no longer matched the source, because a later release had changed the line or added a second copy of it. A mutation that cannot be applied tests nothing, and its file reports failure.
+- **Re-anchored to the source as it stands, each to the same defect as before:** `mutate-archetype-abilities`, `-block2-core`, `-block9c-core`, `-chapter7-critical-211-220`, `-ea-block6c-core`, `-effect-expiry`, `-ff30-codex`, `-fixes-3696-0`, `-fixes-3721-5`, `-fixes-3721-9` (two), `-fixes-3721-16`, `-fixes-3721-64` (two), `-module-feats`, `-sacrificing-shield` (two), `-target-permission`, `-wild-morph`. Each carries a dated note saying which release moved its text.
+- **Three checks tightened, because the re-anchored mutation showed them to be weak:** `verify-fixes-3721-16` G2 refuses any weapon call that does not say whether it was melee (there are two calls since 3.721.53, and the check was satisfied by either); `verify-fixes-3721-9` F1 wants its API heading whole ("3.721.9" alone is also in 3.721.92 and 3.721.93); `verify-sacrificing-shield` L2 wants the guard on the ward's own block (damage routes carry an identical guard). `mutate-fixes-3721-16` gains one mutation for the second call.
+- **3.721.95's own contribution:** its schema bump put right the version anchor in the mutation files that mutate the schema stamp.
+- **Checks:** recorded below when run.
+
 ## R-0157 — A granted trait is no longer stored again at every save (3.721.95)
 
 - **Asked by Graham**, 23 December 2026, of a character whose traits read "Vesperyn" 51 times: "why Vesperyn 51 times?" Fix and release on his word the same day: "Yes make the traits fix".
@@ -6,6 +15,8 @@
 - **Not changed:** `creatureTraits()` and everything that reads traits (they already split, trim and take each once); `details.grantedTraits`; the granting effects; compendium actors (fixed when next saved, since the sheet now saves only what was typed).
 - **Harness:** new pair `verify-baked-traits` (18 checks) and `mutate-baked-traits` (16 mutations). `verify-fixes-3721-85` B3 and `verify-fixes-3721-39` accept the raised schema; `mutate-fixes-3721-85` re-anchored to it.
 - **Checks:** `verify:names`, `verify:callers`, `verify:self` pass; 510 verify files pass (all but `verify-checks-read-source`, not finished in the container); 14 of 507 mutation files run, all pass, 493 not run. Detail in `Reports/release-notes-3.721.95.md`.
+- **Live, after release** (Foundry v14 build 367, world "Test"): the migration cleaned seven actors (Valmorious 107 entries, Valmorius 97, Valmorius 2 90, Valmorius 3 50, Hishtar 50, Kharon 10, Syn 2) to an empty stored line, each still reading its trait from the effect; six actors with no repeat were left as typed. On a copy of Kharon three sheet saves stored nothing; typing "Evil" stored "Evil" and the line read "Evil, Vesperyn, Unliving".
+- **Noted after release:** the release commit also carried LevelDB housekeeping files of `packs/alchemical` renamed by a harness run (log and manifest numbers). Its 50 entries are identical to 3.721.94's.
 
 ## R-0156 — Average Party Level rounds down (3.721.94; CR-1)
 
