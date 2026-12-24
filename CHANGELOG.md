@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.97 — 24 December 2026: Charge asks who you are charging
+
+Full notes in `Reports/release-notes-3.721.97.md` (R-0160).
+
+- **Charge chooses its target from a list.** Pressing Charge with no target used to stop with "target the creature you are charging first". It now opens the same target list a Strike, Hunt Prey and Death Mark use; pick the creature and the charge is armed on it. With exactly one creature already targeted nothing is asked, as before.
+- **One creature only.** Several chosen, or your own token, is refused with a notice. Closing the list cancels the Charge; nothing is armed and no AP is spent.
+- **Nothing else changes.** The move, its limits, the Strike at the end and its +4 are as they were. No migration, no compendium changes.
+
 ## 3.721.96 — 23 December 2026: the In Sunlight condition is removed once; harness debt cleared
 
 Full notes in `Reports/release-notes-3.721.96.md` (R-0158, R-0159).

@@ -104,3 +104,29 @@ export function chargeStrikeAvailable(endDistance, reach) {
 export function chargeStrikeModifier() {
   return { label: "Charge", value: CHARGE_ATTACK_BONUS, type: "circumstance" };
 }
+
+/**
+ * WHO IS BEING CHARGED (3.721.97, R-0160; Graham, 24 December 2026: "It asks
+ * you to select a target first. I would like it to produce a drop down like
+ * strikes, hunt prey and death mark from which you select your target").
+ *
+ * Charge has one target ("move directly towards your target"). Exactly one
+ * creature targeted, other than the charger, is that target and nothing is
+ * asked. Anything else, none or several or only itself, is asked for from the
+ * scene. `asked` says the picker has already been shown, so its answer is
+ * final: a second question would loop.
+ *
+ * @param {string[]} targetIds  Token ids the user has targeted.
+ * @param {string|null} selfId  The charger's own token id.
+ * @param {{asked?: boolean}} [options]
+ * @returns {{id: string}|{ask: true}|{reason: string}}
+ */
+export function chargeTargetChoice(targetIds, selfId, { asked = false } = {}) {
+  const ids = Array.from(new Set((targetIds ?? []).filter(Boolean)));
+  const others = ids.filter((id) => id !== selfId);
+  if (others.length === 1 && (asked ? ids.length === 1 : true)) return { id: others[0] };
+  if (!asked) return { ask: true };
+  if (ids.length > 1) return { reason: "Charge: you charge a single creature. Choose one." };
+  if (ids.length === 1) return { reason: "Charge: you cannot charge yourself." };
+  return { reason: "Charge: no creature chosen." };
+}

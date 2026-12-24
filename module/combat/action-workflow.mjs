@@ -136,6 +136,7 @@ import { armMovementAction, armedMovementSummary, clearArmedMovement, lapseNextA
 import { recordTraitUsage, traitGate, wordAftermathModifier } from "../traits-workflow.mjs";
 import { applyEscapeRoute } from "./escape.mjs";
 import { armCharge, chargeState } from "./charge-workflow.mjs";
+import { chargeTargetChoice } from "./charge.mjs";
 import { runDoubleSlice } from "./double-slice-workflow.mjs";
 import { activeToken, distanceBetween } from "./geometry.mjs";
 import { ACTION_REACH, actionReachRefusal, actionReachVerdict, actionWeaponExtension } from "./action-reach.mjs";
@@ -3070,13 +3071,34 @@ export async function resolveAction(actor, action, {
       let chargeStart = null;
       if (action.key === "charge") {
         const chargerToken = activeToken(actor);
-        const targetToken = game.user?.targets?.first?.() ?? null;
-        if (!chargerToken || !targetToken) {
-          ui.notifications.warn("Charge: target the creature you are charging first.");
+        if (!chargerToken) {
+          ui.notifications.warn("Charge: your token is not on this scene.");
           return null;
         }
-        if (targetToken.document?.id === chargerToken.document?.id) {
-          ui.notifications.warn("Charge: you cannot charge yourself.");
+        // THE TARGET IS CHOSEN FROM THE SCENE (3.721.97, R-0160). This stopped
+        // with "target the creature you are charging first". With no single
+        // target the core's picker asks, as a Strike, Hunt Prey and Death Mark
+        // do. Asked before anything is armed or spent, so a cancelled choice
+        // costs nothing. See `chargeTargetChoice`.
+        const selfId = chargerToken.document?.id ?? chargerToken.id ?? null;
+        const targetedIds = () => Array.from(game.user?.targets ?? []).map((t) => t.document?.id ?? t.id);
+        let choice = chargeTargetChoice(targetedIds(), selfId);
+        if (choice.ask) {
+          const { promptTargetSelection } = await import("./targeting.mjs");
+          const chosen = await promptTargetSelection(actor, {
+            title: "Charge — Choose Your Target",
+            prompt: "Choose the creature to charge. You move at least 10 ft directly towards it, and Strike if it is within reach when you arrive."
+          });
+          if (!chosen) return null;
+          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });
+        }
+        if (choice.reason) {
+          ui.notifications.warn(choice.reason);
+          return null;
+        }
+        const targetToken = Array.from(game.user?.targets ?? []).find((t) => (t.document?.id ?? t.id) === choice.id) ?? null;
+        if (!targetToken) {
+          ui.notifications.warn("Charge: no creature chosen.");
           return null;
         }
         chargeStart = await armCharge(actor, chargerToken.document ?? chargerToken, targetToken.document ?? targetToken,

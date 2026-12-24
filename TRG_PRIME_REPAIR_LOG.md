@@ -8,6 +8,16 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0160 — Charge chooses its target from a list (3.721.97)
+
+- **Asked by Graham**, 24 December 2026: "It asks you to select a target first. I would like it to produce a drop down like strikes, hunt prey and death mark from which you select your target."
+- **What it did:** `module/combat/action-workflow.mjs` read the user's first target and, with none, stopped with "Charge: target the creature you are charging first."
+- **Changed:** `chargeTargetChoice` in `module/combat/charge.mjs` (pure) decides: exactly one creature targeted other than the charger is the target; anything else asks. The action then calls the core's `promptTargetSelection`, as Hunt Prey has since R-0153, before the charge is armed or the action taken. After the list: one creature is the target; several, or the charger's own token, or none is refused with a notice.
+- **A change in behaviour worth knowing:** with several creatures targeted, Charge used to take the first of them without saying which. It now asks.
+- **Not changed:** `armCharge`, the armed move and its validation, the Strike on arrival.
+- **Harness:** new pair `verify-fixes-3721-97` (22 checks) and `mutate-fixes-3721-97` (11 mutations).
+- **Live:** LIVE_PLACEHOLDER
+
 ## R-0159 — The In Sunlight condition is removed once (3.721.96)
 
 - **Found** in the TRG Prime Codex's live checks, 23 December 2026; fix asked for by Graham the same day ("Yes please"), and released on his word: "Yes please release all".
