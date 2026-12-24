@@ -15,4 +15,8 @@ Graham, 24 December 2026: "If a class gains proficiency with Light, Medium or He
 
 ## Checks
 
-CHECKS_PLACEHOLDER
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- `verify-fixes-3721-99` (21 checks) passes; `mutate-fixes-3721-99`: all 10 mutations caught.
+- All 514 per-rule verify files pass on this version, `verify-checks-read-source` included.
+- Mutation files: 115 of 509 run on this version, all pass: every one that carries the version anchor and every one that reads `proficiency-rules.mjs` or `picker-filters.mjs` (the two longest not run). One older anchor (`mutate-feat-gates`) was moved by the first draft; the new line was placed below it and none is moved now.
+- After the live session the new line in the picker was moved two lines down for that reason, and two helper functions stopped being exported; no change of behaviour intended, NOT re-run live.
