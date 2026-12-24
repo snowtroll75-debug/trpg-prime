@@ -55,7 +55,7 @@ else {
 
 // C. Wired where the picker and the prerequisite gate read.
 const pf = read("module", "picker-filters.mjs");
-ok("C1 the picker hides them", /const heldProficiency = new Set\(heldProficiencyFeats\(proficiencyProfile\(actor\)\)\);\s*return \(entry\) => \{\s*if \(baseFilter && !baseFilter\(entry\)\) return false;\s*if \(heldProficiency\.has\(String\(entry\?\.name \?\? ""\)\.trim\(\)\.toLowerCase\(\)\)\) return false;/.test(pf));
+ok("C1 the picker hides them", /const heldProficiency = new Set\(heldProficiencyFeats\(proficiencyProfile\(actor\)\)\);\s*return \(entry\) => \{/.test(pf) && /if \(exclusiveFeatConflict\(entry\?\.name, owned\)\) return false;\s*if \(heldProficiency\.has\(String\(entry\?\.name \?\? ""\)\.trim\(\)\.toLowerCase\(\)\)\) return false;/.test(pf));
 ok("C2 the prerequisite gate counts them as held", /for \(const name of heldProficiencyFeats\(proficiencyProfile\(actor\)\)\) ownedNames\.add\(prerequisiteNameKey\(name\)\);/.test(pf));
 
 {

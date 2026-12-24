@@ -879,9 +879,9 @@ export function withFeatGates(baseFilter, actor, slotKey) {
   const heldProficiency = new Set(heldProficiencyFeats(proficiencyProfile(actor)));
   return (entry) => {
     if (baseFilter && !baseFilter(entry)) return false;
-    if (heldProficiency.has(String(entry?.name ?? "").trim().toLowerCase())) return false;
     if (featGateBlock(entry?.system?.traits, owned, entry?.name)) return false;
     if (exclusiveFeatConflict(entry?.name, owned)) return false;
+    if (heldProficiency.has(String(entry?.name ?? "").trim().toLowerCase())) return false;
     // A MODULE'S ELIGIBILITY CHECK (3.684.0; Eldritch Arts Block 6, G9):
     // "Arcanum Birthright", "cannot take with Wild". See module-api.mjs.
     if (featEligibilityBlock(entry?.name, actor)) return false;
