@@ -9,7 +9,8 @@
  */
 import {
   DECLARED_USED_TODAY_FLAG, DEATH_GUARD_ACTION, declaredDeathGuards, declaredDeathGuardSources, deathGuardDC,
-  deathGuardExcepted, deathGuardGrantEffect, deathGuardHealTo, deathGuardHolds, deathGuardTypeUnknown
+  deathGuardExcepted, deathGuardGrantEffect, deathGuardHealTo, deathGuardHolds, deathGuardTypeUnknown,
+  featDeathGuardCarriers
 } from "./death-guard.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
 import { runeDeathGuardCarriers } from "../rune-declarations.mjs";
@@ -36,7 +37,11 @@ async function postGuardCard(actor, title, lines) {
 export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = null, sourceName = "", massive = false, noDeathState = false } = {}) {
   // AND A WORN RUNE'S GUARD (3.673.0, C1): Karmic Resilience, read off the
   // armour while it counts. See rune-declarations.mjs `runeDeathGuardCarriers`.
-  const effects = [...declarationCarriers(actor), ...runeDeathGuardCarriers(Array.from(actor?.items ?? []))];
+  // AND A FEAT'S (3.721.98, R-0165): Unyielding Tenacity. See death-guard.mjs
+  // `featDeathGuardCarriers`.
+  const effects = [...declarationCarriers(actor), ...runeDeathGuardCarriers(Array.from(actor?.items ?? [])),
+    ...featDeathGuardCarriers(Array.from(actor?.items ?? []))];
+  const itemUses = Object.fromEntries(Array.from(actor?.items ?? []).map((i) => [i.id, Number(i.system?.usesValue ?? 0)]));
   if (!declaredDeathGuards(effects).length) return null;
   const sources = declaredDeathGuardSources(effects);
   const { actorDefences } = await import("../creature-traits.mjs");
@@ -47,7 +52,7 @@ export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = nu
   const lines = [];
 
   for (const { spec, effect } of sources) {
-    const why = deathGuardExcepted(spec, { damageTypes, weaknesses: defences.weaknesses, usedToday, massive, noDeathState });
+    const why = deathGuardExcepted(spec, { damageTypes, weaknesses: defences.weaknesses, usedToday, massive, noDeathState, itemUses });
     if (why) { lines.push(line(`<em>${spec.label} cannot answer this blow — ${why}.</em>`)); continue; }
     // WHAT IT LEAVES THEM ON: 1 HP, or with `healTo` (3.683.0, C7; Tideweaver's
     // Resilience) the character's level + the ability. See death-guard.mjs.
@@ -63,8 +68,8 @@ export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = nu
       const refused = spec.reaction ? reactionRefusal(actor) : "";
       if (refused) { lines.push(line(`<em>${spec.label} cannot answer — ${refused}</em>`)); continue; }
       const content = `<p><strong>${actor.name}</strong> would be reduced to 0 HP${sourceName ? ` by ${sourceName}` : ""}. `
-        + `Use <strong>${spec.label}</strong>${spec.frequency === "daily" ? " (once per day)" : ""}${spec.reaction ? " (a reaction)" : ""}`
-        + `${spec.spell ? ` — become as if affected by ${spec.spell}` : ""} and stay at ${healTo} HP?</p>`;
+        + `Use <strong>${spec.label}</strong>${spec.frequency === "daily" || spec.usesItemId ? " (once per day)" : ""}${spec.reaction ? " (a reaction)" : ""}`
+        + `${spec.spell ? ` — become as if affected by ${spec.spell}` : ""} and stay at ${healTo} HP${spec.injured ? `, gaining Injured ${spec.injured}` : ""}?</p>`;
       let yes;
       if (spec.askOwner) {
         const { askOwner } = await import("../owner-query-workflow.mjs");
@@ -105,6 +110,20 @@ export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = nu
       await actor.setFlag(SYSTEM_ID, DECLARED_USED_TODAY_FLAG, { ...usedToday, [spec.label]: true });
     }
     await actor.update({ "system.resources.hp.value": healTo });
+    // A FEAT'S GUARD (3.721.98, R-0165): its own use spent, its Injured laid,
+    // its note said.
+    if (spec.usesItemId) {
+      const item = actor.items?.get?.(spec.usesItemId);
+      const left = Math.max(0, Number(item?.system?.usesValue ?? 0) - 1);
+      if (item) await item.update({ "system.usesValue": left });
+      lines.push(line(`${left} use${left === 1 ? "" : "s"} remaining today.`));
+    }
+    if (spec.injured) {
+      const injured = Number(actor.getConditionValue?.("injured") ?? 0) + spec.injured;
+      await actor.toggleStatusEffect("injured", { active: true, value: injured });
+      lines.push(line(`${actor.name} does not gain Dying, stays at <strong>${healTo} HP</strong> and is <strong>Injured ${injured}</strong>.`));
+    }
+    if (spec.note) lines.push(line(`<em>${spec.note}</em>`));
     if (spec.healTo && spec.offer) lines.push(line(`${actor.name} stays conscious at <strong>${healTo} HP</strong> and does not gain Dying.`));
     if (spec.spell) lines.push(...await applyGuardSpell(actor, spec));
     if (spec.grants) lines.push(...await applyGuardGrants(actor, spec));

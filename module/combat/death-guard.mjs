@@ -126,7 +126,59 @@ function normaliseDeathGuard(raw) {
   if (raw.askOwner === true) out.askOwner = true;
   const grants = normaliseGuardGrants(raw.grants, out.label);
   if (grants) out.grants = grants;
+  // A FEAT'S GUARD (3.721.98, R-0165; Unyielding Tenacity). Three things a
+  // feat brings that an effect's guard did not: its uses are the feat item's
+  // own (`usesItemId`; counted and reset where the sheet already counts
+  // them), holding costs Injured (`injured`), and a line the card carries
+  // (`note`). Added only when set, so every older guard reads as it did.
+  if (String(raw.usesItemId ?? "").trim()) out.usesItemId = String(raw.usesItemId).trim();
+  if (Math.trunc(Number(raw.injured) || 0) > 0) out.injured = Math.trunc(Number(raw.injured));
+  if (String(raw.note ?? "").trim()) out.note = String(raw.note).trim();
   return out;
+}
+
+/**
+ * UNYIELDING TENACITY IS ASKED AT THE MOMENT IT ANSWERS (3.721.98, R-0165;
+ * Graham, 24 December 2026: "Unyielding Tenacity should also prompt when the
+ * character first goes into dying that day").
+ *
+ * Page 108: "Action Reaction; Trigger You gain the Dying Condition but are
+ * not immediately killed; Frequency once per day … you avoid the Dying
+ * Condition and maintain a single hit point. Additionally, any recurring
+ * damage or bleed effects caused by the attack is reduced by 2. However, the
+ * strain of the attack still takes its toll leaving you Injured 1."
+ *
+ * It was a Use button only: by the time anyone pressed it the character was
+ * already Dying and unconscious. It is now a death guard in the guard's own
+ * shape, the way Karmic Resilience is (rune-declarations.mjs): an offer, a
+ * reaction, put to the character's own player, not against a blow that kills
+ * outright. Its daily use is the feat's own counter; with Incredible Tenacity
+ * ("once every hour") no counter is read, as its Use button already does not.
+ *
+ * "LEAVING YOU INJURED 1" is laid as the Use button has always laid it: one
+ * more than the character's Injured.
+ *
+ * @param {Array<{id, type, name, system}>} items the character's items
+ * @returns {Array<{id, name, disabled: false, flags}>} a carrier, or none
+ */
+export function featDeathGuardCarriers(items = []) {
+  const feats = Array.from(items ?? []).filter((i) => i?.type === "feat");
+  const feat = feats.find((i) => lower(i.name) === "unyielding tenacity");
+  if (!feat) return [];
+  const hourly = feats.some((i) => lower(i.name) === "incredible tenacity");
+  return [{
+    id: `feat-unyielding-tenacity-${feat.id ?? ""}`,
+    name: "Unyielding Tenacity",
+    disabled: false,
+    flags: { [SYSTEM_ID]: { [DEATH_GUARD_FLAG]: {
+      label: "Unyielding Tenacity", offer: true, reaction: true, askOwner: true, notOutright: true,
+      injured: 1,
+      ...(hourly ? {} : { usesItemId: String(feat.id ?? "") }),
+      note: hourly
+        ? "Reduce any recurring damage or bleed from the triggering attack by 2 (adjust the condition's value on the sheet). Recharges every hour (Incredible Tenacity; track the hour at the table)."
+        : "Reduce any recurring damage or bleed from the triggering attack by 2 (adjust the condition's value on the sheet)."
+    } } }
+  }];
 }
 
 /**
@@ -197,6 +249,7 @@ export function deathGuardHealTo(spec, maxHP, { level = 0, attributes = {} } = {
 export function deathGuardExcepted(spec, ctx = {}) {
   if (!spec) return "no guard";
   if (spec.frequency === "daily" && ctx.usedToday?.[spec.label]) return "already used today";
+  if (spec.usesItemId && !(Number(ctx.itemUses?.[spec.usesItemId] ?? 0) > 0)) return "no uses remain today";
   if (spec.notOutright && ctx.massive) return "the blow kills outright (massive damage)";
   if (spec.needsDeathState && ctx.noDeathState) return "the creature has no Death State";
   const types = (Array.isArray(ctx.damageTypes) ? ctx.damageTypes : []).map(lower).filter(Boolean);

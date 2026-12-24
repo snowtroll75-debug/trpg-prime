@@ -23,7 +23,9 @@ import { spendReaction } from "./action-points-workflow.mjs";
 import { denialAgainst, isMovementTrigger, lostReactionLine, sortDeniedReactors } from "./movement-denial.mjs";
 import { declarationCarriers } from "../declaration-carriers.mjs";
 import { lungeWeapons, lungingStanceActive, lungingStanceThreatExtension } from "./action-feats.mjs";
+import { isDead } from "./death-state.mjs";
 import {
+  downReason,
   effectiveReach,
   movementProvokes,
   approachProvokes,
@@ -140,10 +142,22 @@ function effectiveReactionBlock(actor) {
   return allowed ? null : raw;
 }
 
+/** Why this creature is down, or "" (3.721.98, R-0163). See `downReason`. */
+function downStateOf(actor) {
+  return downReason({
+    dead: isDead(actor),
+    dying: Boolean(actor?.hasCondition?.("dying")),
+    unconscious: Boolean(actor?.hasCondition?.("unconscious")),
+    petrified: Boolean(actor?.hasCondition?.("petrified"))
+  });
+}
+
 /** Resolve a reactor token to {token, actor} if it may take an AoO now. */
 function eligibleReactor(token) {
   const actor = token?.actor;
   if (!actor) return null;
+  // DOWN SINCE THE OFFER WAS MADE (3.721.98, R-0163): a card answered late.
+  if (downStateOf(actor)) return null;
   const elig = reactorEligibility({
     inCombat: Boolean(game.combat?.started && actor.inCombat),
     reactions: Number(actor.system?.resources?.reactions?.value ?? 0),
@@ -191,7 +205,9 @@ function hostileTokens(provokerToken) {
   const provDisp = Number(provokerToken?.document?.disposition ?? 0);
   return (canvas?.tokens?.placeables ?? []).filter(
     // A token that is not a creature (3.721.54) makes no opportunity attack.
-    (t) => t?.id !== provokerToken?.id && t?.actor && !nonCreatureToken(t) && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
+    // NOR ONE THAT IS DOWN (3.721.98, R-0163): left out here, not listed among
+    // the blocked, or every move past a body would post "nobody can answer".
+    (t) => t?.id !== provokerToken?.id && t?.actor && !nonCreatureToken(t) && !downStateOf(t.actor) && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
   );
 }
 
@@ -459,7 +475,7 @@ async function performOpportunityStrike(reactor, { provokerToken = null, trigger
   // Re-check: the reaction may already be gone, or a condition applied.
   const recheck = eligibleReactor(reactorToken ?? { actor: reactor });
   if (!recheck) {
-    const why = actorReactionBlock(reactor) ?? "no reaction available";
+    const why = downStateOf(reactor) || (actorReactionBlock(reactor) ?? "no reaction available");
     ui.notifications.warn(`${reactor.name} can no longer take that reaction (${why}).`);
     return null;
   }
@@ -625,7 +641,7 @@ export async function executeAttackOfOpportunity(message, reactorActorId) {
  */
 async function loseOpportunityReaction(message, card, entry, reactor) {
   if (!eligibleReactor(activeToken(reactor) ?? { actor: reactor })) {
-    ui.notifications.warn(`${reactor.name} can no longer take that reaction (${actorReactionBlock(reactor) ?? "no reaction available"}).`);
+    ui.notifications.warn(`${reactor.name} can no longer take that reaction (${downStateOf(reactor) || (actorReactionBlock(reactor) ?? "no reaction available")}).`);
     return null;
   }
   await spendReaction(reactor, `Attack of Opportunity (lost: ${entry.lostTo.label})`, { traits: "Attack" });

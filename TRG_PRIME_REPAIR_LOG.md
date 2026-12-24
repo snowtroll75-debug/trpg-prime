@@ -8,6 +8,31 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0166 — Cutting Words is offered when an enemy attacks (3.721.98)
+
+- **Asked by Graham**, 24 December 2026: "The spell Cutting Words should prompt a reaction in the same way that Stone Shield does." Supersedes, for attacks, the cast-from-the-sheet-only half of his ruling of 28 August 2026; that cast remains.
+- **Changed:** `cuttingWordsOfferRefusal` in `module/magic/cutting-words.mjs` (pure); `registerCuttingWordsOffers` in `module/magic/cutting-words-workflow.mjs` registers "Cutting Words" and "Cutting Words (for an ally)" (`forAlly`, `protects`) with the defence-offer registry; called at ready beside Stone Shield's in `scripts/trg-prime.mjs`. The spell's own gate (`dispositionReasonFor`) decides enemy and range.
+- **Not done:** an offer before a skill check; an ally's offer on anything but a Strike.
+- **Live:** Same session, out of an encounter, one GM client. A test caster with the spell and 10 PP, struck by an adjacent enemy: after the Strike's target list, "Reaction — ZZ98 Bard … Take a reaction before the attack is rolled? Cutting Words"; taken, the spell's own Warp and Casting Conditions questions and casting check followed, the enemy failed its Will save, "-2 circumstance penalty to their next attack roll", and the Strike that then rolled carried "Cutting Words (ZZ98 Bard) Circumstance -2"; 1 PP spent, nothing left waiting on the enemy. With 0 PP the offer's own check answered "needs 1 PP". The same enemy striking an ally beside it: the caster was asked "React to protect ZZ98 Ally before the attack is rolled?"; No reaction, and the Strike rolled with no penalty. Not tested live: a player answering from another client (the wait is 30 seconds from the question to the end of the cast, as for Stone Shield, and the cast has two questions of its own), in an encounter, out of range, a spell attack, a second caster.
+
+## R-0165 — Unyielding Tenacity is asked at the moment it answers (3.721.98)
+
+- **Asked by Graham**, 24 December 2026: "Unyielding Tenacity should also prompt when the character first goes into dying that day".
+- **Changed:** `featDeathGuardCarriers` in `module/combat/death-guard.mjs`; three optional guard fields (`usesItemId`, `injured`, `note`); `tryDeathGuards` in `module/combat/death-guard-workflow.mjs` asks the feat's guard beside the effects' and the runes', spends the feat's use, lays Injured and says the note.
+- **Live:** Same session, out of an encounter. A test character at 30 HP with the feat (1 use) dealt 31: asked "would be reduced to 0 HP … Use Unyielding Tenacity (once per day) (a reaction) and stay at 1 HP, gaining Injured 1?"; Yes left it at 1 HP, not Dying, not Unconscious, Injured 1, the feat at 0 uses, with the card and the bleed note. Dealt 5 more the same day: not asked, "cannot answer this blow — no uses remain today", and it fell Dying as usual. Not tested live: in an encounter (the reaction spent, none left), "Not now", a player answering from another client, Incredible Tenacity, a blow that kills outright.
+
+## R-0164 — Kip Up removes Prone (3.721.98)
+
+- **Asked by Graham**, 24 December 2026: "Kip Up use does not remove the prone condition."
+- **Changed:** a `kipUp` row in `BASIC_ACTION_CONDITION_EFFECTS` (`module/combat/basic-action-conditions.mjs`): Success and Failure remove Prone.
+- **Live:** Same session. A test character, Prone, Kip Up rolled seven times with the dialogs skipped: Success twice (Prone removed), Failure twice (Prone removed, "You stand normally"), Fumble once (Prone stays, "You freeze"). Not tested live: from the sheet's skill chooser.
+
+## R-0163 — A creature that is down is not offered an Attack of Opportunity (3.721.98)
+
+- **Asked by Graham**, 24 December 2026: "Dead or dying creatures still seem to be prompting for an attack of opportunity".
+- **Changed:** `downReason` in `module/combat/opportunity-rules.mjs`; `downStateOf` in `module/combat/opportunity.mjs`, read in `hostileTokens` (left out, not listed as blocked) and `eligibleReactor` (a card answered late).
+- **Live:** Foundry v14 build 367, world "Test", as Testing Dude (GM), the changed files over 3.721.97. An encounter of four test creatures in its second round. A living enemy walking out of two allies' reach: the card offered both their Attacks of Opportunity. A creature Dying 2, hostile to the mover, holding a reaction, beside it as it walked away: no card of any kind. A creature killed outright (massive damage, reaped from the encounter), beside a mover that walked away: no card. Read off the two fallen creatures before the walk: both Flat-Footed, the dead one no longer in the encounter, so under 3.721.97 neither was eligible and each was listed on the GM's "No Attack of Opportunity … nobody in reach can answer" card; with Improved Combat Reflexes, which waives Flat-Footed once a round, the Dying one would have been offered the attack. Not tested live: that feat on a Dying creature, Unconscious and Petrified, a card answered after its reactor fell.
+
 ## R-0162 — Fourteen skill actions choose their target from a list (3.721.97)
 
 - **Asked by Graham**, 24 December 2026, in answer to whether skill actions should ask as the basic actions now do: "Lets take a look at skill actions as well".

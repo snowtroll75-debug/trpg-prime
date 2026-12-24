@@ -75,6 +75,16 @@ export const BASIC_ACTION_CONDITION_EFFECTS = {
   stand: {
     success: [{ target: "self", conditionKey: "prone", active: false }]
   },
+  // KIP UP STANDS YOU UP (3.721.98, R-0164; Graham, 24 December 2026: "Kip
+  // Up use does not remove the prone condition"). Page 76: "attempt to stand
+  // up from prone" — Success "You spring to your feet", Failure "You stand
+  // normally", Fumble "You freeze failing to move". It had no row here, so
+  // the card said the character stood and Prone stayed. A Fumble has no row:
+  // the character stays down.
+  kipUp: {
+    success: [{ target: "self", conditionKey: "prone", active: false }],
+    failure: [{ target: "self", conditionKey: "prone", active: false }]
+  },
   grappleAttack: {
     success: [{ target: "target", conditionKey: "grabbed", active: true }],
     // CRITICAL GRABS TOO, and adds a penalty on top — corrected by Graham

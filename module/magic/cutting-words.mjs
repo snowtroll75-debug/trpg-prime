@@ -288,3 +288,25 @@ export function cuttingWordsTargetEligibility({
  * its own degree — so the before/after sentence had no card to appear on
  * and no reader to serve.
  */
+
+/**
+ * WHY CUTTING WORDS IS NOT OFFERED AGAINST THIS ATTACK, or null (3.721.98,
+ * R-0166). Pure over the facts, as Stone Shield's refusal is, so the harness
+ * runs it.
+ *
+ * @param {object} facts
+ * @param {string} [facts.blocked] the spell's own cast refusal ("not prepared today"), or ""
+ * @param {number} [facts.pp] the caster's PP
+ * @param {number} [facts.ppCost] the spell's
+ * @param {boolean} [facts.pending] the attacker already carries a Cutting Words penalty
+ * @param {string|null} [facts.targetReason] why the attacker is not a legal
+ *   target ("is not an enemy", "is 45 ft away…"), from the spell's own gate
+ * @returns {string|null}
+ */
+export function cuttingWordsOfferRefusal({ blocked = "", pp = 0, ppCost = 0, pending = false, targetReason = null } = {}) {
+  if (blocked) return String(blocked);
+  if (pending) return "the attacker already carries a Cutting Words penalty";
+  if (Number(pp) < Number(ppCost)) return `needs ${Number(ppCost)} PP`;
+  if (targetReason) return `the attacker ${targetReason}`;
+  return null;
+}

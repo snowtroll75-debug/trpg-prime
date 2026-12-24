@@ -41,8 +41,10 @@
  */
 
 import {
-  CUTTING_WORDS_FLAG, CUTTING_WORDS_RANGE, cuttingWordsRecord, cuttingWordsTargetEligibility
+  CUTTING_WORDS_FLAG, CUTTING_WORDS_RANGE, cuttingWordsOfferRefusal, cuttingWordsRecord, cuttingWordsTargetEligibility
 } from "./cutting-words.mjs";
+import { registerDefenceOffer } from "../combat/defence-offer.mjs";
+import { spellCastBlocked } from "./spell-availability.mjs";
 import { activeToken, distanceBetween } from "../combat/geometry.mjs";
 import { parseRangeFeet } from "./spell-template.mjs";
 import { sameSide } from "../combat/aid-bonus.mjs";
@@ -241,4 +243,93 @@ export async function consumeCuttingWords(actor) {
   } catch (error) {
     console.error("TRG Prime | Could not clear a spent Cutting Words penalty", error);
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * OFFERED WHEN AN ENEMY ATTACKS (3.721.98, R-0166)                     *
+ * ------------------------------------------------------------------ */
+
+/**
+ * Graham, 24 December 2026: "The spell Cutting Words should prompt a
+ * reaction in the same way that Stone Shield does."
+ *
+ * THIS IS NOT THE BUTTON 3.432.0 REMOVED (see the head of this file). That
+ * one was drawn on the triggering check's card, after the roll, and found
+ * its roller through a call that could not see an unlinked token. This is
+ * the defence offer Stone Shield and Nimble Dodge use: asked of the caster's
+ * own player BEFORE the attack is rolled, and a yes is the ordinary cast
+ * from the caster's own client, which spends the reaction and the PP, gates
+ * the verbal component and rolls the attacker's Will save. The penalty then
+ * waits on the attacker exactly as the 28 August ruling has it, and the
+ * attack that was about to be rolled is the roll that takes it.
+ *
+ * TWO OFFERS, ONE SPELL. "Trigger target makes an attack": the attack need
+ * not be aimed at the caster. The first offer is for the creature attacked;
+ * the second (`forAlly`, `protects`) is for an ally of the creature
+ * attacked, who stays where it is. That one is asked on a Strike, which is
+ * where the core asks allies. The spell's reach is to the ATTACKER, so the
+ * ally's distance from the one attacked is not limited here and the spell's
+ * own gate (`dispositionReasonFor`: an enemy, within the printed range)
+ * decides.
+ *
+ * A SKILL CHECK is the trigger's other half and is not offered: nothing in
+ * the core asks before a skill check. Cast from the sheet for that, as since
+ * 3.432.0.
+ */
+const CUTTING_WORDS = "Cutting Words";
+const CUTTING_WORDS_SUMMARY = "the attacker makes a Will save: -1 circumstance to this attack on a Success, -2 on a Failure, "
+  + "nothing on a Critical. An enemy within the spell's range. Spends your reaction and its PP.";
+
+function cuttingWordsSpellOwnedBy(actor) {
+  return Array.from(actor?.items ?? []).find((i) => i.type === "spell"
+    && String(i.name ?? "").trim().toLowerCase() === CUTTING_WORDS.toLowerCase()) ?? null;
+}
+
+/** The attacker's token on this scene, from the attack's uuid, or null. */
+function attackerTokenOf(attackerUuid) {
+  if (!attackerUuid) return null;
+  let doc = null;
+  try { doc = (foundry.utils?.fromUuidSync ?? globalThis.fromUuidSync)?.(attackerUuid) ?? null; } catch (_e) { doc = null; }
+  const attacker = doc?.actor ?? doc ?? null;
+  return attacker?.getActiveTokens?.()?.[0] ?? null;
+}
+
+function cuttingWordsRequires(actor, item, event) {
+  const token = attackerTokenOf(event?.attackerUuid);
+  const ask = dispositionReasonFor(actor, item);
+  return cuttingWordsOfferRefusal({
+    blocked: spellCastBlocked(item) || "",
+    pp: Number(actor?.system?.resources?.pp?.value ?? 0),
+    ppCost: Number(item?.system?.ppCost ?? 0),
+    pending: Boolean(token?.actor && pendingCuttingWords(token.actor)),
+    targetReason: !token ? "has no token on this scene" : (ask ? ask(token) : null)
+  });
+}
+
+/** Cast Cutting Words at the attacker, on the caster's client. */
+async function castCuttingWordsAt(caster, spell, attack) {
+  const token = attackerTokenOf(attack?.attackerUuid);
+  if (!token) {
+    ui.notifications?.warn?.("Cutting Words: the attacker has no token on this scene.");
+    return null;
+  }
+  const { castAsReaction } = await import("./save-reaction-spells-workflow.mjs");
+  return castAsReaction(caster, spell, [token.id]);
+}
+
+/**
+ * Registered once, beside Stone Shield. SYNCHRONOUS ON PURPOSE, for the same
+ * reason (verify-gm-connection S7).
+ */
+export function registerCuttingWordsOffers() {
+  const shared = {
+    label: CUTTING_WORDS,
+    summary: CUTTING_WORDS_SUMMARY,
+    against: "attack",
+    find: (actor) => cuttingWordsSpellOwnedBy(actor),
+    requires: (actor, item, event) => cuttingWordsRequires(actor, item, event),
+    use: (actor, item, attack) => castCuttingWordsAt(actor, item, attack)
+  };
+  registerDefenceOffer(CUTTING_WORDS, shared);
+  registerDefenceOffer(`${CUTTING_WORDS} (for an ally)`, { ...shared, forAlly: true, protects: true, reachFeet: 100000 });
 }

@@ -2,6 +2,16 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.98 — 24 December 2026: four fixes from the table
+
+Full notes in `Reports/release-notes-3.721.98.md` (R-0163 to R-0166).
+
+- **A creature that is down is not offered an Attack of Opportunity** (R-0163). Dead, Dying, Unconscious or Petrified creatures are left out when a move provokes: they are not offered the attack, and they are no longer listed on the GM's "nobody in reach can answer" card either. A creature that falls after a card was posted cannot answer it.
+- **Kip Up removes Prone** (R-0164) on a Success and on a Failure ("You stand normally"). A Fumble leaves it.
+- **Unyielding Tenacity is asked at the moment it answers** (R-0165). When damage would take the character to 0 HP, its player is asked whether to use it: 1 HP, no Dying, Injured +1, the day's use and (in an encounter) the reaction spent. Not offered against a blow that kills outright, with no use left, or with no reaction. The Use button stays.
+- **Cutting Words is offered when an enemy attacks** (R-0166), as Stone Shield is: before the roll, to the caster attacked, and on a Strike to a caster whose ally is attacked. Yes is the ordinary cast at the attacker; the penalty lands on the attack about to be rolled. Not offered before a skill check: cast it from the sheet for that, as before.
+- No migration, no compendium changes.
+
 ## 3.721.97 — 24 December 2026: Charge, the other targeted basic actions and fourteen skill actions ask who they are used on
 
 Full notes in `Reports/release-notes-3.721.97.md` (R-0160, R-0161, R-0162).

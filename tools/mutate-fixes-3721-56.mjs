@@ -53,7 +53,7 @@ const MUTATIONS = [
   { file: M("styles", "trg-prime.css"), name: "the footer floats again", from: ".trg-prime.trg-wondrous-builder .form-footer { position: static; flex: 0 0 auto; }", to: "", breaks: "S9" },
   { file: BUILD, name: "action keys lower-cased again", from: "line.actions = uniq((Array.isArray(raw.actions) ? raw.actions : []).map(clean).filter(Boolean));", to: "line.actions = uniq(list(raw.actions));", breaks: "S10" },
   { file: M("module", "magic-item-builder-workflow.mjs"), name: "no offer to keep a copy", from: "  // (found live, 15 December: the new route had returned before it).\n  await offerToSave(created);\n", to: "  // (found live, 15 December: the new route had returned before it).\n", breaks: "S11" },
-  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.97\"", to: "\"version\": \"3.721.55\"", breaks: "R3" }
+  { file: SYS, name: "the version is not raised", from: "\"version\": \"3.721.98\"", to: "\"version\": \"3.721.55\"", breaks: "R3" }
 ];
 
 function run() {

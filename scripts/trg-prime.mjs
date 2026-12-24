@@ -34,6 +34,7 @@ import { registerTargetRelay } from "../module/combat/target-relay-workflow.mjs"
 import { registerGMAuthorisation } from "../module/combat/gm-authorisation.mjs";
 import { registerDefenceOffers } from "../module/combat/defence-offer-workflow.mjs";
 import { registerBarrierHooks, registerStoneShieldOffer } from "../module/magic/barrier-workflow.mjs";
+import { registerCuttingWordsOffers } from "../module/magic/cutting-words-workflow.mjs";
 import { registerReactionAsk } from "../module/reactions/reaction-ask-workflow.mjs";
 import { registerOwnLevelView } from "../module/combat/level-view-workflow.mjs";
 import { registerAttackRerollOffers } from "../module/combat/attack-reroll-workflow.mjs";
@@ -963,6 +964,8 @@ Hooks.once("ready", async () => {
   registerDefenceOffers();
   // STONE SHIELD (3.707.0): offered beside Nimble Dodge when its caster is
   // attacked, and the GM's Damage the shield button. See magic/barrier.mjs.
+  // CUTTING WORDS (3.721.98, R-0166), offered when an enemy attacks, as Stone Shield is.
+  registerCuttingWordsOffers();
   registerStoneShieldOffer();
   registerBarrierHooks();
   // A REACTION ASKED ACROSS THE TABLE (3.681.0; Eldritch Arts Block 3b).

@@ -278,6 +278,33 @@ export function moveActionProvokes(armedKey, armedConfigProvokes, avoided = fals
 }
 
 /**
+ * A CREATURE THAT IS DOWN THREATENS NOBODY (3.721.98, R-0163; Graham, 24
+ * December 2026: "Dead or dying creatures still seem to be prompting for an
+ * attack of opportunity").
+ *
+ * The turn start already withholds the reaction of a creature that cannot
+ * act (turn-economy.mjs `actsThisTurn`, and Dying and Dead before it), but a
+ * creature that falls in the middle of a round still holds the reaction it
+ * was given at its own turn, so the next enemy to walk past was offered its
+ * Attack of Opportunity. Dying is "unconscious", Unconscious "can't act",
+ * Petrified is "incapable of taking any actions".
+ *
+ * Returns the state, for the notice, or "" when the creature is up. Paralyzed
+ * is not here: it "can't act except" as the GM allows (Graham's R14), and
+ * that is the GM's.
+ *
+ * @param {{dead?: boolean, dying?: boolean, unconscious?: boolean, petrified?: boolean}} state
+ * @returns {string}
+ */
+export function downReason({ dead = false, dying = false, unconscious = false, petrified = false } = {}) {
+  if (dead) return "Dead";
+  if (dying) return "Dying";
+  if (unconscious) return "Unconscious";
+  if (petrified) return "Petrified";
+  return "";
+}
+
+/**
  * Whether a creature may answer a provoke with an Attack of Opportunity.
  *
  * @param {object} state
