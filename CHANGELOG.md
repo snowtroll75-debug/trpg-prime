@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.99 — 24 December 2026: proficiency feats you already have the benefit of
+
+Full notes in `Reports/release-notes-3.721.99.md` (R-0168).
+
+- **An armour or shield proficiency feat that would give nothing is not offered** (R-0168). A Fighter is no longer shown Armour Proficiency, Light, Medium or Heavy, nor the three Shield Proficiency feats; a Druid is not shown Light but still is shown Medium and Heavy. Only a whole category counts: a class with a few named medium armours is still offered the Medium feat.
+- **And it counts as held for a prerequisite.** Armour Proficiency, Medium asks for Armour Proficiency, Light: a class with light armour may now take it without the Light feat it can no longer be offered.
+- No migration, no compendium changes.
+
 ## 3.721.98 — 24 December 2026: four fixes from the table
 
 Full notes in `Reports/release-notes-3.721.98.md` (R-0163 to R-0167).

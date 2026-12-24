@@ -689,6 +689,62 @@ export const FEAT_GRANTS = Object.freeze({
  * Keyed "<feat>:<option>" so a second either/or archetype can be added
  * without a second mechanism.
  */
+/**
+ * THE ARMOUR PROFICIENCY FEATS A CHARACTER ALREADY HAS THE BENEFIT OF
+ * (3.721.99, R-0168; Graham, 24 December 2026: "If a class gains proficiency
+ * with Light, Medium or Heavy armour, the respective Armour feats are still
+ * showing as options in the feats selection").
+ *
+ * "Armour Proficiency, Light" grants the Light category, and so on. A
+ * character whose profile already holds that whole category, from the class,
+ * an archetype or anything else, gains nothing from the feat.
+ *
+ * THE WHOLE CATEGORY, not some armours in it: a Druid holds Light and four
+ * named medium armours, so "Armour Proficiency, Medium" still gives a Druid
+ * something and is not listed here.
+ *
+ * Two readers: the feat picker hides these, and the prerequisite gate counts
+ * them as held, so a feat that asks for "Armour Proficiency, Heavy" is open
+ * to a Fighter who has heavy armour from the class and can no longer be
+ * offered the feat.
+ *
+ * @param {{armourCategories?: Set<string>|string[]}} profile as `proficiencyProfile` builds it
+ * @returns {string[]} lower-case feat names, in Light, Medium, Heavy order
+ */
+function heldArmourProficiencyFeats(profile) {
+  const held = new Set(Array.from(profile?.armourCategories ?? []).map((c) => norm(c)));
+  return ["light", "medium", "heavy"]
+    .map((category) => `armour proficiency, ${category}`)
+    .filter((name) => {
+      const grants = FEAT_GRANTS[name]?.armourCategories ?? [];
+      return grants.length > 0 && grants.every((category) => held.has(norm(category)));
+    });
+}
+
+/**
+ * AND THE SHIELD PROFICIENCY FEATS, by the same reading (3.721.99, R-0168):
+ * "Shield Proficiency, Light" grants bucklers and light shields, "Heavy"
+ * heavy shields, "Tower" tower shields. Held when the profile already has
+ * every category the feat grants.
+ *
+ * @param {{shieldCategories?: Set<string>|string[]}} profile
+ * @returns {string[]} lower-case feat names
+ */
+function heldShieldProficiencyFeats(profile) {
+  const held = new Set(Array.from(profile?.shieldCategories ?? []).map((c) => norm(c)));
+  return ["light", "heavy", "tower"]
+    .map((category) => `shield proficiency, ${category}`)
+    .filter((name) => {
+      const grants = FEAT_GRANTS[name]?.shieldCategories ?? [];
+      return grants.length > 0 && grants.every((c) => held.has(norm(c)));
+    });
+}
+
+/** Both lists (3.721.99, R-0168): what the picker hides and the prerequisite gate counts as held. */
+export function heldProficiencyFeats(profile) {
+  return [...heldArmourProficiencyFeats(profile), ...heldShieldProficiencyFeats(profile)];
+}
+
 export const PROFICIENCY_CHOICE_GRANTS = Object.freeze({
   // Warrior: "either all simple and martial weapons or all armour and
   // shields."

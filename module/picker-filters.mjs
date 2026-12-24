@@ -17,6 +17,7 @@ import { meetsProgressionRequirement, parseProgressionClause, archetypeProgressi
 import { CLASS_SKILL_GRANTS } from "./class-skills.mjs";
 import { registeredFeatPickBonuses, registeredClassNames, registeredArchetypeNames, hasRegisteredFeatAccess, featGateBlock, exclusiveFeatConflict, featEligibilityBlock, supersededCoreFeat } from "./module-api.mjs";
 import { contentPacksFor } from "./content-packs.mjs";
+import { heldProficiencyFeats, proficiencyProfile } from "./proficiency-rules.mjs";
 import { actorSenses } from "./senses.mjs";
 import { resolveCasterStyle } from "./magic/caster-style.mjs";
 import { SPELL_SCHOOLS } from "./data/spell-tables.mjs";
@@ -606,6 +607,11 @@ function actorPrerequisiteStats(actor) {
       .filter((item) => (item?.type === "feat" || item?.type === "ability") && !countsAsNoPrerequisite(item))
       .map((item) => prerequisiteNameKey(item.name))
   );
+  // AN ARMOUR OR SHIELD PROFICIENCY HELD ANOTHER WAY COUNTS AS THE FEAT
+  // (3.721.99, R-0168): the picker no longer offers "Armour Proficiency,
+  // Heavy" to a character whose class already gives heavy armour, so a feat
+  // that asks for it must not be closed to them. See `heldProficiencyFeats`.
+  for (const name of heldProficiencyFeats(proficiencyProfile(actor))) ownedNames.add(prerequisiteNameKey(name));
 
   // THE SPECIAL SENSES IT HAS, by modality (3.632.0) — the Enhanced sense
   // feats' "Any special visual sense". The same derive the sheet shows.
@@ -869,8 +875,11 @@ function countsAsNoPrerequisite(item) {
 export function withFeatGates(baseFilter, actor, slotKey) {
   if (!FEAT_GATED_SLOTS.includes(slotKey)) return baseFilter;
   const owned = ownedFeatNames(actor);
+  // AN ARMOUR OR SHIELD PROFICIENCY FEAT THAT WOULD GIVE NOTHING (3.721.99, R-0168).
+  const heldProficiency = new Set(heldProficiencyFeats(proficiencyProfile(actor)));
   return (entry) => {
     if (baseFilter && !baseFilter(entry)) return false;
+    if (heldProficiency.has(String(entry?.name ?? "").trim().toLowerCase())) return false;
     if (featGateBlock(entry?.system?.traits, owned, entry?.name)) return false;
     if (exclusiveFeatConflict(entry?.name, owned)) return false;
     // A MODULE'S ELIGIBILITY CHECK (3.684.0; Eldritch Arts Block 6, G9):

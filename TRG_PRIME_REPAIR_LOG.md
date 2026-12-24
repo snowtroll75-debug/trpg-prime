@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0168 — A proficiency feat that would give nothing is not offered (3.721.99)
+
+- **Asked by Graham**, 24 December 2026: "If a class gains proficiency with Light, Medium or Heavy armour, the respective Armour feats are still showing as options in the feats selection."
+- **Changed:** `heldProficiencyFeats` in `module/proficiency-rules.mjs` (pure); `withFeatGates` in `module/picker-filters.mjs` hides those feats and `actorPrerequisiteStats` counts them as owned names. Shields included though not asked for (the same fault).
+- **A consequence fixed with it:** "Armour Proficiency, Medium" (prerequisite "Armour Proficiency, Light") was closed to a class that had light armour without the feat.
+- **Harness:** new pair `verify-fixes-3721-99` (21 checks; section B runs the picker's gates) and `mutate-fixes-3721-99`.
+- **Live:** Foundry v14 build 367, world "Test", as Testing Dude (GM), the two changed files over 3.721.98. Four test characters with one class each, the general-feat gates run over the six proficiency feats of the pack (1,653 feats read). Fighter: none of the six offered. Shaman (Pillars of Faith; light armour, all shields but tower): Light armour and Light and Heavy shields not offered; Medium and Heavy armour and Tower shield offered, and Armour Proficiency, Medium open to it. Druid: Light armour not offered; Medium and Heavy offered. Wizard: all six offered; Medium and Heavy closed by their prerequisites as before. Not tested live: the picker window itself (the gates were called directly), an archetype that grants armour, a character holding the feat and the class proficiency both.
+
 ## R-0167 — Kip Up charges a Failure's Stand and a Fumble's wasted AP (3.721.98)
 
 - **Ruled by Graham**, 24 December 2026, asked "Do you want Kip Up's AP costs charged automatically?": "Yes".

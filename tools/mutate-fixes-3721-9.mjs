@@ -88,8 +88,8 @@ const MUTATIONS = [
   { file: OP, name: "an ineligible reactor is offered", from: "    const elig = eligibleReactor(enemy);\n    if (elig) reactors.push(elig);\n  }\n  // Nobody is told", to: "    reactors.push({ token: enemy, actor: enemy.actor });\n  }\n  // Nobody is told", breaks: "E10" },
   { file: API, name: "the API reference is silent", from: "## Added in 3.721.9\n", to: "## Added later\n", breaks: "F1" }, // re-anchored 23 December 2026: 3.721.92 and 3.721.93 have headings that begin the same; F1 now wants this heading whole
   { file: LOG, name: "the repair is not logged", from: "## R-0062 \u2014 Five seams", to: "## Five seams", breaks: "F2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.98\"", to: "\"version\": \"3.721.8\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.98\"", to: "\"version\": \"3.721.8\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.99\"", to: "\"version\": \"3.721.8\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.99\"", to: "\"version\": \"3.721.8\"", breaks: "Z" }
 ].filter((m) => !m.skip);
 
 
