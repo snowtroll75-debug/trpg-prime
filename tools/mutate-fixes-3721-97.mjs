@@ -26,13 +26,16 @@ const MUTATIONS = [
   { file: AC, name: "every action with a check asks", from: "  return [].concat(against ?? \"none\").some((key) => ![\"none\", \"selfLevelDC\", \"fixed\"].includes(String(key ?? \"none\")));", to: "  return [].concat(against ?? \"none\").some((key) => ![\"none\"].includes(String(key ?? \"none\")));", breaks: "C7" },
   { file: AC, name: "Coup de Grace not asked", from: "const TARGETED_WITHOUT_A_DC = Object.freeze([\"coupDeGrace\"]);", to: "const TARGETED_WITHOUT_A_DC = Object.freeze([]);", breaks: "C1" },
   { file: AC, name: "asked with a target already set", from: "  if (Number(targeted) > 0) return false;\n", to: "", breaks: "C2" },
-  { file: AC, name: "a reaction asked", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || skip) return false;", breaks: "C3" },
-  { file: AC, name: "the modifier key no longer skips", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || programmatic) return false;", breaks: "C4" },
-  { file: AC, name: "skill actions asked too", from: "  if (!basic || programmatic || skip) return false;", to: "  if (programmatic || skip) return false;", breaks: "C5" },
+  { file: AC, name: "a reaction asked", from: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;", to: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || skip) return false;", breaks: "C3" },
+  { file: AC, name: "the modifier key no longer skips", from: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;", to: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic) return false;", breaks: "C4" },
+  { file: AC, name: "every action with a target number asked", from: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;", to: "  if (programmatic || skip) return false;", breaks: "C5, D1" },
   { file: WF, name: "a cancelled list rolls on", from: "      prompt: `Choose the creature ${action.name} is used on.`\n    });\n    if (!chosen) return null;\n", to: "      prompt: `Choose the creature ${action.name} is used on.`\n    });\n    void chosen;\n", breaks: "C9" },
   { file: WF, name: "the target read before the list", from: "  if (!presetDispel && basicActionAsksForTarget({", to: "  const targetActorEarly = presetDispel ? null : firstTargetActor(); void targetActorEarly;\n  if (false && basicActionAsksForTarget({", breaks: "C8" },
   { file: WF, name: "reactions asked by the workflow", from: "    programmatic: Boolean(reachExempt) || presetDice !== null || dcOverride !== null,", to: "    programmatic: false,", breaks: "C8" },
   { file: WF, name: "the Coup de Grace stop tells you to target first again", from: "Coup de Grace needs a target: the helpless opponent.", to: "Coup de Grace needs a target — select the helpless opponent's token first.", breaks: "C11" },
+  { file: AC, name: "skill actions not asked", from: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;", to: "  if (!basic || programmatic || skip) return false;", breaks: "D1" },
+  { file: AC, name: "Feint dropped from the list", from: "  \"aggravate\", \"feint\", \"command\",", to: "  \"aggravate\", \"command\",", breaks: "D1" },
+  { file: AC, name: "Hide added to the list", from: "  \"aggravate\", \"feint\", \"command\",", to: "  \"aggravate\", \"hide\", \"feint\", \"command\",", breaks: "D1, D3" },
   { file: WF, name: "the answer after the picker read as a first look", from: "          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });", to: "          choice = chargeTargetChoice(targetedIds(), selfId);", breaks: "B5" }
 ];
 

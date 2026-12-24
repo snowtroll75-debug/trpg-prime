@@ -2,13 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.97 — 24 December 2026: Charge and the other targeted basic actions ask who they are used on
+## 3.721.97 — 24 December 2026: Charge, the other targeted basic actions and fourteen skill actions ask who they are used on
 
-Full notes in `Reports/release-notes-3.721.97.md` (R-0160, R-0161).
+Full notes in `Reports/release-notes-3.721.97.md` (R-0160, R-0161, R-0162).
 
 - **Charge chooses its target from a list.** Pressing Charge with no target used to stop with "target the creature you are charging first". It now opens the same target list a Strike, Hunt Prey and Death Mark use; pick the creature and the charge is armed on it. With exactly one creature already targeted nothing is asked, as before.
 - **One creature only.** Several chosen, or your own token, is refused with a notice. Closing the list cancels the Charge; nothing is armed and no AP is spent.
 - **Seven more basic actions do the same** (R-0161): Aid Defensive, Aid Offensive, Disarm Attack, Grapple Attack, Shield Bash, Shove Attack and Trip Attack. Pressed with nothing targeted they used to warn "target a token first, or roll without one" and roll with no DC; they now open the target list first. Coup de Grace, which stopped, opens it too. Closing the list cancels with nothing spent; the list's "Continue anyway" still rolls with no target for the GM to compare. With a creature already targeted nothing is asked.
+- **Fourteen skill actions do the same** (R-0162), the ones used on one creature you address: Aggravate, Feint, Command, Command an Animal, Coerce, Demoralise, Make an Impression, Detect Deception, Pierce Disguise, Read Emotion, Discern Secret Message, Pick Pocket, Resuscitation and Stunned Manoeuvre. The skill actions met against everyone observing, an area, or someone seldom on the map (Hide, Sneak, Bluff, Create a Diversion, Trickery, Conceal an Object, Rally, both Barters, Assess Tracks, Ambush, Sniping) are left as they were.
 - **Not asked:** an action resolved for you as a reaction (Guardian Defence's Aid Defensive, a Shove made as a reaction), and a press with the modifier key held that skips the dialogs.
 - **Nothing else changes.** The move, its limits, the Strike at the end and its +4 are as they were. No migration, no compendium changes.
 

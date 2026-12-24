@@ -56,7 +56,7 @@ ok("B9 Hunt Prey and Death Mark unchanged", /title: "Hunt Prey — Choose Your P
   ok("C2 nothing asked with a creature already targeted", !asks("aidDefensive", { targeted: 1 }) && !asks("coupDeGrace", { targeted: 2 }));
   ok("C3 a reaction resolved for the character is not asked", !asks("aidDefensive", { programmatic: true }) && !asks("shoveAttack", { programmatic: true }));
   ok("C4 a held modifier key skips the list", !asks("tripAttack", { skip: true }));
-  ok("C5 an action that is not a core basic action is not asked", !A.basicActionAsksForTarget({ key: "feint", against: "willDC", basic: false, targeted: 0 }));
+  ok("C5 an action that is neither a core basic action nor a listed skill action is not asked", !A.basicActionAsksForTarget({ key: "someModuleAction", against: "willDC", basic: false, targeted: 0 }));
   ok("C6 actions with no target number do not ask", !asks("escape") && !asks("stride") && !asks("aim") && !asks("strike"));
   const rolls = (against) => A.basicActionAsksForTarget({ key: "x", against, basic: true, targeted: 0 });
   ok("C7 what counts as a target's number", rolls("defence") && rolls(["skillDC:acrobatics", "fortitudeDC"]) && !rolls("none") && !rolls("selfLevelDC") && !rolls("fixed") && !rolls(null));
@@ -71,11 +71,26 @@ ok("B9 Hunt Prey and Death Mark unchanged", /title: "Hunt Prey — Choose Your P
   ok("C11 Coup de Grace no longer tells you to target first", !/select the helpless opponent's token first/.test(wf) && !/target their token first/.test(read("module", "data", "basic-actions.mjs")) && /Coup de Grace needs a target: the helpless opponent\./.test(wf));
 }
 
+// D. Skill actions used on one creature (R-0162), run against the real action list.
+{
+  const A = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "combat", "action.mjs")).href);
+  const { SKILL_ACTIONS } = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "data", "skill-actions.mjs")).href);
+  const asks = (a, over = {}) => A.basicActionAsksForTarget({ key: a.key, against: a.against, basic: false, targeted: 0, ...over });
+  const asking = SKILL_ACTIONS.filter((a) => asks(a)).map((a) => a.key).sort();
+  const WANT = ["aggravate", "coerce", "command", "commandAnAnimal", "demoralise", "detectDeception", "discernSecretMessage", "feint", "makeAnImpression", "pickPocket", "pierceDisguise", "readEmotion", "resuscitation", "stunnedManoeuvre"];
+  ok("D1 the fourteen skill actions that ask, and no other", same(asking, WANT), asking.join(", "));
+  ok("D2 every one of them is a real skill action that rolls against a number of the target's", WANT.every((k) => SKILL_ACTIONS.some((a) => a.key === k && [].concat(a.against ?? "none").some((x) => !["none", "selfLevelDC", "fixed"].includes(x)))));
+  const left = ["hide", "sneak", "bluff", "createADiversion", "trickery", "concealAnObject", "rally", "barterSelling", "barterPurchasing", "assessTracks", "healingTrance", "powerRecovery", "ambush", "sniping", "tumble"];
+  ok("D3 the ones met against observers, an area or someone off the map are left as they were", left.every((k) => SKILL_ACTIONS.some((a) => a.key === k) && !asking.includes(k)));
+  ok("D4 not asked with a target set, for a shared roll, or with the dialogs skipped", SKILL_ACTIONS.filter((a) => WANT.includes(a.key)).every((a) => !asks(a, { targeted: 1 }) && !asks(a, { programmatic: true }) && !asks(a, { skip: true })));
+  ok("D5 the workflow asks for any action the rule names, not only basic ones", /basic: BASIC_ACTIONS\.some\(\(a\) => a\.key === action\.key\),/.test(wf) && !/if \(BASIC_ACTIONS\.some[^\n]*\n\s*if \(!presetDispel && basicActionAsksForTarget/.test(wf));
+}
+
 {
   const sys = JSON.parse(read("system.json"));
   const v = (x) => String(x).split(".").map(Number).reduce((t, y) => t * 10000 + y, 0);
   ok("Z1 3.721.97 or later, in both places", v(sys.version) >= v("3.721.97") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.97/.test(read("CHANGELOG.md")) && /R-0160/.test(read("Reports", "release-notes-3.721.97.md")) && /R-0161/.test(read("Reports", "release-notes-3.721.97.md")) && /## R-0160/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0161/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.97/.test(read("CHANGELOG.md")) && /R-0160/.test(read("Reports", "release-notes-3.721.97.md")) && /R-0161/.test(read("Reports", "release-notes-3.721.97.md")) && /R-0162/.test(read("Reports", "release-notes-3.721.97.md")) && /## R-0162/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0160/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0161/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-97: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

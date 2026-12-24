@@ -42,12 +42,33 @@ function rollsAgainstTarget(against) {
 const TARGETED_WITHOUT_A_DC = Object.freeze(["coupDeGrace"]);
 
 /**
+ * SKILL ACTIONS USED ON ONE CREATURE YOU ADDRESS (3.721.97, R-0162; Graham,
+ * 24 December 2026, asked whether skill actions should ask as the basic
+ * actions now do: "Lets take a look at skill actions as well").
+ *
+ * A LIST, NOT A RULE READ FROM `against`. Thirty-one skill actions roll
+ * against a number of a target's, and for many of them a list of tokens is
+ * the wrong question: Hide, Sneak, Bluff, Create a Diversion, Trickery and
+ * Conceal an Object are met against everyone observing; Rally reaches an
+ * emanation; a Barter's trader and the quarry of Assess Tracks are seldom on
+ * the map; Healing Trance and Power Recovery use your own level through the
+ * Rest macro; Ambush and Sniping follow a critical already aimed; Tumble has
+ * its own question. Those are left as they were, for a ruling.
+ */
+const SKILL_ACTIONS_ON_ONE_CREATURE = Object.freeze([
+  "aggravate", "feint", "command", "commandAnAnimal", "coerce", "demoralise", "makeAnImpression",
+  "detectDeception", "pierceDisguise", "readEmotion", "discernSecretMessage", "pickPocket",
+  "resuscitation", "stunnedManoeuvre"
+]);
+
+/**
  * WHETHER A BASIC ACTION ASKS WHO IT IS USED ON (3.721.97, R-0161; Graham,
  * 24 December 2026: "there are a number of other basic actions which require
  * you to select a target first such as Aid Defensive … apply the same fix").
  *
  * Asked when the action is a core basic action used on a creature (it rolls
- * against the target's Defence or a DC of theirs, or is Coup de Grace), the
+ * against the target's Defence or a DC of theirs, or is Coup de Grace) or one
+ * of `SKILL_ACTIONS_ON_ONE_CREATURE` (R-0162), the
  * user has nothing targeted, and a person pressed it: not a reaction resolved
  * for them (`programmatic`), not a held modifier key skipping the dialogs
  * (`skip`), which rolls with no target as before.
@@ -64,7 +85,7 @@ const TARGETED_WITHOUT_A_DC = Object.freeze(["coupDeGrace"]);
  * @returns {boolean}
  */
 export function basicActionAsksForTarget({ key, against = null, basic, targeted, programmatic = false, skip = false } = {}) {
-  if (!basic || programmatic || skip) return false;
+  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;
   if (Number(targeted) > 0) return false;
   return TARGETED_WITHOUT_A_DC.includes(key) || rollsAgainstTarget(against);
 }
