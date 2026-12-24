@@ -36,6 +36,7 @@ const MUTATIONS = [
   { file: AC, name: "skill actions not asked", from: "  if (!(basic || SKILL_ACTIONS_ON_ONE_CREATURE.includes(key)) || programmatic || skip) return false;", to: "  if (!basic || programmatic || skip) return false;", breaks: "D1" },
   { file: AC, name: "Feint dropped from the list", from: "  \"aggravate\", \"feint\", \"command\",", to: "  \"aggravate\", \"command\",", breaks: "D1" },
   { file: AC, name: "Hide added to the list", from: "  \"aggravate\", \"feint\", \"command\",", to: "  \"aggravate\", \"hide\", \"feint\", \"command\",", breaks: "D1, D3" },
+  { file: M("module", "data", "basic-actions.mjs"), name: "the Coup de Grace description says target first again", from: "(your target, or chosen from the list when you have none)", to: "(target their token first)", breaks: "C11" },
   { file: WF, name: "the answer after the picker read as a first look", from: "          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });", to: "          choice = chargeTargetChoice(targetedIds(), selfId);", breaks: "B5" }
 ];
 

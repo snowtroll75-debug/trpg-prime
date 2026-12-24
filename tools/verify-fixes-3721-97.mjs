@@ -68,7 +68,7 @@ ok("B9 Hunt Prey and Death Mark unchanged", /title: "Hunt Prey — Choose Your P
     && at < wf.indexOf("const targetActor = presetDispel ? null : firstTargetActor();") && wf.split("const targetActor = presetDispel ? null : firstTargetActor();").length === 2
     && !/firstTargetActor\(\)|firstTargetToken\(\)/.test(wf.slice(wf.indexOf("export async function resolveAction("), at).replace(/presetDispel \? null : firstTargetActor\(\)|perilDispelDefaults\(firstTargetActor\(\)\)/g, "")));
   ok("C10 asked before the module hook, the AP and the roll", at < wf.indexOf('Hooks?.call?.("trgPrimeActionAttempt"') && at < wf.indexOf("const resolved = actionTargetDC("));
-  ok("C11 Coup de Grace no longer tells you to target first", !/select the helpless opponent's token first/.test(wf) && !/target their token first/.test(read("module", "data", "basic-actions.mjs")) && /Coup de Grace needs a target: the helpless opponent\./.test(wf));
+  ok("C11 Coup de Grace no longer tells you to target first", !/select the helpless opponent's token first/.test(wf) && !/target their token first/.test(read("module", "data", "basic-actions.mjs")) && /adjacent helpless opponent \(your target, or chosen from the list when you have none\)/.test(read("module", "data", "basic-actions.mjs")) && /Coup de Grace needs a target: the helpless opponent\./.test(wf));
 }
 
 // D. Skill actions used on one creature (R-0162), run against the real action list.
