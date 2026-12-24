@@ -264,6 +264,7 @@ import {
   actionSkillChoices,
   actionSkillIsUnnamed,
   actionTargetDC,
+  basicActionAsksForTarget,
   pickOutcome
 } from "./action.mjs";
 import { DEGREES, DEGREE_BY_KEY } from "../dice/resolution.mjs";
@@ -2445,6 +2446,27 @@ export async function resolveAction(actor, action, {
     if (chosen?.cancelled) return null;
     tumbleSetup = chosen?.setup ?? null;
   }
+  // WHO IT IS USED ON, ASKED (3.721.97, R-0161): a basic action used on a
+  // creature, pressed with nothing targeted, opens the core's target list, as
+  // Charge does (R-0160). These rolled on with "target a token first, or roll
+  // without one", and Coup de Grace stopped. Asked before anything is read
+  // from the target, spent or rolled; a cancelled list costs nothing. The
+  // list's own "Continue anyway" still rolls with no target. See
+  // `basicActionAsksForTarget`.
+  if (!presetDispel && basicActionAsksForTarget({
+    key: action.key, against: action.against,
+    basic: BASIC_ACTIONS.some((a) => a.key === action.key),
+    targeted: game.user?.targets?.size ?? 0,
+    programmatic: Boolean(reachExempt) || presetDice !== null || dcOverride !== null,
+    skip: skipDialog(event)
+  })) {
+    const { promptTargetSelection } = await import("./targeting.mjs");
+    const chosen = await promptTargetSelection(actor, {
+      title: `${action.name} — Choose Your Target`,
+      prompt: `Choose the creature ${action.name} is used on.`
+    });
+    if (!chosen) return null;
+  }
   const targetActor = presetDispel ? null : firstTargetActor();
   // A MODULE MAY REFUSE AN ATTEMPT (3.630.0) — Pillars of Faith's Perform
   // Last Rites on a corpse whose rites were botched: "You cannot attempt
@@ -2757,7 +2779,7 @@ export async function resolveAction(actor, action, {
     let coupWeapon = null;
     if (action.key === "coupDeGrace") {
       if (!targetActor) {
-        ui.notifications.warn("Coup de Grace needs a target — select the helpless opponent's token first.");
+        ui.notifications.warn("Coup de Grace needs a target: the helpless opponent.");
         return null;
       }
       // THE TARGET MUST BE HELPLESS (3.721.44; Graham's ruling of 12 December

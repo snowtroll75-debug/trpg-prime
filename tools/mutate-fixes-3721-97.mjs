@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** mutate-fixes-3721-97 — each break of R-0160 (Charge chooses its target from a list) must fail verify-fixes-3721-97. */
+/** mutate-fixes-3721-97 — each break of R-0160 and R-0161 (Charge and the other targeted basic actions choose their target from a list) must fail verify-fixes-3721-97. */
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -9,6 +9,7 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const WF = M("module", "combat", "action-workflow.mjs");
 const CH = M("module", "combat", "charge.mjs");
+const AC = M("module", "combat", "action.mjs");
 const CHECK = M("tools", "verify-fixes-3721-97.mjs");
 
 const MUTATIONS = [
@@ -22,6 +23,16 @@ const MUTATIONS = [
   { file: WF, name: "a cancelled picker charges anyway", from: "          if (!chosen) return null;\n          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });", to: "          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });", breaks: "B5" },
   { file: WF, name: "a refusal ignored", from: "        if (choice.reason) {\n          ui.notifications.warn(choice.reason);\n          return null;\n        }\n", to: "", breaks: "B6" },
   { file: WF, name: "the first target armed, not the chosen one", from: "        const targetToken = Array.from(game.user?.targets ?? []).find((t) => (t.document?.id ?? t.id) === choice.id) ?? null;", to: "        const targetToken = game.user?.targets?.first?.() ?? null;", breaks: "B7" },
+  { file: AC, name: "every action with a check asks", from: "  return [].concat(against ?? \"none\").some((key) => ![\"none\", \"selfLevelDC\", \"fixed\"].includes(String(key ?? \"none\")));", to: "  return [].concat(against ?? \"none\").some((key) => ![\"none\"].includes(String(key ?? \"none\")));", breaks: "C7" },
+  { file: AC, name: "Coup de Grace not asked", from: "const TARGETED_WITHOUT_A_DC = Object.freeze([\"coupDeGrace\"]);", to: "const TARGETED_WITHOUT_A_DC = Object.freeze([]);", breaks: "C1" },
+  { file: AC, name: "asked with a target already set", from: "  if (Number(targeted) > 0) return false;\n", to: "", breaks: "C2" },
+  { file: AC, name: "a reaction asked", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || skip) return false;", breaks: "C3" },
+  { file: AC, name: "the modifier key no longer skips", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || programmatic) return false;", breaks: "C4" },
+  { file: AC, name: "skill actions asked too", from: "  if (!basic || programmatic || skip) return false;", to: "  if (programmatic || skip) return false;", breaks: "C5" },
+  { file: WF, name: "a cancelled list rolls on", from: "    if (!chosen) return null;\n  }\n  const targetActor = presetDispel ? null : firstTargetActor();", to: "  }\n  const targetActor = presetDispel ? null : firstTargetActor();", breaks: "C9" },
+  { file: WF, name: "the target read before the list", from: "  if (!presetDispel && basicActionAsksForTarget({", to: "  const targetActorEarly = presetDispel ? null : firstTargetActor(); void targetActorEarly;\n  if (false && basicActionAsksForTarget({", breaks: "C8" },
+  { file: WF, name: "reactions asked by the workflow", from: "    programmatic: Boolean(reachExempt) || presetDice !== null || dcOverride !== null,", to: "    programmatic: false,", breaks: "C8" },
+  { file: WF, name: "the Coup de Grace stop tells you to target first again", from: "Coup de Grace needs a target: the helpless opponent.", to: "Coup de Grace needs a target — select the helpless opponent's token first.", breaks: "C11" },
   { file: WF, name: "the answer after the picker read as a first look", from: "          choice = chargeTargetChoice(targetedIds(), selfId, { asked: true });", to: "          choice = chargeTargetChoice(targetedIds(), selfId);", breaks: "B5" }
 ];
 

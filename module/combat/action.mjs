@@ -26,6 +26,49 @@ export const ACTION_TARGETS = Object.freeze({
   fixed: { label: "Fixed DC" }
 });
 
+/**
+ * WHETHER A CHECK IS ROLLED AGAINST A TARGET'S OWN NUMBER: any `against` that
+ * is not "none", "selfLevelDC" or "fixed". An array (Trip Attack) counts when
+ * any of its keys does.
+ *
+ * @param {string|string[]|null|undefined} against
+ * @returns {boolean}
+ */
+function rollsAgainstTarget(against) {
+  return [].concat(against ?? "none").some((key) => !["none", "selfLevelDC", "fixed"].includes(String(key ?? "none")));
+}
+
+/** Basic actions that need a target and roll against none of its numbers. */
+const TARGETED_WITHOUT_A_DC = Object.freeze(["coupDeGrace"]);
+
+/**
+ * WHETHER A BASIC ACTION ASKS WHO IT IS USED ON (3.721.97, R-0161; Graham,
+ * 24 December 2026: "there are a number of other basic actions which require
+ * you to select a target first such as Aid Defensive … apply the same fix").
+ *
+ * Asked when the action is a core basic action used on a creature (it rolls
+ * against the target's Defence or a DC of theirs, or is Coup de Grace), the
+ * user has nothing targeted, and a person pressed it: not a reaction resolved
+ * for them (`programmatic`), not a held modifier key skipping the dialogs
+ * (`skip`), which rolls with no target as before.
+ *
+ * With something already targeted nothing is asked, as before.
+ *
+ * @param {object} args
+ * @param {string} args.key
+ * @param {string|string[]|null} [args.against]
+ * @param {boolean} args.basic        A core basic action (Chapter 4).
+ * @param {number} args.targeted      How many tokens the user has targeted.
+ * @param {boolean} [args.programmatic]
+ * @param {boolean} [args.skip]
+ * @returns {boolean}
+ */
+export function basicActionAsksForTarget({ key, against = null, basic, targeted, programmatic = false, skip = false } = {}) {
+  if (!basic || programmatic || skip) return false;
+  if (Number(targeted) > 0) return false;
+  return TARGETED_WITHOUT_A_DC.includes(key) || rollsAgainstTarget(against);
+}
+
 /** Check types an action may call for. */
 export const ACTION_CHECK_TYPES = Object.freeze({
   none: { label: "No check", checkType: null },

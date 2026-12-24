@@ -93,7 +93,7 @@ export const BASIC_ACTIONS = Object.freeze([
     traits: "Attack, Save",
     apCost: "3",
     checkType: "none",
-    description: "Deliver a coup de grace to an adjacent helpless opponent (target their token first): you automatically hit, scoring the maximum result for your attack (treat as an unmodified 20) — the hit and critical severity are computed automatically. Roll and apply the weapon's damage as normal; if the target survives, they make a Fortitude saving throw against a level-based DC set by their own level, rolled automatically, and they die on a failure. If the target is immune to critical hits, the coup de grace deals no critical damage or effects and forces no save."
+    description: "Deliver a coup de grace to an adjacent helpless opponent (your target, or chosen from the list when you have none): you automatically hit, scoring the maximum result for your attack (treat as an unmodified 20) — the hit and critical severity are computed automatically. Roll and apply the weapon's damage as normal; if the target survives, they make a Fortitude saving throw against a level-based DC set by their own level, rolled automatically, and they die on a failure. If the target is immune to critical hits, the coup de grace deals no critical damage or effects and forces no save."
   },
   {
     key: "crawl",
