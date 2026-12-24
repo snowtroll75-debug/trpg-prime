@@ -2433,19 +2433,6 @@ export async function resolveAction(actor, action, {
     return improvisedAttack(actor, { event });
   }
 
-  // A DISPEL AIMED AT A SPELL BEING CAST (3.681.0; Disrupting Magic, found in
-  // review) is aimed at that spell, not at whatever the reactor happens to
-  // have targeted: no peril's DC, refusal or banked counteract from it.
-  // TUMBLE PAST WHICH ENEMY (3.715.1; Graham, 26 November 2026: the DC was
-  // wrong or had no target). Asked before the target is read, which it then
-  // is: the chosen enemy becomes the user's target. Cancelling spends nothing.
-  let tumbleSetup = null;
-  if (action.key === "tumble") {
-    const { chooseTumbleEnemy } = await import("./tumble-workflow.mjs");
-    const chosen = await chooseTumbleEnemy(actor, { skip: skipDialog(event) });
-    if (chosen?.cancelled) return null;
-    tumbleSetup = chosen?.setup ?? null;
-  }
   // WHO IT IS USED ON, ASKED (3.721.97, R-0161): a basic action used on a
   // creature, pressed with nothing targeted, opens the core's target list, as
   // Charge does (R-0160). These rolled on with "target a token first, or roll
@@ -2466,6 +2453,19 @@ export async function resolveAction(actor, action, {
       prompt: `Choose the creature ${action.name} is used on.`
     });
     if (!chosen) return null;
+  }
+  // A DISPEL AIMED AT A SPELL BEING CAST (3.681.0; Disrupting Magic, found in
+  // review) is aimed at that spell, not at whatever the reactor happens to
+  // have targeted: no peril's DC, refusal or banked counteract from it.
+  // TUMBLE PAST WHICH ENEMY (3.715.1; Graham, 26 November 2026: the DC was
+  // wrong or had no target). Asked before the target is read, which it then
+  // is: the chosen enemy becomes the user's target. Cancelling spends nothing.
+  let tumbleSetup = null;
+  if (action.key === "tumble") {
+    const { chooseTumbleEnemy } = await import("./tumble-workflow.mjs");
+    const chosen = await chooseTumbleEnemy(actor, { skip: skipDialog(event) });
+    if (chosen?.cancelled) return null;
+    tumbleSetup = chosen?.setup ?? null;
   }
   const targetActor = presetDispel ? null : firstTargetActor();
   // A MODULE MAY REFUSE AN ATTEMPT (3.630.0) — Pillars of Faith's Perform

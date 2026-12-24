@@ -29,7 +29,7 @@ const MUTATIONS = [
   { file: AC, name: "a reaction asked", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || skip) return false;", breaks: "C3" },
   { file: AC, name: "the modifier key no longer skips", from: "  if (!basic || programmatic || skip) return false;", to: "  if (!basic || programmatic) return false;", breaks: "C4" },
   { file: AC, name: "skill actions asked too", from: "  if (!basic || programmatic || skip) return false;", to: "  if (programmatic || skip) return false;", breaks: "C5" },
-  { file: WF, name: "a cancelled list rolls on", from: "    if (!chosen) return null;\n  }\n  const targetActor = presetDispel ? null : firstTargetActor();", to: "  }\n  const targetActor = presetDispel ? null : firstTargetActor();", breaks: "C9" },
+  { file: WF, name: "a cancelled list rolls on", from: "      prompt: `Choose the creature ${action.name} is used on.`\n    });\n    if (!chosen) return null;\n", to: "      prompt: `Choose the creature ${action.name} is used on.`\n    });\n    void chosen;\n", breaks: "C9" },
   { file: WF, name: "the target read before the list", from: "  if (!presetDispel && basicActionAsksForTarget({", to: "  const targetActorEarly = presetDispel ? null : firstTargetActor(); void targetActorEarly;\n  if (false && basicActionAsksForTarget({", breaks: "C8" },
   { file: WF, name: "reactions asked by the workflow", from: "    programmatic: Boolean(reachExempt) || presetDice !== null || dcOverride !== null,", to: "    programmatic: false,", breaks: "C8" },
   { file: WF, name: "the Coup de Grace stop tells you to target first again", from: "Coup de Grace needs a target: the helpless opponent.", to: "Coup de Grace needs a target — select the helpless opponent's token first.", breaks: "C11" },

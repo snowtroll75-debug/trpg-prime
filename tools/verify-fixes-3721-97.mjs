@@ -64,7 +64,9 @@ ok("B9 Hunt Prey and Death Mark unchanged", /title: "Hunt Prey — Choose Your P
   const blockC = wf.slice(at, at + 1100);
   ok("C8 the action asks through the core's list", at > 0 && /basic: BASIC_ACTIONS\.some\(\(a\) => a\.key === action\.key\),\s*targeted: game\.user\?\.targets\?\.size \?\? 0,\s*programmatic: Boolean\(reachExempt\) \|\| presetDice !== null \|\| dcOverride !== null,\s*skip: skipDialog\(event\)/.test(blockC)
     && /const chosen = await promptTargetSelection\(actor, \{\s*title: `\$\{action\.name\} — Choose Your Target`,/.test(blockC));
-  ok("C9 a cancelled list stops, before the target is read", /if \(!chosen\) return null;\s*\}\s*const targetActor = presetDispel \? null : firstTargetActor\(\);/.test(blockC));
+  ok("C9 a cancelled list stops, before the target is read", /if \(!chosen\) return null;\s*\}/.test(blockC.slice(blockC.indexOf("promptTargetSelection(actor")))
+    && at < wf.indexOf("const targetActor = presetDispel ? null : firstTargetActor();") && wf.split("const targetActor = presetDispel ? null : firstTargetActor();").length === 2
+    && !/firstTargetActor\(\)|firstTargetToken\(\)/.test(wf.slice(wf.indexOf("export async function resolveAction("), at).replace(/presetDispel \? null : firstTargetActor\(\)|perilDispelDefaults\(firstTargetActor\(\)\)/g, "")));
   ok("C10 asked before the module hook, the AP and the roll", at < wf.indexOf('Hooks?.call?.("trgPrimeActionAttempt"') && at < wf.indexOf("const resolved = actionTargetDC("));
   ok("C11 Coup de Grace no longer tells you to target first", !/select the helpless opponent's token first/.test(wf) && !/target their token first/.test(read("module", "data", "basic-actions.mjs")) && /Coup de Grace needs a target: the helpless opponent\./.test(wf));
 }
