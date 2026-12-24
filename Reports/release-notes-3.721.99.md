@@ -1,6 +1,6 @@
 # TRG Prime 3.721.99 — proficiency feats you already have the benefit of (R-0168)
 
-24 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95.
+24 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95. Released at Graham's instruction, 24 December 2026 ("Please release").
 
 ## R-0168
 
