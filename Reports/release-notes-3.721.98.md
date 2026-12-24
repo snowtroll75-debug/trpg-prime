@@ -1,6 +1,6 @@
 # TRG Prime 3.721.98 — four fixes from the table (R-0163 to R-0167)
 
-24 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95. Asked for by Graham, 24 December 2026.
+24 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95. Asked for by Graham, 24 December 2026, and released at his instruction the same day ("Yes"). Cutting Words before a skill check: asked, and ruled "No".
 
 ## R-0163 — a creature that is down threatens nobody
 
@@ -43,6 +43,7 @@
 
 - `verify:names`, `verify:callers` and `verify:self` pass.
 - `verify-fixes-3721-98` (45 checks) passes; `mutate-fixes-3721-98`: all 37 mutations caught.
-- All 513 per-rule verify files pass on this version, `verify-checks-read-source` included.
+- All 513 per-rule verify files pass on this version, `verify-checks-read-source` included; run again in full after R-0167 was added.
+- After R-0167: the 104 mutation files that read `action-workflow.mjs` or `basic-action-conditions.mjs` were run again and all pass; no older anchor in those two files moved.
 - Mutation files: 161 of 508 run on this version, all pass: every one that carries the version anchor and every one that reads a changed file (the two longest, `mutate-fixes-3685-3b` and `mutate-checks-read-source`, not run). A static count of every mutation anchor against the eight changed files found four older anchors moved by the first draft (`mutate-block9-core`, `mutate-ff30-codex`, `mutate-ea-block5c-core`, `mutate-fixes-3721-54`); the code was reshaped to keep them whole, and none is moved now.
 - After the live session two lines were reshaped for that reason, with no change of behaviour intended and NOT re-run live: the order of two tests in the filter that leaves a down creature out, and Unyielding Tenacity's question, whose "gaining Injured 1" is now its own sentence ("You gain Injured 1.").
