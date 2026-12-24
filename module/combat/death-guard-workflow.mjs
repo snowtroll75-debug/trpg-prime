@@ -39,8 +39,8 @@ export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = nu
   // armour while it counts. See rune-declarations.mjs `runeDeathGuardCarriers`.
   // AND A FEAT'S (3.721.98, R-0165): Unyielding Tenacity. See death-guard.mjs
   // `featDeathGuardCarriers`.
-  const effects = [...declarationCarriers(actor), ...runeDeathGuardCarriers(Array.from(actor?.items ?? [])),
-    ...featDeathGuardCarriers(Array.from(actor?.items ?? []))];
+  const effects = [...declarationCarriers(actor), ...runeDeathGuardCarriers(Array.from(actor?.items ?? []))];
+  effects.push(...featDeathGuardCarriers(Array.from(actor?.items ?? [])));
   const itemUses = Object.fromEntries(Array.from(actor?.items ?? []).map((i) => [i.id, Number(i.system?.usesValue ?? 0)]));
   if (!declaredDeathGuards(effects).length) return null;
   const sources = declaredDeathGuardSources(effects);
@@ -69,7 +69,8 @@ export async function tryDeathGuards(actor, { damageTypes = [], sourceLevel = nu
       if (refused) { lines.push(line(`<em>${spec.label} cannot answer — ${refused}</em>`)); continue; }
       const content = `<p><strong>${actor.name}</strong> would be reduced to 0 HP${sourceName ? ` by ${sourceName}` : ""}. `
         + `Use <strong>${spec.label}</strong>${spec.frequency === "daily" || spec.usesItemId ? " (once per day)" : ""}${spec.reaction ? " (a reaction)" : ""}`
-        + `${spec.spell ? ` — become as if affected by ${spec.spell}` : ""} and stay at ${healTo} HP${spec.injured ? `, gaining Injured ${spec.injured}` : ""}?</p>`;
+        + `${spec.spell ? ` — become as if affected by ${spec.spell}` : ""} and stay at ${healTo} HP?</p>`
+        + `${spec.injured ? `<p>You gain Injured ${spec.injured}.</p>` : ""}`;
       let yes;
       if (spec.askOwner) {
         const { askOwner } = await import("../owner-query-workflow.mjs");

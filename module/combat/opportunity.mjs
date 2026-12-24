@@ -207,7 +207,7 @@ function hostileTokens(provokerToken) {
     // A token that is not a creature (3.721.54) makes no opportunity attack.
     // NOR ONE THAT IS DOWN (3.721.98, R-0163): left out here, not listed among
     // the blocked, or every move past a body would post "nobody can answer".
-    (t) => t?.id !== provokerToken?.id && t?.actor && !nonCreatureToken(t) && !downStateOf(t.actor) && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
+    (t) => t?.id !== provokerToken?.id && !downStateOf(t?.actor) && t?.actor && !nonCreatureToken(t) && keepByDisposition(Number(t.document?.disposition ?? 0), provDisp, "enemies")
   );
 }
 

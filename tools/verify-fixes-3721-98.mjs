@@ -27,7 +27,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok("A3 the worst state names it", R.downReason({ dead: true, dying: true, unconscious: true }) === "Dead" && R.downReason({ dying: true, unconscious: true }) === "Dying");
   const op = read("module", "combat", "opportunity.mjs");
   ok("A4 read off the creature: its death, and three conditions", /function downStateOf\(actor\) \{\s*return downReason\(\{\s*dead: isDead\(actor\),\s*dying: Boolean\(actor\?\.hasCondition\?\.\("dying"\)\),\s*unconscious: Boolean\(actor\?\.hasCondition\?\.\("unconscious"\)\),\s*petrified: Boolean\(actor\?\.hasCondition\?\.\("petrified"\)\)/.test(op));
-  ok("A5 a down creature is not among those who threaten", /\(t\) => t\?\.id !== provokerToken\?\.id && t\?\.actor && !nonCreatureToken\(t\) && !downStateOf\(t\.actor\) && keepByDisposition\(/.test(op));
+  ok("A5 a down creature is not among those who threaten", /\(t\) => t\?\.id !== provokerToken\?\.id && !downStateOf\(t\?\.actor\) && t\?\.actor && !nonCreatureToken\(t\) && keepByDisposition\(/.test(op));
   ok("A6 nor may it answer a card posted before it fell", /function eligibleReactor\(token\) \{\s*const actor = token\?\.actor;\s*if \(!actor\) return null;[\s\S]{0,140}if \(downStateOf\(actor\)\) return null;/.test(op));
   ok("A7 and the refusal says why", (op.match(/downStateOf\(reactor\) \|\| \(actorReactionBlock\(reactor\) \?\? "no reaction available"\)/g) ?? []).length === 2);
 }
@@ -63,7 +63,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const old = G.declaredDeathGuards([{ flags: { "trg-prime": { deathGuard: { label: "Karmic Resilience", offer: true, reaction: true, askOwner: true, frequency: "1/day", notOutright: true } } } }])[0];
   ok("C8 an older guard reads as it did", old && !("injured" in old) && !("usesItemId" in old) && !("note" in old) && G.deathGuardExcepted(old, {}) === null);
   const wf = read("module", "combat", "death-guard-workflow.mjs");
-  ok("C9 the 0-HP moment asks the feat's guard beside the effects' and the runes'", /\.\.\.runeDeathGuardCarriers\(Array\.from\(actor\?\.items \?\? \[\]\)\),\s*\.\.\.featDeathGuardCarriers\(Array\.from\(actor\?\.items \?\? \[\]\)\)\];/.test(wf)
+  ok("C9 the 0-HP moment asks the feat's guard beside the effects' and the runes'", /\.\.\.runeDeathGuardCarriers\(Array\.from\(actor\?\.items \?\? \[\]\)\)\];\s*effects\.push\(\.\.\.featDeathGuardCarriers\(Array\.from\(actor\?\.items \?\? \[\]\)\)\);\s*const itemUses/.test(wf) && wf.indexOf("effects.push(...featDeathGuardCarriers(") < wf.indexOf("if (!declaredDeathGuards(effects).length) return null;")
     && /noDeathState, itemUses \}\);/.test(wf));
   ok("C10 holding spends the feat's use and lays Injured", /if \(spec\.usesItemId\) \{\s*const item = actor\.items\?\.get\?\.\(spec\.usesItemId\);\s*const left = Math\.max\(0, Number\(item\?\.system\?\.usesValue \?\? 0\) - 1\);\s*if \(item\) await item\.update\(\{ "system\.usesValue": left \}\);/.test(wf)
     && /if \(spec\.injured\) \{\s*const injured = Number\(actor\.getConditionValue\?\.\("injured"\) \?\? 0\) \+ spec\.injured;\s*await actor\.toggleStatusEffect\("injured", \{ active: true, value: injured \}\);/.test(wf));
