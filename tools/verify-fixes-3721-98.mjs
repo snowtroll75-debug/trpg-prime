@@ -5,6 +5,7 @@
  *   R-0164  Kip Up removes Prone
  *   R-0165  Unyielding Tenacity is asked at the moment it answers
  *   R-0166  Cutting Words is offered when an enemy attacks, as Stone Shield is
+ *   R-0167  Kip Up charges a Failure's Stand and a Fumble's wasted AP
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -43,6 +44,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const { SKILL_ACTIONS } = await load("module", "data", "skill-actions.mjs");
   const kip = SKILL_ACTIONS.find((a) => a.key === "kipUp");
   ok("B5 the rows are the degrees the action prints", Boolean(kip?.outcomes?.success) && Boolean(kip?.outcomes?.failure) && Boolean(kip?.outcomes?.fumble) && !kip?.outcomes?.critical);
+}
+
+// B2. R-0167: what a Kip Up that did not succeed costs.
+{
+  const C = await load("module", "combat", "basic-action-conditions.mjs");
+  const k = C.kipUpAftermath;
+  ok("E1 a Success costs nothing", k("success", { inCombat: true, ap: 3 }) === null && k("critical", { inCombat: true, ap: 3 }) === null);
+  ok("E2 a Failure in an encounter is the Stand: 1 AP, and you stand", same([k("failure", { inCombat: true, ap: 2 }).ap, k("failure", { inCombat: true, ap: 2 }).stays], [1, false]));
+  ok("E3 a Failure with no AP left does not stand", same([k("failure", { inCombat: true, ap: 0 }).ap, k("failure", { inCombat: true, ap: 0 }).stays], [0, true]) && /stay Prone/.test(k("failure", { inCombat: true, ap: 0 }).line));
+  ok("E4 a Fumble wastes 1 AP and you stay down", same([k("fumble", { inCombat: true, ap: 3 }).ap, k("fumble", { inCombat: true, ap: 3 }).stays], [1, true]) && k("fumble", { inCombat: true, ap: 0 }).ap === 0);
+  ok("E5 out of an encounter nothing is counted, and a Failure still stands", same([k("failure", {}).ap, k("failure", {}).stays, k("fumble", {}).ap], [0, false, 0]));
+  const wf = read("module", "combat", "action-workflow.mjs");
+  ok("E6 charged for Kip Up only, read off the character's AP", /const kipUp = action\.key === "kipUp"\s*\? kipUpAftermath\(degree, \{ inCombat: actorInCombat\(actor\), ap: Number\(actor\.system\?\.resources\?\.ap\?\.value \?\? 0\) \}\)\s*: null;/.test(wf));
+  ok("E7 the AP is spent, the card says so, and Prone goes only if the character stands", /if \(kipUp\?\.ap\) await spendActionCost\(actor, String\(kipUp\.ap\), "Stand", \{ traits: "Movement" \}\);\s*if \(kipUp\?\.line\) lines\.push\(line\(kipUp\.line\)\);\s*await applyBasicActionConditionEffects\(kipUp\?\.stays \? \[\] : applied, actor, targetActor,/.test(wf));
 }
 
 // C. R-0165: Unyielding Tenacity as a death guard.
@@ -100,7 +115,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const v = (x) => String(x).split(".").map(Number).reduce((t, y) => t * 10000 + y, 0);
   ok("Z1 3.721.98 or later, in both places", v(sys.version) >= v("3.721.98") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
   const notes = read("Reports", "release-notes-3.721.98.md"); const log = read("TRG_PRIME_REPAIR_LOG.md");
-  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.98/.test(read("CHANGELOG.md")) && ["R-0163", "R-0164", "R-0165", "R-0166"].every((r) => notes.includes(r) && log.includes(`## ${r}`)));
+  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.98/.test(read("CHANGELOG.md")) && ["R-0163", "R-0164", "R-0165", "R-0166", "R-0167"].every((r) => notes.includes(r) && log.includes(`## ${r}`)));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-98: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

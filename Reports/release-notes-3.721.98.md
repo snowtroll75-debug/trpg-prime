@@ -1,4 +1,4 @@
-# TRG Prime 3.721.98 — four fixes from the table (R-0163 to R-0166)
+# TRG Prime 3.721.98 — four fixes from the table (R-0163 to R-0167)
 
 24 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95. Asked for by Graham, 24 December 2026.
 
@@ -17,7 +17,8 @@
 
 - **Found:** Kip Up had no row in the table of conditions an action applies, so its card said the character stood and Prone stayed.
 - **Changed:** Success and Failure ("You stand normally") remove Prone; a Fumble ("You freeze failing to move") does not.
-- **Not changed, and not automated:** a Failure's ordinary Stand (its 1 AP and what it provokes) and a Fumble's wasted 1 AP are still the card's words for the table to apply.
+- **Its AP is charged (R-0167).** Graham, asked whether Kip Up's AP should be charged automatically: "Yes". In an encounter a Failure spends 1 AP, the Stand action it becomes; with no AP left there is nothing to stand with, so Prone stays and the card says so. A Fumble wastes 1 AP, or nothing when none is left. Out of an encounter nothing is counted. The Stand action raises no reaction of its own in the system, so nothing is raised for a Failure.
+- **Live, R-0167:** Foundry v14 build 367, world "Test", as Testing Dude (GM), a test character in an encounter on its own turn, Kip Up rolled with the dialogs skipped. Failure with 3 AP: 2 AP after, Prone removed, "Standing normally costs 1 AP (the Stand action)". Failure with 0 AP: Prone stays, "No AP left for the ordinary Stand: you stay Prone". Fumble with 3 AP: 2 AP after, Prone stays, "1 AP is wasted". Fumble with 0 AP: "No AP left to waste". Success twice: AP unchanged, Prone removed. The test character, its token, the encounter and the cards were deleted afterwards.
 - **Live:** Same session. A test character, Prone, Kip Up rolled seven times with the dialogs skipped: Success twice (Prone removed), Failure twice (Prone removed, "You stand normally"), Fumble once (Prone stays, "You freeze"). Not tested live: from the sheet's skill chooser.
 
 ## R-0165 — Unyielding Tenacity is asked at the moment it answers
@@ -41,7 +42,7 @@
 ## Checks
 
 - `verify:names`, `verify:callers` and `verify:self` pass.
-- `verify-fixes-3721-98` (38 checks) passes; `mutate-fixes-3721-98`: all 30 mutations caught.
+- `verify-fixes-3721-98` (45 checks) passes; `mutate-fixes-3721-98`: all 37 mutations caught.
 - All 513 per-rule verify files pass on this version, `verify-checks-read-source` included.
 - Mutation files: 161 of 508 run on this version, all pass: every one that carries the version anchor and every one that reads a changed file (the two longest, `mutate-fixes-3685-3b` and `mutate-checks-read-source`, not run). A static count of every mutation anchor against the eight changed files found four older anchors moved by the first draft (`mutate-block9-core`, `mutate-ff30-codex`, `mutate-ea-block5c-core`, `mutate-fixes-3721-54`); the code was reshaped to keep them whole, and none is moved now.
 - After the live session two lines were reshaped for that reason, with no change of behaviour intended and NOT re-run live: the order of two tests in the filter that leaves a down creature out, and Unyielding Tenacity's question, whose "gaining Injured 1" is now its own sentence ("You gain Injured 1.").

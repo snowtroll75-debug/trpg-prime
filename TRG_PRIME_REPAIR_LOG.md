@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0167 — Kip Up charges a Failure's Stand and a Fumble's wasted AP (3.721.98)
+
+- **Ruled by Graham**, 24 December 2026, asked "Do you want Kip Up's AP costs charged automatically?": "Yes".
+- **Changed:** `kipUpAftermath` in `module/combat/basic-action-conditions.mjs` (pure); `resolveAction` spends the AP through `spendActionCost` and adds the card's line, and Prone is removed only if the character stands. A Failure with no AP left stays Prone: a reading of "You stand normally" (the Stand action costs 1 AP), not a printed sentence.
+- **Live:** Foundry v14 build 367, world "Test", as Testing Dude (GM), a test character in an encounter on its own turn, Kip Up rolled with the dialogs skipped. Failure with 3 AP: 2 AP after, Prone removed, "Standing normally costs 1 AP (the Stand action)". Failure with 0 AP: Prone stays, "No AP left for the ordinary Stand: you stay Prone". Fumble with 3 AP: 2 AP after, Prone stays, "1 AP is wasted". Fumble with 0 AP: "No AP left to waste". Success twice: AP unchanged, Prone removed. The test character, its token, the encounter and the cards were deleted afterwards.
+
 ## R-0166 — Cutting Words is offered when an enemy attacks (3.721.98)
 
 - **Asked by Graham**, 24 December 2026: "The spell Cutting Words should prompt a reaction in the same way that Stone Shield does." Supersedes, for attacks, the cast-from-the-sheet-only half of his ruling of 28 August 2026; that cast remains.

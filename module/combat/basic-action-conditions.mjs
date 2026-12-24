@@ -315,6 +315,37 @@ export function climbingFlatFooted({ climbSpeed = 0, ignoresFlatFooted = false }
   return [{ target: "self", conditionKey: "flatFooted", active: true }];
 }
 
+/**
+ * WHAT A KIP UP THAT DID NOT SUCCEED COSTS (3.721.98, R-0167; Graham, 24
+ * December 2026, asked whether Kip Up's AP should be charged: "Yes").
+ *
+ * Page 76. Failure: "You stand normally", and standing normally is the Stand
+ * action, 1 AP. Fumble: "You freeze failing to move and wasting 1 AP." Both
+ * were the card's words for the table to apply.
+ *
+ * A FAILURE WITH NO AP LEFT DOES NOT STAND: there is nothing to pay for the
+ * ordinary Stand with, so Prone stays and the card says so. Out of an
+ * encounter nothing is counted, as for every other action.
+ *
+ * @param {string} degree the degree Kip Up resolved to
+ * @param {{inCombat?: boolean, ap?: number}} state
+ * @returns {{ap: number, stays: boolean, line: string}|null} null on a Success
+ */
+export function kipUpAftermath(degree, { inCombat = false, ap = 0 } = {}) {
+  if (degree === "failure") {
+    if (!inCombat) return { ap: 0, stays: false, line: "" };
+    if (!(Number(ap) >= 1)) return { ap: 0, stays: true, line: "No AP left for the ordinary Stand: you stay Prone." };
+    return { ap: 1, stays: false, line: "Standing normally costs <strong>1 AP</strong> (the Stand action)." };
+  }
+  if (degree === "fumble") {
+    if (!inCombat) return { ap: 0, stays: true, line: "" };
+    return Number(ap) >= 1
+      ? { ap: 1, stays: true, line: "<strong>1 AP</strong> is wasted." }
+      : { ap: 0, stays: true, line: "No AP left to waste." };
+  }
+  return null;
+}
+
 export function basicActionConditionEffects(actionKey, degree) {
   const entry = BASIC_ACTION_CONDITION_EFFECTS[actionKey];
   if (!entry) return [];

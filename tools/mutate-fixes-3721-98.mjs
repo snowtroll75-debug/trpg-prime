@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** mutate-fixes-3721-98 — each break of R-0163 to R-0166 (down creatures and the Attack of Opportunity, Kip Up, Unyielding Tenacity, Cutting Words) must fail verify-fixes-3721-98. */
+/** mutate-fixes-3721-98 — each break of R-0163 to R-0167 (down creatures and the Attack of Opportunity, Kip Up, Unyielding Tenacity, Cutting Words) must fail verify-fixes-3721-98. */
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -15,8 +15,16 @@ const DW = M("module", "combat", "death-guard-workflow.mjs");
 const CW = M("module", "magic", "cutting-words.mjs");
 const CF = M("module", "magic", "cutting-words-workflow.mjs");
 const SC = M("scripts", "trg-prime.mjs");
+const WA = M("module", "combat", "action-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-98.mjs");
 const MUTATIONS = [
+  { file: BC, name: "a Failure's Stand is free", from: "    return { ap: 1, stays: false, line: \"Standing normally costs <strong>1 AP</strong> (the Stand action).\" };", to: "    return { ap: 0, stays: false, line: \"\" };", breaks: "E2" },
+  { file: BC, name: "a Failure with no AP stands anyway", from: "    if (!(Number(ap) >= 1)) return { ap: 0, stays: true, line: \"No AP left for the ordinary Stand: you stay Prone.\" };\n", to: "", breaks: "E3" },
+  { file: BC, name: "a Fumble wastes nothing", from: "      ? { ap: 1, stays: true, line: \"<strong>1 AP</strong> is wasted.\" }", to: "      ? { ap: 0, stays: true, line: \"\" }", breaks: "E4" },
+  { file: BC, name: "AP counted out of an encounter", from: "    if (!inCombat) return { ap: 0, stays: false, line: \"\" };\n", to: "", breaks: "E5" },
+  { file: WA, name: "the AP not spent", from: "      if (kipUp?.ap) await spendActionCost(actor, String(kipUp.ap), \"Stand\", { traits: \"Movement\" });\n", to: "", breaks: "E7" },
+  { file: WA, name: "Prone removed though the character could not stand", from: "applyBasicActionConditionEffects(kipUp?.stays ? [] : applied, actor, targetActor,", to: "applyBasicActionConditionEffects(applied, actor, targetActor,", breaks: "E7" },
+  { file: WA, name: "every action charged as a Kip Up", from: "      const kipUp = action.key === \"kipUp\"\n        ? kipUpAftermath(", to: "      const kipUp = true\n        ? kipUpAftermath(", breaks: "E6" },
   { file: OR, name: "a Dying creature is up", from: "  if (dying) return \"Dying\";\n", to: "", breaks: "A1" },
   { file: OR, name: "a Dead creature is up", from: "  if (dead) return \"Dead\";\n", to: "", breaks: "A1" },
   { file: OR, name: "Unconscious and Petrified are up", from: "  if (unconscious) return \"Unconscious\";\n  if (petrified) return \"Petrified\";\n", to: "", breaks: "A1" },

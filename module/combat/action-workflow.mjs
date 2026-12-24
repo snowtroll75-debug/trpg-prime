@@ -68,7 +68,7 @@ import { pushButtonsHtml } from "./forced-movement-workflow.mjs";
 import { involuntaryMovementPrompts } from "./forced-movement.mjs";
 import {
   basicActionConditionEffects,
-  applyBasicActionConditionEffects, climbingFlatFooted, recordInflictedBy
+  applyBasicActionConditionEffects, climbingFlatFooted, kipUpAftermath, recordInflictedBy
 } from "./basic-action-conditions.mjs";
 import {
   activeTakeCover, applyBasicActionStance, applyTakeCover, endTakeCover, takeCoverLevelOf
@@ -5292,7 +5292,14 @@ async function applyActionOutcome({
         );
       }
 
-      await applyBasicActionConditionEffects(applied, actor, targetActor, { expiresRound, actionKey: action.key });
+      // KIP UP'S COST (3.721.98, R-0167): a Failure's ordinary Stand and a
+      // Fumble's wasted AP, charged. See `kipUpAftermath`.
+      const kipUp = action.key === "kipUp"
+        ? kipUpAftermath(degree, { inCombat: actorInCombat(actor), ap: Number(actor.system?.resources?.ap?.value ?? 0) })
+        : null;
+      if (kipUp?.ap) await spendActionCost(actor, String(kipUp.ap), "Stand", { traits: "Movement" });
+      if (kipUp?.line) lines.push(line(kipUp.line));
+      await applyBasicActionConditionEffects(kipUp?.stays ? [] : applied, actor, targetActor, { expiresRound, actionKey: action.key });
       // WHO HOLDS THE GRAB (3.631.0): Constrict, Elemental Grasp and Swallow
       // act on "creatures grabbed … by it", so a Grapple that lands records
       // the grappler on the target. Read only while Grabbed stands.
