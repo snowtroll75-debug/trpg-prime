@@ -16,7 +16,7 @@
 - **A change in behaviour worth knowing:** with several creatures targeted, Charge used to take the first of them without saying which. It now asks.
 - **Not changed:** `armCharge`, the armed move and its validation, the Strike on arrival.
 - **Harness:** new pair `verify-fixes-3721-97` (22 checks) and `mutate-fixes-3721-97` (11 mutations).
-- **Live:** LIVE_PLACEHOLDER
+- **Live:** Foundry v14 build 367, world "The Dimming Begins" at Graham's instruction, as Testing Dude (GM), the two changed files installed over 3.721.96; an encounter of one unlinked NPC (Tress), pressed from its sheet. No target: the list opens, titled "Charge — Choose Your Target", every token on the scene a row. Cancel: nothing armed, no card. Own token chosen: "Charge: you cannot charge yourself." Two chosen: "Charge: you charge a single creature. Choose one." Two targeted beforehand: the list opens with both ticked; one unticked and confirmed arms the Charge on the other ("Charging Merrick, currently 25 ft away", up to 50 ft, 3 AP). One creature targeted: armed with no list. Not tested live: the move itself and the Strike on arrival (their code is unchanged; a move beside player characters could have raised an Attack of Opportunity prompt for a connected player). Afterwards the encounter and the two test cards were deleted and the NPC's flags put back; its token data compared equal to before.
 
 ## R-0159 — The In Sunlight condition is removed once (3.721.96)
 
