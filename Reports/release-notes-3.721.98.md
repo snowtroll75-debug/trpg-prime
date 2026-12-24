@@ -40,4 +40,8 @@
 
 ## Checks
 
-CHECKS_PLACEHOLDER
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- `verify-fixes-3721-98` (38 checks) passes; `mutate-fixes-3721-98`: all 30 mutations caught.
+- All 513 per-rule verify files pass on this version, `verify-checks-read-source` included.
+- Mutation files: 161 of 508 run on this version, all pass: every one that carries the version anchor and every one that reads a changed file (the two longest, `mutate-fixes-3685-3b` and `mutate-checks-read-source`, not run). A static count of every mutation anchor against the eight changed files found four older anchors moved by the first draft (`mutate-block9-core`, `mutate-ff30-codex`, `mutate-ea-block5c-core`, `mutate-fixes-3721-54`); the code was reshaped to keep them whole, and none is moved now.
+- After the live session two lines were reshaped for that reason, with no change of behaviour intended and NOT re-run live: the order of two tests in the filter that leaves a down creature out, and Unyielding Tenacity's question, whose "gaining Injured 1" is now its own sentence ("You gain Injured 1.").
