@@ -18,4 +18,8 @@ TWO CLIENTS on 26 December 2026, Testing Dude (GM) in one tab and PC Tester (a p
 
 ## Checks
 
-CHECKS_PLACEHOLDER
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- `verify-fixes-3721-100` (18 checks) passes; `mutate-fixes-3721-100`: all 12 mutations caught. `verify-fixes-3721-98` and its mutation file were brought to the ruling (E3; 36 mutations) and pass.
+- All 515 per-rule verify files pass on this version, `verify-checks-read-source` included.
+- Mutation files: 177 of 510 run on this version, all pass: every one that carries the version anchor and every one that reads `action-workflow.mjs`, `basic-action-conditions.mjs` or `opportunity.mjs` (the two longest not run). No older mutation anchor in the three changed files moved.
+- The Stand action's own provoke (the no-check path) was added after the first live run showed the Stand action did not go through the rolled path; it was installed and run live before the results above were recorded.
