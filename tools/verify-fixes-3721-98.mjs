@@ -52,12 +52,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const k = C.kipUpAftermath;
   ok("E1 a Success costs nothing", k("success", { inCombat: true, ap: 3 }) === null && k("critical", { inCombat: true, ap: 3 }) === null);
   ok("E2 a Failure in an encounter is the Stand: 1 AP, and you stand", same([k("failure", { inCombat: true, ap: 2 }).ap, k("failure", { inCombat: true, ap: 2 }).stays], [1, false]));
-  ok("E3 a Failure with no AP left does not stand", same([k("failure", { inCombat: true, ap: 0 }).ap, k("failure", { inCombat: true, ap: 0 }).stays], [0, true]) && /stay Prone/.test(k("failure", { inCombat: true, ap: 0 }).line));
+  ok("E3 a Failure with no AP left still stands (R-0169 corrected R-0167's reading)", same([k("failure", { inCombat: true, ap: 0 }).ap, k("failure", { inCombat: true, ap: 0 }).stays], [0, false]));
   ok("E4 a Fumble wastes 1 AP and you stay down", same([k("fumble", { inCombat: true, ap: 3 }).ap, k("fumble", { inCombat: true, ap: 3 }).stays], [1, true]) && k("fumble", { inCombat: true, ap: 0 }).ap === 0);
-  ok("E5 out of an encounter nothing is counted, and a Failure still stands", same([k("failure", {}).ap, k("failure", {}).stays, k("fumble", {}).ap], [0, false, 0]));
+  ok("E5 out of an encounter nothing is counted, and a Failure still stands", same([k("failure", { ap: 3 }).ap, k("failure", { ap: 3 }).stays, k("fumble", { ap: 3 }).ap], [0, false, 0]));
   const wf = read("module", "combat", "action-workflow.mjs");
   ok("E6 charged for Kip Up only, read off the character's AP", /const kipUp = action\.key === "kipUp"\s*\? kipUpAftermath\(degree, \{ inCombat: actorInCombat\(actor\), ap: Number\(actor\.system\?\.resources\?\.ap\?\.value \?\? 0\) \}\)\s*: null;/.test(wf));
-  ok("E7 the AP is spent, the card says so, and Prone goes only if the character stands", /if \(kipUp\?\.ap\) await spendActionCost\(actor, String\(kipUp\.ap\), "Stand", \{ traits: "Movement" \}\);\s*if \(kipUp\?\.line\) lines\.push\(line\(kipUp\.line\)\);\s*await applyBasicActionConditionEffects\(kipUp\?\.stays \? \[\] : applied, actor, targetActor,/.test(wf));
+  ok("E7 the AP is spent, the card says so, and Prone goes only if the character stands", /if \(kipUp\?\.ap\) await spendActionCost\(actor, String\(kipUp\.ap\), "Stand", \{ traits: "Movement" \}\);\s*if \(kipUp\?\.line\) lines\.push\(line\(kipUp\.line\)\);/.test(wf) && /await applyBasicActionConditionEffects\(kipUp\?\.stays \? \[\] : applied, actor, targetActor,/.test(wf));
 }
 
 // C. R-0165: Unyielding Tenacity as a death guard.

@@ -18,10 +18,9 @@ const SC = M("scripts", "trg-prime.mjs");
 const WA = M("module", "combat", "action-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-98.mjs");
 const MUTATIONS = [
-  { file: BC, name: "a Failure's Stand is free", from: "    return { ap: 1, stays: false, line: \"Standing normally costs <strong>1 AP</strong> (the Stand action).\" };", to: "    return { ap: 0, stays: false, line: \"\" };", breaks: "E2" },
-  { file: BC, name: "a Failure with no AP stands anyway", from: "    if (!(Number(ap) >= 1)) return { ap: 0, stays: true, line: \"No AP left for the ordinary Stand: you stay Prone.\" };\n", to: "", breaks: "E3" },
-  { file: BC, name: "a Fumble wastes nothing", from: "      ? { ap: 1, stays: true, line: \"<strong>1 AP</strong> is wasted.\" }", to: "      ? { ap: 0, stays: true, line: \"\" }", breaks: "E4" },
-  { file: BC, name: "AP counted out of an encounter", from: "    if (!inCombat) return { ap: 0, stays: false, line: \"\" };\n", to: "", breaks: "E5" },
+  { file: BC, name: "a Failure's Stand is free", from: "      ? { ap: 1, stays: false, provokes: true, line: \"The Stand action is forced on you: <strong>1 AP</strong> spent, and standing can provoke.\" }", to: "      ? { ap: 0, stays: false, provokes: true, line: \"\" }", breaks: "E2" },
+  { file: BC, name: "a Fumble wastes nothing", from: "      ? { ap: 1, stays: true, provokes: false, line: \"<strong>1 AP</strong> is wasted.\" }", to: "      ? { ap: 0, stays: true, provokes: false, line: \"\" }", breaks: "E4" },
+  { file: BC, name: "AP counted out of an encounter", from: "    if (!inCombat) return { ap: 0, stays: false, provokes: false, line: \"\" };\n", to: "", breaks: "E5" },
   { file: WA, name: "the AP not spent", from: "      if (kipUp?.ap) await spendActionCost(actor, String(kipUp.ap), \"Stand\", { traits: \"Movement\" });\n", to: "", breaks: "E7" },
   { file: WA, name: "Prone removed though the character could not stand", from: "applyBasicActionConditionEffects(kipUp?.stays ? [] : applied, actor, targetActor,", to: "applyBasicActionConditionEffects(applied, actor, targetActor,", breaks: "E7" },
   { file: WA, name: "every action charged as a Kip Up", from: "      const kipUp = action.key === \"kipUp\"\n        ? kipUpAftermath(", to: "      const kipUp = true\n        ? kipUpAftermath(", breaks: "E6" },

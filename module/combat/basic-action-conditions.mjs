@@ -316,34 +316,67 @@ export function climbingFlatFooted({ climbSpeed = 0, ignoresFlatFooted = false }
 }
 
 /**
- * WHAT A KIP UP THAT DID NOT SUCCEED COSTS (3.721.98, R-0167; Graham, 24
- * December 2026, asked whether Kip Up's AP should be charged: "Yes").
+ * WHAT A KIP UP THAT DID NOT SUCCEED COSTS (3.721.98, R-0167; corrected
+ * 3.721.100, R-0169).
  *
- * Page 76. Failure: "You stand normally", and standing normally is the Stand
- * action, 1 AP. Fumble: "You freeze failing to move and wasting 1 AP." Both
- * were the card's words for the table to apply.
+ * Page 76. Failure: "You stand normally." Fumble: "You freeze failing to move
+ * and wasting 1 AP."
  *
- * A FAILURE WITH NO AP LEFT DOES NOT STAND: there is nothing to pay for the
- * ordinary Stand with, so Prone stays and the card says so. Out of an
- * encounter nothing is counted, as for every other action.
+ * GRAHAM'S RULING OF 26 DECEMBER 2026: "If the attempt is a failure, the
+ * player still stands but expends 1 AP doing (normal stand action forced on
+ * the character). On a Fumble, you expend 1 AP and do nothing. Also, the
+ * Stand action should provoke reactions."
+ *
+ * So a Failure ALWAYS stands. 3.721.98 kept the character Prone when it had
+ * no AP left to pay for the Stand; that was this file's own reading and it
+ * was wrong: the Stand is forced, and the AP is spent if there is any.
+ * `provokes` is the forced Stand's: the Success springs up "without
+ * triggering a reaction", the Failure does not.
+ *
+ * Out of an encounter nothing is counted, as for every other action.
  *
  * @param {string} degree the degree Kip Up resolved to
  * @param {{inCombat?: boolean, ap?: number}} state
- * @returns {{ap: number, stays: boolean, line: string}|null} null on a Success
+ * @returns {{ap: number, stays: boolean, provokes: boolean, line: string}|null} null on a Success
  */
 export function kipUpAftermath(degree, { inCombat = false, ap = 0 } = {}) {
+  const has = Number(ap) >= 1;
   if (degree === "failure") {
-    if (!inCombat) return { ap: 0, stays: false, line: "" };
-    if (!(Number(ap) >= 1)) return { ap: 0, stays: true, line: "No AP left for the ordinary Stand: you stay Prone." };
-    return { ap: 1, stays: false, line: "Standing normally costs <strong>1 AP</strong> (the Stand action)." };
+    if (!inCombat) return { ap: 0, stays: false, provokes: false, line: "" };
+    return has
+      ? { ap: 1, stays: false, provokes: true, line: "The Stand action is forced on you: <strong>1 AP</strong> spent, and standing can provoke." }
+      : { ap: 0, stays: false, provokes: true, line: "The Stand action is forced on you: no AP left to spend. Standing can provoke." };
   }
   if (degree === "fumble") {
-    if (!inCombat) return { ap: 0, stays: true, line: "" };
-    return Number(ap) >= 1
-      ? { ap: 1, stays: true, line: "<strong>1 AP</strong> is wasted." }
-      : { ap: 0, stays: true, line: "No AP left to waste." };
+    if (!inCombat) return { ap: 0, stays: true, provokes: false, line: "" };
+    return has
+      ? { ap: 1, stays: true, provokes: false, line: "<strong>1 AP</strong> is wasted." }
+      : { ap: 0, stays: true, provokes: false, line: "No AP left to waste." };
   }
   return null;
+}
+
+/**
+ * WHETHER STANDING UP PROVOKES (3.721.100, R-0169; Graham, 26 December 2026:
+ * "the Stand action should provoke reactions").
+ *
+ * The Stand action did nothing but remove Prone. It now provokes as a
+ * manipulate action or a ranged attack in reach does: in an encounter, when
+ * the character really was Prone and gets up. A Kip Up that succeeds does not
+ * ("without triggering a reaction"); one that fails is the Stand, and does.
+ *
+ * @param {object} facts
+ * @param {string} facts.actionKey
+ * @param {boolean} facts.wasProne   Prone before the action
+ * @param {boolean} facts.inCombat
+ * @param {{provokes?: boolean, stays?: boolean}|null} [facts.kipUp] `kipUpAftermath`'s answer, for Kip Up
+ * @returns {boolean}
+ */
+export function standingProvokes({ actionKey, wasProne = false, inCombat = false, kipUp = null } = {}) {
+  if (!inCombat || !wasProne) return false;
+  if (actionKey === "stand") return true;
+  if (actionKey === "kipUp") return Boolean(kipUp?.provokes && !kipUp?.stays);
+  return false;
 }
 
 export function basicActionConditionEffects(actionKey, degree) {

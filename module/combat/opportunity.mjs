@@ -47,6 +47,7 @@ const TRIGGER_LABEL = {
   approach: "moving into a square adjacent to you",
   manipulate: "using a manipulate action in your reach",
   ranged: "making a ranged attack in your reach",
+  stand: "standing up in your reach",
   movementRule: "moving within your reach",
   enterReach: "entering your reach"
 };

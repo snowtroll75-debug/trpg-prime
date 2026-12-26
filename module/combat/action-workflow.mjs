@@ -68,7 +68,7 @@ import { pushButtonsHtml } from "./forced-movement-workflow.mjs";
 import { involuntaryMovementPrompts } from "./forced-movement.mjs";
 import {
   basicActionConditionEffects,
-  applyBasicActionConditionEffects, climbingFlatFooted, kipUpAftermath, recordInflictedBy
+  applyBasicActionConditionEffects, climbingFlatFooted, kipUpAftermath, recordInflictedBy, standingProvokes
 } from "./basic-action-conditions.mjs";
 import {
   activeTakeCover, applyBasicActionStance, applyTakeCover, endTakeCover, takeCoverLevelOf
@@ -3264,6 +3264,11 @@ export async function resolveAction(actor, action, {
         )
       );
     }
+    // STANDING UP PROVOKES (3.721.100, R-0169). The Stand action has no
+    // check, so it is resolved here; offered before Prone comes off.
+    if (standingProvokes({ actionKey: action.key, wasProne: Boolean(actor.hasCondition?.("prone")), inCombat: actorInCombat(actor) })) {
+      import("./opportunity.mjs").then((m) => m.detectStationaryAoO(actor, "stand")).catch(() => {});
+    }
     await applyBasicActionConditionEffects(
       basicActionConditionEffects(action.key, "success"),
       actor,
@@ -5299,6 +5304,13 @@ async function applyActionOutcome({
         : null;
       if (kipUp?.ap) await spendActionCost(actor, String(kipUp.ap), "Stand", { traits: "Movement" });
       if (kipUp?.line) lines.push(line(kipUp.line));
+      // STANDING UP PROVOKES (3.721.100, R-0169): the Stand action, and the
+      // Stand a failed Kip Up forces. Offered before Prone comes off, as a
+      // manipulate provoke is offered before the action's effect. See
+      // `standingProvokes`.
+      if (standingProvokes({ actionKey: action.key, wasProne: Boolean(actor.hasCondition?.("prone")), inCombat: actorInCombat(actor), kipUp })) {
+        import("./opportunity.mjs").then((m) => m.detectStationaryAoO(actor, "stand")).catch(() => {});
+      }
       await applyBasicActionConditionEffects(kipUp?.stays ? [] : applied, actor, targetActor, { expiresRound, actionKey: action.key });
       // WHO HOLDS THE GRAB (3.631.0): Constrict, Elemental Grasp and Swallow
       // act on "creatures grabbed … by it", so a Grapple that lands records

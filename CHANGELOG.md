@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.100 — 26 December 2026: standing up provokes, and a failed Kip Up always stands
+
+Full notes in `Reports/release-notes-3.721.100.md` (R-0169).
+
+- **The Stand action provokes** (R-0169). A Prone character who stands in an encounter offers an Attack of Opportunity to every enemy with it in reach ("standing up in your reach"), as a manipulate action or a ranged attack does.
+- **A failed Kip Up always stands.** The Stand action is forced on the character: 1 AP is spent if there is any, and the standing provokes. 3.721.98 kept the character Prone when it had no AP; that was wrong.
+- **A Kip Up Fumble** spends 1 AP and does nothing, as before. A Success still stands free and provokes nothing.
+- No migration, no compendium changes.
+
 ## 3.721.99 — 24 December 2026: proficiency feats you already have the benefit of
 
 Full notes in `Reports/release-notes-3.721.99.md` (R-0168).
