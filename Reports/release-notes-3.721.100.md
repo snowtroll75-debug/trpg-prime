@@ -1,6 +1,6 @@
 # TRG Prime 3.721.100 — standing up provokes, and a failed Kip Up always stands (R-0169)
 
-26 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95.
+26 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95. Released at Graham's instruction, 26 December 2026 ("Yes please").
 
 ## R-0169
 
