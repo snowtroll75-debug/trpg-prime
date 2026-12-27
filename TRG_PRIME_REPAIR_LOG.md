@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0173 — A critical injury from damage the creature is immune to (3.721.102)
+
+- **Graham's ruling**, already in the code: "an immunity to damage means you take no damage or critical from that type."
+- **Found live**, 27 December 2026, testing 3.721.101: a creature immune to mundane attacks took 0 from a Short Sword and Bleeding 4 from its critical; a Liquid Ice that did it 0 damage killed it with the injury; a creature immune to critical injuries took one from a Fire Bolt.
+- **Changed:** `injuryImmunity` in `module/defences.mjs`; `immuneToThisStrike`, `strikeSourceFacts` (the two facts the damage worked out for itself, now asked by both) and `rollCriticalInjury` in `module/combat/attack-workflow.mjs`; `module/alchemical-workflow.mjs`; `module/combat/held-strike.mjs`; `module/modifier/tables.mjs`.
+- **Harness:** `verify-fixes-3721-102` and `mutate-fixes-3721-102`.
+
 ## R-0172 — A creature that cannot be Flat-Footed was still treated as Flat-Footed (3.721.101)
 
 - **Asked by Graham**, 27 December 2026 ("everything needs to work"), for the Codex's "Cannot be Flanked and cannot be Flat-Footed" bundle.

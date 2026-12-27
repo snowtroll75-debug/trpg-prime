@@ -475,30 +475,30 @@ function strikeSourceFacts({
   bonded = weaponScalingProfile(unarmedAbilityCarriers(actor), weapon, Number(actor?.system?.combat?.bab?.total ?? 0))
 }) {
   const effectiveDamageType = damageType;
-  const strikeIsMagical = Boolean(weapon?.system?.runeModifiers?.potency) || ammoPotencyTier(ammo) > 0
-    // A RUNED ROUND IS MAGICAL TOO (3.618.0, B1).
-    // …AND A MORPH'S GROWN STRIKE (3.622.0; R11): "Any strikes granted by
-    // a morph effect are magical."
-    || weapon?.flags?.[SYSTEM_ID]?.magicalStrike === true
-    // …AND THE ACTOR'S OWN DECLARATION (3.625.0): Sanctioned Strike's
-    // "against your Judged Subject", Consecrated Armament's "with that
-    // weapon". See combat/magical-attacks.mjs.
-    || Boolean(magicalAttackSource(declaredMagicalAttacks(Array.from(actor.appliedEffects ?? actor.effects ?? [])), { targetUuid: targetActor?.uuid ?? "", weaponName: weapon?.name ?? "", targetTraits: creatureTraits(targetActor?.system ?? {}) }))
-    // …AND A TYPE CHOSEN THROUGH AN OPTION THAT SAYS SO (3.627.0): Essence
-    // Attacks' "the attack remains magical".
-    || strikeTypeIsMagical(abilityStrikeView(weaponData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon)), declaredStrikeTypeOptions(Array.from(actor.appliedEffects ?? actor.effects ?? [])), effectiveDamageType, extractVersatileType(weaponData.traits))
-    // …AND TRAINED FISTS THAT "CLASS AS MAGICAL" (3.667.0, Powerful Fists at BAB 3).
-    || Boolean(unarmed?.magical)
-    // …AND A WEAPON INFUSED FOR ITS WIELDER (3.682.0; Eldritch Arts' Infuse
-    // Weapon): "magical for the purpose of overcoming resistances".
-    || Boolean(weapon?.system?.infused)
-    // …AND A BONDED WEAPON THAT CLASSES AS MAGICAL (3.671.0, Soul-Bound Weapon at BAB 3).
-    || Boolean(bonded?.magical);
-  const ghostTouchHere = (
-    (Boolean(equippedEventRune([weapon], "ghostTouch")) && runeUsageAllows("ghostTouch", weaponUsage(weaponData)).ok)
-    || runeGhostTouch(weapon)
-    || actorGhostTouch(actor, { magical: strikeIsMagical })
-  ) && isIncorporeal(targetActor?.system);
+    const strikeIsMagical = Boolean(weapon?.system?.runeModifiers?.potency) || ammoPotencyTier(ammo) > 0
+      // A RUNED ROUND IS MAGICAL TOO (3.618.0, B1).
+      // …AND A MORPH'S GROWN STRIKE (3.622.0; R11): "Any strikes granted by
+      // a morph effect are magical."
+      || weapon?.flags?.[SYSTEM_ID]?.magicalStrike === true
+      // …AND THE ACTOR'S OWN DECLARATION (3.625.0): Sanctioned Strike's
+      // "against your Judged Subject", Consecrated Armament's "with that
+      // weapon". See combat/magical-attacks.mjs.
+      || Boolean(magicalAttackSource(declaredMagicalAttacks(Array.from(actor.appliedEffects ?? actor.effects ?? [])), { targetUuid: targetActor?.uuid ?? "", weaponName: weapon?.name ?? "", targetTraits: creatureTraits(targetActor?.system ?? {}) }))
+      // …AND A TYPE CHOSEN THROUGH AN OPTION THAT SAYS SO (3.627.0): Essence
+      // Attacks' "the attack remains magical".
+      || strikeTypeIsMagical(abilityStrikeView(weaponData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon)), declaredStrikeTypeOptions(Array.from(actor.appliedEffects ?? actor.effects ?? [])), effectiveDamageType, extractVersatileType(weaponData.traits))
+      // …AND TRAINED FISTS THAT "CLASS AS MAGICAL" (3.667.0, Powerful Fists at BAB 3).
+      || Boolean(unarmed?.magical)
+      // …AND A WEAPON INFUSED FOR ITS WIELDER (3.682.0; Eldritch Arts' Infuse
+      // Weapon): "magical for the purpose of overcoming resistances".
+      || Boolean(weapon?.system?.infused)
+      // …AND A BONDED WEAPON THAT CLASSES AS MAGICAL (3.671.0, Soul-Bound Weapon at BAB 3).
+      || Boolean(bonded?.magical);
+    const ghostTouchHere = (
+      (Boolean(equippedEventRune([weapon], "ghostTouch")) && runeUsageAllows("ghostTouch", weaponUsage(weaponData)).ok)
+      || runeGhostTouch(weapon)
+      || actorGhostTouch(actor, { magical: strikeIsMagical })
+    ) && isIncorporeal(targetActor.system);
   return { magical: Boolean(strikeIsMagical), incorporealTouch: Boolean(ghostTouchHere) };
 }
 

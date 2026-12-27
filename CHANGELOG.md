@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.102 — 27 December 2026: no critical injury from damage a creature is immune to
+
+Full notes in `Reports/release-notes-3.721.102.md` (R-0173).
+
+- **A creature immune to mundane attacks, to a weapon group or to all damage no longer takes the critical injury** of a Strike that did it no damage. Only the damage type and traits were asked.
+- **A bomb asks the same**, as a mundane source: one that did 0 damage could kill with its injury.
+- **A creature immune to critical injuries takes none from a spell attack**, a fall, a peril or any other route that rolls one. Only Strikes, bombs and poisons asked.
+- The Gamesmaster's modifier console still inflicts the injury it is told to. No migration, no compendium changes.
+
 ## 3.721.101 — 27 December 2026: a weapon group as a defence, "mundane" as an Immunity and a Weakness, complete critical immunity, and "cannot be Flat-Footed"
 
 Full notes in `Reports/release-notes-3.721.101.md` (R-0170, R-0171, R-0172).
