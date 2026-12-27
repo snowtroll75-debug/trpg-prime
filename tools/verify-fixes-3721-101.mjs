@@ -76,11 +76,49 @@ ok("D2 and the target's three group sets and its weakness to a source", aw.inclu
   && aw.includes("      weaknessCategories: targetDefences.weaknessCategories,"));
 ok("D3 every other damage route carries the weakness to a source", read("module", "combat", "damage-workflow.mjs").includes("    weaknessCategories: defences.weaknessCategories,"));
 
+// E. Complete immunity to critical results (R-0171).
+const AT = await load("module", "combat", "attack.mjs");
+const BM = await load("module", "bombs.mjs");
+const immSet = (text) => CT.actorDefences({ combat: { immunities: text } }).immunities;
+ok("E1 \"critical damage\" and \"critical results\" are the complete immunity", ["critical damage", "critical results", "all critical results", "critical-damage"]
+  .every((w) => D.immuneToCriticalResults(immSet(w)) && D.classifyDefence(w).matched));
+ok("E2 the narrower words are not", ["critical", "critical hits", "critical injuries", "criticals", "", "fire"].every((w) => !D.immuneToCriticalResults(immSet(w)))
+  && D.immuneToCriticalResults(null) === false);
+ok("E3 the complete immunity contains the immunity to critical injuries", immSet("critical damage").has("critical") && !immSet("critical").has("critical-damage"));
+ok("E4 nothing on the line is reported as a mistake", same(CT.actorDefences({ combat: { immunities: "critical damage, critical results" } }).unresolved, []));
+{
+  const args = { unmodified: 15, total: 40, db: 15, proficient: true };
+  const open = AT.attackOutcome(args), injury = AT.attackOutcome({ ...args, criticalImmune: true }), none = AT.attackOutcome({ ...args, criticalNone: true });
+  ok("E5 a creature with neither takes the critical", open.hits && open.critical?.bonusDice > 0 && open.critical.injuryImmune === false);
+  ok("E6 immune to critical injuries: the dice land, the injury does not", injury.critical?.bonusDice === open.critical.bonusDice && injury.critical.injuryImmune === true);
+  ok("E7 immune to critical results: an ordinary hit, no critical at all", none.hits === true && none.critical === null && none.av === open.av);
+  ok("E8 a miss is a miss either way", AT.attackOutcome({ unmodified: 5, total: 8, db: 15, criticalNone: true }).hits === false);
+  const bomb = BM.bombAttackResult({ ...args, criticalNone: true });
+  ok("E9 a bomb's attack is read the same way", bomb.hits === true && bomb.critical === null && BM.bombAttackResult(args).critical !== null);
+}
+ok("E10 the Strike asks the target, reads no critical, and does not raise a hit into one", aw.includes("    && immuneToCriticalResults(actorDefences(targetActor.system, ownedCreatureTypeSystem(targetActor)).immunities);")
+  && aw.includes("    criticalImmune: Boolean(critImmunity),\n    criticalNone,\n") && aw.includes("  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {"));
+ok("E11 the card says so, and does not also say the dice are added", aw.includes("is immune to critical results — a hit is an ordinary hit: no bonus damage dice and no critical injury.") && aw.includes("  if (critImmunity && !criticalNone) {"));
+ok("E12 a spell attack, a Spiritual Weapon and a bomb ask too", read("module", "magic", "cast-workflow.mjs").includes("    criticalNone: immuneToCriticalResults(actorDefences(targetSystem).immunities)")
+  && read("module", "magic", "spiritual-weapon-workflow.mjs").includes("    criticalNone: immuneToCriticalResults(actorDefences(targetActor.system).immunities)")
+  && read("module", "alchemical-workflow.mjs").includes('    criticalNone: Boolean(defences?.immunities?.has("critical-damage"))'));
+
+// F. Cannot be Flat-Footed (R-0172).
+ok("F1 the Strike asks whether the target can be Flat-Footed at all", aw.includes('  const targetNeverFlatFooted = Boolean(targetActor?.isImmuneToCondition?.("flatFooted"));'));
+ok("F2 Surprise Attack does not catch it", aw.includes("  const surpriseAttackOn = !targetNeverFlatFooted && surpriseAttackApplies("));
+ok("F3 a hidden attacker gains nothing against its Defence", aw.includes("    if ((surpriseAttackOn || targetNeverFlatFooted) && /flat-footed to you/.test(row.label)) continue;")
+  && aw.includes("  const flatFootedToAttacker = targetNeverFlatFooted ? null : (conditionTerms?.flatFootedBy ?? null);"));
+ok("F4 a feat that treats its target as Flat-Footed does not", aw.includes("  if (targetNeverFlatFooted) treatAsFlatFooted = false;")
+  && aw.includes("  if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {") && aw.includes("      if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {"));
+ok("F5 nothing that reads \"Flat-Footed\" off the Strike is told a hidden attacker made it so", !/hasCondition\?\.\("flatFooted"\)\) \|\| Boolean\(conditionTerms\?\.flatFootedBy\)/.test(aw)
+  && (aw.match(/Boolean\(flatFootedToAttacker\)/g) ?? []).length === 4 && aw.includes("      flatFootedBy: flatFootedToAttacker,\n"));
+ok("F6 \"flat-footed\" on the Immunities line is the condition", same(D.classifyDefence("flat-footed").conditions, ["flatFooted"]));
+
 {
   const sys = JSON.parse(read("system.json"));
   const v = (x) => String(x).split(".").map(Number).reduce((t, y) => t * 10000 + y, 0);
   ok("Z1 3.721.101 or later, in both places", v(sys.version) >= v("3.721.101") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.101/.test(read("CHANGELOG.md")) && /R-0170/.test(read("Reports", "release-notes-3.721.101.md")) && /## R-0170/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes (in Reports/) and repair log", /## 3\.721\.101/.test(read("CHANGELOG.md")) && /R-0170/.test(read("Reports", "release-notes-3.721.101.md")) && /R-0171/.test(read("Reports", "release-notes-3.721.101.md")) && /## R-0170/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0171/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## R-0172/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 
 if (failures.length) { console.log(`verify-fixes-3721-101: ${checks} checks — ${failures.length} FAILED`); for (const f of failures) console.log(`  ✗ ${f}`); process.exit(1); }

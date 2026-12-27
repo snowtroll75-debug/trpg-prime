@@ -130,12 +130,16 @@ export async function spiritualStrike(caster, record, targetActor) {
     const { consumeOneAttackEffects } = await import("../combat/target-relay-workflow.mjs");
     await consumeOneAttackEffects(targetActor, { kind: "spiritualWeapon", attackerUuid: caster?.uuid ?? "" });
   }
+  // 3.721.101, R-0171: no critical against a creature immune to critical results.
+  const { actorDefences } = await import("../creature-traits.mjs");
+  const { immuneToCriticalResults } = await import("../defences.mjs");
   const outcome = attackOutcome({
     unmodified: check?.dice?.unmodified ?? 0,
     total: check?.outcome?.total ?? 0,
     db: Number.isFinite(db) ? db : null,
     proficient: true,
-    criticalResistance: Number(targetActor.system?.combat?.criticalResistance ?? 0)
+    criticalResistance: Number(targetActor.system?.combat?.criticalResistance ?? 0),
+    criticalNone: immuneToCriticalResults(actorDefences(targetActor.system).immunities)
   });
   if (!outcome.resolved) {
     lines.push(line(`<em>vs ${targetActor.name}: no Defence Bonus found — resolve the strike by hand.</em>`));

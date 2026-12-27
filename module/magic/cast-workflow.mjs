@@ -126,6 +126,7 @@ import {
   normaliseImmuneAlternate, normaliseMetalAffinity, wearsMetalArmour
 } from "./attack-riders.mjs";
 import { actorDefences, hasCreatureTrait } from "../creature-traits.mjs";
+import { immuneToCriticalResults } from "../defences.mjs";
 import { spellIsManeuver } from "./spell-maneuver.mjs";
 import { criticalBonusDamage, spellInflictsCriticalInjury } from "./spell-damage.mjs";
 import { effectiveSpellTradition, traditionGate } from "./tradition-gate.mjs";
@@ -7852,7 +7853,9 @@ async function resolveSpellAttack(actor, spell, check, lines, clMods = null, war
     total: t,
     db: Number.isFinite(defendedDB) ? defendedDB : null,
     proficient: true,
-    criticalResistance: Number(targetSystem?.combat?.criticalResistance ?? 0)
+    criticalResistance: Number(targetSystem?.combat?.criticalResistance ?? 0),
+    // 3.721.101, R-0171: a creature immune to critical results takes none from a spell attack either.
+    criticalNone: immuneToCriticalResults(actorDefences(targetSystem).immunities)
   });
   let outcome = spellOutcomeOf(check, total);
   // A MODULE'S REACTION TO THE HIT OR THE MISS (3.681.0; Eldritch Arts Block

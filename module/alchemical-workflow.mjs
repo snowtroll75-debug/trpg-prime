@@ -296,7 +296,8 @@ export async function throwBomb(actor, item) {
     db,
     proficient: bonus.proficient,
     criticalResistance: Number(targetActor?.system?.combat?.criticalResistance ?? 0),
-    criticalImmune: Boolean(defences?.immunities?.has("critical") || (damageType && defences?.immunities?.has(damageType)))
+    criticalImmune: Boolean(defences?.immunities?.has("critical") || (damageType && defences?.immunities?.has(damageType))),
+    criticalNone: Boolean(defences?.immunities?.has("critical-damage")) // 3.721.101, R-0171
   });
   // No target, or no DB to read: the GM decides, and nothing lands.
   const hit = result.hits === true;

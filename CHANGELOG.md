@@ -2,14 +2,16 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.101 — 27 December 2026: a weapon group as a defence, and "mundane" as an Immunity and a Weakness
+## 3.721.101 — 27 December 2026: a weapon group as a defence, "mundane" as an Immunity and a Weakness, complete critical immunity, and "cannot be Flat-Footed"
 
-Full notes in `Reports/release-notes-3.721.101.md` (R-0170).
+Full notes in `Reports/release-notes-3.721.101.md` (R-0170, R-0171, R-0172).
 
 - **A weapon group on a creature's Resistances, Immunities or Weaknesses line is applied** (R-0170). "sword" (or "swords", "sword weapons") halves, prevents or adds half to the damage of a Strike made with a weapon of that group. The thirteen groups are the core's own. Damage that is not a weapon's (a spell, Bleeding, the Apply Damage dialog) is not touched.
 - **"mundane" on the Immunities line** now prevents damage from a non-magical source, as "non-magical" does. It was read and did nothing.
 - **"mundane" or "magic" on the Weaknesses line** now adds half from that kind of source. It was read and did nothing.
-- No published creature carries any of these words on those lines, so none changes. No migration, no compendium changes.
+- **Complete immunity to critical results** (R-0171). "critical damage" or "critical results" on a creature's Immunities line: a hit on it is never a critical, so no bonus damage dice and no critical injury, from a Strike, a spell attack, a Spiritual Weapon or a bomb. "critical" alone stays the narrower immunity (the dice land, the injury is ignored).
+- **A creature that cannot be Flat-Footed is not treated as Flat-Footed** (R-0172). Immunity to the Flat-Footed condition (an Ooze by its type, or "flat-footed" on the Immunities line) stopped the condition being laid and nothing else: a hidden attacker, Surprise Attack and a feat that treats its target as Flat-Footed still took its Dexterity and dodge and counted it Flat-Footed for Sneak Attack and the like. They no longer do.
+- No published creature carries a weapon group, "mundane", "magic" or the new critical words on those lines. The Oozes of Fiends & Fables, and any creature already immune to Flat-Footed, gain what R-0172 gives. No migration, no compendium changes.
 
 ## 3.721.100 — 26 December 2026: standing up provokes, and a failed Kip Up always stands
 

@@ -42,7 +42,7 @@ import {
   biggerTheyAreDamageBonus
 } from "./attack.mjs";
 import { weaponAttackAbilities } from "../dice/check-abilities.mjs";
-import { IMMUNITY_TOKENS } from "../defences.mjs";
+import { IMMUNITY_TOKENS, immuneToCriticalResults } from "../defences.mjs";
 import { lineOfEffectBlocked } from "../magic/spell-template.mjs";
 import { isFatalPersistence, splitPersistenceTags } from "../injuries.mjs";
 import { meleeFromHere } from "./space.mjs";
@@ -1150,7 +1150,13 @@ export async function rollWeaponAttack(actor, weapon, {
   // never written onto the target. Round one's Flat-Footed is shed at
   // the start of each combatant's own turn, so by the time you act,
   // anyone above you in the order has already lost it.
-  const surpriseAttackOn = surpriseAttackApplies(
+  // CANNOT BE FLAT-FOOTED (3.721.101, R-0172). A creature immune to the
+  // Flat-Footed condition (an Ooze by its type; "flat-footed" on any
+  // creature's Immunities line) could not be GIVEN the condition, and was
+  // still treated as Flat-Footed by everything that never lays it: a hidden
+  // attacker, Surprise Attack, and a feat that treats its target so.
+  const targetNeverFlatFooted = Boolean(targetActor?.isImmuneToCondition?.("flatFooted"));
+  const surpriseAttackOn = !targetNeverFlatFooted && surpriseAttackApplies(
     Array.from(actor.items ?? []).some(
       (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "surprise attack"
     ),
@@ -2112,7 +2118,7 @@ export async function rollWeaponAttack(actor, weapon, {
     ? attackTermsAgainst(targetActor, actor, { distanceFeet: distanceToTarget, melee: !isRanged })
     : null;
   for (const row of conditionTerms?.rows ?? []) {
-    if (surpriseAttackOn && /flat-footed to you/.test(row.label)) continue;
+    if ((surpriseAttackOn || targetNeverFlatFooted) && /flat-footed to you/.test(row.label)) continue;
     modifiers.push(row);
   }
   if (conditionTerms?.advantage) {
@@ -2130,8 +2136,11 @@ export async function rollWeaponAttack(actor, weapon, {
   // Showstopper, seam D23: "The target is flat-footed against your attacks").
   // An effect on the attacker names the creatures; every Strike of theirs at
   // one of them is this option, whoever rolls it and from wherever.
+  // What a hidden attacker makes of this target: nothing, if it cannot be Flat-Footed (R-0172).
+  const flatFootedToAttacker = targetNeverFlatFooted ? null : (conditionTerms?.flatFootedBy ?? null);
+  if (targetNeverFlatFooted) treatAsFlatFooted = false;
   let flatFootedBy = "";
-  if (!treatAsFlatFooted && targetActor) {
+  if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {
     const { declaredFlatFootedTo } = await import("./strike-options.mjs");
     const declared = declaredFlatFootedTo(Array.from(actor.appliedEffects ?? actor.effects ?? []), targetActor.uuid);
     if (declared) {
@@ -2152,7 +2161,7 @@ export async function rollWeaponAttack(actor, weapon, {
       const turnNow = { combatId: game.combat.id, round: game.combat.round, turn: game.combat.turn };
       const usedThisTurn = sameTurn(actor.getFlag?.(SYSTEM_ID, "strideFlatFootedUsed"), turnNow);
       if (!usedThisTurn) strideMarkerTurn = turnNow;
-      if (!treatAsFlatFooted && targetActor) {
+      if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {
         const { strideFeetThisTurn } = await import("./movement-workflow.mjs");
         const declared = flatFootedAfterStride(strideCarriers, { melee: true, strideFeet: strideFeetThisTurn(actor), usedThisTurn });
         if (declared) {
@@ -2165,7 +2174,7 @@ export async function rollWeaponAttack(actor, weapon, {
   if (treatAsFlatFooted && targetActor) {
     const { flatFootedLoss, treatedFlatFootedRow } = await import("./strike-options.mjs");
     const row = treatedFlatFootedRow({
-      alreadyFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || surpriseAttackOn,
+      alreadyFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || surpriseAttackOn,
       loses: flatFootedLoss(targetActor.system?.combat?.defence),
       targetName: targetActor.name,
       label: flatFootedBy || optionLabel || "this Strike"
@@ -2606,7 +2615,7 @@ export async function rollWeaponAttack(actor, weapon, {
 
   const sneakTargetQualifies = Boolean(targetActor) && sneakAttackTargetQualifies({
     flatFooted: Boolean(targetActor?.hasCondition?.("flatFooted")) || surpriseAttackOn
-      || Boolean(conditionTerms?.flatFootedBy) || Boolean(treatAsFlatFooted),
+      || Boolean(flatFootedToAttacker) || Boolean(treatAsFlatFooted),
     flanked: targetFlanked
   });
 
@@ -2649,7 +2658,7 @@ export async function rollWeaponAttack(actor, weapon, {
     const usedThisRound = ambushDeclared.oncePerRound && roundKey && actor.getFlag?.(SYSTEM_ID, "ambushRound") === roundKey;
     const fromFlag = targetActor.getFlag?.(SYSTEM_ID, "flatFootedFrom");
     const cause = ambushCause({
-      flatFootedBy: conditionTerms?.flatFootedBy ?? null,
+      flatFootedBy: flatFootedToAttacker,
       targetFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")),
       fromOwnAbility: Boolean(fromFlag?.uuid) && fromFlag.uuid === actor.uuid,
       otherwiseFlatFooted: Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted)
@@ -2688,7 +2697,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // first-damage window Precision Hunter has, read off any effect that
   // declares `strikeDamageRider` — Pillars of Faith's Judgement is the
   // first. Decided here, where the target is known; burnt on the hit.
-  const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
+  const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
 
   // STRIKE RIDERS (3.721.57, S1; Dreams & Shadows Block 7b): what a module's
   // feat adds once the target, Sneak Attack and the Death Mark are known —
@@ -3105,7 +3114,7 @@ export async function rollWeaponAttack(actor, weapon, {
     ? tokens.some((t) => Number(distanceBetween(t, targetToken)) <= 5)
     : null;
   const targetStates = targetActor ? targetStatesOf({
-    flatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted),
+    flatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted),
     targetAlliesAdjacent: (positional && targetToken) ? adjacentFrom(tokensAlliedWith(targetToken, [attackerToken])) : null,
     attackerAlliesAdjacent: (positional && targetToken) ? adjacentFrom(tokensAlliedWith(attackerToken, [targetToken])) : null
   }) : [];
@@ -3361,6 +3370,10 @@ export async function rollWeaponAttack(actor, weapon, {
   const critImmunity = targetActor
     ? immuneToThisStrike(targetActor.system, weapon, versatileDamageType, ownedCreatureTypeSystem(targetActor))
     : null;
+  // COMPLETE IMMUNITY TO CRITICAL RESULTS (3.721.101, R-0171): no critical at
+  // all against this target, its bonus dice included.
+  const criticalNone = Boolean(targetActor)
+    && immuneToCriticalResults(actorDefences(targetActor.system, ownedCreatureTypeSystem(targetActor)).immunities);
   // Weapon Supremacy (Fighter, 13th): a Strike with a Weapon Exemplar
   // group treats a miss by 1 (2 at 19th) as a hit — never on a roll made
   // with disadvantage. check.bias is the bias the dice were actually
@@ -3417,6 +3430,7 @@ export async function rollWeaponAttack(actor, weapon, {
     // MODES OF LETHALITY (page 204, optional; R13).
     criticalThresholdShift: Number(setting("criticalThresholdShift", 0) || 0),
     criticalImmune: Boolean(critImmunity),
+    criticalNone,
     glancingRule: setting("glancingBlows", false),
     keen,
     // Razor rides in on the same channel Keen uses, since the rule is
@@ -3472,7 +3486,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // RAISED A STEP (3.721.9, D20), once the hit is final and before anything
   // reads it: the card, the injury and the damage dice then agree.
   let raisedInjuryModifier = 0;
-  if (criticalRaise && outcome.resolved && outcome.hits) {
+  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {
     const { raisedStrikeOutcome } = await import("./critical-raise.mjs");
     const raised = raisedStrikeOutcome(outcome, criticalRaise, { criticalImmune: Boolean(critImmunity) });
     outcome = raised.outcome;
@@ -3600,7 +3614,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // bypassed — but this line went on saying "no critical can be scored",
   // and the same card then printed a critical and added its dice. Seen
   // live on the 3.575.0 test; Graham asked for the wording to change.
-  if (critImmunity) {
+  if (criticalNone) lines.push(line(`<em>${targetActor.name} is immune to critical results — a hit is an ordinary hit: no bonus damage dice and no critical injury.</em>`));
+  if (critImmunity && !criticalNone) {
     lines.push(
       line(
         `<em>${targetActor.name} is immune to ${critImmunity} — a critical still adds its bonus damage dice, but no critical injury is rolled.</em>`

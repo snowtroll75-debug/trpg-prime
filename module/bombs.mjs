@@ -136,9 +136,10 @@ export function onlyVsText(onlyVs) {
  *   autoMiss: boolean, autoHit: boolean}}
  */
 export function bombAttackResult({
-  unmodified, total, db = null, proficient = true, criticalResistance = 0, criticalImmune = false
+  unmodified, total, db = null, proficient = true, criticalResistance = 0, criticalImmune = false,
+  criticalNone = false // 3.721.101, R-0171: complete immunity to critical results
 } = {}) {
-  const outcome = attackOutcome({ unmodified, total, db, proficient, criticalResistance, criticalImmune });
+  const outcome = attackOutcome({ unmodified, total, db, proficient, criticalResistance, criticalImmune, criticalNone });
   return {
     resolved: Boolean(outcome.resolved ?? (db !== null && db !== undefined)),
     hits: outcome.hits ?? null,

@@ -1136,6 +1136,9 @@ export function attackOutcome({
   proficient = true,
   criticalResistance = 0,
   criticalImmune = false,
+  // COMPLETE IMMUNITY TO CRITICAL RESULTS (3.721.101, R-0171): no critical is
+  // read at all, so no bonus dice and no injury. See defences.mjs.
+  criticalNone = false,
   glancingRule = false,
   keen = false,
   // RAZOR (Chapter 11) raises the AV a critical is read at, exactly as
@@ -1247,7 +1250,7 @@ export function attackOutcome({
     fumbleDcHalved,
     av,
     hits,
-    critical,
+    critical: criticalNone ? null : critical,
     glancing,
     // True only when Weapon Supremacy is the reason this hit at all —
     // the card names it, so the table can see the ability working.

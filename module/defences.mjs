@@ -134,6 +134,10 @@ export const DEFENCE_TRAITS = Object.freeze(["disease", "charm", "precision"]);
  */
 export const IMMUNITY_TOKENS = Object.freeze({
   critical: "critical",
+  // COMPLETE IMMUNITY TO CRITICAL RESULTS (3.721.101, R-0171): no critical at
+  // all, its bonus damage dice included. "critical" alone is the narrower
+  // immunity of 3.548.0: the dice land and the injury is ignored.
+  criticalDamage: "critical-damage",
   precision: "precision",
   nonMagical: "non-magical",
   movementReaction: "movement-reaction"
@@ -286,6 +290,11 @@ const ALIASES = Object.freeze({
   "critical hits": IMMUNITY_TOKENS.critical,
   criticals: IMMUNITY_TOKENS.critical,
   "critical injuries": IMMUNITY_TOKENS.critical,
+  // Codex 3.17, Chapter 10: "Complete immunity to critical results,
+  // including critical damage" (3.721.101, R-0171).
+  "critical damage": IMMUNITY_TOKENS.criticalDamage,
+  "critical results": IMMUNITY_TOKENS.criticalDamage,
+  "all critical results": IMMUNITY_TOKENS.criticalDamage,
   "precision damage": IMMUNITY_TOKENS.precision,
   "mental effects": "mental",
   "reaction provoked by movement": IMMUNITY_TOKENS.movementReaction,
@@ -560,6 +569,9 @@ export function resolveImmunities(actorSystem, derived = {}) {
   // Codex Chapter 10 has one scope, "All mundane attacks", for all three, so
   // the word means the same in each line.
   if ((resolved.categories ?? new Set()).has("mundane")) resolved.damageTypes.add(IMMUNITY_TOKENS.nonMagical);
+  // The complete immunity contains the narrower one (3.721.101, R-0171), so
+  // everything that asks about critical injuries is answered as well.
+  if (resolved.damageTypes.has(IMMUNITY_TOKENS.criticalDamage)) resolved.damageTypes.add(IMMUNITY_TOKENS.critical);
   for (const key of derived.damageTypes ?? []) resolved.damageTypes.add(key);
   for (const key of derived.conditions ?? []) resolved.conditions.add(key);
   for (const key of derived.traits ?? []) resolved.traits.add(key);
@@ -655,4 +667,17 @@ export function describeDefenceField(text) {
       summary: entry.matched ? parts.join(" + ") : "not recognised"
     };
   });
+}
+
+/**
+ * COMPLETE IMMUNITY TO CRITICAL RESULTS (3.721.101, R-0171). Codex 3.17,
+ * Chapter 10, prices it above the immunity to critical injuries: the creature
+ * takes no critical at all, "including critical damage". Asked of the set
+ * `actorDefences` returns as `immunities`.
+ *
+ * @param {Set<string>|null} immunities
+ * @returns {boolean}
+ */
+export function immuneToCriticalResults(immunities) {
+  return Boolean(immunities?.has?.(IMMUNITY_TOKENS.criticalDamage));
 }

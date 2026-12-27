@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** mutate-fixes-3721-101 — each break of R-0170 (a weapon group as a defence; "mundane" as an Immunity and a Weakness) must fail verify-fixes-3721-101. */
+/** mutate-fixes-3721-101 — each break of R-0170 (a weapon group as a defence; "mundane" as an Immunity and a Weakness), R-0171 (complete critical immunity) and R-0172 (cannot be Flat-Footed) must fail verify-fixes-3721-101. */
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -12,8 +12,31 @@ const CT = M("module", "creature-traits.mjs");
 const DM = M("module", "combat", "damage.mjs");
 const AW = M("module", "combat", "attack-workflow.mjs");
 const DW = M("module", "combat", "damage-workflow.mjs");
+const AT = M("module", "combat", "attack.mjs");
+const BM = M("module", "bombs.mjs");
+const CW = M("module", "magic", "cast-workflow.mjs");
+const SW = M("module", "magic", "spiritual-weapon-workflow.mjs");
+const AL = M("module", "alchemical-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-101.mjs");
 const MUTATIONS = [
+  { file: DF, name: "\"critical damage\" is the narrower immunity", from: "  \"critical damage\": IMMUNITY_TOKENS.criticalDamage,", to: "  \"critical damage\": IMMUNITY_TOKENS.critical,", breaks: "E1" },
+  { file: DF, name: "\"critical results\" is not read", from: "  \"critical results\": IMMUNITY_TOKENS.criticalDamage,\n", to: "", breaks: "E1" },
+  { file: DF, name: "every creature is immune to critical results", from: "  return Boolean(immunities?.has?.(IMMUNITY_TOKENS.criticalDamage));", to: "  return Boolean(immunities?.has?.(IMMUNITY_TOKENS.critical));", breaks: "E2" },
+  { file: DF, name: "the complete immunity does not contain the narrower", from: "  if (resolved.damageTypes.has(IMMUNITY_TOKENS.criticalDamage)) resolved.damageTypes.add(IMMUNITY_TOKENS.critical);\n", to: "", breaks: "E3" },
+  { file: AT, name: "the critical is read anyway", from: "    critical: criticalNone ? null : critical,", to: "    critical,", breaks: "E7" },
+  { file: BM, name: "a bomb forgets", from: "criticalResistance, criticalImmune, criticalNone });", to: "criticalResistance, criticalImmune });", breaks: "E9" },
+  { file: AW, name: "the Strike does not pass it", from: "    criticalImmune: Boolean(critImmunity),\n    criticalNone,\n", to: "    criticalImmune: Boolean(critImmunity),\n", breaks: "E10" },
+  { file: AW, name: "a raise makes a critical of the hit", from: "  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {", to: "  if (criticalRaise && outcome.resolved && outcome.hits) {", breaks: "E10" },
+  { file: AW, name: "the card says the dice are added", from: "  if (critImmunity && !criticalNone) {", to: "  if (critImmunity) {", breaks: "E11" },
+  { file: CW, name: "a spell attack does not ask", from: "    criticalNone: immuneToCriticalResults(actorDefences(targetSystem).immunities)\n", to: "", breaks: "E12" },
+  { file: SW, name: "a Spiritual Weapon does not ask", from: "    criticalNone: immuneToCriticalResults(actorDefences(targetActor.system).immunities)\n", to: "", breaks: "E12" },
+  { file: AL, name: "a bomb does not ask", from: "    criticalNone: Boolean(defences?.immunities?.has(\"critical-damage\"))", to: "    criticalNone: false", breaks: "E12" },
+  { file: AW, name: "Surprise Attack catches it", from: "  const surpriseAttackOn = !targetNeverFlatFooted && surpriseAttackApplies(", to: "  const surpriseAttackOn = surpriseAttackApplies(", breaks: "F2" },
+  { file: AW, name: "a hidden attacker takes its Dexterity", from: "    if ((surpriseAttackOn || targetNeverFlatFooted) && /flat-footed to you/.test(row.label)) continue;", to: "    if (surpriseAttackOn && /flat-footed to you/.test(row.label)) continue;", breaks: "F3" },
+  { file: AW, name: "hidden makes it Flat-Footed", from: "  const flatFootedToAttacker = targetNeverFlatFooted ? null : (conditionTerms?.flatFootedBy ?? null);", to: "  const flatFootedToAttacker = (conditionTerms?.flatFootedBy ?? null);", breaks: "F3" },
+  { file: AW, name: "a feat treats it as Flat-Footed", from: "  if (targetNeverFlatFooted) treatAsFlatFooted = false;\n", to: "", breaks: "F4" },
+  { file: AW, name: "nobody asks", from: "  const targetNeverFlatFooted = Boolean(targetActor?.isImmuneToCondition?.(\"flatFooted\"));", to: "  const targetNeverFlatFooted = false;", breaks: "F1" },
+  { file: AW, name: "the ambush dice are told it is Flat-Footed", from: "      flatFootedBy: flatFootedToAttacker,\n", to: "      flatFootedBy: conditionTerms?.flatFootedBy ?? null,\n", breaks: "F5" },
   { file: DF, name: "no weapon group is read", from: "  if (group) weaponGroups.push(group);\n", to: "", breaks: "A1" },
   { file: DF, name: "the plural is not the group", from: "  if (word.endsWith(\"s\") && WEAPON_GROUP_KEYS.includes(word.slice(0, -1))) return word.slice(0, -1);\n", to: "", breaks: "A2" },
   { file: DF, name: "\"weapons\" is not stripped", from: ".replace(/\\s+weapons?$/, \"\")", to: "", breaks: "A2" },

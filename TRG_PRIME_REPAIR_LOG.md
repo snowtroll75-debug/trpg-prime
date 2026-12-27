@@ -8,12 +8,27 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0172 — A creature that cannot be Flat-Footed was still treated as Flat-Footed (3.721.101)
+
+- **Asked by Graham**, 27 December 2026 ("everything needs to work"), for the Codex's "Cannot be Flanked and cannot be Flat-Footed" bundle.
+- **The fault:** immunity to the Flat-Footed condition refused the condition and nothing else. `rollWeaponAttack` treated the target as Flat-Footed from a hidden attacker, Surprise Attack or a declared "treat as Flat-Footed" without asking.
+- **Changed:** `module/combat/attack-workflow.mjs` (`targetNeverFlatFooted`, `flatFootedToAttacker`).
+- **Harness:** `verify-fixes-3721-101` F1 to F6.
+- **Live:** see the release notes.
+
+## R-0171 — Complete immunity to critical results (3.721.101)
+
+- **Asked by Graham**, 27 December 2026 ("everything needs to work"), for the Codex's "Complete immunity to critical results, including critical damage" (+12).
+- **Changed:** `IMMUNITY_TOKENS.criticalDamage`, the printed words and `immuneToCriticalResults` in `module/defences.mjs`; `criticalNone` in `attackOutcome` (`module/combat/attack.mjs`); asked in `module/combat/attack-workflow.mjs`, `module/magic/cast-workflow.mjs`, `module/magic/spiritual-weapon-workflow.mjs`, `module/bombs.mjs` and `module/alchemical-workflow.mjs`.
+- **Harness:** `verify-fixes-3721-101` E1 to E12.
+- **Live:** see the release notes.
+
 ## R-0170 — A weapon group as a defence; "mundane" as an Immunity and a Weakness (3.721.101)
 
 - **Asked by Graham**, 27 December 2026, on the Codex's Chapter 10 schedule (Resistance, Immunity and Weakness; "One weapon group +3 / +4 / -2"): the core is to apply it ("Yes please").
 - **Changed:** `defenceWeaponGroup`, `classifyDefence`, `resolveDefenceField`, `resolveDamageTypeField` and `resolveImmunities` in `module/defences.mjs`; `actorDefences` in `module/creature-traits.mjs` (new `weaknessCategories`, `resistanceWeaponGroups`, `weaknessWeaponGroups`, `immuneWeaponGroups`); `resolveDamagePacket` in `module/combat/damage.mjs`; the Strike passes its weapon's groups in `module/combat/attack-workflow.mjs`; `module/combat/damage-workflow.mjs` carries the weakness to a source.
 - **A fault found on the way:** "mundane" on the Immunities line and "mundane" or "magic" on the Weaknesses line resolved without complaint and did nothing. Fixed here.
-- **Harness:** new pair `verify-fixes-3721-101` (27 checks) and `mutate-fixes-3721-101` (25 mutations).
+- **Harness:** new pair `verify-fixes-3721-101` (sections A to D) and `mutate-fixes-3721-101`.
 - **Live:** Foundry v14 build 367, world "Test", 27 December 2026, as Testing Dude (GM), with the changed files of this release over the installed 3.721.100 (Foundry went on reporting 3.721.100, having read the manifest before the files were copied). A creature built in the Codex module's Creature Builder with "sword, fire, cold" on its Resistances line and "hammer" on its Weaknesses line, natural armour 2, struck by a second creature: Short Sword, "6 Slashing → DR 2 → 4 → resistance to sword weapons halves → 2 = 2 taken"; Warhammer, "6 Bludgeoning → DR 1 → 5 → weakness to hammer weapons +50% → 7 = 7 taken"; Zokarrin (Axe group, slashing), "11 Slashing → DR 2 → 9 = 9 taken", no resistance. With "mundane" put on its Immunities line through the builder: Zokarrin, "9 Slashing → immune to non-magical attack forms — no damage = 0 taken". The test actors, tokens and cards were deleted afterwards and the released 3.721.100 files were put back on the machine. NOT tested live: a weapon-group Immunity (its place in `resolveDamagePacket` was moved below the other immunities after the live run, to keep an older check whole; unit-checked, B4), a Weakness to "mundane" or "magic", a magical weapon against the mundane Immunity, a weapon of two groups, a second client.
 
 ## R-0169 — Standing up provokes, and a failed Kip Up always stands (3.721.100)
