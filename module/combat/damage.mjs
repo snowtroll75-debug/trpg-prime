@@ -389,8 +389,10 @@ export function resolveDamagePacket({
   const categoryWeak = (has(weaknessCategories, "mundane") && !magical)
     || (has(weaknessCategories, "magic") && Boolean(magical));
   const weakGroup = groupOf(weaknessWeaponGroups);
-  const otherWeak = has(weaknesses, type) || Boolean(coldfire?.weak) || materialWeak || sourceWeak || Boolean(traitWeak);
-  const weakened = otherWeak || categoryWeak || Boolean(weakGroup);
+  const weakened = has(weaknesses, type) || Boolean(coldfire?.weak) || materialWeak || sourceWeak || Boolean(traitWeak)
+    || categoryWeak || Boolean(weakGroup);
+  const otherWeak = weakened && !((categoryWeak || weakGroup)
+    && !(has(weaknesses, type) || coldfire?.weak || materialWeak || sourceWeak || traitWeak));
   if (weakened && value > 0) {
     value = Math.floor(value * 1.5);
     steps.push(!otherWeak
@@ -447,9 +449,10 @@ export function resolveDamagePacket({
   // RESISTANT TO A WEAPON GROUP (3.721.101, R-0170). A material that
   // overcomes the creature's Resistance overcomes this one too.
   const resistedGroup = !bypassed ? groupOf(resistanceWeaponGroups) : null;
-  const otherResisted = has(resistances, type) || Boolean(coldfire?.resisted) || categoryResisted
-    || sourceResisted || Boolean(traitResisted);
-  const resisted = otherResisted || Boolean(resistedGroup);
+  const resisted = has(resistances, type) || Boolean(coldfire?.resisted) || categoryResisted
+    || sourceResisted || Boolean(traitResisted) || Boolean(resistedGroup);
+  const otherResisted = resisted && !(resistedGroup
+    && !(has(resistances, type) || coldfire?.resisted || categoryResisted || sourceResisted || traitResisted));
   if (resisted && value > 0) {
     value = Math.floor(value / 2);
     steps.push(
