@@ -106,12 +106,22 @@ ok("E12 a spell attack, a Spiritual Weapon and a bomb ask too", read("module", "
 // F. Cannot be Flat-Footed (R-0172).
 ok("F1 the Strike asks whether the target can be Flat-Footed at all", aw.includes('  const targetNeverFlatFooted = Boolean(targetActor?.isImmuneToCondition?.("flatFooted"));'));
 ok("F2 Surprise Attack does not catch it", aw.includes("  const surpriseAttackOn = !targetNeverFlatFooted && surpriseAttackApplies("));
-ok("F3 a hidden attacker gains nothing against its Defence", aw.includes("    if ((surpriseAttackOn || targetNeverFlatFooted) && /flat-footed to you/.test(row.label)) continue;")
-  && aw.includes("  const flatFootedToAttacker = targetNeverFlatFooted ? null : (conditionTerms?.flatFootedBy ?? null);"));
-ok("F4 a feat that treats its target as Flat-Footed does not", aw.includes("  if (targetNeverFlatFooted) treatAsFlatFooted = false;")
-  && aw.includes("  if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {") && aw.includes("      if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {"));
-ok("F5 nothing that reads \"Flat-Footed\" off the Strike is told a hidden attacker made it so", !/hasCondition\?\.\("flatFooted"\)\) \|\| Boolean\(conditionTerms\?\.flatFootedBy\)/.test(aw)
-  && (aw.match(/Boolean\(flatFootedToAttacker\)/g) ?? []).length === 4 && aw.includes("      flatFootedBy: flatFootedToAttacker,\n"));
+const cew = read("module", "conditions", "condition-events-workflow.mjs");
+ok("F3 a hidden attacker does not make it flat-footed, and gains nothing against its Defence", cew.includes('  if (by && !targetActor.isImmuneToCondition?.("flatFooted")) {\n    out.flatFootedBy = by;'));
+ok("F4 a feat that treats its target as Flat-Footed does not", aw.includes('  if (targetNeverFlatFooted && treatAsFlatFooted) { treatAsFlatFooted = false; flatFootedBy = ""; }\n  if (treatAsFlatFooted && targetActor) {'));
+ok("F5 whether the ATTACKER was hidden is still known, apart from that", cew.includes("  out.hiddenBy = by ?? null;") && aw.includes('undetected: conditionTerms?.hiddenBy === "undetected" }')
+  && aw.includes("        hidden: Boolean(conditionTerms?.hiddenBy),") && aw.includes("      attackerHidden: Boolean(conditionTerms?.hiddenBy),"));
+{
+  // Run: a hidden attacker against a target that can, and one that cannot, be Flat-Footed.
+  const CE = await load("module", "conditions", "condition-events-workflow.mjs");
+  const actor = (statuses, immune) => ({ name: "T", statuses: new Set(statuses), conditions: { effective: new Set(statuses) }, system: { combat: { defence: { ability: 3, breakdown: { byType: { dodge: 1 } } } } },
+    hasCondition: (id) => statuses.includes(id), isImmuneToCondition: (id) => immune && id === "flatFooted", effects: [], appliedEffects: [], items: [] });
+  let open = null, never = null, seen = null;
+  try { open = CE.attackTermsAgainst(actor([], false), actor(["hidden"], false)); never = CE.attackTermsAgainst(actor([], true), actor(["hidden"], false)); seen = CE.attackTermsAgainst(actor([], false), actor([], false)); } catch (e) { open = { error: String(e) }; }
+  ok("F7 run: flat-footed to a hidden attacker, +4 on the attack", open?.flatFootedBy === "hidden" && open?.hiddenBy === "hidden" && open.rows.some((r) => /flat-footed to you/.test(r.label) && r.value === 4), JSON.stringify(open));
+  ok("F8 run: one that cannot be Flat-Footed is not, and pays nothing; the attacker is still hidden", never?.flatFootedBy === null && never?.hiddenBy === "hidden" && never.rows.length === 0, JSON.stringify(never));
+  ok("F9 run: nobody hidden, nothing", seen?.flatFootedBy === null && seen?.hiddenBy === null && seen.rows.length === 0, JSON.stringify(seen));
+}
 ok("F6 \"flat-footed\" on the Immunities line is the condition", same(D.classifyDefence("flat-footed").conditions, ["flatFooted"]));
 
 {

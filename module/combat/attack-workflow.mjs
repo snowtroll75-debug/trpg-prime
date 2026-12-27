@@ -2118,7 +2118,7 @@ export async function rollWeaponAttack(actor, weapon, {
     ? attackTermsAgainst(targetActor, actor, { distanceFeet: distanceToTarget, melee: !isRanged })
     : null;
   for (const row of conditionTerms?.rows ?? []) {
-    if ((surpriseAttackOn || targetNeverFlatFooted) && /flat-footed to you/.test(row.label)) continue;
+    if (surpriseAttackOn && /flat-footed to you/.test(row.label)) continue;
     modifiers.push(row);
   }
   if (conditionTerms?.advantage) {
@@ -2136,11 +2136,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // Showstopper, seam D23: "The target is flat-footed against your attacks").
   // An effect on the attacker names the creatures; every Strike of theirs at
   // one of them is this option, whoever rolls it and from wherever.
-  // What a hidden attacker makes of this target: nothing, if it cannot be Flat-Footed (R-0172).
-  const flatFootedToAttacker = targetNeverFlatFooted ? null : (conditionTerms?.flatFootedBy ?? null);
-  if (targetNeverFlatFooted) treatAsFlatFooted = false;
   let flatFootedBy = "";
-  if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {
+  if (!treatAsFlatFooted && targetActor) {
     const { declaredFlatFootedTo } = await import("./strike-options.mjs");
     const declared = declaredFlatFootedTo(Array.from(actor.appliedEffects ?? actor.effects ?? []), targetActor.uuid);
     if (declared) {
@@ -2161,7 +2158,7 @@ export async function rollWeaponAttack(actor, weapon, {
       const turnNow = { combatId: game.combat.id, round: game.combat.round, turn: game.combat.turn };
       const usedThisTurn = sameTurn(actor.getFlag?.(SYSTEM_ID, "strideFlatFootedUsed"), turnNow);
       if (!usedThisTurn) strideMarkerTurn = turnNow;
-      if (!treatAsFlatFooted && targetActor && !targetNeverFlatFooted) {
+      if (!treatAsFlatFooted && targetActor) {
         const { strideFeetThisTurn } = await import("./movement-workflow.mjs");
         const declared = flatFootedAfterStride(strideCarriers, { melee: true, strideFeet: strideFeetThisTurn(actor), usedThisTurn });
         if (declared) {
@@ -2171,10 +2168,12 @@ export async function rollWeaponAttack(actor, weapon, {
       }
     }
   }
+  // R-0172: no feat or effect treats a creature that cannot be Flat-Footed as Flat-Footed.
+  if (targetNeverFlatFooted && treatAsFlatFooted) { treatAsFlatFooted = false; flatFootedBy = ""; }
   if (treatAsFlatFooted && targetActor) {
     const { flatFootedLoss, treatedFlatFootedRow } = await import("./strike-options.mjs");
     const row = treatedFlatFootedRow({
-      alreadyFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || surpriseAttackOn,
+      alreadyFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || surpriseAttackOn,
       loses: flatFootedLoss(targetActor.system?.combat?.defence),
       targetName: targetActor.name,
       label: flatFootedBy || optionLabel || "this Strike"
@@ -2615,7 +2614,7 @@ export async function rollWeaponAttack(actor, weapon, {
 
   const sneakTargetQualifies = Boolean(targetActor) && sneakAttackTargetQualifies({
     flatFooted: Boolean(targetActor?.hasCondition?.("flatFooted")) || surpriseAttackOn
-      || Boolean(flatFootedToAttacker) || Boolean(treatAsFlatFooted),
+      || Boolean(conditionTerms?.flatFootedBy) || Boolean(treatAsFlatFooted),
     flanked: targetFlanked
   });
 
@@ -2658,7 +2657,7 @@ export async function rollWeaponAttack(actor, weapon, {
     const usedThisRound = ambushDeclared.oncePerRound && roundKey && actor.getFlag?.(SYSTEM_ID, "ambushRound") === roundKey;
     const fromFlag = targetActor.getFlag?.(SYSTEM_ID, "flatFootedFrom");
     const cause = ambushCause({
-      flatFootedBy: flatFootedToAttacker,
+      flatFootedBy: conditionTerms?.flatFootedBy ?? null,
       targetFlatFooted: Boolean(targetActor.hasCondition?.("flatFooted")),
       fromOwnAbility: Boolean(fromFlag?.uuid) && fromFlag.uuid === actor.uuid,
       otherwiseFlatFooted: Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted)
@@ -2670,7 +2669,7 @@ export async function rollWeaponAttack(actor, weapon, {
       rangeBand: rangeBandOf({ isRanged, distance: distanceToTarget, rangeIncrement })
     });
     if (!usedThisRound && cause && eligible) {
-      ambush = { declared: ambushDeclared, cause, roundKey, count: ambushDiceCount(ambushDeclared, actorLevel), undetected: conditionTerms?.flatFootedBy === "undetected" };
+      ambush = { declared: ambushDeclared, cause, roundKey, count: ambushDiceCount(ambushDeclared, actorLevel), undetected: conditionTerms?.hiddenBy === "undetected" };
     }
   }
 
@@ -2697,7 +2696,7 @@ export async function rollWeaponAttack(actor, weapon, {
   // first-damage window Precision Hunter has, read off any effect that
   // declares `strikeDamageRider` — Pillars of Faith's Judgement is the
   // first. Decided here, where the target is known; burnt on the hit.
-  const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
+  const targetWasFlatFooted = Boolean(targetActor?.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted);
 
   // STRIKE RIDERS (3.721.57, S1; Dreams & Shadows Block 7b): what a module's
   // feat adds once the target, Sneak Attack and the Death Mark are known —
@@ -2715,7 +2714,7 @@ export async function rollWeaponAttack(actor, weapon, {
         attacker: actor, target: targetActor, weapon: weapon ?? null,
         sneakAttack: Number(sneakDice) > 0,
         deathMark: Boolean(markedNow) && markedNow === targetActor.uuid,
-        hidden: Boolean(conditionTerms?.flatFootedBy),
+        hidden: Boolean(conditionTerms?.hiddenBy),
         flatFooted: Boolean(targetWasFlatFooted),
         flatFootedBy: String(flatFootedBy ?? ""),
         flanked: Boolean(targetFlanked),
@@ -3114,7 +3113,7 @@ export async function rollWeaponAttack(actor, weapon, {
     ? tokens.some((t) => Number(distanceBetween(t, targetToken)) <= 5)
     : null;
   const targetStates = targetActor ? targetStatesOf({
-    flatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(flatFootedToAttacker) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted),
+    flatFooted: Boolean(targetActor.hasCondition?.("flatFooted")) || Boolean(conditionTerms?.flatFootedBy) || Boolean(surpriseAttackOn) || Boolean(treatAsFlatFooted),
     targetAlliesAdjacent: (positional && targetToken) ? adjacentFrom(tokensAlliedWith(targetToken, [attackerToken])) : null,
     attackerAlliesAdjacent: (positional && targetToken) ? adjacentFrom(tokensAlliedWith(attackerToken, [targetToken])) : null
   }) : [];
@@ -4557,7 +4556,7 @@ export async function rollWeaponAttack(actor, weapon, {
       // while the attacker was Hidden or Undetected, and which riders it had.
       sneakAttack: Boolean(outcome?.hits) && strikeLands && Number(sneakDice) > 0,
       deathMark: Boolean(markedForHook) && markedForHook === targetActor.uuid,
-      attackerHidden: Boolean(conditionTerms?.flatFootedBy),
+      attackerHidden: Boolean(conditionTerms?.hiddenBy),
       riders: (riderFold?.riders ?? []).map((r) => r.label),
       weaponGroup: String(weaponData.group ?? "").trim().toLowerCase(),
       // 3.721.58 (Dreams & Shadows Block 7c): the declared precision dice this

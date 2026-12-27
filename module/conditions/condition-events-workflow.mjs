@@ -66,10 +66,16 @@ function directEffects(actor, id) {
  * as a bonus on the attack rather than written onto the target. A target
  * already flat-footed has nothing left to lose, and the figures read 0.
  *
- * @returns {{advantage:string, rows:object[], flatFootedBy:string|null}}
+ * CANNOT BE FLAT-FOOTED (3.721.101, R-0172). A target immune to the
+ * Flat-Footed condition is not flat-footed to a hidden attacker either:
+ * `flatFootedBy` stays null and no bonus is paid. `hiddenBy` is the attacker's
+ * hiding condition whatever the target is, for the readers that ask whether
+ * the attacker was hidden and not whether the target was caught.
+ *
+ * @returns {{advantage:string, rows:object[], flatFootedBy:string|null, hiddenBy:string|null}}
  */
 export function attackTermsAgainst(targetActor, attackerActor, { distanceFeet = null, melee = false } = {}) {
-  const out = { advantage: "", rows: [], flatFootedBy: null };
+  const out = { advantage: "", rows: [], flatFootedBy: null, hiddenBy: null };
   if (!targetActor) return out;
   const target = effectiveOf(targetActor);
   const stuck = attackAdvantageAgainst(target);
@@ -77,7 +83,8 @@ export function attackTermsAgainst(targetActor, attackerActor, { distanceFeet = 
   const prone = proneTargetModifier(target, distanceFeet, { melee });
   if (prone) out.rows.push(prone);
   const by = flatFootedToAttackerBy(effectiveOf(attackerActor));
-  if (by) {
+  out.hiddenBy = by ?? null;
+  if (by && !targetActor.isImmuneToCondition?.("flatFooted")) {
     out.flatFootedBy = by;
     const bonus = flatFootedToYouBonus(targetActor.system);
     if (bonus > 0) {
