@@ -28,7 +28,7 @@ const MUTATIONS = [
   { file: CT, name: "the Weakness to a source is dropped", from: "    weaknessCategories: weaknessField.categories ?? new Set(),", to: "    weaknessCategories: new Set(),", breaks: "C3" },
   { file: DM, name: "a group Resistance does not halve", from: "    || sourceResisted || Boolean(traitResisted) || Boolean(resistedGroup);", to: "    || sourceResisted || Boolean(traitResisted);", breaks: "B1" },
   { file: DM, name: "a group Resistance ignores the overcoming material", from: "  const resistedGroup = !bypassed ? groupOf(resistanceWeaponGroups) : null;", to: "  const resistedGroup = groupOf(resistanceWeaponGroups);", breaks: "B8" },
-  { file: DM, name: "a group Immunity does not prevent", from: "  if (immuneGroup && !has(immunities, type)", to: "  if (false && immuneGroup && !has(immunities, type)", breaks: "B4" },
+  { file: DM, name: "a group Immunity does not prevent", from: "  if (immuneGroup) {", to: "  if (false) {", breaks: "B4" },
   { file: DM, name: "a group Weakness adds nothing", from: "    || categoryWeak || Boolean(weakGroup);", to: "    || categoryWeak;", breaks: "B5" },
   { file: DM, name: "a Weakness to a source adds nothing", from: "    || categoryWeak || Boolean(weakGroup);", to: "    || Boolean(weakGroup);", breaks: "C3" },
   { file: DM, name: "mundane Weakness fires on magic", from: "  const categoryWeak = (has(weaknessCategories, \"mundane\") && !magical)", to: "  const categoryWeak = (has(weaknessCategories, \"mundane\"))", breaks: "C4" },

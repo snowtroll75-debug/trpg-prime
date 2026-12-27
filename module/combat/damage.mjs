@@ -292,16 +292,6 @@ export function resolveDamagePacket({
   // IMMUNE TO ALL DAMAGE (3.681.0; Eldritch Arts Block 3b): a granted
   // defence's "immunity" to every type for one blow (Phase Familiar warped).
   const allImmune = has(immunities, ALL_DAMAGE);
-  // IMMUNE TO A WEAPON GROUP (3.721.101, R-0170).
-  const groupOf = (set) => Array.from(weaponGroups ?? []).map((g) => String(g).trim().toLowerCase()).find((g) => g && has(set, g)) ?? null;
-  const immuneGroup = groupOf(immuneWeaponGroups);
-  if (immuneGroup && !has(immunities, type) && !allImmune && !coldfire?.immune && !blockingTrait && !nonMagicalImmune) {
-    steps.push(`immune to ${immuneGroup} weapons — no damage`);
-    return {
-      taken: 0, drApplied: 0, immune: true, immuneTrait: null,
-      resisted: false, weakened: false, nonlethal: Boolean(meta.nonlethal), steps
-    };
-  }
   if (has(immunities, type) || allImmune || coldfire?.immune || blockingTrait || nonMagicalImmune) {
     steps.push(
       nonMagicalImmune && !has(immunities, type) && !blockingTrait
@@ -312,6 +302,18 @@ export function resolveDamagePacket({
     );
     return {
       taken: 0, drApplied: 0, immune: true, immuneTrait: blockingTrait ?? null,
+      resisted: false, weakened: false, nonlethal: Boolean(meta.nonlethal), steps
+    };
+  }
+
+  // IMMUNE TO A WEAPON GROUP (3.721.101, R-0170). After the immunities above,
+  // so a creature immune for another reason is told that reason.
+  const groupOf = (set) => Array.from(weaponGroups ?? []).map((g) => String(g).trim().toLowerCase()).find((g) => g && has(set, g)) ?? null;
+  const immuneGroup = groupOf(immuneWeaponGroups);
+  if (immuneGroup) {
+    steps.push(`immune to ${immuneGroup} weapons — no damage`);
+    return {
+      taken: 0, drApplied: 0, immune: true, immuneTrait: null,
       resisted: false, weakened: false, nonlethal: Boolean(meta.nonlethal), steps
     };
   }
