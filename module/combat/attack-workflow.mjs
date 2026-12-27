@@ -3485,7 +3485,8 @@ export async function rollWeaponAttack(actor, weapon, {
   // RAISED A STEP (3.721.9, D20), once the hit is final and before anything
   // reads it: the card, the injury and the damage dice then agree.
   let raisedInjuryModifier = 0;
-  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {
+  if (criticalNone) criticalRaise = null; // R-0171: nothing raises a hit on this target into a critical
+  if (criticalRaise && outcome.resolved && outcome.hits) {
     const { raisedStrikeOutcome } = await import("./critical-raise.mjs");
     const raised = raisedStrikeOutcome(outcome, criticalRaise, { criticalImmune: Boolean(critImmunity) });
     outcome = raised.outcome;

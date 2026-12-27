@@ -31,7 +31,7 @@ const MUTATIONS = [
   { file: AT, name: "the critical is read anyway", from: "    critical: criticalNone ? null : critical,", to: "    critical,", breaks: "E7" },
   { file: BM, name: "a bomb forgets", from: "criticalResistance, criticalImmune, criticalNone });", to: "criticalResistance, criticalImmune });", breaks: "E9" },
   { file: AW, name: "the Strike does not pass it", from: "    criticalImmune: Boolean(critImmunity),\n    criticalNone,\n", to: "    criticalImmune: Boolean(critImmunity),\n", breaks: "E10" },
-  { file: AW, name: "a raise makes a critical of the hit", from: "  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {", to: "  if (criticalRaise && outcome.resolved && outcome.hits) {", breaks: "E10" },
+  { file: AW, name: "a raise makes a critical of the hit", from: "  if (criticalNone) criticalRaise = null;", to: "", breaks: "E10" },
   { file: AW, name: "the card says the dice are added", from: "  if (critImmunity && !criticalNone) {", to: "  if (critImmunity) {", breaks: "E11" },
   { file: CW, name: "a spell attack does not ask", from: "    criticalNone: immuneToCriticalResults(actorDefences(targetSystem).immunities)\n", to: "", breaks: "E12" },
   { file: SW, name: "a Spiritual Weapon does not ask", from: "    criticalNone: immuneToCriticalResults(actorDefences(targetActor.system).immunities)\n", to: "", breaks: "E12" },

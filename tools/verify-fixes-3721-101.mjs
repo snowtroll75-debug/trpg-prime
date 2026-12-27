@@ -97,7 +97,7 @@ ok("E4 nothing on the line is reported as a mistake", same(CT.actorDefences({ co
   ok("E9 a bomb's attack is read the same way", bomb.hits === true && bomb.critical === null && BM.bombAttackResult(args).critical !== null);
 }
 ok("E10 the Strike asks the target, reads no critical, and does not raise a hit into one", aw.includes("    && immuneToCriticalResults(actorDefences(targetActor.system, ownedCreatureTypeSystem(targetActor)).immunities);")
-  && aw.includes("    criticalImmune: Boolean(critImmunity),\n    criticalNone,\n") && aw.includes("  if (criticalRaise && outcome.resolved && outcome.hits && !criticalNone) {"));
+  && aw.includes("    criticalImmune: Boolean(critImmunity),\n    criticalNone,\n") && aw.includes("  if (criticalNone) criticalRaise = null;"));
 ok("E11 the card says so, and does not also say the dice are added", aw.includes("is immune to critical results — a hit is an ordinary hit: no bonus damage dice and no critical injury.") && aw.includes("  if (critImmunity && !criticalNone) {"));
 ok("E12 a spell attack, a Spiritual Weapon and a bomb ask too", read("module", "magic", "cast-workflow.mjs").includes("    criticalNone: immuneToCriticalResults(actorDefences(targetSystem).immunities)")
   && read("module", "magic", "spiritual-weapon-workflow.mjs").includes("    criticalNone: immuneToCriticalResults(actorDefences(targetActor.system).immunities)")
