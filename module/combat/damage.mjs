@@ -392,7 +392,7 @@ export function resolveDamagePacket({
   const weakened = has(weaknesses, type) || Boolean(coldfire?.weak) || materialWeak || sourceWeak || Boolean(traitWeak)
     || categoryWeak || Boolean(weakGroup);
   const otherWeak = weakened && !((categoryWeak || weakGroup)
-    && !(has(weaknesses, type) || coldfire?.weak || materialWeak || sourceWeak || traitWeak));
+    && !(has(weaknesses, type) || coldfire?.weak || sourceWeak || materialWeak || traitWeak));
   if (weakened && value > 0) {
     value = Math.floor(value * 1.5);
     steps.push(!otherWeak
