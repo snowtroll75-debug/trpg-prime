@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0170 — A weapon group as a defence; "mundane" as an Immunity and a Weakness (3.721.101)
+
+- **Asked by Graham**, 27 December 2026, on the Codex's Chapter 10 schedule (Resistance, Immunity and Weakness; "One weapon group +3 / +4 / -2"): the core is to apply it ("Yes please").
+- **Changed:** `defenceWeaponGroup`, `classifyDefence`, `resolveDefenceField`, `resolveDamageTypeField` and `resolveImmunities` in `module/defences.mjs`; `actorDefences` in `module/creature-traits.mjs` (new `weaknessCategories`, `resistanceWeaponGroups`, `weaknessWeaponGroups`, `immuneWeaponGroups`); `resolveDamagePacket` in `module/combat/damage.mjs`; the Strike passes its weapon's groups in `module/combat/attack-workflow.mjs`; `module/combat/damage-workflow.mjs` carries the weakness to a source.
+- **A fault found on the way:** "mundane" on the Immunities line and "mundane" or "magic" on the Weaknesses line resolved without complaint and did nothing. Fixed here.
+- **Harness:** new pair `verify-fixes-3721-101` and `mutate-fixes-3721-101`.
+
 ## R-0169 — Standing up provokes, and a failed Kip Up always stands (3.721.100)
 
 - **Ruled by Graham**, 26 December 2026: "Kip Up is not quite correct. If the attempt is a failure, the player still stands but expends 1 AP doing (normal stand action forced on the character). On a Fumble, you expend 1 AP and do nothing. Also, the Stand action should provoke reactions."

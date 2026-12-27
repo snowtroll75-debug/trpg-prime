@@ -341,6 +341,14 @@ export function actorDefences(actorSystem, creatureTypeSystem = null) {
     // "mundane (silver)" is mundane resistance a silver weapon ignores.
     resistanceBypassMaterials: bypassMaterialsFor(actorSystem?.combat?.resistances),
     weaknessMaterials: weaknessField.materials ?? new Set(),
+    // WEAKNESS TO A SOURCE, AND A WEAPON GROUP IN ANY OF THE THREE LINES
+    // (3.721.101, R-0170). "mundane" or "magic" in the Weaknesses line
+    // resolved and was then dropped: only the Resistances line's categories
+    // were carried. See defences.mjs `defenceWeaponGroup`.
+    weaknessCategories: weaknessField.categories ?? new Set(),
+    resistanceWeaponGroups: resistanceField.weaponGroups ?? new Set(),
+    weaknessWeaponGroups: weaknessField.weaponGroups ?? new Set(),
+    immuneWeaponGroups: immune.weaponGroups ?? new Set(),
     /*
      * WHAT THE INCOMING EFFECT WAS (3.548.0).
      *

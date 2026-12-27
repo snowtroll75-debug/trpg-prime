@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.101 — 27 December 2026: a weapon group as a defence, and "mundane" as an Immunity and a Weakness
+
+Full notes in `Reports/release-notes-3.721.101.md` (R-0170).
+
+- **A weapon group on a creature's Resistances, Immunities or Weaknesses line is applied** (R-0170). "sword" (or "swords", "sword weapons") halves, prevents or adds half to the damage of a Strike made with a weapon of that group. The thirteen groups are the core's own. Damage that is not a weapon's (a spell, Bleeding, the Apply Damage dialog) is not touched.
+- **"mundane" on the Immunities line** now prevents damage from a non-magical source, as "non-magical" does. It was read and did nothing.
+- **"mundane" or "magic" on the Weaknesses line** now adds half from that kind of source. It was read and did nothing.
+- No published creature carries any of these words on those lines, so none changes. No migration, no compendium changes.
+
 ## 3.721.100 — 26 December 2026: standing up provokes, and a failed Kip Up always stands
 
 Full notes in `Reports/release-notes-3.721.100.md` (R-0169).

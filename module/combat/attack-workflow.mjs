@@ -7232,6 +7232,13 @@ async function resolveWeaponDamageInScope(
       // creature's cold iron / silver / adamantine weakness reads.
       resistanceCategories: unstoppable ? [] : targetDefences.resistanceCategories,
       weaknessMaterials: targetDefences.weaknessMaterials,
+      // A WEAPON GROUP AS A DEFENCE, AND A WEAKNESS TO A SOURCE (3.721.101,
+      // R-0170). The Strike's own groups are what the target's line reads.
+      weaponGroups: weaponGroupsOf(weaponData.group),
+      weaknessCategories: targetDefences.weaknessCategories,
+      resistanceWeaponGroups: unstoppable ? new Set() : targetDefences.resistanceWeaponGroups,
+      weaknessWeaponGroups: targetDefences.weaknessWeaponGroups,
+      immuneWeaponGroups: targetDefences.immuneWeaponGroups,
       // WIRED AT 3.548.0. Computed since 3.547.1, consumed since 3.547.1,
       // and passed by neither damage path in between — so the bracketed
       // material that overcomes a resistance overcame nothing.

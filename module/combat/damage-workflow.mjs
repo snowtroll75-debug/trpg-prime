@@ -252,6 +252,9 @@ export function resolveAgainstDefences(targetSystem, {
     // Recurring Damage and the manual Apply Damage dialog all take.
     resistanceCategories: defences.resistanceCategories,
     weaknessMaterials: defences.weaknessMaterials,
+    // 3.721.101, R-0170. No weapon groups are passed on this route: a spell,
+    // Bleeding and the Apply Damage dialog are not a weapon of any group.
+    weaknessCategories: defences.weaknessCategories,
     /*
      * THE BYPASS REACHED NOBODY UNTIL 3.548.0.
      *

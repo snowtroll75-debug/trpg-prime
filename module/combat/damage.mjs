@@ -214,6 +214,16 @@ export function resolveDamagePacket({
   // Potency rune; `material` names the weapon's special material.
   resistanceCategories = [],
   weaknessMaterials = [],
+  // A WEAKNESS TO A SOURCE, AND WEAPON GROUPS (3.721.101, R-0170).
+  // `weaponGroups` is the attacking weapon's own groups ("sword"); empty for
+  // anything that is not a weapon, and a defence keyed on a weapon group then
+  // does not fire, as `magical` and `material` do not when nobody supplied
+  // them.
+  weaknessCategories = [],
+  weaponGroups = [],
+  resistanceWeaponGroups = [],
+  weaknessWeaponGroups = [],
+  immuneWeaponGroups = [],
   resistanceBypassMaterials = [],
   magical = false,
   material = "",
@@ -282,6 +292,16 @@ export function resolveDamagePacket({
   // IMMUNE TO ALL DAMAGE (3.681.0; Eldritch Arts Block 3b): a granted
   // defence's "immunity" to every type for one blow (Phase Familiar warped).
   const allImmune = has(immunities, ALL_DAMAGE);
+  // IMMUNE TO A WEAPON GROUP (3.721.101, R-0170).
+  const groupOf = (set) => Array.from(weaponGroups ?? []).map((g) => String(g).trim().toLowerCase()).find((g) => g && has(set, g)) ?? null;
+  const immuneGroup = groupOf(immuneWeaponGroups);
+  if (immuneGroup && !has(immunities, type) && !allImmune && !coldfire?.immune && !blockingTrait && !nonMagicalImmune) {
+    steps.push(`immune to ${immuneGroup} weapons — no damage`);
+    return {
+      taken: 0, drApplied: 0, immune: true, immuneTrait: null,
+      resisted: false, weakened: false, nonlethal: Boolean(meta.nonlethal), steps
+    };
+  }
   if (has(immunities, type) || allImmune || coldfire?.immune || blockingTrait || nonMagicalImmune) {
     steps.push(
       nonMagicalImmune && !has(immunities, type) && !blockingTrait
@@ -364,10 +384,18 @@ export function resolveDamagePacket({
   const sourceWeak = (area && has(weaknessSources, "area"))
     || (targeted && has(weaknessSources, "targeted"));
   const traitWeak = traitMatch(weaknessTraits, sourceTraits);
-  const weakened = has(weaknesses, type) || Boolean(coldfire?.weak) || materialWeak || sourceWeak || Boolean(traitWeak);
+  // WEAK TO A SOURCE OR A WEAPON GROUP (3.721.101, R-0170): the mirror of
+  // the category rule a Resistance has had since 3.547.0.
+  const categoryWeak = (has(weaknessCategories, "mundane") && !magical)
+    || (has(weaknessCategories, "magic") && Boolean(magical));
+  const weakGroup = groupOf(weaknessWeaponGroups);
+  const otherWeak = has(weaknesses, type) || Boolean(coldfire?.weak) || materialWeak || sourceWeak || Boolean(traitWeak);
+  const weakened = otherWeak || categoryWeak || Boolean(weakGroup);
   if (weakened && value > 0) {
     value = Math.floor(value * 1.5);
-    steps.push(traitWeak && !has(weaknesses, type) && !materialWeak && !sourceWeak
+    steps.push(!otherWeak
+      ? (weakGroup ? `weakness to ${weakGroup} weapons +50% -> ${value}` : `weakness to ${magical ? "magic" : "mundane"} sources +50% -> ${value}`)
+      : traitWeak && !has(weaknesses, type) && !materialWeak && !sourceWeak
       ? `weakness to ${traitWeak} +50% -> ${value}`
       : coldfire?.weak && !has(weaknesses, type) ? `weakness to cold or fire +50% -> ${value}` : `weakness +50% -> ${value}`);
   }
@@ -416,12 +444,18 @@ export function resolveDamagePacket({
     (area && has(resistanceSources, "area"))
     || (targeted && has(resistanceSources, "targeted")));
   const traitResisted = !bypassed ? traitMatch(resistanceTraits, sourceTraits) : null;
-  const resisted = has(resistances, type) || Boolean(coldfire?.resisted) || categoryResisted
+  // RESISTANT TO A WEAPON GROUP (3.721.101, R-0170). A material that
+  // overcomes the creature's Resistance overcomes this one too.
+  const resistedGroup = !bypassed ? groupOf(resistanceWeaponGroups) : null;
+  const otherResisted = has(resistances, type) || Boolean(coldfire?.resisted) || categoryResisted
     || sourceResisted || Boolean(traitResisted);
+  const resisted = otherResisted || Boolean(resistedGroup);
   if (resisted && value > 0) {
     value = Math.floor(value / 2);
     steps.push(
-      sourceResisted && !has(resistances, type) && !categoryResisted
+      !otherResisted
+        ? `resistance to ${resistedGroup} weapons halves -> ${value}`
+      : sourceResisted && !has(resistances, type) && !categoryResisted
         ? `resistance to ${targeted && has(resistanceSources, "targeted") ? "targeted attacks" : "area effects"} halves -> ${value}`
         : traitResisted && !has(resistances, type) && !categoryResisted
           ? `resistance to ${traitResisted} halves -> ${value}`

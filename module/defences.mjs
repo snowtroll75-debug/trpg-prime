@@ -24,7 +24,7 @@
  * from an immunity that simply never came up — which is exactly how
  * "Concentration" for "Concentrate" hid for three releases.
  */
-import { DAMAGE_TYPES } from "./config.mjs";
+import { DAMAGE_TYPES, WEAPON_GROUPS } from "./config.mjs";
 import { CONDITIONS, CONDITION_IDS } from "./conditions/registry.mjs";
 import { APPENDIX_TRAITS, APPENDIX_SUB_TRAITS, CODEX_TRAITS } from "./data/appendix-traits.mjs";
 import { registeredTraits } from "./module-api.mjs";
@@ -75,6 +75,30 @@ export const DAMAGE_CATEGORIES = Object.freeze(["mundane", "magic"]);
  * uses — rather than merely bypassing a resistance.
  */
 export const DEFENCE_MATERIALS = Object.freeze(["cold iron", "silver", "adamantine"]);
+
+/**
+ * A WEAPON GROUP AS A DEFENCE (3.721.101, R-0170).
+ *
+ * Codex 3.17, Chapter 10, prints "One weapon group" as the narrowest scope
+ * of Resistance, Immunity and Weakness, and the Codex's builder could not
+ * offer it because nothing here read a weapon group: "sword" in the
+ * Resistances line matched no damage type and was reported as unresolved.
+ * Graham, 27 December 2026, asked for the core to apply it.
+ *
+ * WRITTEN AS THE GROUP'S NAME, alone or with "weapons": "sword", "swords",
+ * "sword weapons". The thirteen groups are config.mjs `WEAPON_GROUPS`; none
+ * of their names is a damage type, a condition, a material or a token.
+ *
+ * @param {string} entry one entry of a defence line
+ * @returns {string|null} the group's key ("sword"), or null
+ */
+const WEAPON_GROUP_KEYS = Object.freeze(WEAPON_GROUPS.map((g) => String(g).toLowerCase()));
+export function defenceWeaponGroup(entry) {
+  const word = String(entry ?? "").trim().toLowerCase().replace(/\s+weapons?$/, "").replace(/\s+group$/, "");
+  if (WEAPON_GROUP_KEYS.includes(word)) return word;
+  if (word.endsWith("s") && WEAPON_GROUP_KEYS.includes(word.slice(0, -1))) return word.slice(0, -1);
+  return null;
+}
 
 /**
  * Words a DEFENCE FIELD may name that are not Appendix 3 traits (3.547.1).
@@ -390,7 +414,7 @@ export function classifyDefence(entry) {
     return {
       damageTypes: [], conditions: [], traits: [],
       categories: [ALL_DAMAGE], materials: [], tokens: [], sources: [],
-      printed: [], except: [...new Set(except)], ignoredValue,
+      printed: [], except: [...new Set(except)], weaponGroups: [], ignoredValue,
       // A named exception nothing recognises would silently widen the
       // resistance back to everything, so it is a mistake like any other.
       matched: except.length > 0
@@ -423,6 +447,11 @@ export function classifyDefence(entry) {
   if (DEFENCE_SOURCES.includes(lower)) sources.push(lower);
   if (PRINTED_DEFENCES[lower]) printed.push(lower);
 
+  // A WEAPON GROUP (3.721.101, R-0170). See `defenceWeaponGroup`.
+  const weaponGroups = [];
+  const group = defenceWeaponGroup(lower);
+  if (group) weaponGroups.push(group);
+
   const conditionId = CONDITION_KEYS.has(word) ? word : CONDITION_BY_LOWER[lower];
   if (conditionId) conditions.push(conditionId);
 
@@ -440,10 +469,11 @@ export function classifyDefence(entry) {
     sources,
     printed,
     except: [],
+    weaponGroups,
     ignoredValue,
     matched: Boolean(damageTypes.length || conditions.length || traits.length
       || categories.length || materials.length || tokens.length
-      || sources.length || printed.length)
+      || sources.length || printed.length || weaponGroups.length)
   };
 }
 
@@ -463,6 +493,7 @@ export function resolveDefenceField(text) {
   const tokens = new Set();
   const sources = new Set();
   const except = new Set();
+  const weaponGroups = new Set();
   const printed = [];
   const entries = [];
   const unresolved = [];
@@ -486,6 +517,7 @@ export function resolveDefenceField(text) {
     (classified.tokens ?? []).forEach((key) => tokens.add(key));
     (classified.sources ?? []).forEach((key) => sources.add(key));
     (classified.except ?? []).forEach((key) => except.add(key));
+    (classified.weaponGroups ?? []).forEach((key) => weaponGroups.add(key));
     for (const key of classified.printed ?? []) {
       if (!printed.includes(PRINTED_DEFENCES[key])) printed.push(PRINTED_DEFENCES[key]);
     }
@@ -493,7 +525,7 @@ export function resolveDefenceField(text) {
 
   return {
     damageTypes, conditions, traits, categories, materials,
-    tokens, sources, except, printed, entries, unresolved, ignoredValues
+    tokens, sources, except, weaponGroups, printed, entries, unresolved, ignoredValues
   };
 }
 
@@ -521,6 +553,13 @@ export function resolveImmunities(actorSystem, derived = {}) {
    * differently while reading identically.
    */
   for (const token of resolved.tokens ?? []) resolved.damageTypes.add(token);
+  // "MUNDANE" IN THE IMMUNITIES LINE IS THE NON-MAGICAL IMMUNITY (3.721.101,
+  // R-0170). The Resistances line has read "mundane" since 3.547.0 (halve a
+  // non-magical source). The same word in the Immunities line resolved, as a
+  // category, and then did nothing: only the token "non-magical" was read.
+  // Codex Chapter 10 has one scope, "All mundane attacks", for all three, so
+  // the word means the same in each line.
+  if ((resolved.categories ?? new Set()).has("mundane")) resolved.damageTypes.add(IMMUNITY_TOKENS.nonMagical);
   for (const key of derived.damageTypes ?? []) resolved.damageTypes.add(key);
   for (const key of derived.conditions ?? []) resolved.conditions.add(key);
   for (const key of derived.traits ?? []) resolved.traits.add(key);
@@ -553,7 +592,7 @@ export function resolveDamageTypeField(text) {
   const applicable = (entry) => entry.damageTypes.length
     || (entry.categories ?? []).length || (entry.materials ?? []).length
     || (entry.tokens ?? []).length || (entry.sources ?? []).length
-    || (entry.traits ?? []).length;
+    || (entry.traits ?? []).length || (entry.weaponGroups ?? []).length;
   const inapplicable = resolved.entries
     .filter((entry) => entry.matched && !applicable(entry))
     .map((entry) => entry.entry);
@@ -565,6 +604,7 @@ export function resolveDamageTypeField(text) {
     sources: resolved.sources,
     traits: resolved.traits,
     except: resolved.except,
+    weaponGroups: resolved.weaponGroups,
     printed: resolved.printed,
     ignoredValues: resolved.ignoredValues,
     unresolved: [...resolved.unresolved, ...inapplicable]
