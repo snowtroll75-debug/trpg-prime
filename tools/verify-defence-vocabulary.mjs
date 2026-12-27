@@ -606,9 +606,10 @@ ok("SC4 AND necromancy IS NOT AMONG THEM",
 
 /* ── T: THE TOKEN VOCABULARY IS ONE LIST ──────────────────────────── */
 
-equal("T1 THE TOKENS ARE THE FOUR",
+// Five since 3.721.101 (R-0171): "critical-damage" is the complete immunity to critical results.
+equal("T1 THE TOKENS ARE THE FIVE",
   json([...DEFENCE_TOKENS].sort()),
-  json(["critical", "movement-reaction", "non-magical", "precision"]));
+  json(["critical", "critical-damage", "movement-reaction", "non-magical", "precision"]));
 equal("T2 AND THE SOURCES THE TWO",
   json([...DEFENCE_SOURCES]), json(["area", "targeted"]));
 
