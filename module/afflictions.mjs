@@ -20,12 +20,11 @@ import { afflictionRarityRaise } from "./trait-rules.mjs";
  *   worst listed tier rather than inventing a stage 3 start).
  *
  *   Stage progression only lists Critical/Success/Failure/Fumble. Heroic
- *   is capped at Critical's -2 (nothing better is defined). Partial sits
- *   between Success (-1) and Failure (+1) on the ladder, with no listed
- *   entry of its own — treated as no change, matching how a "Partial"
- *   result elsewhere in this ruleset typically means "an outcome with no
- *   extra penalty" rather than a lesser version of Failure. Blunder is
- *   capped at Fumble's +2 for the same reason as the exposure table.
+ *   is capped at Critical's -2 (nothing better is defined). Partial is a
+ *   Failure, +1 (3.721.103, R-0174; Graham, 27 December 2026: "The default
+ *   rule is that a partial is treated as a failure unless it has a specific
+ *   entry"). It was read as no change until then. Blunder is capped at
+ *   Fumble's +2 for the same reason as the exposure table.
  */
 
 /** Initial exposure: whether the target is affected, and which stage they
@@ -70,7 +69,7 @@ export const STAGE_DELTA = Object.freeze({
   heroic: -2,
   critical: -2,
   success: -1,
-  partial: 0,
+  partial: 1,
   failure: 1,
   fumble: 2,
   blunder: 2

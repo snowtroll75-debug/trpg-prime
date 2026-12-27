@@ -8,6 +8,20 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0175 — An affliction's duration was counted from the exposure (3.721.103)
+
+- **Graham's ruling**, 27 December 2026: the duration runs from the first stage ("Yes"), as the Codex's Affliction Worksheet has it ("Maximum time from first stage").
+- **The fault:** the end was stamped at the exposure save, so incubation used it up. Arsenic (incubation 10 minutes, duration 5 minutes) ended while incubating and never reached Stage 1.
+- **Changed:** `module/combat/affliction-workflow.mjs` (`rollInitialExposureSave`, `sweepAfflictions`). An end recorded before this release is ignored while the affliction incubates and counted afresh at the first stage.
+- **Harness:** `verify-fixes-3721-103` B1 to B4.
+
+## R-0174 — A Partial on an affliction's stage save changed nothing (3.721.103)
+
+- **Graham's ruling**, 27 December 2026: "The default rule is that a partial is treated as a failure unless it has a specific entry."
+- **The fault:** `STAGE_DELTA.partial` was 0, an interpolation recorded in the file's header. The exposure save, one-save poisons, perils and actions already read a Partial with no entry as a Failure.
+- **Changed:** `module/afflictions.mjs`.
+- **Harness:** `verify-fixes-3721-103` A1 to A5.
+
 ## R-0173 — A critical injury from damage the creature is immune to (3.721.102)
 
 - **Graham's ruling**, already in the code: "an immunity to damage means you take no damage or critical from that type."

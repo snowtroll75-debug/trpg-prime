@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.103 — 27 December 2026: a Partial against an affliction, and how long an affliction lasts
+
+Full notes in `Reports/release-notes-3.721.103.md` (R-0174, R-0175).
+
+- **A Partial on an affliction's stage save worsens it by one stage**, as a Failure does (R-0174). It left the stage as it was. This applies to every poison, disease and curse.
+- **An affliction's duration runs from its first stage, not from the exposure** (R-0175). Arsenic incubates for 10 minutes and lasts 5, so it was over before it began and never did anything.
+- A creature incubating when this is installed has its duration counted from its first stage. One already at a stage keeps the end it has. No migration, no compendium changes.
+
 ## 3.721.102 — 27 December 2026: no critical injury from damage a creature is immune to
 
 Full notes in `Reports/release-notes-3.721.102.md` (R-0173).

@@ -298,6 +298,11 @@ async function poisonCritical(actor, item, check) {
  * "UNTIL CURED" STAYS OPEN, deliberately — that is a duration with no
  * end, not a duration of nothing, and both printed diseases have it.
  *
+ * IT RUNS FROM THE FIRST STAGE, not from the exposure (3.721.103, R-0175;
+ * Graham, 27 December 2026). Arsenic incubates for 10 minutes and lasts 5:
+ * counted from the exposure it was over before it began. So this is asked
+ * when the first stage begins, and an incubating affliction has no end.
+ *
  * @returns {Promise<number|null>} the world time it ends, or null
  */
 async function stampDuration(item) {
@@ -564,7 +569,7 @@ export async function rollInitialExposureSave(actor, item) {
   });
   await setRecord(actor.items.get(item.id) ?? item, {
     incubationEndsAt,
-    endsAt: await stampDuration(item),
+    endsAt: incubates ? null : await stampDuration(item),
     stageDueAt: null
   });
 
@@ -747,7 +752,9 @@ export async function sweepAfflictions(actor, worldTime) {
   const items = Array.from(actor?.items ?? []).filter((i) => i.type === "affliction");
 
   for (const item of items) {
-    const record = recordOf(item);
+    // An affliction still incubating has not begun, so it cannot be over: one
+    // caught before 3.721.103 carries an end counted from its exposure.
+    const record = item.system.incubating ? { ...recordOf(item), endsAt: null } : recordOf(item);
 
     // THE DURATION FIRST. An affliction that has run its course does not
     // get one last stage save on the way out.
@@ -761,7 +768,7 @@ export async function sweepAfflictions(actor, worldTime) {
     if (deadlineDue(record.incubationEndsAt, worldTime)) {
       const stage = Number(item.system.currentStage ?? 0);
       await item.update({ "system.incubating": false });
-      await setRecord(item, { incubationEndsAt: null });
+      await setRecord(item, { incubationEndsAt: null, endsAt: await stampDuration(item) });
       said.push(`<strong>${item.name}</strong>'s incubation has passed — it begins at Stage ${stage}.`);
       await enterStage(actor, actor.items.get(item.id) ?? item, stage);
       continue;
