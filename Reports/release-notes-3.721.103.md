@@ -26,4 +26,7 @@ Foundry v14 build 367, world "Test", 27 December 2026, as Testing Dude, the two 
 
 ## Checks
 
-CHECK_RESULTS
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- `verify-fixes-3721-103` (11 checks) passes; `mutate-fixes-3721-103`: all 6 mutations caught.
+- All 518 per-rule verify files pass, `verify-checks-read-source` included.
+- Mutation files: the 107 that name afflictions or carry the version all pass. The others were not run again; `mutate-fixes-3685-3b` and `mutate-checks-read-source` were left out for their length.
