@@ -16,7 +16,13 @@ The duration is the longest an affliction can last, counted from its first stage
 
 ## Live
 
-LIVE_RESULTS
+Foundry v14 build 367, world "Test", 27 December 2026, as Testing Dude, the two changed files over the installed 3.721.102. A disease with Arsenic's times (incubation 10 minutes, duration 5 minutes), the core's sweep given the time directly, the world's clock not moved:
+
+- Exposed: no end recorded. Five minutes later it is still incubating. The same with an end recorded the old way.
+- At ten minutes Stage 1 begins, Sickened 1 is laid and the end is set 5 minutes on.
+- The stage save, a Partial (12 against DC 15): Stage 1 to Stage 2, Sickened 2, the end unchanged. When it comes, the disease is gone.
+- With no incubation: Stage 1 at once, and the end set from there.
+- NOT tested live: the game clock moved at the table, a second client.
 
 ## Checks
 

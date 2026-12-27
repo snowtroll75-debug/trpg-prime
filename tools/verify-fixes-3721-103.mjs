@@ -17,6 +17,7 @@ const load = (...p) => import(pathToFileURL(path.join(SYSTEM_ROOT, ...p)).href);
 const A = await load("module", "afflictions.mjs");
 const P = await load("module", "poisons.mjs");
 const DG = await load("module", "combat", "action-degrees.mjs");
+const R = await load("module", "dice", "resolution.mjs");
 const PE = await load("module", "peril-effect.mjs");
 
 // A. A Partial with no entry of its own is a Failure (R-0174).
@@ -26,7 +27,7 @@ ok("A3 held at the highest stage", A.applyStageChange(3, A.stageDelta("partial")
 ok("A4 as the exposure save, a one-save poison and a peril already read it", A.initialExposureOutcome("partial").startingStage === 1
   && P.exposureResult({ outcomes: { failure: { effect: "Dazed" } } }, "partial").outcome?.degree === "failure"
   && PE.perilEffectOutcome(PE.perilEffectSpec("A creature attempts a Will save.\nFailure Frightened 2."), "partial").rows[0]?.value === 2);
-ok("A5 and an action's own Partial is kept where it has one", DG.declaredDegree({ outcomes: { success: "a", failure: "b" } }, "partial") === "failure" && DG.declaredDegree({ outcomes: { success: "a", partial: "c", failure: "b" } }, "partial") === "partial");
+ok("A5 and an action's own Partial is kept where it has one", DG.declaredDegree(["success", "failure"], "partial", R.DEGREES) === "failure" && DG.declaredDegree(["success", "partial", "failure"], "partial", R.DEGREES) === "partial");
 
 // B. The duration runs from the first stage (R-0175).
 const wf = read("module", "combat", "affliction-workflow.mjs");
