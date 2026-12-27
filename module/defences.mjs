@@ -681,3 +681,31 @@ export function describeDefenceField(text) {
 export function immuneToCriticalResults(immunities) {
   return Boolean(immunities?.has?.(IMMUNITY_TOKENS.criticalDamage));
 }
+
+/**
+ * NO INJURY FROM DAMAGE THE CREATURE IS IMMUNE TO (3.721.102, R-0173).
+ *
+ * Graham: "an immunity to damage means you take no damage or critical from
+ * that type." The Strike asked that of the damage type and of traits only, so
+ * a creature immune to mundane attacks, to a weapon group or to all damage
+ * took nothing from the blow and then rolled its critical injury; and a spell
+ * attack asked nothing at all, so a creature immune to critical injuries took
+ * one from it. One question now, for every route.
+ *
+ * `magical` and `weaponGroups` are left out where the route cannot say, and
+ * the immunities that depend on them then do not answer.
+ *
+ * @param {object} defences what `actorDefences` returns
+ * @param {{type?: string, magical?: boolean|null, incorporealTouch?: boolean, weaponGroups?: Iterable<string>}} source
+ * @returns {string} what the creature is immune to, for the card, or ""
+ */
+export function injuryImmunity(defences, { type = "", magical = null, incorporealTouch = false, weaponGroups = [] } = {}) {
+  const has = (set, key) => Boolean(key) && Boolean(set?.has?.(key));
+  const word = String(type ?? "").trim().toLowerCase();
+  if (has(defences?.immunities, IMMUNITY_TOKENS.critical)) return "critical hits (Critical Immunity)";
+  if (has(defences?.immunities, word)) return DAMAGE_TYPES[word]?.label ?? word;
+  if (has(defences?.immunities, ALL_DAMAGE)) return "all damage";
+  if (magical === false && !incorporealTouch && has(defences?.immunities, IMMUNITY_TOKENS.nonMagical)) return "non-magical attacks";
+  const group = Array.from(weaponGroups ?? []).map((g) => String(g).trim().toLowerCase()).find((g) => has(defences?.immuneWeaponGroups, g));
+  return group ? `${group} weapons` : "";
+}

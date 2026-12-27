@@ -83,7 +83,8 @@ export async function criticalTransaction(txn, {
       severity,
       attackBonus: Number(attackBonus) || 0,
       modifier: Number(modifier) || 0,
-      forcedResult
+      forcedResult,
+      evenIfImmune: true
     })
   );
 

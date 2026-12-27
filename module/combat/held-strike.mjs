@@ -23,11 +23,13 @@ const SYSTEM_ID = "trg-prime";
 /* ------------------------------------------------------------------ */
 
 /** The record a held blow leaves. */
-export function heldStrikeRecord({ weaponId = "", weaponName = "", targetUuid = "", targetName = "", critical = null, damageType = "", label = "Held blow", combatId = "", round = 0 } = {}) {
+export function heldStrikeRecord({ weaponId = "", weaponName = "", targetUuid = "", targetName = "", critical = null, injuryImmune = false, damageType = "", label = "Held blow", combatId = "", round = 0 } = {}) {
   return {
     weaponId: String(weaponId), weaponName: String(weaponName),
     targetUuid: String(targetUuid), targetName: String(targetName),
     critical: critical ? String(critical) : null,
+    // The target takes the bonus dice and no injury (3.721.102, R-0173).
+    ...(injuryImmune ? { injuryImmune: true } : {}),
     damageType: String(damageType ?? ""),
     label: String(label || "Held blow"),
     combatId: String(combatId ?? ""), round: Number(round) || 0
@@ -76,6 +78,7 @@ export async function landHeldStrike(actor) {
       targetActor,
       damageType: record.damageType || weapon.system?.damageType || "slashing",
       severity: record.critical,
+      injuryImmune: Boolean(record.injuryImmune), // 3.721.102, R-0173
       attackBonus: Number(actor.system?.combat?.attack?.total ?? 0),
       hasSerrated: /\bserrated\b/i.test(String(weapon.system?.traits ?? "")),
       weaponTraits: String(weapon.system?.traits ?? ""),

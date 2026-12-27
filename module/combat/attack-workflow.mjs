@@ -42,7 +42,7 @@ import {
   biggerTheyAreDamageBonus
 } from "./attack.mjs";
 import { weaponAttackAbilities } from "../dice/check-abilities.mjs";
-import { IMMUNITY_TOKENS, immuneToCriticalResults } from "../defences.mjs";
+import { IMMUNITY_TOKENS, immuneToCriticalResults, injuryImmunity } from "../defences.mjs";
 import { lineOfEffectBlocked } from "../magic/spell-template.mjs";
 import { isFatalPersistence, splitPersistenceTags } from "../injuries.mjs";
 import { meleeFromHere } from "./space.mjs";
@@ -443,25 +443,63 @@ function line(text) {
  *
  * @returns {string|null} A label for reporting.
  */
-function immuneToThisStrike(targetSystem, weapon, damageTypeOverride = null, creatureTypeSystem = null) {
+function immuneToThisStrike(targetSystem, weapon, damageTypeOverride = null, creatureTypeSystem = null, source = {}) {
   const defences = actorDefences(targetSystem, creatureTypeSystem);
 
   // Critical Immunity (Chapter 7 sidebar, confirmed by Graham): "A
   // creature or character with critical immunity ignores all critical
   // injuries" — recorded as the word "critical" in the immunities field,
-  // blanket rather than per-type.
-  if (defences.immunities.has("critical")) return "critical hits (Critical Immunity)";
-
-  const type = String(
-    damageTypeOverride || weapon?.system?.damageType || ""
-  ).trim().toLowerCase();
-  if (type && defences.immunities.has(type)) return DAMAGE_TYPES[type]?.label ?? type;
+  // blanket rather than per-type. And the damage type, all damage, a mundane
+  // source and a weapon group (3.721.102, R-0173): see `injuryImmunity`.
+  const immune = injuryImmunity(defences, { type: damageTypeOverride || weapon?.system?.damageType || "", ...source });
+  if (immune) return immune;
 
   const traits = traitList(`Attack, ${weapon?.system?.traits ?? ""}`);
   for (const trait of traits) {
     if (defences.immuneTraits.has(trait)) return `the ${trait} trait`;
   }
   return null;
+}
+
+/**
+ * WHETHER A STRIKE IS A MAGICAL SOURCE, AND WHETHER IT TOUCHES THE INCORPOREAL
+ * (3.721.102, R-0173): the two facts that decide "immune to non-magical attack
+ * forms". They were worked out inside the damage; the critical injury is
+ * rolled before it and needs them too.
+ *
+ * @returns {{magical: boolean, incorporealTouch: boolean}}
+ */
+function strikeSourceFacts({
+  actor, weapon, weaponData, ammo = null, targetActor = null, damageType = "",
+  unarmed = unarmedProfileFor(actor, weaponData),
+  bonded = weaponScalingProfile(unarmedAbilityCarriers(actor), weapon, Number(actor?.system?.combat?.bab?.total ?? 0))
+}) {
+  const effectiveDamageType = damageType;
+  const strikeIsMagical = Boolean(weapon?.system?.runeModifiers?.potency) || ammoPotencyTier(ammo) > 0
+    // A RUNED ROUND IS MAGICAL TOO (3.618.0, B1).
+    // …AND A MORPH'S GROWN STRIKE (3.622.0; R11): "Any strikes granted by
+    // a morph effect are magical."
+    || weapon?.flags?.[SYSTEM_ID]?.magicalStrike === true
+    // …AND THE ACTOR'S OWN DECLARATION (3.625.0): Sanctioned Strike's
+    // "against your Judged Subject", Consecrated Armament's "with that
+    // weapon". See combat/magical-attacks.mjs.
+    || Boolean(magicalAttackSource(declaredMagicalAttacks(Array.from(actor.appliedEffects ?? actor.effects ?? [])), { targetUuid: targetActor?.uuid ?? "", weaponName: weapon?.name ?? "", targetTraits: creatureTraits(targetActor?.system ?? {}) }))
+    // …AND A TYPE CHOSEN THROUGH AN OPTION THAT SAYS SO (3.627.0): Essence
+    // Attacks' "the attack remains magical".
+    || strikeTypeIsMagical(abilityStrikeView(weaponData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon)), declaredStrikeTypeOptions(Array.from(actor.appliedEffects ?? actor.effects ?? [])), effectiveDamageType, extractVersatileType(weaponData.traits))
+    // …AND TRAINED FISTS THAT "CLASS AS MAGICAL" (3.667.0, Powerful Fists at BAB 3).
+    || Boolean(unarmed?.magical)
+    // …AND A WEAPON INFUSED FOR ITS WIELDER (3.682.0; Eldritch Arts' Infuse
+    // Weapon): "magical for the purpose of overcoming resistances".
+    || Boolean(weapon?.system?.infused)
+    // …AND A BONDED WEAPON THAT CLASSES AS MAGICAL (3.671.0, Soul-Bound Weapon at BAB 3).
+    || Boolean(bonded?.magical);
+  const ghostTouchHere = (
+    (Boolean(equippedEventRune([weapon], "ghostTouch")) && runeUsageAllows("ghostTouch", weaponUsage(weaponData)).ok)
+    || runeGhostTouch(weapon)
+    || actorGhostTouch(actor, { magical: strikeIsMagical })
+  ) && isIncorporeal(targetActor?.system);
+  return { magical: Boolean(strikeIsMagical), incorporealTouch: Boolean(ghostTouchHere) };
 }
 
 async function postCard(actor, title, lines, rolls = [], { compactSummary = null, flags = null, extraContent = "" } = {}) {
@@ -3367,7 +3405,10 @@ export async function rollWeaponAttack(actor, weapon, {
   // critical injuries — including the instant-kill results — from damage
   // it could not be hurt by. Also covers a trait the target is immune to.
   const critImmunity = targetActor
-    ? immuneToThisStrike(targetActor.system, weapon, versatileDamageType, ownedCreatureTypeSystem(targetActor))
+    ? immuneToThisStrike(targetActor.system, weapon, versatileDamageType, ownedCreatureTypeSystem(targetActor), {
+        ...strikeSourceFacts({ actor, weapon, weaponData, ammo, targetActor, damageType: versatileDamageType || weaponData.damageType || "" }),
+        weaponGroups: weaponGroupsOf(weaponData.group)
+      })
     : null;
   // COMPLETE IMMUNITY TO CRITICAL RESULTS (3.721.101, R-0171): no critical at
   // all against this target, its bonus dice included.
@@ -3927,6 +3968,7 @@ export async function rollWeaponAttack(actor, weapon, {
     const record = heldStrikeRecord({
       weaponId: weapon.id, weaponName: weapon.name, targetUuid: targetActor.uuid, targetName: targetActor.name,
       critical: outcome.critical?.severity ?? null, damageType: versatileDamageType || weaponData.damageType || "",
+      injuryImmune: Boolean(outcome.critical?.injuryImmune),
       label: optionLabel || "Held blow", combatId: game.combat?.id ?? "", round: Number(game.combat?.round ?? 0)
     });
     await actor.setFlag(SYSTEM_ID, "heldStrike", record);
@@ -4700,9 +4742,24 @@ export async function rollCriticalInjury(
      * Empty for every other critical in the game.
      */
     armourBypass = [],
-    armourBypassSource = ""
+    armourBypassSource = "",
+    // THE CALLER ALREADY KNOWS IT IS IMMUNE (3.721.102, R-0173): a held blow.
+    injuryImmune = false,
+    // The Gamesmaster's console inflicts the injury they asked for.
+    evenIfImmune = false
   }
 ) {
+  // NO INJURY FROM DAMAGE IT IS IMMUNE TO (3.721.102, R-0173). Asked here for
+  // every route that rolls an injury and has not asked: a spell attack did
+  // not. Before a pending cast is interrupted, for nobody has been injured.
+  {
+    const injured = targetActor ?? actor;
+    const immune = evenIfImmune || !injured ? "" : injuryImmunity(actorDefences(injured.system, ownedCreatureTypeSystem(injured)), { type: damageType });
+    if (immune || (injuryImmune && !evenIfImmune)) {
+      await postCard(actor, "Critical Injury", [line(`<em>${injured?.name ?? "The target"} is immune${immune ? ` to ${immune}` : ""} — no critical injury is rolled.</em>`)]);
+      return { result: 0, row: null, save: null, hitLocation: null, locationArmoured: true, armourAmended: false, immune: true };
+    }
+  }
   // No `weapon ? ... : null` guard: `vorpalOn` already answers null for
   // nothing at all, and a second gate in front of a working one is a
   // line no mutation can contradict — the sixth of that shape these
@@ -7118,25 +7175,11 @@ async function resolveWeaponDamageInScope(
     // WHETHER THIS STRIKE IS A MAGICAL SOURCE, decided once for the blow
     // and every packet that rides it (3.626.1 — it used to be decided
     // for the blow alone; see the rune loop below).
-    const strikeIsMagical = Boolean(weapon?.system?.runeModifiers?.potency) || ammoPotencyTier(ammo) > 0
-      // A RUNED ROUND IS MAGICAL TOO (3.618.0, B1).
-      // …AND A MORPH'S GROWN STRIKE (3.622.0; R11): "Any strikes granted by
-      // a morph effect are magical."
-      || weapon?.flags?.[SYSTEM_ID]?.magicalStrike === true
-      // …AND THE ACTOR'S OWN DECLARATION (3.625.0): Sanctioned Strike's
-      // "against your Judged Subject", Consecrated Armament's "with that
-      // weapon". See combat/magical-attacks.mjs.
-      || Boolean(magicalAttackSource(declaredMagicalAttacks(Array.from(actor.appliedEffects ?? actor.effects ?? [])), { targetUuid: targetActor?.uuid ?? "", weaponName: weapon?.name ?? "", targetTraits: creatureTraits(targetActor?.system ?? {}) }))
-      // …AND A TYPE CHOSEN THROUGH AN OPTION THAT SAYS SO (3.627.0): Essence
-      // Attacks' "the attack remains magical".
-      || strikeTypeIsMagical(abilityStrikeView(weaponData, declaresUnarmedAbilities(unarmedAbilityCarriers(actor), weapon)), declaredStrikeTypeOptions(Array.from(actor.appliedEffects ?? actor.effects ?? [])), effectiveDamageType, extractVersatileType(weaponData.traits))
-      // …AND TRAINED FISTS THAT "CLASS AS MAGICAL" (3.667.0, Powerful Fists at BAB 3).
-      || Boolean(unarmed?.magical)
-      // …AND A WEAPON INFUSED FOR ITS WIELDER (3.682.0; Eldritch Arts' Infuse
-      // Weapon): "magical for the purpose of overcoming resistances".
-      || Boolean(weapon?.system?.infused)
-      // …AND A BONDED WEAPON THAT CLASSES AS MAGICAL (3.671.0, Soul-Bound Weapon at BAB 3).
-      || Boolean(bonded?.magical);
+    // Asked by `strikeSourceFacts` since 3.721.102 (R-0173), so that the critical
+    // injury, rolled before the damage, is given the same answer.
+    const { magical: strikeIsMagical, incorporealTouch: ghostTouchHere } = strikeSourceFacts({
+      actor, weapon, weaponData, ammo, targetActor, damageType: effectiveDamageType, unarmed, bonded
+    });
     // PENETRATING STRIKES (Creature Codex; 3.631.0): "the creature's
     // indicated physical attacks treat all DR as half" — a MELEE attack
     // carrying the penetrating trait (a stat block prints "Claws +18
@@ -7202,11 +7245,6 @@ async function resolveWeaponDamageInScope(
     // OR THE ATTACKER ITSELF (3.630.0): Pillars of Faith's Grasp the Unseen —
     // "while you are in Shadow Stance, your unarmed attacks and any weapons
     // you wield are treated as possessing Ghost Touch". See actorGhostTouch.
-    const ghostTouchHere = (
-      (Boolean(equippedEventRune([weapon], "ghostTouch")) && runeUsageAllows("ghostTouch", weaponUsage(weaponData)).ok)
-      || runeGhostTouch(weapon)
-      || actorGhostTouch(actor, { magical: strikeIsMagical })
-    ) && isIncorporeal(targetActor.system);
 
     // UNSTOPPABLE FORCE (3.659.0; block 28 R8): "bypasses all resistance
     // with its melee attacks" — the target's resistances are not read.

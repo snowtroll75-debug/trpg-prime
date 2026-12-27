@@ -287,6 +287,7 @@ export async function throwBomb(actor, item) {
 
   // THE RESULT (D1, R4): hit or miss against the DB, and the critical.
   const { actorDefences } = await import("./creature-traits.mjs");
+  const { injuryImmunity } = await import("./defences.mjs");
   const { ownedCreatureTypeSystem } = await import("./creature-type-rules.mjs");
   const defences = targetActor ? actorDefences(targetActor.system, ownedCreatureTypeSystem(targetActor)) : null;
   const damageType = profile.damageType || "";
@@ -296,7 +297,8 @@ export async function throwBomb(actor, item) {
     db,
     proficient: bonus.proficient,
     criticalResistance: Number(targetActor?.system?.combat?.criticalResistance ?? 0),
-    criticalImmune: Boolean(defences?.immunities?.has("critical") || (damageType && defences?.immunities?.has(damageType))),
+    // A bomb is no magical source and no weapon group (3.721.102, R-0173).
+    criticalImmune: Boolean(injuryImmunity(defences, { type: damageType, magical: false })),
     criticalNone: Boolean(defences?.immunities?.has("critical-damage")) // 3.721.101, R-0171
   });
   // No target, or no DB to read: the GM decides, and nothing lands.
