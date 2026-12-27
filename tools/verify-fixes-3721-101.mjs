@@ -36,9 +36,10 @@ const hit = (combat, packet = {}) => {
 // A. Reading a weapon group off a line.
 ok("A1 every one of the core's weapon groups is read, as its lower-case name", CFG.WEAPON_GROUPS.length === 13
   && CFG.WEAPON_GROUPS.every((g) => same(D.classifyDefence(g).weaponGroups, [g.toLowerCase()]) && D.classifyDefence(g).matched));
-ok("A2 the plural and \"weapons\" are the same group", D.defenceWeaponGroup("swords") === "sword" && D.defenceWeaponGroup("Sword weapons") === "sword"
-  && D.defenceWeaponGroup("axe weapon") === "axe" && D.defenceWeaponGroup("polearm group") === "polearm");
-ok("A3 a word that is no group is none", D.defenceWeaponGroup("whip") === null && D.defenceWeaponGroup("") === null && D.defenceWeaponGroup("s") === null
+const group = (w) => D.classifyDefence(w).weaponGroups[0] ?? null;
+ok("A2 the plural and \"weapons\" are the same group", group("swords") === "sword" && group("Sword weapons") === "sword"
+  && group("axe weapon") === "axe" && group("polearm group") === "polearm");
+ok("A3 a word that is no group is none", group("whip") === null && group("") === null && group("s") === null
   && same(D.classifyDefence("fire").weaponGroups, []) && same(D.classifyDefence("all damage except fire").weaponGroups, []));
 ok("A4 no group's name is anything else the lines read", CFG.WEAPON_GROUPS.every((g) => { const c = D.classifyDefence(g);
   return !c.damageTypes.length && !c.conditions.length && !c.traits.length && !c.categories.length && !c.materials.length && !c.tokens.length && !c.sources.length; }));

@@ -93,7 +93,7 @@ export const DEFENCE_MATERIALS = Object.freeze(["cold iron", "silver", "adamanti
  * @returns {string|null} the group's key ("sword"), or null
  */
 const WEAPON_GROUP_KEYS = Object.freeze(WEAPON_GROUPS.map((g) => String(g).toLowerCase()));
-export function defenceWeaponGroup(entry) {
+function defenceWeaponGroup(entry) {
   const word = String(entry ?? "").trim().toLowerCase().replace(/\s+weapons?$/, "").replace(/\s+group$/, "");
   if (WEAPON_GROUP_KEYS.includes(word)) return word;
   if (word.endsWith("s") && WEAPON_GROUP_KEYS.includes(word.slice(0, -1))) return word.slice(0, -1);
