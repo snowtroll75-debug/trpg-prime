@@ -21,6 +21,7 @@
 | `registerSourcebook` | `packageName, title, moduleId = null` | Name the sourcebook a module's content belongs to (3.628.0), for the pickers' Sourcebook menu. |
 | `registerClass` | `name, spec = {}, moduleId = null` | @param {string} name The class item's name, as printed. |
 | `registerArchetype` | `name, spec = {}, moduleId = null` | @param {string} name The archetype feat's name, as printed. |
+| `registerArchetypeCasting` | `name, spec = {}, moduleId = null` | An archetype that prepares cantrips each day, as the core's Priest does (3.721.109): `{ tradition, dailyCantrips, printed }`, tradition a key or "any". Its Use runs `helpers.runArchetypeCasting`. |
 | `registerFeatAccess` | `kind, ownerName, featNames, moduleId = null` | Open named feats to a race or a class that the feats' own tags do not name. |
 | `registerFeatGate` | `trait, featNames, moduleId = null` | A trait that only some characters may take feats from. |
 | `registerExclusiveFeats` | `group, featNames, moduleId = null` | Feats of which a character may own one. |

@@ -40,6 +40,7 @@ import {
   registerRacialPP,
   registerClass,
   registerArchetype,
+  registerArchetypeCasting,
   registerHeritageRaceGrant,
   registerFeatAccess,
   registerFeatGate,
@@ -135,6 +136,8 @@ export function buildModuleApi() {
     registerRacialPP: (name, perLevel, moduleId) => registerRacialPP(name, perLevel, moduleId),
     registerClass: (name, spec, moduleId) => registerClass(name, spec, moduleId),
     registerArchetype: (name, spec, moduleId) => registerArchetype(name, spec, moduleId),
+    // An archetype that prepares cantrips each day, as the core's Priest does (3.721.109, R-0182).
+    registerArchetypeCasting: (name, spec, moduleId) => registerArchetypeCasting(name, spec, moduleId),
     registerHeritageRaceGrant: (featName, races, moduleId) => registerHeritageRaceGrant(featName, races, moduleId),
     registerFeatAccess: (kind, ownerName, featNames, moduleId) => registerFeatAccess(kind, ownerName, featNames, moduleId),
     // A trait whose feats need another feat owned, and feats of which one may be held (3.627.0).

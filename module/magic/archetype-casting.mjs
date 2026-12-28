@@ -114,6 +114,34 @@ export const ARCHETYPE_CASTING = Object.freeze({
   })
 });
 
+/**
+ * A SOURCEBOOK'S CASTING ARCHETYPE (3.721.109, R-0182). Dreams & Shadows'
+ * Mentalist prints the Priest's own sentence for the ethereal list, and its
+ * Dabbler "one cantrip from any magical tradition". Each is a "list" source:
+ * N cantrips prepared from the list, cast with Spellcraft. The four above
+ * cannot be replaced. `anyTradition` has no tradition of its own, so it sets
+ * none on the sheet, and each spell is cast on its own tradition's ability.
+ */
+const REGISTERED_CASTING = new Map();
+
+/** Add one. Answers "" when it was added, else the reason it was not. */
+export function addArchetypeCasting(name, spec = {}) {
+  const label = String(name ?? "").trim();
+  const key = label.toLowerCase();
+  if (!key) return "a name is required";
+  if (Object.hasOwn(ARCHETYPE_CASTING, key)) return `"${label}" is one of the core's own`;
+  const tradition = String(spec?.tradition ?? "").trim().toLowerCase();
+  const anyTradition = tradition === "any";
+  if (!anyTradition && !Object.hasOwn(TRADITIONS, tradition)) return `"${label}" needs a tradition, or "any"`;
+  const dailyCantrips = Math.floor(Number(spec?.dailyCantrips) || 0);
+  if (dailyCantrips < 1) return `"${label}" needs dailyCantrips of 1 or more`;
+  REGISTERED_CASTING.set(key, Object.freeze({
+    key, label, tradition: anyTradition ? "" : tradition, anyTradition, style: "list", dailyCantrips,
+    printed: String(spec?.printed ?? ""), registered: true
+  }));
+  return "";
+}
+
 /*
  * THERE IS NO `ARCHETYPE_CASTING_KEYS` HERE, and 3.384.0 removed it.
  * It was `Object.freeze(Object.keys(ARCHETYPE_CASTING))` exported, and
@@ -158,6 +186,8 @@ export function archetypeCasterLevelNote(archetype, { casterLevelSource = "", kn
   if (String(casterLevelSource ?? "").trim().toLowerCase() !== "none") return "";
   const tradition = String(archetype?.tradition ?? "").trim().toLowerCase();
   if (!tradition) return "";
+  // A sourcebook's grants no BSB, and the caster feats name the core's four.
+  if (archetype?.registered) return `${archetype.label} grants cantrips, not a caster level.`;
   const linked = Object.values(knightTable ?? {})
     .find((entry) => String(entry?.tradition ?? "").trim().toLowerCase() === tradition);
   const label = archetype?.label ?? "This archetype";
@@ -169,7 +199,7 @@ export function archetypeCasterLevelNote(archetype, { casterLevelSource = "", kn
 /** Look one up by the feat's name, however it is cased or spaced. */
 export function archetypeCastingByName(name) {
   const key = String(name ?? "").trim().toLowerCase();
-  return ARCHETYPE_CASTING[key] ?? null;
+  return (Object.hasOwn(ARCHETYPE_CASTING, key) ? ARCHETYPE_CASTING[key] : REGISTERED_CASTING.get(key)) ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -222,7 +252,7 @@ export function archetypeCantripMark(item) {
   if (!mark) return null;
   const source = String(mark.source ?? "").trim().toLowerCase();
   const kind = String(mark.kind ?? "").trim().toLowerCase();
-  if (!ARCHETYPE_CASTING[source]) return null;
+  if (!archetypeCastingByName(source)) return null;
   if (!["book", "known", "daily"].includes(kind)) return null;
   return { source, kind };
 }
@@ -340,12 +370,12 @@ export function archetypeCantripEligible(spell, source) {
   if (Number(spell?.ppCost ?? -1) !== 0) return false;
   if (spell?.specialist) return false;
   const wanted = String(source?.tradition ?? "").trim().toLowerCase();
-  if (!wanted) return false;
+  if (!wanted && !source?.anyTradition) return false;
   const printed = String(spell?.tradition ?? "")
     .split(/[,;]/)
     .map((t) => t.trim().toLowerCase())
     .filter(Boolean);
-  return printed.includes(wanted);
+  return source?.anyTradition ? printed.length > 0 : printed.includes(wanted);
 }
 
 /*
@@ -358,6 +388,7 @@ export function archetypeCantripEligible(spell, source) {
 
 /** The label to show for a source's tradition, e.g. "Verdant". */
 export function archetypeTraditionLabel(source) {
+  if (source?.anyTradition) return "Any tradition";
   const key = String(source?.tradition ?? "").trim().toLowerCase();
   return TRADITIONS[key]?.label ?? key;
 }
@@ -385,14 +416,34 @@ export function archetypeAbility(source) {
  *
  * @param {object} item a spell item
  * @param {string} ownCastingAbility the character's usual one
+ * @param {{tradition?: string, attributes?: object}} [caster] for an "any
+ *   tradition" source: the character's own tradition ("" for one who has
+ *   none) and attributes, to choose between a many-tradition spell's
  * @returns {string|null} an attribute key, or null
  */
-export function archetypeSpellcraftAbility(item, ownCastingAbility) {
+export function archetypeSpellcraftAbility(item, ownCastingAbility, caster = {}) {
   const mark = archetypeCantripMark(item);
   if (!mark) return null;
-  const ability = archetypeAbility(ARCHETYPE_CASTING[mark.source]);
+  const source = archetypeCastingByName(mark.source);
+  if (source?.anyTradition) return anyTraditionAbility(item, ownCastingAbility, caster);
+  const ability = archetypeAbility(source);
   if (!ability) return null;
   return ability === String(ownCastingAbility ?? "").trim().toLowerCase() ? null : ability;
+}
+
+/**
+ * "The spell retains its normal magical tradition" (the Dabbler): it is cast
+ * on that tradition's ability. A spell of several keeps the caster's own when
+ * that is one of them, and is otherwise cast on the best of them. A character
+ * with no tradition has no ability of their own: the field reads Intelligence
+ * because that is its default (found live, a Fighter with Charisma +3).
+ */
+function anyTraditionAbility(item, ownCastingAbility, { tradition = "", attributes = {} } = {}) {
+  const abilities = String(item?.system?.tradition ?? "").split(/[,;]/)
+    .map((t) => TRADITIONS[t.trim().toLowerCase()]?.ability).filter(Boolean);
+  if (!abilities.length || (tradition && abilities.includes(String(ownCastingAbility ?? "").trim().toLowerCase()))) return null;
+  const score = (key) => Number(attributes?.[key]?.total ?? 0);
+  return abilities.reduce((best, key) => (score(key) > score(best) ? key : best));
 }
 
 /*

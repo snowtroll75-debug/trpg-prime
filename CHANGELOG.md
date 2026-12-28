@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.109 — 28 December 2026: a sourcebook's casting archetype
+
+Full notes in `Reports/release-notes-3.721.109.md` (R-0182).
+
+- **A sourcebook's archetype can prepare cantrips each day as the Priest does** (R-0182): the card on the Magic tab, the line at daily preparation, and Spellcraft casts on the tradition's ability. Dreams & Shadows 1.0.2 uses it for the Mentalist and the Dabbler.
+- With no such module nothing changes. No migration, no compendium changes.
+
 ## 3.721.108 — 28 December 2026: a heritage's choice gets its Use button
 
 Full notes in `Reports/release-notes-3.721.108.md` (R-0181).

@@ -1725,6 +1725,12 @@ export const MODULE_HELPERS = Object.freeze({
     return true;
   },
   /**
+   * A casting archetype's cantrips (3.721.109, R-0182): prepares what the
+   * archetype registered under the feat's name still owes today, one picker
+   * at a time, as the Priest's Use does. See `registerArchetypeCasting`.
+   */
+  runArchetypeCasting: (actor, item) => runArchetypeCastingStep(actor, normalise(item?.name)),
+  /**
    * THE BONUS CHECK TABLE (CRB p.63; exposed at 3.666.0): Heroic 4 …
    * Blunder −2. Inner Tempest's Evade, Root the Body, Centred Balance and
    * their kin compare a check to it; one copy of the table, not two.

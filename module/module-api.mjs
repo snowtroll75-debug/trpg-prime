@@ -44,6 +44,8 @@
 import { normaliseCreateRoute as createRouteNormaliser } from "./create-crafting.mjs";
 // Pure, and imports only the pure dice helper (3.684.0, G1).
 import { normaliseMetamagicSpec } from "./magic/module-metamagic.mjs";
+// Pure, and imports only the config (3.721.109).
+import { addArchetypeCasting } from "./magic/archetype-casting.mjs";
 // Pure data (3.721.107).
 import { addRegisteredCondition, removeRegisteredCondition } from "./conditions/registry.mjs";
 
@@ -698,6 +700,25 @@ export function registerArchetype(name, spec = {}, moduleId = null) {
     tierGrants: Array.isArray(spec.tierGrants) ? spec.tierGrants.map((t) => String(t).trim()).filter(Boolean) : [],
     countsAs: Array.isArray(spec.countsAs) ? spec.countsAs.map((a) => String(a).trim()).filter(Boolean) : []
   });
+  noteContributor(moduleId);
+  return true;
+}
+
+/**
+ * An archetype that prepares cantrips each day (3.721.109, R-0182; Dreams &
+ * Shadows' Mentalist and Dabbler), as the core's Priest does: a card on the
+ * Magic tab, a line at daily preparation, and Spellcraft casts on the
+ * tradition's ability. The feat's Use runs `helpers.runArchetypeCasting`.
+ *
+ * @param {string} name The archetype feat's name, as printed.
+ * @param {object} spec
+ * @param {string} spec.tradition A tradition's key, or "any".
+ * @param {number} spec.dailyCantrips How many are prepared each day.
+ * @param {string} [spec.printed] The book's sentence, for the card.
+ */
+export function registerArchetypeCasting(name, spec = {}, moduleId = null) {
+  const refused = addArchetypeCasting(name, spec);
+  if (refused) { problem(`registerArchetypeCasting: ${refused}`); return false; }
   noteContributor(moduleId);
   return true;
 }

@@ -55,6 +55,12 @@ import { liveFeatSlotIds } from "./feat-casting.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
+/** "Both of today's cantrips are prepared", for however many there are. */
+function allPrepared({ dailyAllowed }) {
+  if (dailyAllowed === 1) return "Today's cantrip is prepared";
+  return `${dailyAllowed === 2 ? "Both" : "All"} of today's cantrips are prepared`;
+}
+
 function line(text) {
   return `<p style="margin:2px 0">${text}</p>`;
 }
@@ -336,7 +342,7 @@ export async function openArchetypePrepare(actor, sourceKey) {
   }
   if (!state.dailyRemaining) {
     ui.notifications.info(
-      `${source.label}: both of today's cantrips are prepared. Clear them to choose differently.`
+      `${source.label}: ${allPrepared(state).toLowerCase()}. Clear ${state.dailyAllowed === 1 ? "it" : "them"} to choose differently.`
     );
     return null;
   }
@@ -404,7 +410,7 @@ export async function openArchetypePrepare(actor, sourceKey) {
     line(`<strong>${created.name}</strong> prepared for today (${traditionLabel.toLowerCase()} cantrip, PP 0).`),
     line(after.dailyRemaining
       ? `<em>${after.dailyRemaining} more may be prepared.</em>`
-      : `<em>Both of today's cantrips are prepared — clear them at your next daily preparation to choose differently.</em>`)
+      : `<em>${allPrepared(after)} — clear ${after.dailyAllowed === 1 ? "it" : "them"} at your next daily preparation to choose differently.</em>`)
   ]);
   return created;
 }

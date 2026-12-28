@@ -3623,7 +3623,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // divinity spell off Wisdom whatever the rest of the sheet says — the
   // defect this closes is that it was rolling off the schema's default
   // Intelligence, five points out on a Wis +4 / Int -1 character.
-  const archetypeAbilitySwap = archetypeSpellcraftAbility(spell, system.magic?.castingAbility)
+  const archetypeAbilitySwap = archetypeSpellcraftAbility(spell, system.magic?.castingAbility, { tradition: system.magic?.tradition, attributes: system.attributes })
     ?? featSlotSpellcraftAbility(spell, system.magic?.castingAbility);
   const swapAbility = archetypeAbilitySwap
     ?? spellcraftAbilityFor(spellData.tradition, grantedForCast);

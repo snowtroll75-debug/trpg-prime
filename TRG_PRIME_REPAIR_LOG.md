@@ -8,6 +8,15 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0182 — A sourcebook's archetype could not prepare cantrips (3.721.109)
+
+- **Reported by Graham**, 28 December 2026: "the archetype feat Mentalist from Dreams & Shadows is not allowing the character to pick a class skill or spells."
+- **The fault:** in the module. Mentalist registered its class-skill choice and nothing asked it; its two cantrips were offered only at daily preparation, and were marked innate with the ability "spellcraft", which is no ability, so they were cast on ability + level and not on Spellcraft. The core's archetype casting, which does this for the Priest, knew only its own four.
+- **Changed:** `module/magic/archetype-casting.mjs`: `addArchetypeCasting`; the lookups read it. `module/module-api.mjs`, `module-api-workflow.mjs`: `registerArchetypeCasting`. `module/feats-workflow.mjs`: `helpers.runArchetypeCasting`. `cast-workflow.mjs`: the attributes are passed, for an "any tradition" cantrip. `archetype-casting-workflow.mjs`: wording for one cantrip.
+- **Found live and corrected:** a character with no tradition reads Intelligence as the casting ability by default, and an "any tradition" cantrip took it for their own. Only a character with a tradition has one now.
+- **Live:** Test world, 28 December 2026, as PC Tester; details in the release notes.
+- **Harness:** `verify-fixes-3721-109` and `mutate-fixes-3721-109`. The module's half is Dreams & Shadows 1.0.2.
+
 ## R-0181 — A sourcebook heritage's choice had no Use button (3.721.108)
 
 - **Reported by Graham**, 28 December 2026: "Numari Heritage does not allow the character to select their specialist skill."
