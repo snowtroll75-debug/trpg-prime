@@ -11,6 +11,7 @@ import {
   rangeBandOf,
   attackOutcome,
   baseDamageDice,
+  criticalBaseDice,
   bonusDamageDice,
   armourCRBypass,
   buildWeaponDamageFormula, flatReplacementFormula, itemDamageExcess, weaponQualityDamageBonus,
@@ -6423,6 +6424,8 @@ async function resolveWeaponDamageInScope(
   // weapon's own, unless other damage takes its place below. An extra die
   // (`extraDiceOnly`) is added to the roll and is no part of the base.
   let ownBase = !damageOverride || extraDiceOnly;
+  // A SPELL'S OWN BASE DAMAGE, when its damage takes the weapon's place.
+  let replacedBase = null;
   // EXACTLY THE RIDER'S DAMAGE (3.685.0, H10; Graham: "Flat 6d6").
   let replacingFlat = false;
   {
@@ -6443,6 +6446,10 @@ async function resolveWeaponDamageInScope(
     else if (replacing) {
       damageOverride = replacing.dice;
       ownBase = false;
+      // "A spell adds whatever its base damage value is. If it has no base
+      // damage value, it adds nothing" (Graham, 28 December 2026). A rider
+      // laid before 3.721.111 carries no value and keeps its single dice.
+      replacedBase = replacing.baseDamage === undefined ? 1 : replacing.baseDamage ? baseDamageDice(replacing.baseDamage) : 0;
       damageTypeOverride = replacing.damageType;
       replacingFlat = replacing.flat === true;
     }
@@ -6549,13 +6556,16 @@ async function resolveWeaponDamageInScope(
     ownBase = false;
   }
   // HOW MANY DICE "+1 BASE" IS (3.721.111, R-0185): a greatsword's two, a
-  // longsword's one, one for a printed creature Strike. Exactly a rider's own
-  // damage (Spirit Arrow's "Flat 6d6") takes a critical's dice singly, as before.
-  const diceInBase = replacingFlat ? 1 : ownBase ? baseDamageDice(weaponData.damage, weapon) : baseDamageDice(damageOverride);
+  // longsword's one, one for a printed creature Strike — whose critical adds
+  // its whole base all the same.
+  const diceInBase = replacedBase ?? (ownBase ? baseDamageDice(weaponData.damage, weapon) : baseDamageDice(damageOverride));
+  const diceInCritical = replacedBase === null && ownBase
+    ? criticalBaseDice(weaponData.damage, weapon, Number(actor?.system?.combat?.bab?.total ?? 0))
+    : diceInBase;
   // THE CRITICAL BONUS DICE ARE PRECISION (page 203, R4): a creature
   // immune to precision takes none of them, one resisting it takes half.
   const critDiceKept = criticalPrecisionDice(critical, {
-    immune: precisionImmune, resisted: precisionResisted, baseDice: diceInBase
+    immune: precisionImmune, resisted: precisionResisted, baseDice: diceInCritical
   });
   // ONE BONDED WEAPON'S SCALING (3.671.0; Soul-Bound Weapon): the same
   // flat, magic and materials, for that weapon only. See unarmed-profile.mjs.
@@ -6990,7 +7000,7 @@ async function resolveWeaponDamageInScope(
   // own expression before it was rolled, so the only place their loss
   // can be reported is here.
   {
-    const critDiceFull = (CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0) * diceInBase;
+    const critDiceFull = (CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0) * diceInCritical;
     if (critDiceFull && critDiceKept !== critDiceFull) {
       lines.push(line(
         `<em>${precisionImmune ? "Immune" : "Resistant"} to precision damage</em> — a critical's bonus dice `

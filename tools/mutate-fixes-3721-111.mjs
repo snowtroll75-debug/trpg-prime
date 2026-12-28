@@ -9,6 +9,7 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const AT = M("module", "combat", "attack.mjs");
 const FLOW = M("module", "combat", "attack-workflow.mjs");
+const RIDERS = M("module", "magic", "strike-riders.mjs");
 const AREA = M("module", "creature-area.mjs");
 const CHECK = M("tools", "verify-fixes-3721-111.mjs");
 const MUTATIONS = [
@@ -20,7 +21,10 @@ const MUTATIONS = [
   { file: AT, name: "quality counts fewer dice than are rolled", from: "  const dice = bonusDamageDice(bab) * perBase;\n  // The same", to: "  const dice = bonusDamageDice(bab);\n  // The same", breaks: "C4" },
   { file: AREA, name: "an area's blow adds single dice", from: " * baseDamageDice(base, weapon)", to: "", breaks: "D1" },
   { file: FLOW, name: "an extra die joins the base", from: "let ownBase = !damageOverride || extraDiceOnly;", to: "let ownBase = !damageOverride;", breaks: "E1" },
-  { file: FLOW, name: "the roll is not told", from: "    baseDice: diceInBase,\n    // QUICK DAMAGE", to: "    // QUICK DAMAGE", breaks: "E4" }
+  { file: FLOW, name: "the roll is not told", from: "    baseDice: diceInBase,\n    // QUICK DAMAGE", to: "    // QUICK DAMAGE", breaks: "E4" },
+  { file: AT, name: "a creature's critical adds single dice", from: "statBlockWeapon !== true) return baseDamageDice(damage, weapon);", to: "statBlockWeapon !== 1) return baseDamageDice(damage, weapon);", breaks: "B5" },
+  { file: RIDERS, name: "the spell's base damage is lost", from: "    if (raw.baseDamage !== undefined) out.baseDamage = text(raw.baseDamage);\n", to: "", breaks: "C6" },
+  { file: FLOW, name: "a spell with no base damage adds dice", from: "baseDamageDice(replacing.baseDamage) : 0;", to: "baseDamageDice(replacing.baseDamage) : 1;", breaks: "E2" }
 ];
 
 function run() {

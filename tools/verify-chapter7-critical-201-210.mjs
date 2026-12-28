@@ -510,7 +510,7 @@ eq("D5 no override is not an override of zero", [
     // 3.617.0: the quality-damage comparison passes the same dice, so the
     // check names the formula build it gates.
     /buildWeaponDamageFormula\((?:strikeBase|(?:handAndAHalfDamage \?\? )?damageOverride \?\? weaponData\.damage), \{[\s\S]{0,200}?\n\s*criticalDice: (?:drainDice \? 0 : |\(drainDice \|\| guardDice\) \? 0 : )?critDiceKept,/.test(aw)
-    && /criticalPrecisionDice\(critical, \{\s*immune: precisionImmune, resisted: precisionResisted, baseDice: diceInBase\s*\}\)/.test(aw));
+    && /criticalPrecisionDice\(critical, \{\s*immune: precisionImmune, resisted: precisionResisted, baseDice: diceInCritical\s*\}\)/.test(aw));
   // THE ORDERING IS NOT CHECKED HERE, deliberately. The gate must be
   // resolved above the first formula build or it reads a variable that
   // does not exist yet — and that is `verify-use-before-declaration`'s

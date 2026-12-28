@@ -329,7 +329,7 @@ const src = {
   equal("H10c the real workflow reads it off the archer's effect", SRW.strikeDamageReplacement(archer, { system: { attackMode: "missile" }, name: "Longbow", type: "weapon" })?.dice, "6d6");
   ok("H10d the Strike's damage takes it as its base dice and type (so a critical doubles it), unless the caller chose an override",
     /const replacing = strikeDamageReplacement\(actor, weapon, \{\n\s+targetTypes: creatureTypesOf\(replaceTarget\?\.system \?\? \{\}\),/.test(src.aw)
-    && /if \(replacing && damageOverride\) discardedReplacement = replacing\.id;\n\s+else if \(replacing\) \{\n\s+damageOverride = replacing\.dice;\n\s+ownBase = false;\n\s+damageTypeOverride = replacing\.damageType;/.test(src.aw)
+    && /if \(replacing && damageOverride\) discardedReplacement = replacing\.id;\n\s+else if \(replacing\) \{\n\s+damageOverride = replacing\.dice;\n\s+ownBase = false;\n(?:\s+\/\/[^\n]*\n)*\s+replacedBase = [^\n]*\n\s+damageTypeOverride = replacing\.damageType;/.test(src.aw)
     && /\.\.\.\(discardedReplacement \? \{ keepRiderIds: \[discardedReplacement\] \} : \{\}\)/.test(src.aw));
   // REVIEW (3.685.0): the Strike's facts reach a gated replacing rider, and one an override beat is kept.
   const critArrow = { id: "fxc", flags: { "trg-prime": { strikeRider: { dice: "6d6", damageType: "piercing", scope: "ranged", label: "Critical Arrow", replacesDamage: true, onCritical: true } } } };

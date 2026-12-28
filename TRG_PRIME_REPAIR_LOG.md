@@ -13,7 +13,8 @@
 - **Reported by Graham**, 28 December 2026: a greatsword (2d6) at BAB +6 "should do a total damage … of 4d6. A minor critical should add 2d6, serious 4d6 and deadly 6d6."
 - **The fault:** `buildWeaponDamageFormula` added the Combat Damage Table's "+1 base" and the critical table's bonus as single dice. A one-die weapon hides it. The spells' critical (`criticalBonusDamage`) already multiplied.
 - **Creatures' printed Strikes are left alone.** 50 of Fiends & Fables' 571 store more than one die, chosen so that a die for each step gives the printed total (Fire Giant: stored 4d6, printed 6d6). All 571 carry `flags.trg-prime.statBlockWeapon`, which the rule reads.
-- **Changed:** `module/combat/attack.mjs`: `baseDamageDice`. `attack-workflow.mjs`: whose base it is (the weapon's; a rider's or trained fists' when they take its place; an extra die is no part of it). `creature-area.mjs`: the same for an area's or a fumble's blow.
+- **Rulings (Graham, the same day):** a creature's critical follows the weapon rule; "A spell adds whatever its base damage value is. If it has no base damage value, it adds nothing."
+- **Changed:** `module/combat/attack.mjs`: `baseDamageDice`, `criticalBaseDice` (a printed Strike's base, found from its printed total). `strike-riders.mjs`, `spell-effects.mjs`: a replacing rider carries its spell's Base Damage. `attack-workflow.mjs`: whose base it is (the weapon's; a rider's or trained fists' when they take its place; an extra die is no part of it). `creature-area.mjs`: the same for an area's or a fumble's blow.
 - **Harness:** `verify-fixes-3721-111` and `mutate-fixes-3721-111`.
 
 ## R-0184 — Armour never penalised a spell of several traditions (3.721.110)

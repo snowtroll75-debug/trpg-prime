@@ -3206,6 +3206,8 @@ export async function applySpellEffects(caster, spell, { targets = [], areaCaugh
             ...effect,
             ...(stampedSave ? { conditionSave: stampedSave } : {}),
             dice: effect.weaponDie || !effect.dice ? "" : addDice(effect.dice, warpDice),
+            // What a critical adds to it (3.721.111, R-0185).
+            ...(effect.replacesDamage ? { baseDamage: String(spell.system?.baseDamage ?? "") } : {}),
             ...(effect.condition
               ? { conditionValue: warpedConditionValue(Math.max(1, Number(effect.conditionValue ?? 1) || 1), warpMods, effect) }
               : {})

@@ -725,7 +725,8 @@ export function effectiveFumbleDC(printed, { flat = 0, floored = 0 } = {}) {
  * A PRINTED CREATURE STRIKE IS THE EXCEPTION (`flags.trg-prime.statBlockWeapon`).
  * Its stored dice were chosen so that one die for each step gives the printed
  * total — a Fire Giant's greatsword is stored 4d6 and prints 6d6 — so its base
- * is still counted as one die.
+ * is still counted as one die for BAB. A critical is no part of a printed
+ * total, and adds the whole base: see `criticalBaseDice`.
  *
  * @param {string} damage the base damage, e.g. "2d6"
  * @param {object} [weapon] the item it was read from, when it is that item's own
@@ -735,6 +736,24 @@ export function baseDamageDice(damage, weapon = null) {
   if (weapon?.flags?.["trg-prime"]?.statBlockWeapon === true) return 1;
   const match = String(damage ?? "").trim().match(/^(\d*)d\d+/i);
   return Math.max(1, Number(match?.[1] || 1));
+}
+
+/**
+ * How many dice a CRITICAL's "+1 base" is (R-0185; Graham, 28 December 2026:
+ * a creature's critical follows the weapon rule). A printed creature Strike's
+ * own base is found from its printed total: the Fire Giant's 6d6 at BAB +14 is
+ * a base of 2d6 three times over. A total that does not divide (the Titan's
+ * 4d20 at BAB +15) is rounded down, never below one die.
+ *
+ * @param {string} damage the stored damage
+ * @param {object} [weapon] the item it is stored on
+ * @param {number} [bab] the attacker's BAB
+ * @returns {number} at least 1
+ */
+export function criticalBaseDice(damage, weapon = null, bab = 0) {
+  if (weapon?.flags?.["trg-prime"]?.statBlockWeapon !== true) return baseDamageDice(damage, weapon);
+  const steps = bonusDamageDice(bab);
+  return Math.max(1, Math.floor((baseDamageDice(damage) + steps) / (1 + steps)));
 }
 
 /** How many times the base damage is added for BAB (Combat Damage Table: "+1 base" from 6). */

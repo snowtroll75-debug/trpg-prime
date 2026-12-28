@@ -335,6 +335,8 @@ export function normaliseStrikeRider(raw) {
     // other flat or dice addition, and no secondary packet; a critical's bonus
     // dice still add, as to weapon damage.
     if (replaceFlat) out.flat = true;
+    // THE SPELL'S BASE DAMAGE, for a critical (3.721.111, R-0185); "" is none.
+    if (raw.baseDamage !== undefined) out.baseDamage = text(raw.baseDamage);
   }
   return out;
 }
@@ -342,14 +344,15 @@ export function normaliseStrikeRider(raw) {
 /**
  * THE DAMAGE A RIDER PUTS IN PLACE OF THE WEAPON'S (3.685.0, H10). The first
  * `replacesDamage` rider that reaches this weapon and whose gates hold, as
- * `{ dice, damageType, label, id }`, or null. Pure.
+ * `{ dice, damageType, label, id }` (and its spell's `baseDamage`), or null. Pure.
  */
 export function damageReplacement(specs, weapon = {}, ctx = {}) {
   for (const spec of Array.isArray(specs) ? specs : []) {
     if (!spec?.replacesDamage || !riderAppliesTo(spec, weapon)) continue;
     if (spec.oncePerRound && ctx?.used?.[spec.id ?? spec.label]) continue;
     if (riderIsGated(spec) && !riderGatesHold(spec, ctx)) continue;
-    return { dice: spec.dice, damageType: spec.damageType, label: spec.label, id: spec.id ?? "", ...(spec.flat ? { flat: true } : {}) };
+    return { dice: spec.dice, damageType: spec.damageType, label: spec.label, id: spec.id ?? "", ...(spec.flat ? { flat: true } : {}),
+      ...(spec.baseDamage !== undefined ? { baseDamage: spec.baseDamage } : {}) };
   }
   return null;
 }
