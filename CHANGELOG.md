@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.105 — 28 December 2026: the Effects tab
+
+Full notes in `Reports/release-notes-3.721.105.md` (R-0177, R-0178). Appearance only.
+
+- The "+ Affliction" button shows its whole label (R-0177). It was cut off at the card's edge.
+- The notes beside "Temporary" and "Permanent" are the headings' dark red (R-0178). They were pale gold on cream.
+
 ## 3.721.104 — 28 December 2026: an affliction the Gamesmaster begins
 
 Full notes in `Reports/release-notes-3.721.104.md` (R-0176).

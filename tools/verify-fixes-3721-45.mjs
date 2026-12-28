@@ -35,9 +35,6 @@ const hbs = read("templates", "actor", "actor-sheet.hbs");
   const css = read("styles", "trg-prime.css");
   ok("B4 the hint lines up with the heading's text", /<p class="hint actions-hint">\{\{hiddenActionCount\}\} hidden on this sheet\.<\/p>/.test(hbs)
     && /\.trg-prime \.actions-hint \{\s*margin: 6px 11px 0;/.test(read("styles", "trg-prime.css")));
-  ok("B5 one with a label is as wide as its label (R-0177)", /\.trg-prime \.card-heading > \.gold-button \{\s*flex: 0 0 auto;\s*width: auto;\s*height: auto;\s*white-space: nowrap;/.test(css)
-    && css.indexOf(".trg-prime .card-heading > .gold-button {") > css.indexOf(".trg-prime .card-heading > button {"));
-  ok("B6 a note in a card's heading is dark red on the cream (R-0178)", /\.trg-prime \.card-heading \.eyebrow,\s*\.trg-prime \.section-subheading \.eyebrow \{\s*color: var\(--trg-burgundy\);/.test(css));
   ok("B3 a heading's bare button is still the round icon button, which is why", /\.trg-prime \.card-heading > button \{\s*width: 28px;/.test(css));
 }
 

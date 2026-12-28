@@ -182,7 +182,7 @@ const SKILLSRC = strip(read("module", "party-skills.mjs"));
 {
   const sys = JSON.parse(read("system.json"));
   equal("Z1 the version is 3.713.0, the download names it, and package.json agrees",
-    [sys.version, sys.download.includes("/v3.721.104/"), JSON.parse(read("package.json")).version], ["3.721.104", true, "3.721.104"]);
+    [sys.version, sys.download.includes("/v3.721.105/"), JSON.parse(read("package.json")).version], ["3.721.105", true, "3.721.105"]);
 }
 
 if (failures.length) {
