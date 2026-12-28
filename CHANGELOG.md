@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.106 — 28 December 2026: a player's ability that gives immunity after its save
+
+Full notes in `Reports/release-notes-3.721.106.md` (R-0179).
+
+- **A player's use of an ability that makes the target immune after its save now finishes** (R-0179). It rolled the save and stopped: no damage, no condition and no card, with the Power Points spent. The Gamesmaster's use always worked.
+- The same for a Strike whose rider gives immunity, or whose drain grows with each hit.
+- No migration, no compendium changes.
+
 ## 3.721.105 — 28 December 2026: the Effects tab
 
 Full notes in `Reports/release-notes-3.721.105.md` (R-0177, R-0178). Appearance only.

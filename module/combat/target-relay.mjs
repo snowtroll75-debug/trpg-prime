@@ -212,7 +212,11 @@ export const SPELL_RELAY_FLAGS = Object.freeze([
   // Restorative, Soul Rebinding, Share Burden) on another player's character
   // — the once-a-day record threw "lacks permission to update Actor" after
   // the condition had come down, and no Result card posted.
-  "reliefUsedToday"
+  "reliefUsedToday",
+  // 3.721.106 (R-0179): what an ABILITY keeps on the creature it reaches — the
+  // immunity after a save, a strike rider's own, and an escalating drain's
+  // tally. Written directly, a player's use threw after the save was rolled.
+  "areaImmunities", "afterStrikeImmunity", "drainedBy"
 ]);
 
 /** The flags an EFFECT_STAMP request may set on a target's effect (3.718.0). */

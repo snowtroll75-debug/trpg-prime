@@ -153,7 +153,8 @@ async function rollDeclaredSave(actor, targetActor, spec, level, severity, damag
   if (spec.immuneOn?.degrees.includes(degree) && targetActor.setFlag) {
     const { afterStrikeImmunityKey } = await import("./declared-after-strikes.mjs");
     const record = targetActor.getFlag?.(SYSTEM_ID, IMMUNE_FLAG) ?? {};
-    await targetActor.setFlag(SYSTEM_ID, IMMUNE_FLAG, { ...record, [afterStrikeImmunityKey(actor.uuid, spec.key)]: Number(game.time?.worldTime ?? 0) + spec.immuneOn.seconds });
+    const { setTargetFlag } = await import("./relayed-writes.mjs");
+    await setTargetFlag(targetActor, IMMUNE_FLAG, { ...record, [afterStrikeImmunityKey(actor.uuid, spec.key)]: Number(game.time?.worldTime ?? 0) + spec.immuneOn.seconds });
     lines.push(`<em>${targetActor.name} is immune to ${actor.name}'s ${spec.label} for ${Math.round(spec.immuneOn.seconds / 60) || 1} minute(s).</em>`);
   }
   // A FAILED SAVE'S OWN AMOUNT (3.631.0): Life Drain escalates per target;
@@ -167,7 +168,8 @@ async function rollDeclaredSave(actor, targetActor, spec, level, severity, damag
       const k = String(actor.uuid).replace(/\./g, "_");
       const esc = escalatingDrainValue(spec.drain, record[k]);
       value = esc.value; note = esc.hits > 1 ? ` (${esc.hits - 1} earlier drain(s) by ${actor.name})` : "";
-      if (targetActor.setFlag) await targetActor.setFlag(SYSTEM_ID, "drainedBy", { ...record, [k]: esc.hits });
+      const { setTargetFlag } = await import("./relayed-writes.mjs");
+      if (targetActor.setFlag) await setTargetFlag(targetActor, "drainedBy", { ...record, [k]: esc.hits });
     } else {
       const formula = amountFormulaBySeverity(spec, severity);
       if (formula) { const r = await new Roll(formula).evaluate(); value = r.total; note = ` (${formula}${["serious", "deadly"].includes(String(severity).toLowerCase()) ? `, ${severity}` : ""})`; }

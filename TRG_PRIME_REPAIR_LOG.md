@@ -8,6 +8,15 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0179 — A player's ability stopped after the save when it gives immunity (3.721.106)
+
+- **Asked by Graham**, 28 December 2026 ("Yes to all questions").
+- **The fault:** the immunity is a flag on the target. `runPerilEffect` wrote it directly, before the damage and conditions, and a player may not write to a creature they do not own: "lacks permission to update Actor", and nothing after it ran. A strike rider's immunity and an escalating drain's tally were written the same way.
+- **Found:** live, testing Codex 0.27.0 as PC Tester.
+- **Changed:** `peril-workflow.mjs`, `declared-after-strikes-workflow.mjs`: the three are written through `setTargetFlag`, which asks the GM's client. `target-relay.mjs`: the three names join the records it may write.
+- **Live:** Test world, 28 December 2026, as PC Tester: damage, Frightened 2 and the card all land, and a second use finds the creature immune.
+- **Harness:** `verify-fixes-3721-106`.
+
 ## R-0178 — Notes in card headings could not be read (3.721.105)
 
 - **Asked by Graham**, 28 December 2026 ("Yes please fix").

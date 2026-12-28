@@ -584,7 +584,9 @@ async function runPerilEffect(peril, spec, { title = "", targets = null, results
     // ten minutes are the Critical's alone. Absent, any save grants it.
     const immunityRungs = Array.isArray(spec.immunityOn) ? spec.immunityOn.map((r) => String(r).toLowerCase()) : null;
     if (Number(spec.immunitySeconds) > 0 && actor.setFlag && (!immunityRungs || immunityRungs.includes(key))) {
-      await actor.setFlag(SYSTEM_ID, "areaImmunities", { ...windows, [windowKey]: now() + Number(spec.immunitySeconds) });
+      // Through the GM when it is not ours (3.721.106, R-0179).
+      const { setTargetFlag } = await import("./combat/relayed-writes.mjs");
+      await setTargetFlag(actor, "areaImmunities", { ...windows, [windowKey]: now() + Number(spec.immunitySeconds) });
     }
     // WHO TOOK WHAT (3.631.0): a breath's follow-ups read this next turn.
     const record = { actorId: actor.id, uuid: actor.uuid, name: actor.name, degree: key, damage: 0 };

@@ -35,7 +35,7 @@ const MUTATIONS = [
     from: "            await setTargetFlag(target, RELIEF_FLAG,\n",
     to: "            await target.setFlag(SYSTEM_ID, RELIEF_FLAG,\n", breaks: "B4/B5" },
   { file: RELAY, name: "the GM refuses the once-a-day record",
-    from: "  \"reliefUsedToday\"\n]);", to: "]);", breaks: "B1/B2" },
+    from: "  \"reliefUsedToday\",\n", to: "", breaks: "B1/B2" },
   // D. HTML descriptions (Graham: "also present on feats and other items").
   { file: ITPL, name: "THE SHIPPED STATE: the item sheet shows the description's source",
     from: "      {{#if rich.description}}", to: "      {{#if false}}", breaks: "D16" },
