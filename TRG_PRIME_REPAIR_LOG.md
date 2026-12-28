@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0183 — A class spell added by hand was not the class's (3.721.110)
+
+- **Reported by Graham**, 28 December 2026, of the Warmage: "The Defensive Casting still showed as +5 on the casting card."
+- **The fault:** `isClassSpell` read a repertoire pick by its record, and Add from Compendium or a drag leaves none. Battle Casting's armour and Defensive Casting rules, and Arcane Momentum's spell half, then passed the spell by.
+- **Ruling (Graham, the same day, "Yes"):** a spell added by hand counts when it is of the class's tradition and schools, unless it is innate or came from a race, feat or item.
+- **Changed:** `module/magic/class-casting.mjs`. The class item is read off the spell's own actor, so the module needs no change.
+- **Harness:** `verify-fixes-3721-110` and `mutate-fixes-3721-110`.
+
 ## R-0182 — A sourcebook's archetype could not prepare cantrips (3.721.109)
 
 - **Reported by Graham**, 28 December 2026: "the archetype feat Mentalist from Dreams & Shadows is not allowing the character to pick a class skill or spells."

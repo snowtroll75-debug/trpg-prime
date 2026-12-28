@@ -28,7 +28,16 @@
  * class's item, and a specialist spell of that class (Graham, 4 December 2026:
  * one learnt through the Specialist Spell feat counts). Never an innate spell,
  * and nothing granted by a race, a feat, an item or another class.
+ *
+ * AND ONE ADDED BY HAND THAT THE REPERTOIRE COULD HOLD (3.721.110, R-0183;
+ * Graham, 28 December 2026: "Yes"): Add from Compendium and a drag leave no
+ * record of a pick, so a Warmage's Mage Armour added that way paid the armour
+ * penalty and the full +5 for Defensive Casting. Such a spell is the class's
+ * when it is of the class's printed tradition and of its schools.
  */
+
+import { repertoireTraitRule, spellShapeMatches } from "./repertoire.mjs";
+import { spellAvailability } from "./spell-availability.mjs";
 
 const SYSTEM_ID = "trg-prime";
 const FLAG = "classCasting";
@@ -62,6 +71,27 @@ export function declaredClassCasting(carriers = []) {
   return out;
 }
 
+/** The marks core choosers leave on a spell a feat, race or background gave, beside `grantedBy`. */
+const CHOSEN_SPELL_MARKS = Object.freeze([
+  "backgroundSpell", "aspectSpecialistSpell", "menoraSpell", "urlochSpell", "noldorniSpell", "gulFyrSpell", "tirvniSpell",
+  "featSpecialistSpell", "druidSpecialistSpell", "elvenMagicSpell", "elvenMagicGreaterSpell", "etherealTrick",
+  "unusualMagicSpell", "verdantGnomeSpell", "arcaneKnowledge", "cloisteredPriestSpell", "primalWarriorSpell"
+]);
+const CHOSEN_SPELL_PREFIXES = Object.freeze(["bardSpecialistSpell", "loristSpell-"]);
+
+/** A spell put on the sheet by hand, of a kind this class's repertoire may hold. */
+function handAddedClassSpell(spell, classItem) {
+  const system = spell.system ?? {};
+  const flags = spell.flags?.[SYSTEM_ID] ?? {};
+  if (flags.storedForeign || spellAvailability(spell).key !== "added") return false;
+  if (Object.keys(flags).some((k) => flags[k] && (CHOSEN_SPELL_MARKS.includes(k) || CHOSEN_SPELL_PREFIXES.some((p) => k.startsWith(p))))) return false;
+  const tradition = lower(classItem?.system?.magicalTradition);
+  if (!tradition || !String(system.tradition ?? "").split(",").map(lower).includes(tradition)) return false;
+  if (!spellShapeMatches(system, { tradition, category: classItem.system?.repertoireCategory })) return false;
+  const schools = repertoireTraitRule(classItem, spell.parent ?? null);
+  return !schools || String(system.traits ?? "").split(",").map(lower).some((t) => schools.includes(t));
+}
+
 /** Is this spell item cast through the named class? */
 export function isClassSpell(spell, className) {
   const cls = lower(className);
@@ -74,7 +104,8 @@ export function isClassSpell(spell, className) {
     const classes = String(system.specialistClass ?? "").split(/[,;/]/).map(lower).filter(Boolean);
     if (classes.includes(cls)) return true;
   }
-  return false;
+  const classItem = Array.from(spell.parent?.items ?? []).find((i) => i.type === "class" && lower(i.name) === cls);
+  return Boolean(classItem) && handAddedClassSpell(spell, classItem);
 }
 
 /**

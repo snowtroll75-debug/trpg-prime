@@ -104,7 +104,7 @@ ok("C8 the offered packets meet the target as a rune's do: the same loop, the sa
 
 /* ---- F. the seams are written down -------------------------------------- */
 const apiDoc = read("TRG_CORE_API_REFERENCE.md");
-ok("F1 the API reference names all three", ["traitsAny", "classCasting", "registerStrikeSecondaryOffer"].every((w) => apiDoc.includes(w)) && apiDoc.includes("3.721.10"));
+ok("F1 the API reference names all three", ["traitsAny", "classCasting", "registerStrikeSecondaryOffer"].every((w) => apiDoc.includes(w)) && /3\.721\.10(?!\d)/.test(apiDoc));
 const log = read("TRG_PRIME_REPAIR_LOG.md");
 ok("F2 the repair log records R-0063", /R-0063/.test(log) && /3\.721\.10/.test(log));
 
