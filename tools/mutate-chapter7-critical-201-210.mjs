@@ -125,8 +125,8 @@ const MUTATIONS = [
   { file: ATTACK, name: "D4: precision resistance does not halve them",
     from: "  return resisted ? Math.floor(dice / 2) : dice;", to: "  return dice;", breaks: "D2" },
   { file: ATTACK, name: "D4 THE DEFECT: Number(null) is 0 and 0 is finite",
-    from: "  const critDice = criticalDice === null || criticalDice === undefined\n    ? (CRITICAL_BONUS_DICE[critical] ?? 0)\n    : Math.max(0, Math.floor(Number(criticalDice) || 0));",
-    to: "  const critDice = Number.isFinite(Number(criticalDice))\n    ? Math.max(0, Math.floor(Number(criticalDice)))\n    : (CRITICAL_BONUS_DICE[critical] ?? 0);", breaks: "D5" },
+    from: "  const critDice = criticalDice === null || criticalDice === undefined\n    ? (CRITICAL_BONUS_DICE[critical] ?? 0) * perBase\n    : Math.max(0, Math.floor(Number(criticalDice) || 0));",
+    to: "  const critDice = Number.isFinite(Number(criticalDice))\n    ? Math.max(0, Math.floor(Number(criticalDice)))\n    : (CRITICAL_BONUS_DICE[critical] ?? 0) * perBase;", breaks: "D5" },
   { file: ATTACKWF, name: "D4: the damage path stops gating the critical dice",
     from: "    criticalDice: (drainDice || guardDice) ? 0 : critDiceKept,", to: "", breaks: "D6" },
 
