@@ -89,7 +89,7 @@ const chronoweave = { traits: "Highmagic, Uncommon", tradition: "" };
     // RE-ANCHORED AT 3.688.0: on its own line, the check's — the cast items' ask (H19) is told them too.
     && /\n    traditions: hmTraditions\.traditions,/.test(cw));
   ok("D1 the armour rule replaces the tradition's for such a cast",
-    /const highMagicArmour = highMagicArmourApplies\(hmCast\);\n\s*const armourPenalty = highMagicArmour\n\s*\? highMagicArmourPenalty\(equippedArmour\)\n\s*: armourCastingPenalty\(tradition, penalisingArmour\);/.test(cw));
+    /const highMagicArmour = highMagicArmourApplies\(hmCast\);\n\s*const armourPenalty = highMagicArmour\n\s*\? highMagicArmourPenalty\(equippedArmour\)\n\s*: armourCastingPenalty\(armourTraditionOf\(actor, spell, spellData\), penalisingArmour\);/.test(cw));
   ok("D1 the DC takes Hard and names the armour",
     /highMagicDelta: highMagicCastingDCStep\(hmCast\),\n\s*armourLabel: highMagicArmour \? "Armour, High Magic ×4" : ""/.test(cw));
   ok("D1 the focus is set aside on the check and on the fumble",

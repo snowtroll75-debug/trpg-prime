@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0184 — Armour never penalised a spell of several traditions (3.721.110)
+
+- **Found** in the live check of the Warmage, 28 December 2026: Shield ("arcane, ethereal") in Full Platemail took no penalty.
+- **The fault:** `castSpell` handed `armourCastingPenalty` the spell's whole tradition line, which was compared as one word. 298 of the core's 345 arcane spells print more than one.
+- **Ruling (Graham, the same day):** by the caster's own tradition, as "Casting in Armour" is worded.
+- **Changed:** `module/magic/armour-tradition.mjs` (new): a feat slot's tradition, an archetype's, else the caster's own, when the spell lists it. `casting.mjs`: a list left over is charged by its easiest tradition. `cast-workflow.mjs`: asks it.
+- **Harness:** `verify-fixes-3721-110` (D) and its mutations; `verify-fixes-3721-10`, `verify-ea-block2-core` and `mutate-ea-block2-core` re-anchored.
+
 ## R-0183 — A class spell added by hand was not the class's (3.721.110)
 
 - **Reported by Graham**, 28 December 2026, of the Warmage: "The Defensive Casting still showed as +5 on the casting card."

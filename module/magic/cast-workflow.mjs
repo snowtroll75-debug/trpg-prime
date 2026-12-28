@@ -1,5 +1,6 @@
 import { attackCountOf, setAttackCount } from "../combat/turn-records.mjs";
 import { actorCastTradition } from "./class-magic.mjs";
+import { armourTraditionOf } from "./armour-tradition.mjs";
 import { spellOwnBonus } from "./spell-own-bonus.mjs";
 import { TRGCheck } from "../dice/check.mjs";
 import { innateAttackFor, innateSaveFor } from "./innate-printed.mjs";
@@ -3112,7 +3113,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   const highMagicArmour = highMagicArmourApplies(hmCast);
   const armourPenalty = highMagicArmour
     ? highMagicArmourPenalty(equippedArmour)
-    : armourCastingPenalty(tradition, penalisingArmour);
+    : armourCastingPenalty(armourTraditionOf(actor, spell, spellData), penalisingArmour);
 
   // One consolidated pre-cast prompt: Defensive Casting, Extra Casting Time, and
   // the situational penalties (Chapter 9). Dismissing it cancels the cast.

@@ -657,12 +657,18 @@ export function isArmourProhibited(tradition, armour) {
   return false;
 }
 
+/**
+ * `tradition` is one tradition, or a comma list when nothing says which the
+ * spell was cast in (`armourTraditionOf`): then the easiest of them is charged.
+ */
 export function armourCastingPenalty(tradition, equippedArmour = []) {
-  if (tradition === "divinity") return 0;
-  return equippedArmour.reduce((total, armour) => {
-    if (!isArmourProhibited(tradition, armour)) return total;
+  const listed = String(tradition ?? "").split(/[,;]/).map((t) => t.trim().toLowerCase()).filter(Boolean);
+  if (!listed.length) return 0;
+  const charge = (one) => equippedArmour.reduce((total, armour) => {
+    if (!isArmourProhibited(one, armour)) return total;
     return total + Math.max(0, Math.floor(Number(armour.dr) || 0)) * 2;
   }, 0);
+  return Math.min(...listed.map(charge));
 }
 
 /**

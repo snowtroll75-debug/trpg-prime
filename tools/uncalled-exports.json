@@ -609,7 +609,6 @@
     "module/magic/alignment-channel.mjs#WIDENED_TRAIT",
     "module/magic/alignment-channel.mjs#WIDENED_TYPE",
     "module/magic/archetype-casting.mjs#archetypeAbility",
-    "module/magic/archetype-casting.mjs#archetypeCantripMark",
     "module/magic/cast-workflow.mjs#fumbleModifierFor",
     "module/magic/caster-tier-feats.mjs#CASTER_TIER_SCHEDULES",
     "module/magic/caster-tier-feats.mjs#CASTER_TIERS",

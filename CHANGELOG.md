@@ -2,11 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.110 — 28 December 2026: a class spell added by hand
+## 3.721.110 — 28 December 2026: a class spell added by hand, and casting in armour
 
-Full notes in `Reports/release-notes-3.721.110.md` (R-0183).
+Full notes in `Reports/release-notes-3.721.110.md` (R-0183, R-0184).
 
 - **A spell added by hand counts as the class's own** when it is of the class's tradition and schools (R-0183). A Warmage's Battle Casting and Arcane Momentum knew only spells taken with the Repertoire card's Pick, so one added from the compendium paid the armour penalty and the full +5 for Defensive Casting.
+- **Casting in armour goes by the caster's own tradition** (R-0184). A spell of two or more traditions took no penalty from anybody; an arcane caster now pays for one in armour as for any other.
 - No migration, no compendium changes; spells already on a sheet count at once.
 
 ## 3.721.109 — 28 December 2026: a sourcebook's casting archetype

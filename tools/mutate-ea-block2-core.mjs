@@ -30,7 +30,7 @@ const MUTATIONS = [
   { name: "M27 undone: a Highmagic spell is no tradition", file: HM, from: "  return { traditions: ALL_TRADITIONS, fumbleTradition:", to: "  return { traditions: tradition, fumbleTradition:", breaks: "D1" },
   { name: "the DC never takes Hard", file: CDC, from: "  dc += push(parts, \"High Magic, Hard\", int(highMagicDelta));\n", to: "", breaks: "D1" },
   { name: "the armour row is unlabelled", file: CDC, from: "  dc += push(parts, armourLabel || \"Prohibited armour\", Math.max(0, int(armourPenalty)));", to: "  dc += push(parts, \"Prohibited armour\", Math.max(0, int(armourPenalty)));", breaks: "D1" },
-  { name: "the cast keeps the tradition's armour rule", file: CAST, from: "    ? highMagicArmourPenalty(equippedArmour)\n", to: "    ? armourCastingPenalty(tradition, penalisingArmour)\n", breaks: "D1" },
+  { name: "the cast keeps the tradition's armour rule", file: CAST, from: "    ? highMagicArmourPenalty(equippedArmour)\n", to: "    ? armourCastingPenalty(armourTraditionOf(actor, spell, spellData), penalisingArmour)\n", breaks: "D1" },
   { name: "the cast never passes Hard", file: CAST, from: "    highMagicDelta: highMagicCastingDCStep(hmCast),\n", to: "", breaks: "D1" },
   { name: "the focus is still used", file: CAST, from: "  const focusMod = focusSetAside ? null : focusCheckModifier(system.magic);", to: "  const focusMod = focusCheckModifier(system.magic);", breaks: "D1" },
   { name: "the focus's fumble +10 is still added", file: CAST, from: "      focusPenalty: focusSetAside ? 0 : focusFumblePenalty(system.magic),", to: "      focusPenalty: focusFumblePenalty(system.magic),", breaks: "D1" },

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** mutate-fixes-3721-110 — each break of R-0183 must fail verify-fixes-3721-110. */
+/** mutate-fixes-3721-110 — each break of R-0183 or R-0184 must fail verify-fixes-3721-110. */
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -8,13 +8,21 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 
 const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const CC = M("module", "magic", "class-casting.mjs");
+const AT = M("module", "magic", "armour-tradition.mjs");
+const CAST = M("module", "magic", "casting.mjs");
+const FLOW = M("module", "magic", "cast-workflow.mjs");
 const CHECK = M("tools", "verify-fixes-3721-110.mjs");
 const MUTATIONS = [
   { file: CC, name: "THE DEFECT: only a recorded pick counts", from: "return Boolean(classItem) && handAddedClassSpell(spell, classItem);", to: "return false;", breaks: "A1" },
   { file: CC, name: "any school counts", from: "return !schools || String", to: "return true || String", breaks: "A2" },
   { file: CC, name: "any tradition counts", from: "if (!tradition || !String(system.tradition ?? \"\").split(\",\").map(lower).includes(tradition)) return false;", to: "", breaks: "A3" },
   { file: CC, name: "a granted spell counts", from: "flags.storedForeign || spellAvailability(spell).key !== \"added\"", to: "false", breaks: "A5" },
-  { file: CC, name: "a chooser's spell counts", from: "if (Object.keys(flags).some(", to: "if (false && Object.keys(flags).some(", breaks: "A6" }
+  { file: CC, name: "a chooser's spell counts", from: "if (Object.keys(flags).some(", to: "if (false && Object.keys(flags).some(", breaks: "A6" },
+  { file: FLOW, name: "THE DEFECT: the cast hands over the spell's whole line", from: "armourCastingPenalty(armourTraditionOf(actor, spell, spellData), penalisingArmour)", to: "armourCastingPenalty(tradition, penalisingArmour)", breaks: "D7" },
+  { file: AT, name: "never narrowed to the caster's", from: "if (matched.length) return matched.join(\", \");", to: "", breaks: "D1" },
+  { file: AT, name: "the feat slot is not read", from: "    featSlotMark(spell)?.tradition,\n", to: "", breaks: "D4" },
+  { file: AT, name: "the archetype is not read", from: "archetypeCastingByName(archetype.source)?.tradition", to: "\"\"", breaks: "D5" },
+  { file: CAST, name: "the hardest of several is charged", from: "return Math.min(...listed.map(charge));", to: "return Math.max(...listed.map(charge));", breaks: "D6" }
 ];
 
 function run() {
