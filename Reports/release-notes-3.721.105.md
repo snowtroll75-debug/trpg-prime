@@ -11,4 +11,7 @@ Foundry v14 build 367, world "Test", 28 December 2026: the button 97 px wide wit
 
 ## Checks
 
-CHECK_RESULTS
+- `verify:names`, `verify:callers` and `verify:self` pass.
+- `verify-fixes-3721-105` (6 checks) passes; `mutate-fixes-3721-105`: both mutations caught.
+- All 520 per-rule verify files pass, `verify-checks-read-source` included.
+- Mutation files: the 106 that carry the version or name the stylesheet all pass. The others were not run again.
