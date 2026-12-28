@@ -3816,8 +3816,8 @@ export async function rollWeaponAttack(actor, weapon, {
         // that printed nothing about the immunity was indistinguishable
         // from a critical that had not been rolled — which is how the
         // lost bonus dice went unnoticed for as long as they did.
-        ? `<strong>${sevLabel} critical</strong> — +${outcome.critical.bonusDice} bonus damage dice. <em>${critImmunity ?? "Immune"} — the injury roll is bypassed.</em>`
-        : `<strong>${sevLabel} critical</strong> — +${outcome.critical.bonusDice} bonus damage dice, injury roll at ${outcome.critical.diceBias}.`)
+        ? `<strong>${sevLabel} critical</strong> — ${criticalBaseWord(outcome.critical.bonusDice)}. <em>${critImmunity ?? "Immune"} — the injury roll is bypassed.</em>`
+        : `<strong>${sevLabel} critical</strong> — ${criticalBaseWord(outcome.critical.bonusDice)}, injury roll at ${outcome.critical.diceBias}.`)
     );
   }
 
@@ -8136,6 +8136,11 @@ async function sharedRoll(shared, key, formula) {
 function unarmedProfileFor(actor, weaponSystem) {
   const carriers = [...Array.from(actor?.items ?? []), ...Array.from(actor?.appliedEffects ?? actor?.effects ?? [])];
   return unarmedProfile(weaponSystem, declaredUnarmedRows(carriers), Number(actor?.system?.combat?.bab?.total ?? 0));
+}
+
+/** What a critical adds, on the attack card (3.721.111, R-0185): the base damage, not so many dice. */
+function criticalBaseWord(times) {
+  return `adds the base damage ${{ 1: "once", 2: "twice" }[times] ?? `${times} times`} more`;
 }
 
 function extraBaseDiceOverride(damage, extra = 0) {

@@ -48,6 +48,8 @@ ok("E3 an extra die leaves the base alone", w.includes("extraDiceOnly: !stoneFis
 ok("E4 the critical, the roll and the quality bonus are all told", w.includes("resisted: precisionResisted, baseDice: diceInCritical") && w.includes("? criticalBaseDice(weaponData.damage, weapon, Number(actor?.system?.combat?.bab?.total ?? 0))") && w.includes("    baseDice: diceInBase,\n    // QUICK DAMAGE") && w.includes("criticalDice: critDiceKept, baseDice: diceInBase,"));
 ok("E5 the card counts the same dice", w.includes("bonusDamageDice(Number(system.combat?.bab?.total ?? 0)) * diceInBase;") && w.includes('?? 0) * diceInCritical;\n    if (critDiceFull'));
 
+ok("E6 the attack card says the base damage, not a number of dice", w.split("criticalBaseWord(outcome.critical.bonusDice)").length === 3 && !w.includes("bonusDice} bonus damage dice"));
+
 {
   const v = (s) => { const [a, b, c] = String(s).split(".").map(Number); return a * 1e6 + b * 1e3 + c; };
   const sys = JSON.parse(read("system.json"));

@@ -12,9 +12,14 @@
 
 ## Live
 
-Not yet run in Foundry.
+World "Test", 28 December 2026, dice fixed for the test; the characters' rolls as PC Tester, the creatures' as the Gamesmaster.
+
+- A 6th-level Fighter, BAB +6. Greatsword: hit 4d6, minor 6d6, serious 8d6, deadly 10d6; the damage button's serious 8d6. Scythe (2d8): hit 4d8, minor 6d8. Broadsword (1d8): minor 3d8, serious 4d8, as before.
+- Fire Giant's greatsword, BAB +14: hit 6d6+3, minor 8d6+3, serious 10d6+3, deadly 12d6+3. Bugbear's greatsword, BAB +2: minor 4d6. Titan's Slam, BAB +15: minor 5d20.
+- Spirit Arrow (Base Damage 1d6): minor 7d6. A copy with no Base Damage: 6d6.
+- Found there and corrected: the attack card said "+1 bonus damage dice" of a greatsword's critical. It now says the critical "adds the base damage once more" (twice, 3 times).
 
 ## Checks
 
-- `verify-fixes-3721-111` (21 checks) passes; `mutate-fixes-3721-111`: all 9 mutations caught.
-- `verify:names` and `verify:callers` pass, and so do the 295 verify files that read the attack code, a creature's area or the release files. Three pinned the old lines and were re-anchored (`verify-block3-core`, `verify-chapter7-critical-201-210`, `verify-ea-block7-core`). The others were not run again.
+- `verify-fixes-3721-111` (27 checks) passes; `mutate-fixes-3721-111`: all 12 mutations caught.
+- `verify:names` and `verify:callers` pass, and so do the 367 verify files that read the attack code, the riders, the spell effects, a creature's area or the release files. `verify-block3-core`, `verify-chapter7-critical-201-210` and `verify-ea-block7-core` pinned the old lines and were re-anchored. The others were not run again.
