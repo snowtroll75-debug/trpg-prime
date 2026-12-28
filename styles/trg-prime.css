@@ -781,6 +781,13 @@
     color: var(--trg-gold-dark);
   }
 
+  /* A note in a card's heading, or over a list inside one, is on cream, where
+     the light gold meant for the dark sheet header cannot be read (R-0178). */
+  .trg-prime .card-heading .eyebrow,
+  .trg-prime .section-subheading .eyebrow {
+    color: var(--trg-burgundy);
+  }
+
   /* Why an archetype caster's caster level reads zero (3.385.0). It sits
      under the heading rather than beside the number, because the number
      is on a different tab from the cantrips that make it look wrong. */
