@@ -23,11 +23,26 @@ export function registerConditions() {
       img: CONDITIONS[id].icon
     })
   );
+  offerRegisteredConditions();
 
   // Keep Foundry's special status mappings pointing at TRG conditions.
   CONFIG.specialStatusEffects.BLIND = "blinded";
   CONFIG.specialStatusEffects.INVISIBLE = "invisible";
   CONFIG.specialStatusEffects.DEFEATED = "dying";
+}
+
+/**
+ * Registered conditions among the token's (3.721.107). A module that puts its
+ * own entry there says `hud: false`, and that entry is left alone.
+ */
+export function offerRegisteredConditions() {
+  const list = CONFIG.statusEffects;
+  if (!Array.isArray(list)) return;
+  for (let i = list.length - 1; i >= 0; i -= 1) if (list[i]?.trgRegistered) list.splice(i, 1);
+  for (const [id, def] of Object.entries(CONDITIONS)) {
+    if (!def.registered || !def.hud || list.some((entry) => entry?.id === id)) continue;
+    list.push({ id, name: def.label, img: def.icon, trgRegistered: true });
+  }
 }
 
 /**

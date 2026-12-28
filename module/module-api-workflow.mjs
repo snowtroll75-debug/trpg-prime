@@ -65,6 +65,7 @@ import {
   registerMetamagic, registerCastPPSource, registerMetamagicPayment, registerCastCostModifier,
   registerCreateRoute,
   registerCompanionKind,
+  registerCondition, unregisterCondition,
   queueSkillActions,
   queueFeatAutomation,
   queuePassiveAutomation,
@@ -89,6 +90,7 @@ import { levelDC } from "./dice/resolution.mjs";
 import { savesElsewhere } from "./dice/check-modifiers.mjs";
 import { applyConditionTags } from "./combat/effect-application-workflow.mjs";
 import { conditionHasTrait } from "./conditions/registry.mjs";
+import { offerRegisteredConditions } from "./conditions/manager.mjs";
 import { createEffectsOn } from "./combat/target-relay-workflow.mjs";
 import { SKILL_ACTIONS } from "./data/skill-actions.mjs";
 import { CLASS_SKILL_GRANTS } from "./class-skills.mjs";
@@ -118,6 +120,18 @@ export function buildModuleApi() {
     registerSourcebook: (packageName, title, moduleId) => registerSourcebook(packageName, title, moduleId),
     registerLanguage: (name, spec, moduleId) => registerLanguage(name, spec, moduleId),
     registerTraits: (names, moduleId) => registerTraits(names, moduleId),
+    // A CONDITION THE SYSTEM DOES NOT PRINT (3.721.107, R-0180; the Codex's
+    // Chapter 14). See conditions/registry.mjs `addRegisteredCondition`.
+    registerCondition: (key, spec, moduleId) => {
+      const added = registerCondition(key, spec, moduleId);
+      if (added) offerRegisteredConditions();
+      return added;
+    },
+    unregisterCondition: (key) => {
+      const gone = unregisterCondition(key);
+      if (gone) offerRegisteredConditions();
+      return gone;
+    },
     registerRacialPP: (name, perLevel, moduleId) => registerRacialPP(name, perLevel, moduleId),
     registerClass: (name, spec, moduleId) => registerClass(name, spec, moduleId),
     registerArchetype: (name, spec, moduleId) => registerArchetype(name, spec, moduleId),

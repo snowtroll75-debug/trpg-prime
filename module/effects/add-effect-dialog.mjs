@@ -12,7 +12,7 @@
  * technical form. Valued conditions ask for their value on the way
  * through, using the same prompt the HUD uses.
  */
-import { CONDITIONS, CONDITION_IDS } from "../conditions/registry.mjs";
+import { CONDITIONS } from "../conditions/registry.mjs";
 import { promptConditionValue } from "../conditions/manager.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -32,7 +32,7 @@ function escapeHTML(value) {
  * obvious what is already in play.
  */
 export function addableConditions(actor) {
-  return CONDITION_IDS.map((id) => ({
+  return Object.keys(CONDITIONS).map((id) => ({
     id,
     label: CONDITIONS[id].label,
     icon: CONDITIONS[id].icon,

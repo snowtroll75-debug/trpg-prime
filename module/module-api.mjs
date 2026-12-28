@@ -44,6 +44,8 @@
 import { normaliseCreateRoute as createRouteNormaliser } from "./create-crafting.mjs";
 // Pure, and imports only the pure dice helper (3.684.0, G1).
 import { normaliseMetamagicSpec } from "./magic/module-metamagic.mjs";
+// Pure data (3.721.107).
+import { addRegisteredCondition, removeRegisteredCondition } from "./conditions/registry.mjs";
 
 /** Lowercase-and-trim, the key normalisation every table here shares. */
 function registryKey(name) {
@@ -594,6 +596,23 @@ export function registerTraits(names, moduleId = null) {
 
 export function registeredTraits() {
   return Array.from(registry.traits);
+}
+
+/* ------------------------------------------------------------------ */
+/* Conditions (3.721.107, R-0180)                                       */
+/* ------------------------------------------------------------------ */
+
+/** Add a condition, or give one this route added its new form. See conditions/registry.mjs for the contract. */
+export function registerCondition(key, spec, moduleId = null) {
+  const refused = addRegisteredCondition(key, spec);
+  if (refused) { problem(`registerCondition: ${refused}`); return false; }
+  noteContributor(moduleId);
+  return true;
+}
+
+/** Take back a condition a module added. Effects already standing are left to the module. */
+export function unregisterCondition(key) {
+  return removeRegisteredCondition(key);
 }
 
 /* ------------------------------------------------------------------ */

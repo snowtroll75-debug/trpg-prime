@@ -8,6 +8,16 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0180 — A module can add a condition (3.721.107)
+
+- **Asked by Graham**, 28 December 2026 ("4. Yes", to the Codex's core proposal CP-9).
+- **Why:** a condition designed with the Codex worked from the token, but the system's list was fixed when it loaded, so a feat, spell, peril or affliction naming one was read out and laid nothing.
+- **Changed:** `conditions/registry.mjs`: `addRegisteredCondition`, `removeRegisteredCondition`, `registeredConditionId`; the printed conditions cannot be replaced or removed. `module-api.mjs` and `module-api-workflow.mjs`: `registerCondition`, `unregisterCondition`. `documents/actor.mjs`: a registered condition is put on by its module's `lay`, after the immunity and the relay. `combat/effect-application-workflow.mjs`: a new application goes to it with its value as it came, and is given the clock of what laid it. `peril-effect.mjs`, `effect-parser.mjs`, `defences.mjs`, `effects/add-effect-dialog.mjs`, `conditions/manager.mjs`: the names are read when asked.
+- **Also:** the save that ends a condition names a registered one by its name on the card, not its key.
+- **Differs from CP-9:** it proposed that the system build the effect from the module's `effect(value)`. The module lays it instead, so how it stacks and ends is decided in one place.
+- **Live:** Test world, 28 December 2026, Codex 0.30.0, as Gamesmaster and as PC Tester: a designed condition laid by an ability's use, a Strike rider, an aura, a spell, a peril and an affliction's stage, with its value and its clock; refused by two immune creatures; and ended in combat by rounds, by a value falling and by its save. Not live: the last wording change, that save's card naming the condition.
+- **Harness:** `verify-fixes-3721-107`.
+
 ## R-0179 — A player's ability stopped after the save when it gives immunity (3.721.106)
 
 - **Asked by Graham**, 28 December 2026 ("Yes to all questions").

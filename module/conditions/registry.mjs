@@ -28,7 +28,7 @@
  *             removes or wards a "Mental condition" (Dreams & Shadows'
  *             Draw Out Affliction) reads it through conditionHasTrait.
  */
-export const CONDITIONS = Object.freeze({
+export const CONDITIONS = {
   bleeding: { label: "Bleeding", valued: true, hud: true, icon: "icons/svg/blood.svg" },
   blinded: {
     label: "Blinded", valued: false, hud: true, icon: "icons/svg/blind.svg",
@@ -141,9 +141,82 @@ export const CONDITIONS = Object.freeze({
     includes: ["undetected"]
   },
   weakened: { label: "Weakened", valued: true, hud: true, icon: "icons/svg/downgrade.svg" }
-});
+};
+// THE PRINTED CONDITIONS CANNOT BE REPLACED OR REMOVED (3.721.107, R-0180).
+// The object itself stays open, so a condition a module registers is found
+// wherever the system asks for one by key or walks the list.
+for (const id of Object.keys(CONDITIONS)) {
+  Object.defineProperty(CONDITIONS, id, { writable: false, configurable: false });
+}
 
+/** The conditions the system prints. A module's are not among them. */
 export const CONDITION_IDS = Object.freeze(Object.keys(CONDITIONS));
+
+/**
+ * A CONDITION A MODULE ADDS (3.721.107, R-0180; the Codex's Chapter 14, a
+ * condition the Gamesmaster designs). Whatever names it — a feat's save, a
+ * spell, a peril, an affliction's stage — then lays it as it lays the
+ * printed ones.
+ *
+ * THE MODULE LAYS IT. `lay(actor, options)` writes the effect and resolves
+ * it: what a second application does, and how the condition ends by itself,
+ * are the designer's rules and are kept in one place. The effect carries the
+ * condition's key among its statuses and, when valued, its value at
+ * `flags.trg-prime.value`. `options` is `{ value, fresh, timed, force }`:
+ *   fresh  a new application (a save failed), which may add to what is
+ *          there; otherwise a hand or a rule setting the value outright.
+ *   timed  what lays it brings its own clock, which the system stamps on
+ *          the effect; the condition's own clock is then left off.
+ *   force  past an immunity.
+ *
+ * `immune(actor)` says whether the creature is immune by one of the
+ * condition's traits; an Immunity naming the condition is read already.
+ *
+ * @returns {string} why it was refused, or ""
+ */
+export function addRegisteredCondition(key, spec = {}) {
+  const id = String(key ?? "").trim();
+  const label = String(spec?.label ?? "").trim();
+  if (!/^[a-z][a-z0-9-]*$/i.test(id)) return `"${id}" is not a usable key`;
+  if (!label) return `"${id}" has no label`;
+  if (typeof spec.lay !== "function") return `"${id}" has no lay function`;
+  const said = label.toLowerCase();
+  for (const [other, def] of Object.entries(CONDITIONS)) {
+    if (other === id && def.registered) continue;
+    if (other.toLowerCase() === id.toLowerCase() || def.label.toLowerCase() === said) {
+      return `"${label}" is already a condition`;
+    }
+  }
+  CONDITIONS[id] = Object.freeze({
+    label,
+    valued: Boolean(spec.valued),
+    hud: spec.hud !== false,
+    icon: String(spec.icon || "icons/svg/downgrade.svg"),
+    traits: Object.freeze((Array.isArray(spec.traits) ? spec.traits : []).map((t) => String(t).trim().toLowerCase()).filter(Boolean)),
+    registered: true,
+    lay: spec.lay,
+    immune: typeof spec.immune === "function" ? spec.immune : null
+  });
+  return "";
+}
+
+/** Take a registered condition off the list again. A printed one stays. */
+export function removeRegisteredCondition(key) {
+  const id = String(key ?? "").trim();
+  if (!Object.hasOwn(CONDITIONS, id) || !CONDITIONS[id].registered) return false;
+  return delete CONDITIONS[id];
+}
+
+/** A registered condition by its key or its name, in any case, or null. */
+export function registeredConditionId(word) {
+  const said = String(word ?? "").trim().toLowerCase();
+  const hit = Object.entries(CONDITIONS).find(([id, def]) =>
+    def.registered && (id.toLowerCase() === said || def.label.toLowerCase() === said));
+  return hit ? hit[0] : null;
+}
+
+/** What to call a condition in a line of text: a registered one by its name, a printed one as the text already has it. */
+export const spokenCondition = (id) => (CONDITIONS[id]?.registered ? CONDITIONS[id].label : id);
 
 /** Whether a condition (by id) carries a trait, such as "mental". */
 export function conditionHasTrait(id, trait) {

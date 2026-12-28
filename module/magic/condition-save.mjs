@@ -42,6 +42,8 @@
  * how the flat rows this release is fixing came to exist.
  */
 
+import { spokenCondition } from "../conditions/registry.mjs";
+
 const text = (v) => String(v ?? "").trim();
 const lower = (v) => text(v).toLowerCase();
 /** The canonical spelling from a vocabulary, matched without case. */
@@ -169,12 +171,12 @@ export function conditionSaveOutcome(spec, degree) {
 export function conditionSaveLine(spec, targetName, degree, outcome, remaining = null) {
   if (!spec || !outcome) return "";
   const head = `<strong>${spec.label}</strong> — ${targetName} rolls ${spec.save} (${degree})`;
-  if (outcome.ends) return `${head}: <strong>${spec.condition} ends</strong>.`;
+  if (outcome.ends) return `${head}: <strong>${spokenCondition(spec.condition)} ends</strong>.`;
   if (outcome.shortenRounds > 0) {
     const left = remaining === null ? "" : ` — ${remaining} round${remaining === 1 ? "" : "s"} left`;
-    return `${head}: ${spec.condition} shortened by ${outcome.shortenRounds}${left}.`;
+    return `${head}: ${spokenCondition(spec.condition)} shortened by ${outcome.shortenRounds}${left}.`;
   }
-  if (outcome.valueDelta < 0) return `${head}: ${spec.condition} reduced by ${-outcome.valueDelta}.`;
-  if (outcome.valueDelta > 0) return `${head}: <strong>${spec.condition} worsens by ${outcome.valueDelta}</strong>.`;
+  if (outcome.valueDelta < 0) return `${head}: ${spokenCondition(spec.condition)} reduced by ${-outcome.valueDelta}.`;
+  if (outcome.valueDelta > 0) return `${head}: <strong>${spokenCondition(spec.condition)} worsens by ${outcome.valueDelta}</strong>.`;
   return `${head}: no change.`;
 }

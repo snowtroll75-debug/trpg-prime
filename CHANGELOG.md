@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.107 — 28 December 2026: a module can add a condition
+
+Full notes in `Reports/release-notes-3.721.107.md` (R-0180).
+
+- **A module can add a condition, and the system then lays it wherever it is named** (R-0180): a feat, an ability, a spell, an aura, a Strike rider, a peril or an affliction's stage. The Codex's designed conditions are the first.
+- An Immunity can name it, or one of its traits. It is offered on the token, in Add Effect and in the modifier tool.
+- With no such module nothing changes. No migration, no compendium changes.
+
 ## 3.721.106 — 28 December 2026: a player's ability that gives immunity after its save
 
 Full notes in `Reports/release-notes-3.721.106.md` (R-0179).

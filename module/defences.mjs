@@ -25,7 +25,7 @@
  * "Concentration" for "Concentrate" hid for three releases.
  */
 import { DAMAGE_TYPES, WEAPON_GROUPS } from "./config.mjs";
-import { CONDITIONS, CONDITION_IDS } from "./conditions/registry.mjs";
+import { CONDITIONS, CONDITION_IDS, registeredConditionId } from "./conditions/registry.mjs";
 import { APPENDIX_TRAITS, APPENDIX_SUB_TRAITS, CODEX_TRAITS } from "./data/appendix-traits.mjs";
 import { registeredTraits } from "./module-api.mjs";
 
@@ -461,7 +461,7 @@ export function classifyDefence(entry) {
   const group = defenceWeaponGroup(lower);
   if (group) weaponGroups.push(group);
 
-  const conditionId = CONDITION_KEYS.has(word) ? word : CONDITION_BY_LOWER[lower];
+  const conditionId = CONDITION_KEYS.has(word) ? word : CONDITION_BY_LOWER[lower] ?? registeredConditionId(lower);
   if (conditionId) conditions.push(conditionId);
 
   // Module-registered traits (3.560.0) join the vocabulary — Pillars of

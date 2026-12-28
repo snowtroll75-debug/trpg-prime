@@ -340,15 +340,16 @@ export function conditionMentions(text) {
   // (confirmed directly, not assumed). Boolean conditions — "Prone",
   // "Flat-Footed" — are the whole word or phrase, with no value.
   for (const [key, def] of Object.entries(CONDITIONS)) {
-    const words = [def.label, key, ...(LABEL_ALIASES[key] ?? [])];
+    const words = conditionWords(key, def);
+    const anyCase = def.registered ? "g" : "gi";
     for (const word of words) {
       const escaped = escapeRegExp(word);
       const patterns = def.valued
         ? [
-            new RegExp(`\\b${escaped}\\s+(\\d+)\\b`, "gi"),
-            new RegExp(`\\b(\\d+)\\s+${escaped}\\b`, "gi")
+            new RegExp(`\\b${escaped}\\s+(\\d+)\\b`, anyCase),
+            new RegExp(`\\b(\\d+)\\s+${escaped}\\b`, anyCase)
           ]
-        : [new RegExp(`\\b${escaped}\\b`, "gi")];
+        : [new RegExp(`\\b${escaped}\\b`, anyCase)];
       for (const pattern of patterns) {
         let match;
         while ((match = pattern.exec(str))) {
@@ -393,6 +394,15 @@ function tagsFrom(text) {
 }
 
 /**
+ * The words that name a condition here. A registered one (3.721.107) goes by
+ * its name alone, capitalised as it was given: a table's "the jaw is rattled"
+ * is prose, and "Rattled 2" is the condition.
+ */
+function conditionWords(key, def) {
+  return def.registered ? [def.label] : [def.label, key, ...(LABEL_ALIASES[key] ?? [])];
+}
+
+/**
  * Recognises "No {condition}" and "Ignore(d) the {condition}" wording
  * — confirmed as the dominant pattern in this system's own armoured-
  * variant critical text (e.g. "No Stun", "Ignore the Stunned") — for
@@ -410,7 +420,7 @@ export function extractNegatedConditions(text) {
   const negated = new Set();
   for (const [key, def] of Object.entries(CONDITIONS)) {
     const label = def.label;
-    const words = [label, key, ...(LABEL_ALIASES[key] ?? [])];
+    const words = conditionWords(key, def);
     for (const word of words) {
       const escaped = escapeRegExp(word);
       const noPattern = new RegExp(`\\bno\\s+${escaped}\\b`, "i");
@@ -441,7 +451,7 @@ export function extractReducedConditions(text) {
   const found = new Map();
   for (const [key, def] of Object.entries(CONDITIONS)) {
     if (!def.valued) continue;
-    const words = [def.label, key, ...(LABEL_ALIASES[key] ?? [])];
+    const words = conditionWords(key, def);
     for (const word of words) {
       const escaped = escapeRegExp(word);
       const patterns = [
@@ -488,7 +498,7 @@ export function extractIncreasedConditions(text) {
   const found = new Map();
   for (const [key, def] of Object.entries(CONDITIONS)) {
     if (!def.valued) continue;
-    const words = [def.label, key, ...(LABEL_ALIASES[key] ?? [])];
+    const words = conditionWords(key, def);
     for (const word of words) {
       const pattern = new RegExp(`\\b${escapeRegExp(word)}\\s*\\+\\s*(\\d+)\\b`, "gi");
       let match;

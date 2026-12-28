@@ -28,6 +28,7 @@
 import {
   CONDITION_SAVE_FLAG, conditionSaveLine, conditionSaveOutcome, normaliseConditionSave
 } from "./condition-save.mjs";
+import { spokenCondition } from "../conditions/registry.mjs";
 
 const SYSTEM_ID = "trg-prime";
 const EXPIRY_FLAG = "conditionExpiresRound";
@@ -71,7 +72,7 @@ export async function rollConditionSaves(actor) {
       const check = await TRGCheck.roll({
         actor,
         label: `${actor.name} — ${spec.save.charAt(0).toUpperCase() + spec.save.slice(1)} Save`,
-        subtitle: `${spec.label} — to shake off ${spec.condition}`,
+        subtitle: `${spec.label} — to shake off ${spokenCondition(spec.condition)}`,
         type: "save",
         save: spec.save,
         dc,
@@ -97,7 +98,7 @@ export async function rollConditionSaves(actor) {
           [`flags.${SYSTEM_ID}.-=${CONDITION_SAVE_FLAG}`]: null,
           "duration.value": null
         });
-        lines.push(`<strong>${spec.label}</strong> — ${actor.name} fumbles: <strong>${spec.condition} permanently</strong>. No further saves.`);
+        lines.push(`<strong>${spec.label}</strong> — ${actor.name} fumbles: <strong>${spokenCondition(spec.condition)} permanently</strong>. No further saves.`);
         continue;
       }
 
@@ -116,7 +117,7 @@ export async function rollConditionSaves(actor) {
           // NOTHING TO SHORTEN IS SAID OUT LOUD. A paralysis with no
           // clock cannot be reduced by a round, and silently ending it
           // would be more generous than the page.
-          lines.push(`<strong>${spec.label}</strong> — ${actor.name} succeeds, but ${spec.condition} has no remaining duration to shorten.`);
+          lines.push(`<strong>${spec.label}</strong> — ${actor.name} succeeds, but ${spokenCondition(spec.condition)} has no remaining duration to shorten.`);
           continue;
         }
         const left = Math.max(0, ends - outcome.shortenRounds);
@@ -124,7 +125,7 @@ export async function rollConditionSaves(actor) {
         lines.push(conditionSaveLine(spec, actor.name, degree, outcome, Math.max(0, left - round)));
         if (left <= round) {
           await actor.toggleStatusEffect(spec.condition, { active: false });
-          lines.push(`<strong>${spec.condition}</strong> runs out.`);
+          lines.push(`<strong>${spokenCondition(spec.condition)}</strong> runs out.`);
         }
         continue;
       }

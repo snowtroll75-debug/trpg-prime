@@ -454,6 +454,38 @@ export async function applyConditionTags(
     }
 
     /*
+     * A CONDITION A MODULE REGISTERED (3.721.107, R-0180). What a second one
+     * does is its designer's rule, so the incoming value goes as it came and
+     * the module settles it. What lays it may bring a clock — a spell's
+     * duration, "for 1 round" — and that one is then stamped here, in place
+     * of the condition's own.
+     */
+    if (def.registered) {
+      const timing = timingFor(tag);
+      const wasAlreadyPresent = directConditionEffect(actor, tag.key) !== null;
+      const { expiresRound: round } = timing;
+      const updates = buildTimingUpdates({
+        expiresRound: round, duration, spellEffect, spellEffectEnd, castId, endsAtTurnStartOf, endsAtTurnEndOf,
+        endsWith: timing.endsWith, expiresTime: timing.expiresTime, followOn: timing.followOn
+      });
+      const timed = round !== null || timing.expiresTime !== null || Boolean(timing.endsWith)
+        || spellEffectEnd !== null || Boolean(endsAtTurnStartOf) || Boolean(endsAtTurnEndOf?.of);
+      const effect = await actor.toggleStatusEffect(tag.key, {
+        active: true, value: def.valued ? Number(tag.value ?? 1) : 1, fresh: true, timed,
+        ...(tag.ignoreImmunity ? { force: true } : {})
+      });
+      if (!effect) continue;
+      // The traits of what laid it, beside the condition's own.
+      if (Array.isArray(sourceTraits) && sourceTraits.length) {
+        updates[`flags.${SYSTEM_ID}.${SOURCE_TRAITS_FLAG}`] = [...new Set([...(effect.getFlag?.(SYSTEM_ID, SOURCE_TRAITS_FLAG) ?? []), ...sourceTraits])];
+      }
+      if (Object.keys(updates).length) await effect.update?.(updates);
+      applied.push({ key: tag.key, label: tag.label ?? def.label, wasAlreadyPresent,
+        value: def.valued ? Number(effect.getFlag?.(SYSTEM_ID, "value") ?? tag.value ?? 1) : null });
+      continue;
+    }
+
+    /*
      * PRESENT MEANS APPLIED, NOT MERELY IN EFFECT (3.608.0).
      *
      * This read `actor.hasCondition`, which answers from the EFFECTIVE set

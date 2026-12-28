@@ -42,8 +42,11 @@ const SAVES = Object.freeze(["fortitude", "reflex", "will"]);
 /** A degree the ladder leaves blank reads its neighbour — the core's reading. */
 const FALLBACK = Object.freeze({ heroic: "critical", partial: "failure", blunder: "fumble" });
 
-/** Condition labels as the book capitalises them, longest first. */
-const CONDITION_NAMES = Object.freeze(Object.entries(CONDITIONS)
+/**
+ * Condition labels as the book capitalises them, longest first. Read when
+ * asked (3.721.107): a module may have added one since this file loaded.
+ */
+const conditionNames = () => Object.entries(CONDITIONS)
   .flatMap(([key, def]) => {
     const label = String(def?.label ?? "");
     const names = [label];
@@ -52,7 +55,7 @@ const CONDITION_NAMES = Object.freeze(Object.entries(CONDITIONS)
     return names.filter(Boolean).map((name) => [name, key, Boolean(def?.valued)]);
   })
   .filter(([, key]) => !["dead", "dying", "broken", "hidden", "undetected", "unnoticed", "invisible", "concealed", "encumbered"].includes(key))
-  .sort((a, b) => b[0].length - a[0].length));
+  .sort((a, b) => b[0].length - a[0].length);
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -92,15 +95,16 @@ function clockMatch(sentence) {
  * @returns {Array<{key: string, value: number|null, rounds?: number, minutes?: number, increase?: number}>}
  */
 function conditionsInText(text) {
+  const names = conditionNames();
   const rows = [];
   for (const sentence of String(text ?? "").split(/(?<=\.)\s+/)) {
     const found = [];
     // "increase Frightened by 1": relative, not a value.
     for (const m of sentence.matchAll(/\bincrease\s+([A-Z][A-Za-z-]+)\s+by\s+(\d+)/g)) {
-      const hit = CONDITION_NAMES.find(([name]) => name === m[1]);
+      const hit = names.find(([name]) => name === m[1]);
       if (hit) found.push({ at: m.index, end: m.index + m[0].length, row: { key: hit[1], value: null, increase: Number(m[2]) } });
     }
-    for (const [name, key, valued] of CONDITION_NAMES) {
+    for (const [name, key, valued] of names) {
       const re = new RegExp(`\\b${escapeRe(name)}\\b(?:\\s+(\\d+))?`, "g");
       for (const m of sentence.matchAll(re)) {
         if (found.some((f) => m.index >= f.at && m.index < f.end)) continue;
@@ -228,8 +232,8 @@ function parsePerilEffect(text) {
 
   const over = /whose\s+([A-Z][A-Za-z-]+)\s+condition\s+would\s+exceed\s+(\d+)\s+instead\s+becomes\s+([A-Z][A-Za-z-]+)\s+(\d+)([^.]*)/.exec(all);
   if (over) {
-    const from = CONDITION_NAMES.find(([name]) => name === over[1]);
-    const into = CONDITION_NAMES.find(([name]) => name === over[3]);
+    const from = conditionNames().find(([name]) => name === over[1]);
+    const into = conditionNames().find(([name]) => name === over[3]);
     if (from && into) spec.overflow = { key: from[1], cap: Number(over[2]), into: into[1], per: Number(over[4]) || 1, ...clockOf(over[5]) };
   }
   return spec;

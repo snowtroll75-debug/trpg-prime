@@ -2884,7 +2884,8 @@ export class TRGActor extends Actor {
    * tracker. Guarding the toggle covers every caller at once.
    */
   isImmuneToCondition(statusId) {
-    return coversCondition(this.immunities.conditions, statusId);
+    // A registered condition may be refused by one of its traits (3.721.107).
+    return coversCondition(this.immunities.conditions, statusId) || Boolean(CONDITIONS[statusId]?.immune?.(this));
   }
 
   /**
@@ -2960,6 +2961,8 @@ export class TRGActor extends Actor {
         return want;
       }
     }
+
+    if (condition?.registered) return this.#toggleRegistered(statusId, condition, options);
 
     if (!condition?.valued) return super.toggleStatusEffect(statusId, options);
 
@@ -3079,6 +3082,32 @@ export class TRGActor extends Actor {
       result.damageType ?? null,
       result.flatCheckReduction ?? 0
     );
+  }
+
+  /**
+   * A CONDITION A MODULE REGISTERED (3.721.107, R-0180). The immunity and the
+   * relay have been asked by now. Off is every effect that carries it; on is
+   * the module's own `lay` (conditions/registry.mjs).
+   */
+  async #toggleRegistered(id, condition, options) {
+    const held = this.effects.filter((e) => !e.disabled && e.statuses?.has?.(id));
+    const end = async () => {
+      if (held.length) await this.deleteEmbeddedDocuments("ActiveEffect", held.map((e) => e.id));
+      return false;
+    };
+    let value = options.value;
+    const on = options.active ?? (value !== undefined || condition.valued || !held.length);
+    if (!on || (condition.valued && value !== undefined && Number(value) <= 0)) return end();
+    if (condition.valued && value === undefined) {
+      const chosen = await promptConditionValue(id, held.length ? Number(held[0].getFlag("trg-prime", "value") ?? 1) : null);
+      if (!chosen) return undefined;
+      if (chosen.action === "remove") return end();
+      value = chosen.value;
+    }
+    return condition.lay(this, {
+      value: condition.valued ? Number(value) : 1,
+      fresh: options.fresh === true, timed: options.timed === true, force: options.force === true
+    });
   }
 
   /** Create or update the effect backing a valued condition. */
