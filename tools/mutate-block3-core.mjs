@@ -35,7 +35,7 @@ const MUTATIONS = [
   { name: "a second Versatile trait is added", file: UP, from: "  if (profile.versatile && !/\\bversatile\\b/i.test(String(out.traits ?? \"\"))) {", to: "  if (profile.versatile) {", breaks: "B7" },
   { name: "Versatile B reads as nothing", file: ATK, from: "  return { S: \"slashing\", P: \"piercing\", B: \"bludgeoning\" }[letter] ?? null;", to: "  return { S: \"slashing\", P: \"piercing\" }[letter] ?? null;", breaks: "B8" },
   { name: "the Strike's fists are untrained", file: AW, from: "  const fistData = stoneFist ? { ...trainedFist, ...stoneFist } : trainedFist;", to: "  const fistData = stoneFist ? { ...armouredFist.data, ...stoneFist } : armouredFist.data;", breaks: "B9" },
-  { name: "the trained die overrides another", file: AW, from: "  if (!damageOverride && unarmed?.damage) damageOverride = unarmed.damage;", to: "  if (unarmed?.damage) damageOverride = unarmed.damage;", breaks: "B10" },
+  { name: "the trained die overrides another", file: AW, from: "  if (!damageOverride && unarmed?.damage) {", to: "  if (unarmed?.damage) {", breaks: "B10" },
   { name: "the flat is never added", file: AW, from: "  if (unarmedFlat) formula += ` + ${unarmedFlat}`;", to: "", breaks: "B11" },
   { name: "trained fists are not magical", file: AW, from: "      || Boolean(unarmed?.magical)\n", to: "      || false\n", breaks: "B12" },
   { name: "the materials never reach the defences", file: AW, from: "...(unarmed?.materials ?? []), ...(bonded?.materials ?? [])]", to: "...(bonded?.materials ?? [])]", breaks: "B13" },

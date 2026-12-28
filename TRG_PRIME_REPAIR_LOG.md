@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0185 — BAB and criticals added one die, not the base damage (3.721.111)
+
+- **Reported by Graham**, 28 December 2026: a greatsword (2d6) at BAB +6 "should do a total damage … of 4d6. A minor critical should add 2d6, serious 4d6 and deadly 6d6."
+- **The fault:** `buildWeaponDamageFormula` added the Combat Damage Table's "+1 base" and the critical table's bonus as single dice. A one-die weapon hides it. The spells' critical (`criticalBonusDamage`) already multiplied.
+- **Creatures' printed Strikes are left alone.** 50 of Fiends & Fables' 571 store more than one die, chosen so that a die for each step gives the printed total (Fire Giant: stored 4d6, printed 6d6). All 571 carry `flags.trg-prime.statBlockWeapon`, which the rule reads.
+- **Changed:** `module/combat/attack.mjs`: `baseDamageDice`. `attack-workflow.mjs`: whose base it is (the weapon's; a rider's or trained fists' when they take its place; an extra die is no part of it). `creature-area.mjs`: the same for an area's or a fumble's blow.
+- **Harness:** `verify-fixes-3721-111` and `mutate-fixes-3721-111`.
+
 ## R-0184 — Armour never penalised a spell of several traditions (3.721.110)
 
 - **Found** in the live check of the Warmage, 28 December 2026: Shield ("arcane, ethereal") in Full Platemail took no penalty.

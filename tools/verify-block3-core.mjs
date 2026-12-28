@@ -62,7 +62,7 @@ equal("B7b a fist that already has a Versatile trait keeps its own", up.withUnar
 equal("B8 Versatile B is bludgeoning (the first B in the game)", [atk.extractVersatileType("Versatile B"), atk.extractVersatileType("Versatile P"), atk.extractVersatileType("Versatile S")], ["bludgeoning", "piercing", "slashing"]);
 const aw = read("module", "combat", "attack-workflow.mjs");
 ok("B9 the Strike's fists are the trained ones (Fist of Rock still wins)", /const trainedFist = withUnarmedProfile\(armouredFist\.data, unarmedHere\);\s*const fistData = stoneFist \? \{ \.\.\.trainedFist, \.\.\.stoneFist \} : trainedFist;/.test(aw));
-ok("B10 at damage: the die when nothing else set one", /const unarmed = unarmedProfileFor\(actor, weaponData\);\s*if \(!damageOverride && unarmed\?\.damage\) damageOverride = unarmed\.damage;/.test(aw));
+ok("B10 at damage: the die when nothing else set one", /const unarmed = unarmedProfileFor\(actor, weaponData\);\s*if \(!damageOverride && unarmed\?\.damage\) \{\n\s*damageOverride = unarmed\.damage;/.test(aw));
 ok("B11 the flat is total damage, added after the dice, and named on the card", /const unarmedFlat = Math\.max\(0, Math\.trunc\(Number\(unarmed\?\.flat\) \|\| 0\)\);\s*if \(unarmedFlat\) formula \+= ` \+ \$\{unarmedFlat\}`;/.test(aw) && /if \(unarmedFlat(?: && !replacingFlat)?\) lines\.push\(line\(`<em>\$\{unarmed\.flatLabel\}: total unarmed damage\.<\/em>`\)\);/.test(aw));
 // Re-anchored at 3.671.0: a bonded weapon's magic (Soul-Bound Weapon) follows it.
 ok("B12 a trained blow that classes as magical is a magical source", /\|\| Boolean\(unarmed\?\.magical\)\n/.test(aw));

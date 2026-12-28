@@ -715,7 +715,29 @@ export function effectiveFumbleDC(printed, { flat = 0, floored = 0 } = {}) {
   return Math.max(0, Math.max(Math.min(4, raw), raw - cut));
 }
 
-/** Bonus base damage dice from BAB (Combat Damage Table). */
+/**
+ * HOW MANY DICE ONE "BASE" IS (3.721.111, R-0185). The Combat Damage Table
+ * prints "+1 base", not "+1 die", and the critical table's bonus is of the
+ * same base damage: a greatsword's base is 2d6, so BAB +6 adds 2d6 and a
+ * serious critical 4d6 (Graham, 28 December 2026). A weapon of one die is as
+ * it always was.
+ *
+ * A PRINTED CREATURE STRIKE IS THE EXCEPTION (`flags.trg-prime.statBlockWeapon`).
+ * Its stored dice were chosen so that one die for each step gives the printed
+ * total — a Fire Giant's greatsword is stored 4d6 and prints 6d6 — so its base
+ * is still counted as one die.
+ *
+ * @param {string} damage the base damage, e.g. "2d6"
+ * @param {object} [weapon] the item it was read from, when it is that item's own
+ * @returns {number} at least 1
+ */
+export function baseDamageDice(damage, weapon = null) {
+  if (weapon?.flags?.["trg-prime"]?.statBlockWeapon === true) return 1;
+  const match = String(damage ?? "").trim().match(/^(\d*)d\d+/i);
+  return Math.max(1, Number(match?.[1] || 1));
+}
+
+/** How many times the base damage is added for BAB (Combat Damage Table: "+1 base" from 6). */
 export function bonusDamageDice(bab) {
   const value = Math.floor(Number(bab) || 0);
   if (value >= 24) return 4;
@@ -726,8 +748,8 @@ export function bonusDamageDice(bab) {
 }
 
 /**
- * The bonus damage dice a critical adds, by severity (page 203's own
- * table: Minor +1, Serious +2, Deadly +3).
+ * How many times the base damage a critical adds, by severity (page 203's
+ * own table: Minor +1, Serious +2, Deadly +3). See `baseDamageDice`.
  */
 export const CRITICAL_BONUS_DICE = Object.freeze({ minor: 1, serious: 2, deadly: 3 });
 
@@ -760,10 +782,11 @@ export const CRITICAL_BONUS_DICE = Object.freeze({ minor: 1, serious: 2, deadly:
  * @param {object} [state]
  * @param {boolean} [state.immune]
  * @param {boolean} [state.resisted]
- * @returns {number}
+ * @param {number} [state.baseDice] how many dice one base is (`baseDamageDice`)
+ * @returns {number} dice
  */
-export function criticalPrecisionDice(critical, { immune = false, resisted = false } = {}) {
-  const dice = CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0;
+export function criticalPrecisionDice(critical, { immune = false, resisted = false, baseDice = 1 } = {}) {
+  const dice = (CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0) * baseDice;
   if (!dice || immune) return 0;
   return resisted ? Math.floor(dice / 2) : dice;
 }
@@ -795,6 +818,9 @@ export function criticalPrecisionDice(critical, { immune = false, resisted = fal
  *   precision takes none of them and one resisting it takes half —
  *   decided by the caller, which is where the target's defences are
  *   known. See `criticalPrecisionDice`.
+ * @param {number|null} [options.baseDice] How many dice one "base" is, when
+ *   it is not `baseDamage`'s own count: a printed creature Strike, or a base
+ *   to which an extra die has been added. See `baseDamageDice`.
  * @returns {string} A Roll-ready formula, e.g. "2d8+2".
  */
 /**
@@ -807,14 +833,15 @@ export function criticalPrecisionDice(critical, { immune = false, resisted = fal
  * @returns {number}
  */
 export function weaponQualityDamageBonus(baseDamage, {
-  bab = 0, critical = null, quality = "standard", material = "", superiorTraits = "", criticalDice = null
+  bab = 0, critical = null, quality = "standard", material = "", superiorTraits = "", criticalDice = null, baseDice = null
 } = {}) {
   const match = String(baseDamage || "1d6").match(/^(\d*)d(\d+)([+-]\d+)?$/i);
   if (!match) return 0;
   const count = Number(match[1] || 1);
-  const dice = bonusDamageDice(bab);
+  const perBase = baseDice ?? baseDamageDice(baseDamage);
+  const dice = bonusDamageDice(bab) * perBase;
   // The same override rule as buildWeaponDamageFormula's (null is "none given").
-  const critDice = criticalDice == null ? (CRITICAL_BONUS_DICE[critical] ?? 0) : Math.max(0, Math.floor(Number(criticalDice) || 0));
+  const critDice = criticalDice == null ? (CRITICAL_BONUS_DICE[critical] ?? 0) * perBase : Math.max(0, Math.floor(Number(criticalDice) || 0));
   const mods = computeWeaponModifiers(quality, material, parseGrantList(superiorTraits));
   return Math.max(0, mods.damageBonusPerDie * (count + dice + critDice));
 }
@@ -834,14 +861,14 @@ export function itemDamageExcess(bonus, existing) {
  * material or Mighty — whatever the Strike would otherwise have passed.
  */
 export function flatReplacementFormula(dice, { critical = null, criticalDice = null } = {}) {
-  return buildWeaponDamageFormula(dice, { critical, criticalDice });
+  return buildWeaponDamageFormula(dice, { critical, criticalDice, baseDice: 1 });
 }
 
 export function buildWeaponDamageFormula(
   baseDamage,
   {
     bab = 0, critical = null, quality = "standard", material = "", superiorTraits = "",
-    mightyBonus = 0, criticalDice = null, quickDamage = false
+    mightyBonus = 0, criticalDice = null, quickDamage = false, baseDice = null
   } = {}
 ) {
   const base = String(baseDamage || "1d6");
@@ -852,13 +879,14 @@ export function buildWeaponDamageFormula(
   let faces = Number(match[2]);
   const existingFlat = match[3] ? Number(match[3]) : 0;
 
-  const dice = bonusDamageDice(bab);
+  const perBase = baseDice ?? baseDamageDice(base);
+  const dice = bonusDamageDice(bab) * perBase;
   // `Number(null)` IS 0 AND 0 IS FINITE, so the override cannot be
   // detected by asking whether it is a number — that reads "no override"
   // as "no critical dice" and silently deletes the critical from every
   // damage roll in the game.
   const critDice = criticalDice === null || criticalDice === undefined
-    ? (CRITICAL_BONUS_DICE[critical] ?? 0)
+    ? (CRITICAL_BONUS_DICE[critical] ?? 0) * perBase
     : Math.max(0, Math.floor(Number(criticalDice) || 0));
 
   const mods = computeWeaponModifiers(quality, material, parseGrantList(superiorTraits));

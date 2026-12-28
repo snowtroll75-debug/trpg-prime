@@ -22,7 +22,7 @@
  * holds what is the creature's own: the cooldown and the damage borrowed
  * from another of its abilities. Pure.
  */
-import { bonusDamageDice } from "./combat/attack.mjs";
+import { baseDamageDice, bonusDamageDice } from "./combat/attack.mjs";
 import { resizedNaturalDamage } from "./companion.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -230,12 +230,12 @@ function fallbackWeapon(fallback, size) {
   return { type: "weapon", name: String(fallback.name ?? "Fallback"), system: { damage: resized ?? String(fallback.damage), damageType: String(fallback.damageType ?? "bludgeoning") } };
 }
 
-/** A weapon's damage as the creature rolls it: base dice (+ BAB dice) + Strength. */
+/** A weapon's damage as the creature rolls it: base dice (+ its base again for each BAB step) + Strength. */
 export function weaponDamageFormula(weapon, { bab = 0, strength = 0, extraDice = 0 } = {}) {
   const base = String(weapon?.system?.damage ?? "1d6").trim();
   const m = /^(\d*)d(\d+)([+-]\d+)?$/i.exec(base);
   if (!m) return base;
-  const dice = Number(m[1] || 1) + bonusDamageDice(bab) + Math.max(0, extraDice);
+  const dice = Number(m[1] || 1) + bonusDamageDice(bab) * baseDamageDice(base, weapon) + Math.max(0, extraDice);
   const flat = (m[3] ? Number(m[3]) : 0) + (Number(strength) || 0);
   return `${dice}d${m[2]}${flat ? (flat > 0 ? `+${flat}` : `${flat}`) : ""}`;
 }

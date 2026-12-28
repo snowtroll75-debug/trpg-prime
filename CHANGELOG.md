@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.111 — 28 December 2026: "+1 base" is the whole base damage
+
+Full notes in `Reports/release-notes-3.721.111.md` (R-0185).
+
+- **BAB and criticals add the weapon's whole base damage** (R-0185). They added one die a step, so a greatsword (2d6) at BAB +6 rolled 3d6 for 4d6, and a serious critical added 2d6 for 4d6.
+- Weapons of one die, and creatures' printed Strikes, roll what they did. No migration, no compendium changes.
+
 ## 3.721.110 — 28 December 2026: a class spell added by hand, and casting in armour
 
 Full notes in `Reports/release-notes-3.721.110.md` (R-0183, R-0184).

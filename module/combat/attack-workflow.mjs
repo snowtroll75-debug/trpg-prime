@@ -10,6 +10,7 @@ import {
   armourRendingValue,
   rangeBandOf,
   attackOutcome,
+  baseDamageDice,
   bonusDamageDice,
   armourCRBypass,
   buildWeaponDamageFormula, flatReplacementFormula, itemDamageExcess, weaponQualityDamageBonus,
@@ -4213,6 +4214,8 @@ export async function rollWeaponAttack(actor, weapon, {
       // …AND A WEAPON RUNE'S EXTRA DIE (3.689.0, H21; Eldritch Arts' Leybound:
       // "deal an additional die of base damage" within 30 feet of a ley line).
       damageOverride: stoneFist?.damage ?? extraBaseDiceOverride(weaponData.damage, extraBaseDice + (brace?.extraDice ?? 0) + runeBaseDice.dice + strikeEnhancement.baseDice),
+      // An extra die leaves the weapon's own base what it was (3.721.111, R-0185).
+      extraDiceOnly: !stoneFist?.damage,
       // DEXTERITY TO A THROWN STRIKE'S DAMAGE (3.721.14, D49; Finesse Thrower).
       thrownDamageAbility: thrownAttack ? strikeEnhancement.thrownDamageAbility : "",
       thrownDamageAbilityLabel: strikeEnhancement.thrownDamageAbilityLabel,
@@ -6384,7 +6387,7 @@ async function resolveWeaponDamage(actor, weapon, options = {}) {
 async function resolveWeaponDamageInScope(
   actor,
   weapon,
-  { critical = null, glancing = false, halfDamage = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false, drIgnored = 0, drIgnoredLabel = "" } = {}
+  { critical = null, glancing = false, halfDamage = false, locationArmoured = true, armourAmended = false, distance = null, damageTypeOverride = null, damageOverride = null, extraDiceOnly = false, usedTwoHanded = false, hitLocation = null, ammo = null, ammoName = "", ammoCoat = null, powerAttack = false, sneakDice = 0, precisionDice = 0, precisionParts = null, damageRiders = [], targetSize = null, meleeDistance = null, spinBonus = null, targetTokenOverride = null, deathMarkBonus = 0, declaredBonus = 0, declaredBonusLines = [], compoundFlat = 0, compoundFlatLines = [], extraTypedDamage = [], sharedDamage = null, drWaived = false, seriesLabel = "", declaredRending = 0, declaredRendingLines = [], struckObject = "", thrownDamageAbility = "", thrownDamageAbilityLabel = "", thrownStrike = false, drIgnored = 0, drIgnoredLabel = "" } = {}
 ) {
   /*
    * WHETHER THIS BLOW TREATS ITS TARGET AS UNARMOURED (3.585.0).
@@ -6416,6 +6419,10 @@ async function resolveWeaponDamageInScope(
   // rider is what would change it. AND ONE THE CALLER'S OVERRIDE BEAT IS NOT
   // SPENT: the Strike did not use it.
   let discardedReplacement = "";
+  // WHOSE BASE THE BAB AND CRITICAL DICE MULTIPLY (3.721.111, R-0185): the
+  // weapon's own, unless other damage takes its place below. An extra die
+  // (`extraDiceOnly`) is added to the roll and is no part of the base.
+  let ownBase = !damageOverride || extraDiceOnly;
   // EXACTLY THE RIDER'S DAMAGE (3.685.0, H10; Graham: "Flat 6d6").
   let replacingFlat = false;
   {
@@ -6435,6 +6442,7 @@ async function resolveWeaponDamageInScope(
     if (replacing && damageOverride) discardedReplacement = replacing.id;
     else if (replacing) {
       damageOverride = replacing.dice;
+      ownBase = false;
       damageTypeOverride = replacing.damageType;
       replacingFlat = replacing.flat === true;
     }
@@ -6525,11 +6533,6 @@ async function resolveWeaponDamageInScope(
     damageTargetDefences?.resistances?.has?.(IMMUNITY_TOKENS.precision));
   const halveIfResisted = (n) => (precisionResisted ? Math.floor(n / 2) : n);
 
-  // THE CRITICAL BONUS DICE ARE PRECISION (page 203, R4): a creature
-  // immune to precision takes none of them, one resisting it takes half.
-  const critDiceKept = criticalPrecisionDice(critical, {
-    immune: precisionImmune, resisted: precisionResisted
-  });
   // HAND & A HALF, HELD IN TWO HANDS (3.645.0, F5 of Graham's 14 October
   // session): "This increases weapons damage as if it were a size larger."
   // The die climbs one rung of the size ladder — a Bastard Sword's 1d8
@@ -6541,7 +6544,19 @@ async function resolveWeaponDamageInScope(
   // the flat "total unarmed damage", and what the blow counts as. See
   // combat/unarmed-profile.mjs.
   const unarmed = unarmedProfileFor(actor, weaponData);
-  if (!damageOverride && unarmed?.damage) damageOverride = unarmed.damage;
+  if (!damageOverride && unarmed?.damage) {
+    damageOverride = unarmed.damage;
+    ownBase = false;
+  }
+  // HOW MANY DICE "+1 BASE" IS (3.721.111, R-0185): a greatsword's two, a
+  // longsword's one, one for a printed creature Strike. Exactly a rider's own
+  // damage (Spirit Arrow's "Flat 6d6") takes a critical's dice singly, as before.
+  const diceInBase = replacingFlat ? 1 : ownBase ? baseDamageDice(weaponData.damage, weapon) : baseDamageDice(damageOverride);
+  // THE CRITICAL BONUS DICE ARE PRECISION (page 203, R4): a creature
+  // immune to precision takes none of them, one resisting it takes half.
+  const critDiceKept = criticalPrecisionDice(critical, {
+    immune: precisionImmune, resisted: precisionResisted, baseDice: diceInBase
+  });
   // ONE BONDED WEAPON'S SCALING (3.671.0; Soul-Bound Weapon): the same
   // flat, magic and materials, for that weapon only. See unarmed-profile.mjs.
   const bonded = weaponScalingProfile(unarmedAbilityCarriers(actor), weapon, Number(actor?.system?.combat?.bab?.total ?? 0));
@@ -6580,6 +6595,7 @@ async function resolveWeaponDamageInScope(
     bab: Number(system.combat?.bab?.total ?? 0),
     critical,
     criticalDice: (drainDice || guardDice) ? 0 : critDiceKept,
+    baseDice: diceInBase,
     // QUICK DAMAGE (page 204, optional; R12).
     quickDamage: setting("quickDamage", false),
     quality: weaponData.quality || "standard",
@@ -6835,7 +6851,7 @@ async function resolveWeaponDamageInScope(
    */
   const qualityItemDamage = weaponQualityDamageBonus(damageOverride ?? weaponData.damage, {
     bab: Number(system.combat?.bab?.total ?? 0),
-    critical, criticalDice: critDiceKept,
+    critical, criticalDice: critDiceKept, baseDice: diceInBase,
     quality: weaponData.quality || "standard",
     material: weaponData.material || "",
     superiorTraits: weaponData.superiorTraits || ""
@@ -6934,7 +6950,7 @@ async function resolveWeaponDamageInScope(
   const typeLabel =
     DAMAGE_TYPES[effectiveDamageType]?.label ?? effectiveDamageType ?? "";
 
-  const displayBonusDice = replacingFlat ? 0 : bonusDamageDice(Number(system.combat?.bab?.total ?? 0));
+  const displayBonusDice = replacingFlat ? 0 : bonusDamageDice(Number(system.combat?.bab?.total ?? 0)) * diceInBase;
   const lines = [
     line(
       `<strong>${total}</strong> ${typeLabel} damage (${formula}${glancing ? ", glancing: halved" : ""}${halfDamage ? ", half damage" : ""}).`
@@ -6974,7 +6990,7 @@ async function resolveWeaponDamageInScope(
   // own expression before it was rolled, so the only place their loss
   // can be reported is here.
   {
-    const critDiceFull = CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0;
+    const critDiceFull = (CRITICAL_BONUS_DICE[String(critical ?? "").toLowerCase()] ?? 0) * diceInBase;
     if (critDiceFull && critDiceKept !== critDiceFull) {
       lines.push(line(
         `<em>${precisionImmune ? "Immune" : "Resistant"} to precision damage</em> — a critical's bonus dice `
