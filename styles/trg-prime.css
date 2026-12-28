@@ -1875,6 +1875,15 @@
     border-radius: 50%;
   }
 
+  /* One with a label is as wide as its label (R-0177): the round icon
+     button's 28px cut "+ Affliction" off at the card's edge. */
+  .trg-prime .card-heading > .gold-button {
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    white-space: nowrap;
+  }
+
   /* Tradition/PP filter row above a spell table (the Spell Book item's
      own contents list, and the Magic tab's Spells table — 3.230.5).
      Plain row-hiding via list-filters.mjs; this is just the two small

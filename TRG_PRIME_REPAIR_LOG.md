@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0177 — The "+ Affliction" button was cut off (fixed, for the next release)
+
+- **Asked by Graham**, 28 December 2026 ("Yes to both").
+- **The fault:** a heading's bare button is the 28 px round icon button, and "+ Affliction" on the Effects tab is a bare button with a label. It drew 28 px wide with its label over the card's edge.
+- **Changed:** `styles/trg-prime.css`: a labelled button in a heading takes its label's width. The icon buttons are unchanged.
+- **Live:** Test world, 28 December 2026: 97 px wide with the label whole; the icon buttons on Items, Magic Items and Effects still 28 px.
+- **Harness:** `verify-fixes-3721-45` B5.
+
 ## R-0176 — An affliction no clock can begin never began (3.721.104)
 
 - **Asked by Graham**, 28 December 2026 ("Yes please"), found while making R-0175.
