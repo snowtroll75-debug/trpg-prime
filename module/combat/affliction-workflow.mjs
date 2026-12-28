@@ -7,6 +7,7 @@ import {
   afflictionSpan,
   conditionRemovalAllowed,
   applyStageChange,
+  awaitsFirstStage,
   deadlineDue,
   exposureStartingStage,
   initialExposureOutcome,
@@ -587,7 +588,7 @@ export async function rollInitialExposureSave(actor, item) {
     ...(stageRaisedLine ? [line(stageRaisedLine)] : []),
     line(`<strong>Incubation ${incubationSaid}.</strong> No effect until it passes — page 232.`),
     line(incubationEndsAt === null
-      ? `<em>Nothing can count "${incubation.reason}" — begin it from the affliction's card when the fiction says so. It will start at <strong>Stage ${outcome.startingStage}</strong>.</em>`
+      ? `<em>Nothing can count "${incubation.reason}" — the Gamesmaster begins it, with the play button beside it on the sheet's list of afflictions. It will start at <strong>Stage ${outcome.startingStage}</strong>.</em>`
       : `<em>It will begin at <strong>Stage ${outcome.startingStage}</strong> on its own.</em>`)
   ]);
 
@@ -767,10 +768,8 @@ export async function sweepAfflictions(actor, worldTime) {
 
     if (deadlineDue(record.incubationEndsAt, worldTime)) {
       const stage = Number(item.system.currentStage ?? 0);
-      await item.update({ "system.incubating": false });
-      await setRecord(item, { incubationEndsAt: null, endsAt: await stampDuration(item) });
       said.push(`<strong>${item.name}</strong>'s incubation has passed — it begins at Stage ${stage}.`);
-      await enterStage(actor, actor.items.get(item.id) ?? item, stage);
+      await beginFirstStage(actor, item, stage);
       continue;
     }
 
@@ -785,6 +784,30 @@ export async function sweepAfflictions(actor, worldTime) {
     }
   }
   return said;
+}
+
+/** The incubation is over, however that was decided: the stage the exposure chose begins, and the duration with it. */
+async function beginFirstStage(actor, item, stage) {
+  await item.update({ "system.incubating": false });
+  await setRecord(item, { incubationEndsAt: null, endsAt: await stampDuration(item) });
+  await enterStage(actor, actor.items.get(item.id) ?? item, stage);
+}
+
+/**
+ * THE GAMESMASTER BEGINS IT (3.721.104, R-0176). Lycanthropy incubates "until
+ * full moon": the card said to begin it from the sheet, and nothing on the
+ * sheet did, so it never came.
+ *
+ * @returns {Promise<boolean>} whether it began
+ */
+export async function beginAffliction(actor, item) {
+  if (!globalThis.game?.user?.isGM) {
+    ui.notifications.warn("Only the Gamesmaster decides when an incubation has passed.");
+    return false;
+  }
+  if (!awaitsFirstStage(item?.system, recordOf(item).incubationEndsAt)) return false;
+  await beginFirstStage(actor, item, Number(item.system.currentStage));
+  return true;
 }
 
 /** Does this actor have anything for the world clock to sweep? */

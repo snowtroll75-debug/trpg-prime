@@ -139,8 +139,10 @@ import {
   itemUsesRemaining,
   useItemCharge
 } from "../uses-workflow.mjs";
+import { awaitsFirstStage } from "../afflictions.mjs";
 import {
   applyAffliction,
+  beginAffliction,
   rollAfflictionStageSave,
   rollInitialExposureSave
 } from "../combat/affliction-workflow.mjs";
@@ -370,6 +372,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       memoriseCantrip: TRGActorSheet.memoriseCantrip,
       useItemCharge: TRGActorSheet.useItemCharge,
       applyAffliction: TRGActorSheet.applyAffliction,
+      beginAffliction: TRGActorSheet.beginAffliction,
       rollInitialExposureSave: TRGActorSheet.rollInitialExposureSave,
       rollAfflictionStageSave: TRGActorSheet.rollAfflictionStageSave,
       convictionMenu: TRGActorSheet.convictionMenu,
@@ -1858,7 +1861,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           if (source.onTable) groups.spells.push(row);
         }
       }
-      else if (item.type === "affliction") groups.afflictions.push(row);
+      else if (item.type === "affliction") {
+        // Caught, and waiting for a time no clock can count (3.721.104).
+        row.canBegin = Boolean(game.user?.isGM)
+          && awaitsFirstStage(item.system, item.flags?.[SYSTEM_ID]?.affliction?.incubationEndsAt);
+        groups.afflictions.push(row);
+      }
       // A CAMPAIGN ORIGIN lives on the Description tab, not in
       // Foundations — Graham asked for it under Creature Traits, which is
       // also the card that had one line of data and half a tab to hold
@@ -2635,6 +2643,14 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     );
     if (item?.type !== "affliction") return;
     return applyAffliction(item);
+  }
+
+  static async beginAffliction(event, target) {
+    const item = this.actor.items.get(
+      target.closest("[data-item-id]")?.dataset.itemId
+    );
+    if (item?.type !== "affliction") return;
+    return beginAffliction(this.actor, item);
   }
 
   static async rollInitialExposureSave(event, target) {

@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.104 — 28 December 2026: an affliction the Gamesmaster begins
+
+Full notes in `Reports/release-notes-3.721.104.md` (R-0176).
+
+- **An affliction whose incubation is not a set time can be begun** (R-0176). Lycanthropy incubates "until full moon". Its card said to begin it from the sheet and nothing there did, so it never came. The Gamesmaster now has a play button beside it in the sheet's list of afflictions. It begins at the stage the exposure save chose, and any duration runs from then.
+- A creature's caught affliction reads "Incubating" while it waits. It read "Ready to Apply".
+- An incubation in minutes, hours or days still ends on its own. No migration, no compendium changes.
+
 ## 3.721.103 — 27 December 2026: a Partial against an affliction, and how long an affliction lasts
 
 Full notes in `Reports/release-notes-3.721.103.md` (R-0174, R-0175).

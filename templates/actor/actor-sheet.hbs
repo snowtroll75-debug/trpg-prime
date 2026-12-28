@@ -3841,7 +3841,7 @@
             <span>{{item.system.savingThrow}}</span>
             <span class="affliction-status">
               {{#if item.system.incubating}}
-                <span class="status-pill status-incubating">Ready to Apply</span>
+                <span class="status-pill status-incubating">{{#if item.system.currentStage}}Incubating{{else}}Ready to Apply{{/if}}</span>
               {{else if item.system.currentStage}}
                 <span class="status-pill status-active">Stage {{item.system.currentStage}}</span>
               {{else}}
@@ -3849,6 +3849,9 @@
               {{/if}}
             </span>
             <div class="item-controls">
+              {{#if item.canBegin}}
+                <button type="button" data-action="beginAffliction" data-tooltip="The incubation has passed: begin at Stage {{item.system.currentStage}}"><i class="fa-solid fa-play"></i></button>
+              {{/if}}
               {{#if item.system.incubating}}
                 <button type="button" data-action="applyAffliction" data-tooltip="Apply to targeted token(s) and roll initial exposure"><i class="fa-solid fa-syringe"></i></button>
               {{else if item.system.currentStage}}

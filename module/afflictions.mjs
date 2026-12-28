@@ -116,6 +116,19 @@ export function afflictionSaveDC(level, rarity = 0) {
   return levelDC(level) + raise;
 }
 
+/**
+ * Has this affliction been caught, and is it waiting for the Gamesmaster to
+ * begin it? (3.721.104, R-0176.) "Incubation until full moon" is a span no
+ * clock can count. One at stage 0 has reached nobody yet: it is the copy an
+ * exposure is made from.
+ *
+ * @param {object} system the affliction's system data
+ * @param {number|null} [incubationEndsAt] when its counted incubation ends
+ */
+export function awaitsFirstStage(system, incubationEndsAt = null) {
+  return Boolean(system?.incubating) && Number(system?.currentStage ?? 0) >= 1 && !incubationEndsAt;
+}
+
 /* ══════════════════════════════════════════════════════════════════════
  * THE CLOCKS (3.583.0; the pages 231-240 audit's D2, D3 and D4, and
  * Graham's R3, R4 and R5 of 22 September 2026).

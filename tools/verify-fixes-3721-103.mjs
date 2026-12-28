@@ -33,7 +33,7 @@ ok("A5 and an action's own Partial is kept where it has one", DG.declaredDegree(
 const wf = read("module", "combat", "affliction-workflow.mjs");
 const sweep = wf.slice(wf.indexOf("export async function sweepAfflictions("));
 ok("B1 an affliction that incubates is given no end at the exposure; one that does not is", wf.includes("    endsAt: incubates ? null : await stampDuration(item),\n"));
-ok("B2 its end is counted when the first stage begins", sweep.includes("      await setRecord(item, { incubationEndsAt: null, endsAt: await stampDuration(item) });\n"));
+ok("B2 its end is counted when the first stage begins", /async function beginFirstStage\([^)]*\) \{\n[^\n]+\n  await setRecord\(item, \{ incubationEndsAt: null, endsAt: await stampDuration\(item\) \}\);/.test(wf) && sweep.includes("await beginFirstStage(actor, item, stage);"));
 ok("B3 one still incubating cannot be over", sweep.includes("const record = item.system.incubating ? { ...recordOf(item), endsAt: null } : recordOf(item);"));
 ok("B4 nothing else restarts it", (wf.match(/await stampDuration\(item\)/g) ?? []).length === 2);
 
