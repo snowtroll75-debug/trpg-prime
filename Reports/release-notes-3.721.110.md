@@ -15,7 +15,13 @@
 
 ## Live
 
-The fault was reproduced in the world "Test" on 3.721.109, 28 December 2026, as PC Tester, on an 8th-level Warmage with its Arcane Armament in hand: Shield, picked, offered "DC +2, Battle Casting"; Mage Armour, added by hand, "DC +5"; in Full Chainmail a picked arcane spell had no armour penalty and one added by hand had +8. This release has not yet been run in Foundry.
+The fault was reproduced in the world "Test" on 3.721.109, 28 December 2026, as PC Tester, on an 8th-level Warmage with its Arcane Armament in hand: Shield, picked, offered "DC +2, Battle Casting"; Mage Armour, added by hand, "DC +5"; in Full Chainmail a picked arcane spell had no armour penalty and one added by hand had +8.
+
+On 3.721.110, the same day and world, as PC Tester, on a 7th-level Warmage with its Arcane Armament in hand:
+
+- Mage Armour, added by hand, offers "DC +2, Battle Casting" and is cast at it; it gives Arcane Momentum.
+- Shield (picked) and Mage Armour (by hand) agree: no penalty in no armour or Full Chainmail, +12 in Full Platemail.
+- Without Battle Casting, Alarm (all four traditions): arcane caster in Hide +4; ethereal in Full Platemail +12, and in Full Chainmail +8, since that suit has a helm; verdant in Hide 0, in Full Chainmail +8; divinity in Full Platemail 0. An arcane caster's Alarm in a divinity feat slot, in Full Platemail: 0.
 
 ## Checks
 

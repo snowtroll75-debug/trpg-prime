@@ -14,6 +14,7 @@
 - **The fault:** `castSpell` handed `armourCastingPenalty` the spell's whole tradition line, which was compared as one word. 298 of the core's 345 arcane spells print more than one.
 - **Ruling (Graham, the same day):** by the caster's own tradition, as "Casting in Armour" is worded.
 - **Changed:** `module/magic/armour-tradition.mjs` (new): a feat slot's tradition, an archetype's, else the caster's own, when the spell lists it. `casting.mjs`: a list left over is charged by its easiest tradition. `cast-workflow.mjs`: asks it.
+- **Live:** Test world, 28 December 2026, as PC Tester; details in the release notes.
 - **Harness:** `verify-fixes-3721-110` (D) and its mutations; `verify-fixes-3721-10`, `verify-ea-block2-core` and `mutate-ea-block2-core` re-anchored.
 
 ## R-0183 — A class spell added by hand was not the class's (3.721.110)
