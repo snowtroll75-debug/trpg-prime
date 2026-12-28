@@ -8,6 +8,15 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0181 — A sourcebook heritage's choice had no Use button (3.721.108)
+
+- **Reported by Graham**, 28 December 2026: "Numari Heritage does not allow the character to select their specialist skill."
+- **The fault:** the choice is declared on the item (`specialistChoice`) and `useBackground` asks it, but the sheet drew Use only for names in `FEAT_AUTOMATION`. The core's own ten choosers are listed there; Numari, Undgar and Taurin (Echoes of Steel) were not, and the module registers no entry for them. The grants card told the player to press a button that was not there.
+- **Changed:** `module/feats-workflow.mjs`: `declaredChoiceAutomation`, read by `hasFeatAutomation`, `featAutomationHint` and `useFeat` when no entry goes by the item's name. Foundation items only.
+- **A pick list**, asked for by Graham the same evening ("SHould be a pick list"): `specialistChoice.from` names the options and `useBackgroundSpecialistChoice` offers them as a list. Without it the text box stays. Echoes of Steel 0.22.3 carries the lists for Numari and Undgar.
+- **Live:** Test world, 28 December 2026, as Gamesmaster and as PC Tester: Numari, Undgar and Taurin; details in the release notes.
+- **Harness:** `verify-fixes-3721-108` and `mutate-fixes-3721-108`.
+
 ## R-0180 — A module can add a condition (3.721.107)
 
 - **Asked by Graham**, 28 December 2026 ("4. Yes", to the Codex's core proposal CP-9).

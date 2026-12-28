@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.108 — 28 December 2026: a heritage's choice gets its Use button
+
+Full notes in `Reports/release-notes-3.721.108.md` (R-0181).
+
+- **Numari and Undgar can choose their specialist skill, and Taurin its Verdant cantrip** (R-0181). Their card said to press Use, and the sheet drew no Use button.
+- Any race, heritage or background from a sourcebook that declares a choice now has the button.
+- A choice whose book names the options is a pick list (`specialistChoice.from`). Echoes of Steel 0.22.3 supplies the lists for Numari and Undgar. No migration, no compendium changes; a character already made gets it too.
+
 ## 3.721.107 — 28 December 2026: a module can add a condition
 
 Full notes in `Reports/release-notes-3.721.107.md` (R-0180).

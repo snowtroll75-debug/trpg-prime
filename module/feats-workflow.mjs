@@ -1,4 +1,4 @@
-import { SKILLS, WEAPON_GROUPS, blankSpecialistSkill, slugifyKey, uniqueKey } from "./config.mjs";
+import { SKILLS, WEAPON_GROUPS, blankSpecialistSkill, slugifyKey, uniqueKey, FOUNDATION_ITEM_TYPES } from "./config.mjs";
 import { bonusCheckModifier as bonusCheckModifierOf, levelDC as levelDCOf } from "./dice/resolution.mjs";
 import { generalAP } from "./combat/restricted-ap.mjs";
 import { lastStanceRoundIn, stanceStamp } from "./traits-workflow.mjs";
@@ -882,6 +882,7 @@ async function useBackgroundSpecialistChoice(actor, item, choiceOverride = null)
 
   const { planSpecialistSkills } = await import("./specialist-grants.mjs");
   const total = Math.max(1, Number(choice.count) || 1);
+  const from = (Array.isArray(choice.from) ? choice.from : []).map((name) => String(name ?? "").trim()).filter(Boolean);
 
   const storedKeys = actor.getFlag(SYSTEM_ID, "backgroundChoiceKeys")?.[item.id];
   // Per-SLOT memory, as an array. A single remembered key meant Scholar's
@@ -907,7 +908,11 @@ async function useBackgroundSpecialistChoice(actor, item, choiceOverride = null)
     const currentLabel = String(skills[keys[pass]]?.label ?? "");
     // Pre-filled with this slot's current answer, so editing the second
     // doesn't mean retyping the first from memory.
-    const answer = await enterText(item.name, prompt, choice.placeholder ?? "", currentLabel);
+    // A PRINTED LIST IS PICKED FROM, NOT TYPED (3.721.108, R-0181; Graham:
+    // "Should be a pick list"). `from` holds the names the book allows.
+    const answer = from.length
+      ? await chooseFromList(item.name, prompt, from.map((name) => [esc(name), esc(name)]), esc(currentLabel))
+      : await enterText(item.name, prompt, choice.placeholder ?? "", currentLabel);
     // Cancelling a slot means "leave this one as it is" — it does not
     // abandon the slots after it.
     if (!answer) { answers.push(currentLabel || null); continue; }
@@ -8405,6 +8410,25 @@ async function useDivineAspectAll(actor, item) {
 const OWN_NAMESPACE_TYPES = new Set(["divine-aspect", "wizard-school", "creature-type"]);
 
 /**
+ * A CHOICE A RACE, HERITAGE OR BACKGROUND DECLARES (3.721.108, R-0181).
+ *
+ * The choice is data on the item, and `useBackground` asks whatever it
+ * declares. But the button was drawn by NAME, so a sourcebook's heritage
+ * nobody had also listed in FEAT_AUTOMATION (Numari, Undgar, Taurin) was told
+ * "press Use" by its own grants card and had no Use to press. Read off the
+ * item now. An entry under the item's name still wins. PURE.
+ */
+const DECLARED_CHOICE_FLAGS = ["specialistChoice", "skillChoice", "spellChoice", "specialistAlternative"];
+function declaredChoiceAutomation(item) {
+  if (!FOUNDATION_ITEM_TYPES.includes(item?.type)) return null;
+  const flags = item.flags?.[SYSTEM_ID] ?? {};
+  const declared = DECLARED_CHOICE_FLAGS.filter((key) => flags[key] && typeof flags[key] === "object");
+  if (!declared.length) return null;
+  const labels = declared.map((key) => String(flags[key].label ?? "").trim()).filter(Boolean);
+  return { hint: labels.length ? `Choose: ${labels.join("; ")}.` : `Make the choice ${item.name} gives you.`, use: useBackground };
+}
+
+/**
  * Whether a feat (or an item whose whole type is automated) has a Use action.
  * Given the item (3.721.65, R-0127), a name two modules share answers for the
  * item's own variant: a passive variant has nothing to press.
@@ -8413,7 +8437,7 @@ export function hasFeatAutomation(name, type = "", item = null) {
   if (type && type in TYPE_AUTOMATION) return true;
   if (OWN_NAMESPACE_TYPES.has(type)) return false;
   const entry = FEAT_AUTOMATION[normalise(name)];
-  if (!entry) return false;
+  if (!entry) return Boolean(declaredChoiceAutomation(item));
   return featAutomationVariantFor(entry, item)?.passive !== true;
 }
 
@@ -8673,6 +8697,7 @@ export function featAutomationHint(name, type = "", item = null) {
   return FEAT_AUTOMATION[normalise(name)]?.hint
     ?? PASSIVE_AUTOMATION[normalise(name)]
     ?? queuedPassiveAutomation().get(normalise(name))
+    ?? declaredChoiceAutomation(item)?.hint
     ?? "";
 }
 
@@ -8836,7 +8861,7 @@ export async function useFeat(actor, item) {
 async function useFeatNow(actor, item) {
   // The type table wins. An aspect named War must not be driven by a
   // feat that happens to share its name.
-  const automation = TYPE_AUTOMATION[item?.type] ?? FEAT_AUTOMATION[normalise(item?.name)];
+  const automation = TYPE_AUTOMATION[item?.type] ?? FEAT_AUTOMATION[normalise(item?.name)] ?? declaredChoiceAutomation(item);
 
   // A Creature Codex ability that prints an Action line gets a card of
   // its own cost, trigger and ladder. Checked AFTER the two tables, so a
