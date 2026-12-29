@@ -6,4 +6,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026. On a character and a creature, at sheet widths of 1,010 and 760 px, each button is 38 px high with 8 px above and below its text.
