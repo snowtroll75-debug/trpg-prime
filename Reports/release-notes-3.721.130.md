@@ -8,4 +8,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with Fiends & Fables 0.50.9. On opening, the Marilith's Tail took its picture, and so did a temporary Roc's Bite and the copy of its Claw held by an unlinked token. The Roc's hand-chosen Wing picture and a hand-made creature's Claw were left alone. The temporary creatures and scene were deleted.
