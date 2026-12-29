@@ -30,7 +30,7 @@ eq("A5 the assembly's own parts are not added to", (() => { const r = assembledC
 eq("B1 the line", castingDCHtml(promptCastingDC(assembledCastingDC({ totalPP: 6, casterLevel: 9, defensive: true, eloquence: true }), { totalPP: 6 })), '<strong>Casting DC 23</strong><span class="trg-cast-dc-parts">19 for 6 PP, Defensive Casting +5, Eloquence −1</span>');
 ok("B2 a module's label is escaped", castingDCHtml({ dc: 1, parts: [{ label: "<img>", value: 1 }] }).includes("&lt;img&gt;"));
 
-const offers = [{ key: "a", label: "Trickery", required: false, castingDC: 2 }, { key: "b", label: "Circle", required: true, castingDC: -1 }, { key: "c", label: "True name", required: false }];
+const offers = [{ key: "a", label: "Trickery (+2 to the casting DC)", required: false, castingDC: 2 }, { key: "b", label: "Circle: DC −1", required: true, castingDC: -1 }, { key: "c", label: "True name", required: false }];
 eq("C1 a ticked option's amount and a required one's; not an unticked one's, nor one that says none", [castOptionDCParts(offers, {}), castOptionDCParts(offers, { "castOption-a": true, "castOption-c": true })], [[{ label: "Circle", value: -1 }], [{ label: "Trickery", value: 2 }, { label: "Circle", value: -1 }]]);
 
 const cw = read("module", "magic", "cast-workflow.mjs");

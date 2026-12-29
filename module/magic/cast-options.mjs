@@ -125,10 +125,14 @@ export function takenCastOptions(offered, form) {
   return (offered ?? []).filter((o) => o.required || Boolean(form?.[castOptionField(o.key)])).map((o) => o.key);
 }
 
-/** The Casting DC parts of the options ticked so far, for the prompt's own figure. Pure. */
+/**
+ * The Casting DC parts of the options ticked so far, for the prompt's own figure.
+ * Named by the offer's name alone: "Spell Trickery (+2 to the casting DC)" says
+ * its amount in the label already. Pure.
+ */
 export function castOptionDCParts(offered, form) {
   const taken = new Set(takenCastOptions(offered, form));
-  return (offered ?? []).filter((o) => taken.has(o.key) && o.castingDC).map((o) => ({ label: o.label, value: o.castingDC }));
+  return (offered ?? []).filter((o) => taken.has(o.key) && o.castingDC).map((o) => ({ label: o.label.split(/\s*[(:]/)[0].trim() || o.label, value: o.castingDC }));
 }
 
 /**
