@@ -7,4 +7,4 @@
 
 ## Live
 
-Not yet installed. The same rules were tried in the Test world by adding them to the page.
+Test world, 29 December 2026 (Foundry build 371), on a temporary party since deleted: a 46-character name stayed in its column, cut, with the whole name on hover; a creature on the Encounter tab sat level with its row.
