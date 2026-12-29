@@ -7,4 +7,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with all five modules: 100 backgrounds of 100 show their portrait and each picture loads. On temporary characters, since deleted, a Magical Artisan with the plain book and a Funeral Cantor with the borrowed picture took their portraits when the world opened; a Norsca with a picture chosen by hand kept it.

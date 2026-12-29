@@ -20,7 +20,7 @@ ok("A3 a chosen picture, or the portrait itself, is left alone", ["worlds/mine/m
 ok("A4 with no portrait to take, nothing changes", take("icons/svg/book.svg", "background", { img: "icons/svg/book.svg" }) === "" && take("icons/svg/book.svg", "background", null) === "");
 ok("A5 a race still gives up the grey figure, and not the book", take("icons/svg/mystery-man.svg", "race") === entry.img && take("icons/svg/book.svg", "race") === "");
 const art = fs.readdirSync(path.join(SYSTEM_ROOT, "assets", "backgrounds"));
-ok("A6 the core's 42 pictures are there, the new ones", art.length === 42 && art.every((f) => { const b = fs.readFileSync(path.join(SYSTEM_ROOT, "assets", "backgrounds", f)); return b.readUInt32BE(16) === 256 && b.readUInt32BE(20) === 256; }));
+ok("A6 the core's 42 pictures are there, the new ones", art.length === 42 && art.every((f) => { const b = fs.readFileSync(path.join(SYSTEM_ROOT, "assets", "backgrounds", f)); return b.length > 50000 && b.readUInt32BE(16) === 256 && b.readUInt32BE(20) === 256; }));
 
 {
   const v = (s) => String(s).split(".").reduce((n, x) => n * 1000 + Number(x), 0);
