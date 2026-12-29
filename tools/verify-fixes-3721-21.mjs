@@ -75,7 +75,7 @@ const sw = read("module", "magic", "sustain-workflow.mjs");
 ok("B3 both lists of threatened spells read it: the hurt creature's own, and those it sustains for others",
   /getActiveSpells\(actor\)\.filter\(\(entry\) => interruptedByDamage\(entry\) && !sustainerOf\(entry\)\);/.test(sw)
   && /getActiveSpells\(caster\)\.filter\(\(e\) => interruptedByDamage\(e\) && sustainerOf\(e\)\?\.uuid === uuid\);/.test(sw));
-ok("B4 the entry takes it from the spell as cast" /* re-scoped at 3.721.74: or its Sustain only adds (R-0129) */, /castingDC: ritual \? dc : readDC,\n(        \/\/[^\n]*\n)+        uninterrupted: spell\.flags\?\.\[SYSTEM_ID\]\?\.sustainUninterrupted === true( \|\| sustainOnlyAdds\(spellData\))?,/.test(read("module", "magic", "cast-workflow.mjs")));
+ok("B4 the entry takes it from the spell as cast" /* re-scoped at 3.721.74: or its Sustain only adds (R-0129) */, /concentrationDC: ritual \? dc : readDC,\n(        \/\/[^\n]*\n)+        uninterrupted: spell\.flags\?\.\[SYSTEM_ID\]\?\.sustainUninterrupted === true( \|\| sustainOnlyAdds\(spellData\))?,/.test(read("module", "magic", "cast-workflow.mjs")));
 const apif = read("module", "module-api-workflow.mjs");
 ok("B5 castInnateOnce marks the cast only when asked to",
   /castInnateOnce: async \(actor, spellData, \{ ability = "", tradition = "", allowance = 0, uninterrupted = false \} = \{\}\) => \{/.test(apif)

@@ -435,7 +435,7 @@ export async function setActiveSpells(actor, entries) {
  * Register a newly-cast spell that keeps running (sustained and/or PP-locked).
  * Returns the entry (its id is the castId stamped on the spell's effects).
  */
-export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null, sustained = false, sustainType = null, castRound = null, targets = [], dismissible = false, singleCasting = false, ends = null, castingDC = 0, sustainChoices = [], linger = null, uninterrupted = false }) {
+export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null, sustained = false, sustainType = null, castRound = null, targets = [], dismissible = false, singleCasting = false, ends = null, castingDC = 0, concentrationDC = null, sustainChoices = [], linger = null, uninterrupted = false }) {
   const entry = {
     id,
     name,
@@ -455,6 +455,8 @@ export async function registerActiveSpell(actor, { id, name, pp = 0, lock = null
     // than asking the player to find a card that has scrolled away. The
     // same courtesy R9 added for an interrupted cast.
     castingDC: Number(castingDC) || 0,
+    // What its Spell Concentration check is made against (3.721.114, R-0192).
+    concentrationDC: Number(concentrationDC ?? castingDC) || 0,
     // DAMAGE DOES NOT INTERRUPT IT (3.721.21; Echoes of Steel's Inspiring
     // Tale, Graham's ruling of 5 December 2026: "not magical: your own
     // inspiration", so no Spell Concentration check when the teller is hurt).

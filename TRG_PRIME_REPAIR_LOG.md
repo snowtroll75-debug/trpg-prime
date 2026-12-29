@@ -11,7 +11,7 @@
 ## R-0192 — A Specialist Spell's Spell Concentration DC (3.721.114)
 
 - **Ruling (Graham, 29 December 2026: "Yes"):** when a caster is hit during extra casting time, the Spell Concentration check is made against the DC the casting would be read against, a Specialist Spell's Very Easy step (-5) taken off.
-- **Changed:** `cast-workflow.mjs` hands `awaitPendingCast` that DC. A sustained spell's entry carries it too (Graham, the same day: "Yes"); one sustained since before the update keeps the DC it was cast with.
+- **Changed:** `cast-workflow.mjs` hands `awaitPendingCast` that DC. A sustained spell's entry carries it too (Graham, the same day: "Yes"); one sustained since before the update keeps the DC it was cast with. It is a figure of its own (`concentrationDC`): the entry's `castingDC` is also what a second polymorph must beat to counter the first, which no ruling changed.
 
 ## R-0191 — Standing rules in the Casting DC (3.721.114)
 

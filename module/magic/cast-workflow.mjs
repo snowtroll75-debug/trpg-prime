@@ -6675,10 +6675,13 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
         // CARRIED SO AN INTERRUPTION CAN ASK FOR IT (3.585.0). `dc` is
         // this cast's Casting DC, already computed far above; a
         // sustained spell interrupted by damage rolls Spell
-        // Concentration against it. A Specialist Spell's is the reduced one
-        // (3.721.114, R-0192; Graham, 29 December 2026: "Yes"); a ritual's
-        // check takes no such step.
-        castingDC: ritual ? dc : readDC,
+        // Concentration against it.
+        castingDC: dc,
+        // A SPECIALIST SPELL'S SPELL CONCENTRATION IS AGAINST THE REDUCED DC
+        // (3.721.114, R-0192; Graham, 29 December 2026: "Yes"). Kept beside
+        // the Casting DC, which a second polymorph is still countered
+        // against. A ritual's check takes no such step.
+        concentrationDC: ritual ? dc : readDC,
         // DAMAGE DOES NOT INTERRUPT IT (3.721.21): said by the spell as cast;
         // or its Sustain only adds to a spell whose clock runs anyway
         // (3.721.67, R-0129: Protective Ward, Blink, Luminance).

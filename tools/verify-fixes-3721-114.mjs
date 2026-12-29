@@ -37,7 +37,8 @@ ok("B5 the API hands it to modules", read("module", "module-api-workflow.mjs").i
 const pw = read("module", "magic", "pending-cast-workflow.mjs");
 ok("C1 an interruption's Spell Concentration is against the DC the roll is read against", cw.includes("      dc: readDC\n    });") && pw.includes("increments, unit, size, bonus, dc, handle, castAP,") && pw.includes('data-dc="${record.dc}"'));
 
-ok("C2 and a sustained spell's; a ritual's check has no Specialist step", cw.includes("        castingDC: ritual ? dc : readDC,\n"));
+ok("C2 and a sustained spell's; a ritual's check has no Specialist step; the Casting DC a polymorph is countered against is kept as it was", cw.includes("        castingDC: dc,\n") && cw.includes("        concentrationDC: ritual ? dc : readDC,\n") && read("module", "trait-rules-workflow.mjs").includes("entry?.entry?.castingDC"));
+ok("C3 it is recorded, and read; a spell sustained since before keeps its own", read("module", "magic", "active-spells.mjs").includes("concentrationDC: Number(concentrationDC ?? castingDC) || 0,") && read("module", "magic", "sustain-workflow.mjs").includes("{ dc: Number(entry.concentrationDC ?? entry.castingDC) || 0 }"));
 
 {
   const v = (s) => String(s).split(".").reduce((n, x) => n * 1000 + Number(x), 0);

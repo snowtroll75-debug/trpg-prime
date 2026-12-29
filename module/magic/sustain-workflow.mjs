@@ -501,7 +501,7 @@ async function interruptSustained(actor, entries) {
     ui.notifications.info(
       `${actor.name} is interrupted — ${entry.name} ends unless a Spell Concentration check is made.`
     );
-    const result = await rollSpellConcentration(actor, { dc: Number(entry.castingDC) || 0 });
+    const result = await rollSpellConcentration(actor, { dc: Number(entry.concentrationDC ?? entry.castingDC) || 0 });
     if (result?.outcome?.maintains) continue;
     await endActiveSpell(actor, entry.id, { dismissed: false });
     ended.push(entry.name);
