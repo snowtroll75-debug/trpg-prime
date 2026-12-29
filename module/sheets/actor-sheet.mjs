@@ -569,7 +569,10 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static PARTS = {
     form: {
-      template: "systems/trg-prime/templates/actor/actor-sheet.hbs"
+      template: "systems/trg-prime/templates/actor/actor-sheet.hbs",
+      // THE TAB KEEPS ITS PLACE (3.721.122): every change to the actor draws
+      // the sheet again, and it jumped to the top, away from the next item.
+      scrollable: [".sheet-tab-panel.active"]
     }
   };
 

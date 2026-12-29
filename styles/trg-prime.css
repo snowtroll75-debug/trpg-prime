@@ -2420,6 +2420,22 @@
     width: 100%;
   }
 
+  .trg-prime .gold-button[data-action="sendToParty"] {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  /* On a narrow sheet the button goes to a second line, not off the edge. */
+  .trg-prime .section-heading:has(> [data-action="sendToParty"]) {
+    flex-wrap: wrap;
+  }
+
+  /* Foundry stripes every table grey; dark text cannot be read on it. */
+  .trg-prime .send-list tr {
+    background: transparent !important;
+  }
+
   .trg-prime .send-list {
     max-height: 420px;
     overflow-y: auto;

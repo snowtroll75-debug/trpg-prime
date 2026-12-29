@@ -23,6 +23,7 @@ const MUTATIONS = [
   { file: PT, name: "a player's deposit can be silent", from: "if (!(request.quiet && requesterIsGM))", to: "if (!request.quiet)", breaks: "C2" },
   { file: SH, name: "the rows are marked too late", from: "    markDraggable(this.element, this.actor);\n    super._onRender?.(context, options);", to: "    super._onRender?.(context, options);\n    markDraggable(this.element, this.actor);", breaks: "C3" },
   { file: SH, name: "anyone who can look can drag", from: "    return this.document.isOwner;\n  }\n\n  async _onFirstRender", to: "    return true;\n  }\n\n  async _onFirstRender", breaks: "C4" },
+  { file: SH, name: "the sheet jumps to the top after every item", from: 'scrollable: [".sheet-tab-panel.active"]', to: "scrollable: []", breaks: "C9" },
   { file: PH, name: "the party's rows cannot be picked up", from: "loot-row draggable", to: "loot-row", breaks: "C6" },
   { file: AD, name: "the drop is not asked about", from: "if (await moveDroppedItem(actor, item, meaning)) return null;", to: "", breaks: "C8" }
 ];

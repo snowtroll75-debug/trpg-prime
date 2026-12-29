@@ -62,6 +62,7 @@ ok("C4 only an owner may drag from it", /_canDragStart\(selector\) \{\s*return t
 ok("C5 the menu is made once, with the hook modules add to", /async _onFirstRender\(context, options\) \{[^}]*_createContextMenu\(\(\) => itemMenuOptions\(this\), ITEM_ROWS, \{ hookName: ITEM_MENU_HOOK/.test(sheet) && (sheet.match(/_onFirstRender\(context, options\) \{/g) ?? []).length === 1);
 ok("C6 the party's rows are draggable", read("templates", "actor", "party-sheet.hbs").includes('<tr class="loot-row draggable" data-item-id'));
 ok("C7 the button is on the Items tab and wired", read("templates", "actor", "actor-sheet.hbs").includes('data-action="sendToParty"') && sheet.includes("sendToParty: TRGActorSheet.sendToParty,"));
+ok("C9 the open tab keeps its place when the sheet is drawn again", sheet.includes('scrollable: [".sheet-tab-panel.active"]'));
 const add = read("module", "item-add-workflow.mjs");
 ok("C8 the drop is asked about before anything is added, after a re-sort is let through", add.indexOf("return foundryDrop();") < add.indexOf("const meaning = dropMeaning(") && add.indexOf("const meaning = dropMeaning(") > 0 && add.includes("if (await moveDroppedItem(actor, item, meaning)) return null;"));
 
