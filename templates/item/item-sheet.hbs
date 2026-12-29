@@ -422,8 +422,15 @@
         <h2>Gear</h2>
         <div class="field-grid two-column">
           <label><span>Slot</span><input type="text" name="system.slot" value="{{system.slot}}" data-tooltip="e.g. head, hands, feet, waist, neck, ring. Used to flag duplicate-slot items (Chapter 11) — rings are exempt."></label>
+          {{#if chargedItem}}
+          {{!-- A CHARGED ITEM'S PP IS ONE NUMBER (3.721.121, R-0199). The pair's
+                boxes here wrote an empty pair over it at any edit. --}}
+          <label><span>Power Points Held</span><input type="number" name="system.uses" value="{{system.uses}}" min="0"></label>
+          <label><span>Maximum Power Points</span><input type="number" name="flags.trg-prime.chargedItem.maximumPP" value="{{chargedItem.maximumPP}}" min="0"></label>
+          {{else}}
           <label><span>Uses</span><input type="number" name="system.uses.value" value="{{system.uses.value}}"></label>
           <label><span>Maximum</span><input type="number" name="system.uses.max" value="{{system.uses.max}}"></label>
+          {{/if}}
           <label><span>Size</span><input type="text" name="system.itemSize" value="{{system.itemSize}}" data-tooltip="How big the object is, for the hand requirement (Chapter 6). Letters and words both work — L and Large mean the same thing. Some entries carry more than a size (S/1h, S/2h); a dropdown was tried at 3.368.0 and would have quietly rewritten those."></label>
           <label><span>Item Level</span><input type="number" name="system.itemLevel" value="{{system.itemLevel}}"></label>
           <label><span>Hands Required</span><input type="number" name="system.heldHands" value="{{system.heldHands}}" min="0" max="2" data-tooltip="How many hands this item needs while equipped/in use — 0 if it doesn't need a hand at all (most gear)."></label>

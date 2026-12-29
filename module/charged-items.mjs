@@ -193,6 +193,35 @@ export function warpCeiling({ kind, level, maximumPP, flexible = false } = {}) {
   return { allowed: false, ceiling: 0, reason: `nothing lets a ${key || "charged item"} be warped` };
 }
 
+/**
+ * THE PP A CHARGED ITEM HOLDS, FROM WHATEVER IS STORED (3.721.121, R-0199).
+ *
+ * `system.uses` is one number on a charged item and a `{value, max}` pair on
+ * other gear. Both are type `gear`, and the item sheet drew the pair's two
+ * boxes for both, so any edit to a wand's sheet wrote an empty pair over its
+ * PP. The Items tab then read "NaN/12 PP"; a release from it was never
+ * refused, and that or a daily recharge stored NaN, which is kept as null and
+ * read as 0. Reported by Graham, 29 December 2026, with a picture.
+ *
+ * A number is itself, 0 included. A pair somebody filled in gives its value.
+ * Where nothing usable is left the true charge is gone, and the item is taken
+ * as full.
+ *
+ * @param {*} uses the stored `system.uses`
+ * @param {number} maximumPP the item's maximum
+ * @returns {number}
+ */
+export function storedCharge(uses, maximumPP) {
+  const full = Math.max(0, Math.floor(Number(maximumPP) || 0));
+  const whole = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.max(0, Math.floor(Number(v))));
+  if (uses !== null && typeof uses === "object") {
+    const value = whole(uses.value);
+    // The template's own empty pair is `{value: 0, max: 0}`: nobody's figure.
+    return value || (value === 0 && whole(uses.max)) ? value : full;
+  }
+  return whole(uses) ?? full;
+}
+
 /** Which cost column a kind of charged item reads. */
 export function chargedItemKind(kind) {
   const key = String(kind ?? "").trim().toLowerCase();

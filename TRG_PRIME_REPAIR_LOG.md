@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0199 — Charged items reading "NaN/12 PP" (3.721.121)
+
+- **Reported by Graham**, 29 December 2026, with a picture: "Why do some have NaN displayed."
+- **The fault:** a charged item keeps its PP as one number in `system.uses`; other gear keeps a `{value, max}` pair in the same field. The item sheet drew the pair's boxes for all gear, so any edit to a wand's sheet stored `{value: null, max: null}` over its PP.
+- **What followed:** nothing compared with NaN is refused, so the item cast for nothing. A release or a daily recharge then stored NaN, kept as null and read as 0.
+- **Changed:** `storedCharge` (`charged-items.mjs`) reads one number from whatever is stored, in the item's own preparation, so every reader (core and modules) is right without a migration; the next spend stores the number. The item sheet has one box for the PP held and one for the maximum.
+- **What was lost is lost:** a wiped item reads as full.
+
 ## R-0198 — The character sheet, reviewed (3.721.120)
 
 - **Asked by Graham**, 29 December 2026: "examine the sheet and offer any suggestions that you have to make it better", and of the eight put to him, "Lets do them all". Equipped weapons only on the Attacks card, as recommended.

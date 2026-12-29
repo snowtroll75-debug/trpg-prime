@@ -250,6 +250,8 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     }
 
     context.isGear = this.item.type === "gear";
+    // One number, and the maximum on its flag; other gear has a pair (R-0199).
+    context.chargedItem = this.item.flags?.["trg-prime"]?.chargedItem ?? null;
     // A BUILT WONDROUS ITEM CAN BE EDITED (3.721.56, R-0117; Graham's ruling
     // 11): the builder reopens on what it was built from.
     context.builtWondrous = context.isGear && this.item.flags?.["trg-prime"]?.builtItem?.kind === "wondrous";

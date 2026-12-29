@@ -1,3 +1,4 @@
+import { storedCharge } from "../charged-items.mjs";
 import { isCompanion, resizedNaturalDamage } from "../companion.mjs";
 import { weaponUsage } from "../weapon-rune-usage.mjs";
 import { runeKindOf } from "../rune-bearing.mjs";
@@ -412,6 +413,13 @@ export class TRGItem extends Item {
     // CODEX INHERITANCE (3.631.0): a Codex ability's copy takes its entry's
     // declarations before anything derives from them. See codex-inheritance.mjs.
     applyCodexInheritance(this);
+    // A CHARGED ITEM'S PP IS ONE NUMBER (3.721.121, R-0199), whatever an older
+    // item sheet left there. Here, so that everything that reads it is right;
+    // the next spend or recharge stores the number. See `storedCharge`.
+    const charged = this.flags?.["trg-prime"]?.chargedItem;
+    if (charged && this.system && Number.isFinite(Number(charged.maximumPP))) {
+      this.system.uses = storedCharge(this.system.uses, charged.maximumPP);
+    }
   }
 
   prepareDerivedData() {

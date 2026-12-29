@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.121 — 29 December 2026: a charged item's PP
+
+Full notes in `Reports/release-notes-3.721.121.md` (R-0199).
+
+- **"NaN/12 PP" on wands and staves is gone.** Editing a charged item in its own window had wiped its charge, after which it could be cast from without running out.
+- **An item already wiped reads as full**, as its true charge is lost. The GM may set it: the item's window now has Power Points Held and Maximum Power Points.
+- No migration, no compendium changes.
+
 ## 3.721.120 — 29 December 2026: the character sheet, reviewed
 
 Full notes in `Reports/release-notes-3.721.120.md` (R-0198).
