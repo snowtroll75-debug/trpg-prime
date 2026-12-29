@@ -1,3 +1,25 @@
-2026/12/27-12:44:44.385531 7f79213fd6c0 Recovering log #554955
-2026/12/27-12:44:44.386780 7f79213fd6c0 Delete type=0 #554955
-2026/12/27-12:44:44.386791 7f79213fd6c0 Delete type=3 #554954
+2026/12/29-17:24:47.586379 7f545ffff6c0 Recovering log #554959
+2026/12/29-17:24:47.586510 7f545ffff6c0 Level-0 table #554961: started
+2026/12/29-17:24:47.587163 7f545ffff6c0 Level-0 table #554961: 17492 bytes OK
+2026/12/29-17:24:47.587692 7f545ffff6c0 Delete type=3 #554958
+2026/12/29-17:24:47.587754 7f545ffff6c0 Delete type=0 #554959
+2026/12/29-17:24:47.588403 7f545effd6c0 Level-0 table #554964: started
+2026/12/29-17:24:47.588425 7f545effd6c0 Level-0 table #554964: 0 bytes OK
+2026/12/29-17:24:47.588644 7f545effd6c0 Delete type=0 #554962
+2026/12/29-17:24:47.588749 7f545effd6c0 Manual compaction at level-0 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at '!items.effects!nqvygXQbwK4fIZCb.dmweBYPU7OMW0hdp' @ 51114 : 1
+2026/12/29-17:24:47.588754 7f545effd6c0 Compacting 2@0 + 1@1 files
+2026/12/29-17:24:47.589339 7f545effd6c0 Generated table #554965@0: 32 keys, 19350 bytes
+2026/12/29-17:24:47.589351 7f545effd6c0 Compacted 2@0 + 1@1 files => 19350 bytes
+2026/12/29-17:24:47.589482 7f545effd6c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/12/29-17:24:47.589518 7f545effd6c0 Delete type=2 #554961
+2026/12/29-17:24:47.589690 7f545effd6c0 Delete type=2 #554940
+2026/12/29-17:24:47.589823 7f545effd6c0 Delete type=2 #554942
+2026/12/29-17:24:47.589914 7f545effd6c0 Manual compaction at level-0 from '!items.effects!nqvygXQbwK4fIZCb.dmweBYPU7OMW0hdp' @ 51114 : 1 .. '~' @ 0 : 0; will stop at (end)
+2026/12/29-17:24:47.589945 7f545effd6c0 Manual compaction at level-1 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at '!items.effects!nqvygXQbwK4fIZCb.dmweBYPU7OMW0hdp' @ 51114 : 1
+2026/12/29-17:24:47.589947 7f545effd6c0 Compacting 1@1 + 1@2 files
+2026/12/29-17:24:47.594317 7f545effd6c0 Generated table #554966@1: 830 keys, 332797 bytes
+2026/12/29-17:24:47.594328 7f545effd6c0 Compacted 1@1 + 1@2 files => 332797 bytes
+2026/12/29-17:24:47.594728 7f545effd6c0 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/12/29-17:24:47.594789 7f545effd6c0 Delete type=2 #554965
+2026/12/29-17:24:47.594973 7f545effd6c0 Delete type=2 #554295
+2026/12/29-17:24:47.595133 7f545effd6c0 Manual compaction at level-1 from '!items.effects!nqvygXQbwK4fIZCb.dmweBYPU7OMW0hdp' @ 51114 : 1 .. '~' @ 0 : 0; will stop at (end)

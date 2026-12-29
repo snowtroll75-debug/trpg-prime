@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0206 — Archetype portraits (3.721.128)
+
+- **Asked for by Graham**, 29 December 2026, with 132 pictures: "archetypes next".
+- **The core:** 28 at `assets/archetypes/`, set on `packs/feats` by `tools/data-fixes.json` (`archetype-portrait-*`).
+- **The books:** 107, at `assets/archetypes/` in each. The core and Dreams & Shadows each have a Language Master and share its picture. "Shadow Initiate" is Dreams & Shadows' Shadow Ethereal, renamed by Graham in December; Eldritch Arts' Shadow Initiate is a racial feat and keeps its own. Pillars of Faith's Undead Hunter and Undead Liege had none supplied and show the Inquisitor's and the Grave Pact's.
+- **On characters:** `sourcebook-icons.mjs`, over a placeholder or the book's own earlier picture.
+
 ## R-0205 — Background portraits (3.721.127)
 
 - **Asked for by Graham**, 29 December 2026, with 98 pictures: "please move onto backgrounds".

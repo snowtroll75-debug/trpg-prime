@@ -14,7 +14,7 @@ const MUTATIONS = [
   { file: SI, name: "a chosen class picture is lost", from: 'held === "icons/svg/book.svg" ||', to: "true ||", breaks: "A3" },
   { file: SI, name: "a class with no portrait is changed", from: 'img.includes("/assets/class-portraits/") && ', to: "", breaks: "A4" },
   { file: SI, name: "a core race is changed", from: 'if (!img.startsWith("modules/")) return "";', to: "", breaks: "A5" },
-  { file: SI, name: "a core character keeps the old picture", from: ' && item.type !== "class")', to: ")", breaks: "A7" }
+  { file: SI, name: "a core character keeps the old picture", from: ' && !["class", "feat"].includes(item.type))', to: ")", breaks: "A7" }
 ];
 
 function run() {

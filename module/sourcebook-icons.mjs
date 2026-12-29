@@ -22,6 +22,9 @@
  *
  * AND A SOURCEBOOK'S BACKGROUNDS (3.721.127, R-0205), as its races. The core's
  * own are new pictures in the old files, so nothing on a character changes.
+ *
+ * AND ARCHETYPES (3.721.128, R-0206), on the feat that begins each, the core's
+ * as well: over a placeholder, or the book's own earlier picture.
  */
 import { isActingGM } from "./acting-gm.mjs";
 
@@ -42,6 +45,7 @@ export function sourcebookIconFor(item, entry) {
   const held = String(item?.img ?? "");
   if (!img || img === held) return "";
   if (item?.type === "class") return img.includes("/assets/class-portraits/") && (held === "icons/svg/book.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)) ? img : "";
+  if (item?.type === "feat" && img.includes("/assets/archetypes/")) return PLACEHOLDER.test(held) || (img.startsWith("modules/") && held.startsWith(`${img.split("/").slice(0, 2).join("/")}/assets/`)) ? img : "";
   if (!img.startsWith("modules/")) return "";
   const plain = PLAIN[item?.type];
   if (plain) return held === plain || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`) ? img : "";
@@ -53,8 +57,8 @@ function iconUpdates(items) {
   const out = [];
   for (const item of Array.from(items ?? [])) {
     const parts = String(item?._stats?.compendiumSource ?? "").match(/^Compendium\.([^.]+\.[^.]+)\.Item\.([^.]+)$/);
-    // Of the core's own packs only the classes: its other pictures are not new.
-    if (!parts || (parts[1].startsWith(`${SYSTEM_ID}.`) && item.type !== "class")) continue;
+    // Of the core's own packs only the classes and archetypes: its other pictures are not new.
+    if (!parts || (parts[1].startsWith(`${SYSTEM_ID}.`) && !["class", "feat"].includes(item.type))) continue;
     const img = sourcebookIconFor(item, globalThis.game?.packs?.get(parts[1])?.index?.get(parts[2]));
     if (img) out.push({ _id: item.id, img });
   }
