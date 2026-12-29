@@ -8,4 +8,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with all five modules: 33 classes of 33 show their portrait and each picture loads. Characters who had a core class (Syn, Hishtar), an Eldritch Arts one (Valmorious), a Pillars of Faith one (Kharon) and a Dreams & Shadows one (Test Dil) took theirs when the world opened. The 49 class abilities keep their pictures. Six test characters whose class has no record of the compendium it came from kept the old one.
