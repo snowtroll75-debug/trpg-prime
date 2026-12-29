@@ -160,7 +160,7 @@ ok("B9 a refusal is said as a refusal", /conjured\.reason\s*\?\s*conjuredItemRef
 
 /* C. A spell's record on a target ------------------------------------ */
 // C0 and F0 GREW BY ONE EACH AT 3.719.0 (reliefUsedToday, fumbleNoReactions);
-// see verify-fixes-3719-0. C0 again at 3.721.121; see verify-fixes-3721-106.
+// see verify-fixes-3719-0. C0 again at 3.721.122; see verify-fixes-3721-106.
 ok("C0 the records a spell may write across the relay are exactly these",
   JSON.stringify(SPELL_RELAY_FLAGS) === JSON.stringify(["pendingModifiers", "temporaryImmunity", "imprisoned", "cuttingWords", "spellDrain", "flatLadderCurse", "reliefUsedToday", "areaImmunities", "afterStrikeImmunity", "drainedBy"]), JSON.stringify(SPELL_RELAY_FLAGS));
 {

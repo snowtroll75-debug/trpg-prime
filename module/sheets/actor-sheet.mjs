@@ -183,6 +183,8 @@ import {
 } from "../class-progression.mjs";
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
+import { ITEM_ROWS, markDraggable } from "../item-moves.mjs";
+import { ITEM_MENU_HOOK, canSendToParty, itemMenuOptions, sendToParty } from "../item-moves-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { magicFolds } from "./magic-folds.mjs";
 import { speedRows } from "../combat/speed-pool.mjs";
@@ -307,6 +309,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       selectTab: TRGActorSheet.selectTab,
       openSheetColour: TRGActorSheet.openSheetColour,
+      sendToParty: TRGActorSheet.sendToParty,
       toggleAttributeDetails: TRGActorSheet.toggleAttributeDetails,
       togglePermanentEffects: TRGActorSheet.togglePermanentEffects,
       effectGoToItem: TRGActorSheet.effectGoToItem,
@@ -457,7 +460,25 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * box stays safe to edit, and it knows which effect each path came
    * from, so the tooltip can name it instead of saying "an effect".
    */
+  /**
+   * GOODS CAN BE PICKED UP (3.721.122, R-0200), by whoever owns the actor.
+   * Foundry lets anyone who can see a sheet start a drag from it.
+   */
+  _canDragStart(selector) {
+    return this.document.isOwner;
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender?.(context, options);
+    this._createContextMenu(() => itemMenuOptions(this), ITEM_ROWS, { hookName: ITEM_MENU_HOOK, parentClassHooks: false, fixed: true });
+  }
+
+  static async sendToParty() {
+    return sendToParty(this.actor);
+  }
+
   _onRender(context, options) {
+    markDraggable(this.element, this.actor);
     super._onRender?.(context, options);
     // SHEET COLOUR (3.721.62, R-0123): the character's tint over the parchment, while the setting is on.
     applySheetTint(this.element, this.actor);
@@ -1000,6 +1021,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // them behind the button; and what this character attacks with.
     context.cardOpen = Object.fromEntries([...this.#openMagicCards].map((key) => [key, true]));
     context.searches = { ...this.#searches };
+    context.canSendToParty = canSendToParty(actor);
     try {
       context.attackCards = isVehicleActor(actor) ? [] : attackCards(actor, context.itemGroups.weapons);
     } catch (err) {

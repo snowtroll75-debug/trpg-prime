@@ -371,7 +371,7 @@
             </thead>
             <tbody>
               {{#each loot.rows as |row|}}
-                <tr class="loot-row" data-item-id="{{row.id}}" data-type="{{row.type}}" data-name="{{row.name}}">
+                <tr class="loot-row draggable" data-item-id="{{row.id}}" data-type="{{row.type}}" data-name="{{row.name}}">
                   <td class="loot-name">
                     {{#if row.canOpen}}
                       <button type="button" class="party-item-link" data-player-ok data-action="openLootItem" data-tooltip="Open {{row.name}}">

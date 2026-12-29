@@ -2500,6 +2500,11 @@
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="search" data-sheet-search="items" value="{{searches.items}}" placeholder="Search" aria-label="Search this tab">
         </label>
+        {{#if canSendToParty}}
+          <button type="button" class="gold-button" data-action="sendToParty" data-tooltip="Choose items and coin to move to the party">
+            <i class="fa-solid fa-people-group"></i> Send to Party
+          </button>
+        {{/if}}
         <div class="encumbrance-badge">
           <i class="fa-solid fa-weight-hanging"></i>
           <span>{{system.encumbrance.value}} / {{system.encumbrance.max}}</span>

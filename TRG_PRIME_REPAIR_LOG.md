@@ -8,6 +8,15 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0200 — Goods could not be moved off a sheet (3.721.122)
+
+- **Reported by Graham**, 29 December 2026: "I cannot move items from an NPC sheet to the party sheet at the moment. This makes distributing items after an encounter really difficult."
+- **The fault:** ApplicationV2's drag handler starts a drag only from an element of the class `draggable`. No row of the actor sheet or the party sheet had it, so the party's drop handling (3.711.0) could never be reached. The deposit list on the party sheet offers members' goods only.
+- **The change:** `item-moves.mjs` (rules: which rows, what may go, what a drop means) and `item-moves-workflow.mjs` (the move question, Send to Party, the row menu). Rows are marked before `super._onRender`, which binds the drags. Everything to or from a party goes through `requestTransfer`; between two actors, through the same undoable steps (`itemSteps`, `runSteps`).
+- **Copying:** Foundry's answer to a drop between actors is a copy, which nobody had met as nothing could be dragged. It is now asked, and a player can only move.
+- **`quiet`** on a transfer request leaves out its chat card, for a GM alone; the sender writes one card for them all.
+- **For modules:** the hook `getTRGActorItemContextOptions(sheet, options)` adds entries to a row's right-click menu.
+
 ## R-0199 — Charged items reading "NaN/12 PP" (3.721.121)
 
 - **Reported by Graham**, 29 December 2026, with a picture: "Why do some have NaN displayed."

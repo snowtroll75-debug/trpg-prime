@@ -2420,6 +2420,15 @@
     width: 100%;
   }
 
+  .trg-prime .send-list {
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .trg-prime .send-list input[type="number"] {
+    width: 58px;
+  }
+
   .trg-prime .sheet-search {
     display: flex;
     gap: 6px;

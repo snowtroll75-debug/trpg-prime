@@ -18,6 +18,7 @@
  * before this, unchanged.
  */
 
+import { dropMeaning } from "./item-moves.mjs";
 import { findStackTarget, stackedQuantity } from "./item-stacking.mjs";
 import { SHEET_DROP } from "./creation-origin.mjs";
 import { asksLevelOnAdd, withAlchemicalLevel } from "./alchemical-levels.mjs";
@@ -54,6 +55,14 @@ export async function addOrStackItem(actor, data, options = {}) {
 export async function dropItemOntoActor(actor, item, foundryDrop) {
   if (!actor?.isOwner) return null;
   if (actor.uuid === item?.parent?.uuid) return foundryDrop();
+
+  // FROM ANOTHER SHEET, GOODS MOVE (3.721.122, R-0200). Nothing could be
+  // dragged off a sheet before that release, so a copy was never made.
+  const meaning = dropMeaning({ item, dest: actor, isGM: game.user?.isGM === true });
+  if (meaning.kind !== "add") {
+    const { moveDroppedItem } = await import("./item-moves-workflow.mjs");
+    if (await moveDroppedItem(actor, item, meaning)) return null;
+  }
 
   const keepId = !actor.items.has(item.id);
   let data = item.inCompendium

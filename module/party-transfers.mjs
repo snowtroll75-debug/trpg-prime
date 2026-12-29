@@ -244,7 +244,7 @@ export function newRequestId(userId, random = () => Math.random().toString(36).s
 }
 
 /** The shape every transfer request takes. Built in one place. */
-export function buildTransferRequest({ kind, requestId, partyUuid, userId, itemUuid = "", quantity = 0, sourceUuid = "", destUuid = "", coin = null, recipients = [], override = false, origin = "" }) {
+export function buildTransferRequest({ kind, requestId, partyUuid, userId, itemUuid = "", quantity = 0, sourceUuid = "", destUuid = "", coin = null, recipients = [], override = false, origin = "", quiet = false }) {
   return {
     action: "party.transfer",
     kind: str(kind),
@@ -258,7 +258,8 @@ export function buildTransferRequest({ kind, requestId, partyUuid, userId, itemU
     coin: coin ? normaliseCoin(coin) : null,
     recipients: Array.isArray(recipients) ? recipients.map(str).filter(Boolean) : [],
     override: override === true,
-    origin: str(origin)
+    origin: str(origin),
+    quiet: quiet === true
   };
 }
 
@@ -415,7 +416,9 @@ async function transferNow(request, deps) {
 
   await deps.writeJournal(party, journalFinish(readJournal(party), request.requestId));
   // ANNOUNCED ONLY NOW, when every write has landed.
-  await deps.announce?.(plan.card(who));
+  // A GM sending many at once writes one card for them all (3.721.122). A
+  // player asking for quiet is announced all the same.
+  if (!(request.quiet && requesterIsGM)) await deps.announce?.(plan.card(who));
   return { ok: true, ...plan.outcome };
 }
 
@@ -427,7 +430,7 @@ function refusal(reason) {
 }
 
 /** The steps that move `take` of `item` from `holder` to `receiver`. */
-function itemSteps({ item, holder, receiver, take, payload }) {
+export function itemSteps({ item, holder, receiver, take, payload }) {
   let mergedInto = null;
   let created = null;
   let deletedSnapshot = null;

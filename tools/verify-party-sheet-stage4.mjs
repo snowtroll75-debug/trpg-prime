@@ -514,7 +514,7 @@ const conserved = (label) => equal(`${label} — conservation: every item and ev
   ok("U10 nothing writes the party's items or coin from the sheet except the GM's own edit and the engine", !/this\.actor\.(update|updateEmbeddedDocuments|deleteEmbeddedDocuments|createEmbeddedDocuments)\(\{?\s*"?system\.currency/.test(SHEET)
     && !/requestTake(Item|Coin)/.test(SHEET));
   const ENG = strip(read("module", "party-transfers.mjs"));
-  ok("U11 the engine announces only after the journal says done", /await deps\.writeJournal\(party, journalFinish\(readJournal\(party\), request\.requestId\)\);\s*await deps\.announce\?\.\(plan\.card\(who\)\);/.test(ENG));
+  ok("U11 the engine announces only after the journal says done", /await deps\.writeJournal\(party, journalFinish\(readJournal\(party\), request\.requestId\)\);\s*if \(!\(request\.quiet && requesterIsGM\)\) await deps\.announce\?\.\(plan\.card\(who\)\);/.test(ENG));
   ok("U12 the claim is written before the first step runs", /await deps\.writeJournal\(party, journalClaim\(readJournal\(party\), record\)\);\s*const result = await runSteps\(plan\.steps\);/.test(ENG));
   ok("U13 the destination is written before the source, in every item move", /label: `add to \$\{receiver\.name\}`[\s\S]*?label: `remove from \$\{holder\.name\}`/.test(ENG));
   ok("U14 the deposit button, the treasury buttons and the drop strip are offered only when this user has a member to act for", /canDeposit: myMembers\.length > 0/.test(SHEET) && /\{\{#if inventory\.members\.length\}\}/.test(HBS) && /members: isGM \? myMembers : \[\]/.test(SHEET));
@@ -536,7 +536,7 @@ const conserved = (label) => equal(`${label} — conservation: every item and ev
 {
   const sys = JSON.parse(read("system.json"));
   equal("Z1 the version is 3.713.0, the download names it, and package.json agrees",
-    [sys.version, sys.download.includes("/v3.721.121/"), JSON.parse(read("package.json")).version], ["3.721.121", true, "3.721.121"]);
+    [sys.version, sys.download.includes("/v3.721.122/"), JSON.parse(read("package.json")).version], ["3.721.122", true, "3.721.122"]);
 }
 
 if (failures.length) {
