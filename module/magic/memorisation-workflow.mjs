@@ -42,6 +42,7 @@
  * below is the prompt Daily Preparation now asks instead of sweeping.
  */
 
+import { grantOnlySpell } from "./repertoire.mjs";
 import { classItemOf } from "../class-progression.mjs";
 import { classTradition, grantedTraditions } from "./caster-tier-feats.mjs";
 import { maxPPPerCast } from "./casting.mjs";
@@ -405,10 +406,10 @@ export async function openMemoriseSpell(actor) {
       return null;
     }
     const index = Array.from((await pack.getIndex({
-      fields: ["system.tradition", "system.ppCost", "system.specialist", "system.category"]
+      fields: ["system.tradition", "system.ppCost", "system.specialist", "system.category", "flags.trg-prime.grantOnly"]
     })).values());
     const pool = index.filter((entry) =>
-      memorisationPoolEligible(
+      !grantOnlySpell(entry) && memorisationPoolEligible(
         { tradition: entry.system?.tradition, ppCost: entry.system?.ppCost, specialist: entry.system?.specialist },
         { tradition, casterLevel }
       )
@@ -480,10 +481,10 @@ export async function openMemoriseCantrip(actor) {
     return null;
   }
   const index = Array.from((await pack.getIndex({
-    fields: ["system.tradition", "system.ppCost", "system.specialist", "system.category"]
+    fields: ["system.tradition", "system.ppCost", "system.specialist", "system.category", "flags.trg-prime.grantOnly"]
   })).values());
   const pool = index.filter((entry) =>
-    cantripPoolEligible(
+    !grantOnlySpell(entry) && cantripPoolEligible(
       { tradition: entry.system?.tradition, ppCost: entry.system?.ppCost, specialist: entry.system?.specialist },
       { tradition }
     )

@@ -9,6 +9,7 @@ import { contentPack } from "./content-packs.mjs";
 import { asksLevelOnAdd, withAlchemicalLevel } from "./alchemical-levels.mjs";
 import { findStackTarget, stackedQuantity } from "./item-stacking.mjs";
 import { withSourcebookFacet } from "./sourcebooks.mjs";
+import { grantOnlySpell } from "./magic/repertoire.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 
@@ -199,7 +200,10 @@ export async function pickFromPack(
     // `{ picks: [{ packName, itemId }, ...], action }` instead of one pick.
     // `maxPicks` caps how many may be ticked (a book with three slots owed
     // takes three); a tick past it is undone and says why.
-    multiple = false, maxPicks = Infinity
+    multiple = false, maxPicks = Infinity,
+    // Only a hand-picked "Add Spell" lists a spell some feat alone grants
+    // (3.721.112, R-0189; `grantOnlySpell`).
+    listGrantOnly = false
   } = {}
 ) {
   // THE SOURCEBOOK MENU ON EVERY PICKER (3.628.0; Graham, 7 Oct 2026): added
@@ -212,9 +216,10 @@ export async function pickFromPack(
   const indexFields = [
     ...(fields ?? []),
     ...facetFields,
-    ...(purchasable ? ["system.price", "system.itemLevel"] : [])
+    ...(purchasable ? ["system.price", "system.itemLevel"] : []),
+    ...(packName === "spells" ? ["flags.trg-prime.grantOnly"] : [])
   ];
-  const fullIndex = await packIndex(packName, indexFields);
+  const fullIndex = (await packIndex(packName, indexFields)).filter((entry) => listGrantOnly || !grantOnlySpell(entry));
   const entries = (filter ? fullIndex.filter(filter) : fullIndex).sort((a, b) =>
     a.name.localeCompare(b.name)
   );
@@ -432,7 +437,7 @@ export async function pickFromPack(
  */
 export async function addItemFromPicker(actor, packName, options = {}) {
   const { applyGrants = true, customisable = false, ...pickerOptions } = options;
-  const picked = await pickFromPack(packName, pickerOptions);
+  const picked = await pickFromPack(packName, { ...pickerOptions, listGrantOnly: true });
   if (!picked) return null;
 
   // The entry may have come from any of the packs this slot spans, so

@@ -2,11 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.112 — 29 December 2026: a grip button, and sourcebook icons
+## 3.721.112 — 29 December 2026: a grip button, sourcebook icons, and the Class column
 
-Full notes in `Reports/release-notes-3.721.112.md` (R-0186, R-0187).
+Full notes in `Reports/release-notes-3.721.112.md` (R-0186 to R-0189).
 
-- **A held Hand & a Half weapon has a 1H/2H button on its row.** In combat it is an Interact action (1 AP, provokes); out of combat it is free.
+- **A held Hand & a Half weapon has a 1H/2H button on its row.** In combat the first change each round is free and another is an Interact action (1 AP, provokes); out of combat it is free.
+- **The Class column on the Skills tab** showed the full Class Bonus under Jack of All Trades. The totals and rolls were right.
+- **A spell only one feat grants** (`flags.trg-prime.grantOnly`) is no longer offered when a character learns, prepares or chooses spells.
 - **A sourcebook's feats, spells and abilities already on a sheet take their book's new icons** when the Gamesmaster opens the world. A picture you chose yourself is left alone.
 - No migration, no compendium changes.
 

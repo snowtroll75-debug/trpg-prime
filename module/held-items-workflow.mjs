@@ -27,7 +27,7 @@ export async function promptTwoHandedGrip(weaponName, current = false) {
       <div class="trg-prime trg-check-dialog">
         <div class="form-group">
           <label><input type="checkbox" name="twoHanded"${current ? " checked" : ""}> Wield two-handed</label>
-          <p class="hint">Hand &amp; a Half (Chapter 6): held two-handed, it takes both hands and multiplies your melee Strength damage bonus by 1.5. Leave unchecked to keep a hand free. To change grip later, use the 1H/2H button on the weapon's row: in combat, an Interact action.</p>
+          <p class="hint">Hand &amp; a Half (Chapter 6): held two-handed, it takes both hands and multiplies your melee Strength damage bonus by 1.5. Leave unchecked to keep a hand free. To change grip later, use the 1H/2H button on the weapon's row: free once a round in combat, then an Interact action.</p>
         </div>
       </div>`,
     buttons: [

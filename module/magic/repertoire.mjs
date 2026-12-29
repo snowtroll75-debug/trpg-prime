@@ -417,3 +417,14 @@ export function availabilityWarning(spell) {
       + "Research it, find it, or be taught it."
   };
 }
+
+/**
+ * A SPELL NOBODY LEARNS (3.721.112, R-0189): a copy one feat or ability grants,
+ * such as Echoes of Steel's "Cure (Celestial Resonance)", declared
+ * `flags.trg-prime.grantOnly = true`. No list a character learns, prepares or
+ * chooses from offers it; the grant finds it by name, and Add Spell still
+ * lists it. Pure.
+ */
+export function grantOnlySpell(entry) {
+  return entry?.flags?.["trg-prime"]?.grantOnly === true;
+}

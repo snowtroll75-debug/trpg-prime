@@ -47,7 +47,7 @@ import {
 // them directly.
 import { classCasts, powerPointAbilityBonus, powerPointMax } from "../class-progression.mjs";
 import { crystalTotal } from "../magic/power-crystal.mjs";
-import { adjustedClassBonus, classSkillTooltip, declaredClassBonusAdjustments } from "../class-skills.mjs";
+import { adjustedClassBonus, classSkillBonuses, classSkillTooltip, declaredClassBonusAdjustments } from "../class-skills.mjs";
 import { applyClassSkillBonuses, prepareClassProgression, prepareSkillBudget, prepareSkillPointBudget } from "../class-derive.mjs";
 import { creatureBonusEntries } from "../creature-bonuses.mjs";
 import { companionKindOf, companionKindSpec, isCompanion } from "../companion.mjs";
@@ -2297,7 +2297,11 @@ function prepareSkills(system, actor) {
     // unticking it would do nothing, so the sheet should not offer to.
     skill.classSkillLocked = sources.some((source) => source.id !== "manual");
     const tipAdjustments = declaredClassBonusAdjustments(actor?.items ?? []);
-    skill.classSkillTooltip = classSkillTooltip(sources, classBonus, tipAdjustments.length ? adjustedClassBonus(classBonus, tipAdjustments, key) : null);
+    const classAdjusted = tipAdjustments.length ? adjustedClassBonus(classBonus, tipAdjustments, key) : null;
+    skill.classSkillTooltip = classSkillTooltip(sources, classBonus, classAdjusted);
+    // …and the figure beside the box, from the same bonuses the total takes
+    // (3.721.112, R-0188: it showed the full bonus under Jack of All Trades).
+    skill.classSkillValue = classSkillBonuses(sources, classBonus, classAdjusted).reduce((sum, bonus) => sum + bonus.value, 0);
 
     const resolved = applyTarget(skill, {
       actor,

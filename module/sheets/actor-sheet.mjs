@@ -951,7 +951,6 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             };
           })
       : null;
-    const classBonusValue = Number(system.identity?.classBonus ?? 0);
     context.skills = TRGActorSheet.#buildSkillRows(system.skills, (key) => ({
       core: CORE_SKILL_KEYS.includes(key),
       label: SKILLS[key]?.label,
@@ -959,7 +958,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // the number without hunting through the total's tooltip — and it
       // is per SOURCE, so a skill two things call a class skill shows
       // both. The derive puts the sources on the skill.
-      classSkillValue: classBonusValue * (system.skills?.[key]?.classSkillSources?.length ?? 0)
+      classSkillValue: Number(system.skills?.[key]?.classSkillValue ?? 0)
     }));
     // TWO COLUMNS, DETAILS ON DEMAND (3.721.40, R-0100). The rows are already
     // alphabetical; the left column takes the first half. Which rows have

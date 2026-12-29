@@ -3,6 +3,7 @@ import { bonusCheckModifier as bonusCheckModifierOf, levelDC as levelDCOf } from
 import { generalAP } from "./combat/restricted-ap.mjs";
 import { lastStanceRoundIn, stanceStamp } from "./traits-workflow.mjs";
 import { isCantripSpell } from "./magic/casting.mjs";
+import { grantOnlySpell } from "./magic/repertoire.mjs";
 import { findSpecialistSkillByLabel } from "./specialist-grants.mjs";
 import { archetypeBSBDue } from "./magic/archetype-casting.mjs";
 import {
@@ -337,10 +338,10 @@ async function grantChosenSpell(actor, {
   // forget. Anything else a filter reads must still be declared — see
   // verify-chooser-index-fields, which fails the build if one is missed.
   const index = await pack.getIndex({
-    fields: ["system.tradition", "system.ppCost", "system.specialist", "system.traits", ...indexFields]
+    fields: ["system.tradition", "system.ppCost", "system.specialist", "system.traits", "flags.trg-prime.grantOnly", ...indexFields]
   });
   const candidates = Array.from(index.values())
-    .filter((entry) => allowSpecialist || !entry.system?.specialist)
+    .filter((entry) => (allowSpecialist || !entry.system?.specialist) && !grantOnlySpell(entry))
     .filter(filter)
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!candidates.length) {

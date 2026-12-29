@@ -11,8 +11,8 @@
  */
 
 import { actorInCombat } from "./action-points-workflow.mjs";
-import { heldChangeIsAction, drawChanges, regripChange } from "./held-change.mjs";
-import { asRegripped, gripChangeCandidates, gripChangeLabel } from "./grip-change.mjs";
+import { GRIP_CHANGED_FLAG, gripChangeIsFree, heldChangeIsAction, drawChanges, regripChange } from "./held-change.mjs";
+import { asRegripped, gripChangeCandidates, gripChangeLabel, gripName } from "./grip-change.mjs";
 
 /**
  * Change what the actor holds in combat, as an action.
@@ -89,10 +89,11 @@ export async function heldChangeInCombat(actor, item, { equip, grip = null } = {
 /**
  * THE GRIP BUTTON (3.721.112, R-0186; Graham, 29 December 2026: "A weapon that
  * may be held one or two handed should have a button to toggle it as an
- * interact action"). In combat it is the Interact action, as a draw is: 1 AP,
- * and it provokes. Out of combat it is free. The hands are checked first, so
- * a grip that cannot be taken costs nothing. Release (and Echoes of Steel's
- * Change Grip) still change it by their own rules.
+ * interact action"; "change grip should be free once per round"). In combat the
+ * first change each round is free and provokes nothing; another that round is
+ * the Interact action, as a draw is: 1 AP, and it provokes. Out of combat it is free. The hands are checked first, so
+ * a grip that cannot be taken costs nothing. Release stays
+ * free every time, and is not counted.
  *
  * @param {Actor} actor
  * @param {Item} item
@@ -108,17 +109,19 @@ export async function changeGripOnSheet(actor, item) {
   }
   const before = Boolean(item.system?.twoHandedGrip);
   const { changes, line } = regripChange(item);
-  let isAction = heldChangeIsAction({
+  const inFight = heldChangeIsAction({
     combatStarted: Boolean(game.combat?.started),
     actorInCombat: actorInCombat(actor),
     item,
     actorSize: actor.system?.identity?.size ?? "medium"
   });
+  const free = gripChangeIsFree(actor.getFlag("trg-prime", GRIP_CHANGED_FLAG), game.combat);
+  let isAction = inFight && !free;
   // A GM'S CORRECTION COSTS NOTHING, as for a draw.
   if (isAction && game.user?.isGM) {
     const how = await foundry.applications.api.DialogV2.wait({
       window: { title: `${item.name} — Change Grip` },
-      content: `<p>${gripChangeLabel(item)}. During combat this is an Interact action for ${actor.name}.</p>`,
+      content: `<p>${gripChangeLabel(item)}. ${actor.name} has already changed grip this round, so this is an Interact action.</p>`,
       buttons: [
         { action: "act", label: "As an Interact (1 AP)", default: true },
         { action: "set", label: "Just set it (no action)" },
@@ -135,6 +138,10 @@ export async function changeGripOnSheet(actor, item) {
     await resolveAction(actor, BASIC_ACTIONS.find((a) => a.key === "interact"), { heldChange: { item, equip: true, regrip: true, changes, line } });
   } else {
     await item.update(changes);
+    if (inFight && free) {
+      await actor.setFlag("trg-prime", GRIP_CHANGED_FLAG, { combatId: game.combat.id, round: game.combat.round });
+      ui.notifications.info(`${item.name} is now held ${gripName(Boolean(changes["system.twoHandedGrip"]))} (free, once a round).`);
+    }
   }
   return Boolean(actor.items.get(item.id)?.system?.twoHandedGrip) !== before;
 }

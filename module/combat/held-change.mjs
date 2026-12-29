@@ -83,6 +83,22 @@ export function regripChange(item) {
   return { changes: { "system.twoHandedGrip": twoHanded }, line: `<em>${item?.name} is now held ${gripName(twoHanded)}.</em>` };
 }
 
+/** The actor flag that remembers a change of grip: `{ combatId, round }`. */
+export const GRIP_CHANGED_FLAG = "gripChanged";
+
+/**
+ * Is this change of grip the round's free one? Graham, 29 December 2026:
+ * "change grip should be free once per round". Echoes of Steel's Change Grip
+ * writes and reads the same flag, so the two share the one free change.
+ *
+ * @param {{combatId: string, round: number}|null|undefined} record
+ * @param {{id: string, round: number}|null|undefined} combat
+ */
+export function gripChangeIsFree(record, combat) {
+  if (!combat?.id || !record) return true;
+  return String(record.combatId) !== String(combat.id) || Number(record.round) !== Number(combat.round);
+}
+
 /** The card's line for a draw or a put-away. */
 export function heldChangeLine(name, equip) {
   return equip
