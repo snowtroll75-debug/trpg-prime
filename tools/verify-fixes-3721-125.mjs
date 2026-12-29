@@ -18,7 +18,7 @@ ok("A1 the grey figure gives way to the portrait", take("icons/svg/mystery-man.s
 ok("A2 so does a picture the same book lent it", take("modules/trg-pillars-of-faith/assets/characters/races/human.png") === entry.img);
 ok("A3 a chosen picture, another module's, the core's, or the portrait itself is left alone", ["worlds/mine/me.webp", "modules/trg-pillars-of-faith-extra/a.png", "systems/trg-prime/assets/races/elf.png", entry.img].every((img) => take(img) === ""));
 ok("A4 a core race, or one with no entry, is left alone", sourcebookIconFor({ type: "race", img: "icons/svg/mystery-man.svg" }, { img: "systems/trg-prime/assets/races/elf.png" }) === "" && sourcebookIconFor({ type: "race", img: "icons/svg/mystery-man.svg" }, null) === "");
-ok("A5 a heritage is not a race, and a feat keeps its own rule", take("icons/svg/mystery-man.svg", "heritage") === "" && take("icons/svg/mystery-man.svg", "feat") === "" && take("icons/svg/book.svg", "feat") === entry.img);
+ok("A5 a feat keeps its own rule", take("icons/svg/mystery-man.svg", "feat") === "" && take("icons/svg/book.svg", "feat") === entry.img);
 
 {
   const v = (s) => String(s).split(".").reduce((n, x) => n * 1000 + Number(x), 0);

@@ -15393,6 +15393,61 @@
       "reason": "Graham's archetype portraits, 29 December 2026, on the feat that begins the archetype.",
       "declaredAt": "2026-12-29",
       "systemVersion": "3.721.128"
+    },
+    {
+      "id": "heritage-portrait-half-elf",
+      "pack": "feats",
+      "name": "Half-Elf",
+      "path": "img",
+      "from": "systems/trg-prime/assets/feats/racial.png",
+      "to": "systems/trg-prime/assets/heritages/half-elf.png",
+      "reason": "Graham's heritage portraits, 29 December 2026, on the feats with the Heritage trait.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.129"
+    },
+    {
+      "id": "heritage-portrait-half-orc",
+      "pack": "feats",
+      "name": "Half-Orc",
+      "path": "img",
+      "from": "systems/trg-prime/assets/feats/racial.png",
+      "to": "systems/trg-prime/assets/heritages/half-orc.png",
+      "reason": "Graham's heritage portraits, 29 December 2026, on the feats with the Heritage trait.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.129"
+    },
+    {
+      "id": "heritage-portrait-half-ogre",
+      "pack": "feats",
+      "name": "Half-Ogre",
+      "path": "img",
+      "from": "systems/trg-prime/assets/feats/racial.png",
+      "to": "systems/trg-prime/assets/heritages/half-ogre.png",
+      "reason": "Graham's heritage portraits, 29 December 2026, on the feats with the Heritage trait.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.129"
+    },
+    {
+      "id": "heritage-portrait-beastman",
+      "pack": "feats",
+      "name": "Beastman",
+      "path": "img",
+      "from": "systems/trg-prime/assets/feats/racial.png",
+      "to": "systems/trg-prime/assets/heritages/beastman.png",
+      "reason": "Graham's heritage portraits, 29 December 2026, on the feats with the Heritage trait.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.129"
+    },
+    {
+      "id": "heritage-portrait-adoptive-race",
+      "pack": "feats",
+      "name": "Adoptive Race",
+      "path": "img",
+      "from": "systems/trg-prime/assets/feats/general.png",
+      "to": "systems/trg-prime/assets/heritages/adoptive-race.png",
+      "reason": "Graham's heritage portraits, 29 December 2026, on the feats with the Heritage trait.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.129"
     }
   ]
 }

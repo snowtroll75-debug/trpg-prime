@@ -1,3 +1,23 @@
-2026/12/29-17:24:47.046031 7f8454ffd6c0 Recovering log #554957
-2026/12/29-17:24:47.046827 7f8454ffd6c0 Delete type=0 #554957
-2026/12/29-17:24:47.046837 7f8454ffd6c0 Delete type=3 #554956
+2026/12/29-19:40:06.850670 7f6246ffd6c0 Recovering log #554968
+2026/12/29-19:40:06.850749 7f6246ffd6c0 Level-0 table #554970: started
+2026/12/29-19:40:06.851421 7f6246ffd6c0 Level-0 table #554970: 3350 bytes OK
+2026/12/29-19:40:06.852278 7f6246ffd6c0 Delete type=3 #554967
+2026/12/29-19:40:06.852367 7f6246ffd6c0 Delete type=0 #554968
+2026/12/29-19:40:06.853077 7f6245ffb6c0 Level-0 table #554973: started
+2026/12/29-19:40:06.853129 7f6245ffb6c0 Level-0 table #554973: 0 bytes OK
+2026/12/29-19:40:06.853663 7f6245ffb6c0 Delete type=0 #554971
+2026/12/29-19:40:06.853739 7f6245ffb6c0 Manual compaction at level-0 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at '!items!U2GhJbO0tXIuf8qp' @ 51144 : 1
+2026/12/29-19:40:06.853744 7f6245ffb6c0 Compacting 1@0 + 0@1 files
+2026/12/29-19:40:06.854161 7f6245ffb6c0 Generated table #554974@0: 5 keys, 3350 bytes
+2026/12/29-19:40:06.854172 7f6245ffb6c0 Compacted 1@0 + 0@1 files => 3350 bytes
+2026/12/29-19:40:06.854289 7f6245ffb6c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/12/29-19:40:06.854324 7f6245ffb6c0 Delete type=2 #554970
+2026/12/29-19:40:06.854463 7f6245ffb6c0 Manual compaction at level-0 from '!items!U2GhJbO0tXIuf8qp' @ 51144 : 1 .. '~' @ 0 : 0; will stop at (end)
+2026/12/29-19:40:06.854475 7f6245ffb6c0 Manual compaction at level-1 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at '!items!U2GhJbO0tXIuf8qp' @ 51144 : 1
+2026/12/29-19:40:06.854476 7f6245ffb6c0 Compacting 1@1 + 1@2 files
+2026/12/29-19:40:06.857766 7f6245ffb6c0 Generated table #554975@1: 830 keys, 332842 bytes
+2026/12/29-19:40:06.857775 7f6245ffb6c0 Compacted 1@1 + 1@2 files => 332842 bytes
+2026/12/29-19:40:06.857869 7f6245ffb6c0 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/12/29-19:40:06.857894 7f6245ffb6c0 Delete type=2 #554974
+2026/12/29-19:40:06.858025 7f6245ffb6c0 Delete type=2 #554966
+2026/12/29-19:40:06.858195 7f6245ffb6c0 Manual compaction at level-1 from '!items!U2GhJbO0tXIuf8qp' @ 51144 : 1 .. '~' @ 0 : 0; will stop at (end)

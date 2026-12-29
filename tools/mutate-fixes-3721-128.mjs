@@ -13,7 +13,7 @@ const MUTATIONS = [
   { file: SI, name: "the core's medallion stays", from: 'return PLACEHOLDER.test(held) || (img.startsWith', to: "return (img.startsWith", breaks: "A1" },
   { file: SI, name: "the book's medallion stays", from: ' || (img.startsWith("modules/") && held.startsWith(`${img.split("/").slice(0, 2).join("/")}/assets/`))', to: "", breaks: "A2" },
   { file: SI, name: "a chosen picture is lost", from: "return PLACEHOLDER.test(held) || (img", to: "return true || (img", breaks: "A3" },
-  { file: SI, name: "every feat is treated as an archetype", from: ' && img.includes("/assets/archetypes/")', to: "", breaks: "A4" }
+  { file: SI, name: "every feat is treated as an archetype", from: ' && /\\/assets\\/(archetypes|heritages)\\//.test(img)', to: "", breaks: "A4" }
 ];
 
 function run() {
