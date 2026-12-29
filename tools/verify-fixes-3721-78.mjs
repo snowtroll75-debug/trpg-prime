@@ -36,7 +36,9 @@ const R = await import(pathToFileURL(path.join(SYSTEM_ROOT, "module", "runes.mjs
   ok("B4 Damage shows the printed damage, the grown one beside it", /name="system\.damage" value="\{\{source\.damage\}\}"/.test(H) && !/name="system\.damage" value="\{\{system\.damage\}\}"/.test(H) && /\{\{grownNaturalDamage\}\} at \{\{system\.naturalSize\}\}/.test(H));
   ok("B5 Equipped shows the stored box, 'always ready' beside it", /name="system\.equipped" \{\{checked source\.equipped\}\}/.test(H) && !/name="system\.equipped" \{\{checked system\.equipped\}\}/.test(H) && /context\.naturalAlwaysReady = Boolean\(this\.item\.system\?\.equipped\) && !context\.source\.equipped;/.test(H + SH));
   // Every input named for a field the item derives must read _source.
-  const derived = [...new Set([...ITEM.matchAll(/this\.system\.([a-zA-Z]+) = /g)].map((m) => m[1]))];
+  // Not `uses` (3.721.121, R-0199): it is the stored PP read as one number, with
+  // nothing added, so saving what the box shows cannot grow it.
+  const derived = [...new Set([...ITEM.matchAll(/this\.system\.([a-zA-Z]+) = /g)].map((m) => m[1]))].filter((f) => f !== "uses");
   const leaks = derived.filter((f) => new RegExp(`name="system\\.${f}"[^>]*(value="\\{\\{system\\.${f}\\}\\}"|\\{\\{checked system\\.${f}\\}\\})`).test(H));
   ok("B6 no item-sheet box shows a derived field's worked-out value", leaks.length === 0, leaks.join(", "));
 }
