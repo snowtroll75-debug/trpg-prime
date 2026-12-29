@@ -331,3 +331,17 @@ export function meetsProgressionRequirement(progressionRequirements, actorStats 
       return true;
   }
 }
+
+/**
+ * THE ARCHETYPES A CHARACTER HAS, BY NAME (3.721.116, R-0194), for the Summary
+ * tab: its feats of the Archetype category, in the order the sheet lists them,
+ * each once. An archetype's own abilities are not archetypes. Pure.
+ *
+ * @param {Iterable<object>} items
+ * @returns {string[]}
+ */
+export function archetypeNames(items = []) {
+  const feats = Array.from(items ?? []).filter((i) => i?.type === "feat" && i.system?.category === "Archetype");
+  feats.sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0) || String(a.name).localeCompare(String(b.name)));
+  return [...new Set(feats.map((i) => String(i.name ?? "").trim()).filter(Boolean))];
+}

@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.116 — 29 December 2026: the Summary tab's Archetype field
+
+Full notes in `Reports/release-notes-3.721.116.md` (R-0194).
+
+- **The Archetype field on the Summary tab names the character's archetype feats**, every sourcebook's included. With none, it is the box you can type in, as before.
+- Display only. No migration, no compendium changes.
+
 ## 3.721.115 — 29 December 2026: the Magic tab, folded
 
 Full notes in `Reports/release-notes-3.721.115.md` (R-0193).

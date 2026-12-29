@@ -185,6 +185,7 @@ import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../de
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { magicFolds } from "./magic-folds.mjs";
+import { archetypeNames } from "../archetype-progression.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 import { aurasOf } from "../creature-auras.mjs";
 import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
@@ -980,6 +981,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     );
 
     context.itemGroups = this.#groupItems(actor.items);
+    // THE SUMMARY TAB'S ARCHETYPE FIELD (3.721.116, R-0194): the archetype feats
+    // held. With none, the field is the box it always was.
+    context.archetypes = archetypeNames(actor.items).join(", ");
     // Tradition/PP filter options for the Magic tab's Spells table
     // (Graham, 3.230.5) — derived from what the table is actually
     // showing, not a fixed list; see list-filters.mjs.

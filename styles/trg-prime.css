@@ -1169,6 +1169,15 @@
     font-weight: 700;
   }
 
+  /* Several archetypes wrap rather than run out of the box (3.721.116). */
+  .trg-prime .field-grid output.archetype-names {
+    height: auto;
+    min-height: 30px;
+    padding: 3px 6px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
   .trg-prime .output-button {
     display: flex;
     gap: 7px;

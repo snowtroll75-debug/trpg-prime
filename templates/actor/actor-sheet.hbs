@@ -696,11 +696,18 @@
             {{else}}
               <label>
                 <span>Archetype</span>
+                {{!-- READ FROM THE ARCHETYPE FEATS (3.721.116, R-0194; Graham,
+                      29 December 2026), as Tradition is from the class. What
+                      was typed here is kept, and shows if there is no feat. --}}
+                {{#if archetypes}}
+                <output class="archetype-names" data-tooltip="From the archetype feats on the Feats &amp; Abilities tab.">{{archetypes}}</output>
+                {{else}}
                 <input
                   type="text"
                   name="system.identity.archetype"
                   value="{{system.identity.archetype}}"
                 >
+                {{/if}}
               </label>
               <label>
                 <span>Ethics</span>
