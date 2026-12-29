@@ -9,4 +9,7 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026 (Foundry build 371).
+
+- Before: a price change on a new Wand of Cure turned its 6 into an empty pair, "NaN/6 PP"; a daily recharge made that 0/6.
+- After: six wiped items on two characters read full, one of which had read a false 0. On a copy: a price change kept the charge; 5 typed into Power Points Held was stored as 5; a 4 PP spend took a wiped wand from 12 to 8; one at 0 stayed 0, and a daily recharge took it to 2 and the 5 to 7. Ordinary gear kept its Uses and Maximum through an edit.
