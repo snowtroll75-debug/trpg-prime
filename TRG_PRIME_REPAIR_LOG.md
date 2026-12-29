@@ -14,7 +14,7 @@
 - **Changed:** `cast-workflow.mjs` does the DC's sum in one function (`castingDCAt`), settled before the prompt opens; the prompt asks it as the boxes are ticked, and the roll asks it once they are made. `casting-dc.mjs`: `promptCastingDC` adds the Specialist Spell's Very Easy step (DC -5), which the check engine applies as it reads the roll.
 - **Modules:** a `registerCastOption` offer may say `castingDC`, the amount its `apply` will answer. Echoes of Steel 0.22.5 and Eldritch Arts 0.19.2 say theirs. One that does not is not counted on the box, only on the roll.
 - **The chat card (Graham, the same day: "Yes"):** its subtitle, the Strike-carried cast's and the extra-time card's say the DC after a Specialist Spell's step. The Spell Concentration DC of an interrupted cast is left as it was: the casting DC before the step.
-- **Not on the box:** what is decided after Cast is pressed (a spell-check gate, a drain). They are modifiers to the roll, as before.
+- **Not on the box:** what is decided after Cast is pressed (a spell-check gate, a drain). They are modifiers to the roll, as before. Ley Bond's "High Magic casting DC −1" is one: a gate that gives +1 to the roll.
 
 ## R-0189 — Race-only spell copies on every caster's list (3.721.112)
 

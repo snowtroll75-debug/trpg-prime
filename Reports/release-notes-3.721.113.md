@@ -12,4 +12,9 @@
 
 ## Live
 
-Not yet run in Foundry.
+Test world, 29 December 2026, with Echoes of Steel 0.22.5 and Eldritch Arts 0.19.2, on a copy of an 8th-level Archmage with Eloquence.
+
+- Cure, 2 PP: the box opened at DC 14; Defensive Casting made it 19 and Spell Trickery 21; interference did not move it. Cast, the card and the roll were read against 21.
+- Cure warped to 6 PP: DC 20.
+- A Specialist Spell: the box, the card's first line, its footer and the roll all said DC 7.
+- A Specialist Spell given extra casting time: the box and the card both said DC 9.
