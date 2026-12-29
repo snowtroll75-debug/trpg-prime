@@ -15,4 +15,9 @@
 
 ## Live
 
-Not yet run in Foundry.
+Test world, 29 December 2026, with Eldritch Arts 0.19.3 and Dreams & Shadows 1.0.4, on a copy of an 8th-level Archmage.
+
+- Ley Bond: Cure at 2 PP opened at DC 13, "Ley Bond -1" named.
+- Bless as a Specialist Spell, with Null Aura (+3), Ley Bond (-1) and High Mage's Focus (-2): the box, the card, its footer and the roll all said DC 9.
+- Struck while sustaining it: Spell Concentration opened at DC 9; its Casting DC for countering stayed 14. Struck while casting it with extra time: the card offered Spell Concentration at DC 9.
+- Specialist Curiosity (+2) and Eclectic Cadence (-1): both named and counted.
