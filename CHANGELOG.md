@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.119 — 29 December 2026: the saving throw buttons
+
+Full notes in `Reports/release-notes-3.721.119.md` (R-0197).
+
+- **The Summary tab's saving throw buttons fit their text**, which had sat low in them.
+- Display only. No migration, no compendium changes.
+
 ## 3.721.118 — 29 December 2026: the Summary tab, tidied
 
 Full notes in `Reports/release-notes-3.721.118.md` (R-0196).

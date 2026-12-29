@@ -969,6 +969,9 @@
     grid-template-columns: 1fr auto auto;
     gap: 8px;
     align-items: center;
+    /* Foundry holds every button at 28px; these need 38 (3.721.119). */
+    height: auto;
+    min-height: 36px;
     padding: 7px 9px;
     border: 1px solid rgb(95 65 34 / 30%);
     border-radius: 3px;

@@ -104,7 +104,7 @@ const BASE_FIELDS = ["system.tradition", "system.ppCost", "system.specialist", "
   const call = /const index = await pack\.getIndex\(\{\s*fields: \[([^\]]*)\]\s*\}\);/.exec(FEATS);
   ok("A1 grantChosenSpell asks the index for its fields in one place", Boolean(call));
   const declared = call ? Array.from(call[1].matchAll(/"([^"]+)"/g)).map((m) => m[1]) : [];
-  eq("A2 and the base list is exactly the four every filter may assume, and the grant-only declaration (3.721.118)",
+  eq("A2 and the base list is exactly the four every filter may assume, and the grant-only declaration (3.721.119)",
     declared, [...BASE_FIELDS, "flags.trg-prime.grantOnly"]);
   ok("A3 with the per-caller list spread in after them",
     Boolean(call) && /\.\.\.indexFields\s*\]/.test(call[0]),
