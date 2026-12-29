@@ -253,3 +253,19 @@ export function adjustedMaxDexCap(cap, modifiers = []) {
   const change = (modifiers ?? []).reduce((sum, m) => sum + (Math.trunc(Number(m)) || 0), 0);
   return Math.max(0, Number(cap) + change);
 }
+
+/**
+ * What being over the Weight Allowance costs, for the sheet (3.721.118,
+ * R-0196). From the step counts the penalties themselves use.
+ *
+ * @returns {{over:number, cost:string}|null} null when not over it
+ */
+export function loadWarning({ carried = 0, allowance = 0, immobilised = false } = {}) {
+  const dexterity = encumbranceSteps(carried, allowance);
+  if (!dexterity) return null;
+  const speed = encumbranceSpeedPenalty(encumbranceSpeedSteps(carried, allowance));
+  return {
+    over: Math.round((Number(carried) - Number(allowance)) * 100) / 100,
+    cost: `-${dexterity} to Dexterity modifier${speed ? `, -${speed} ft Speed` : ""}.${immobilised ? " Immobilised until some of it is put down." : ""}`
+  };
+}

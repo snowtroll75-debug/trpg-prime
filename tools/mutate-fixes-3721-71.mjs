@@ -14,7 +14,7 @@ const CHECK = M("tools", "verify-fixes-3721-71.mjs");
 const MUTATIONS = [
   { file: HB, name: "maximum HP submitted again", from: "              type=\"number\"\n              value=\"{{system.resources.hp.max}}\"", to: "              type=\"number\"\n              name=\"system.resources.hp.max\"\n              value=\"{{system.resources.hp.max}}\"", breaks: "A1" },
   { file: HB, name: "maximum HP made editable", from: "              value=\"{{system.resources.hp.max}}\"\n              readonly", to: "              value=\"{{system.resources.hp.max}}\"", breaks: "A1" },
-  { file: HB, name: "the Weight Allowance submitted again", from: "value=\"{{system.encumbrance.max}}\"", to: "name=\"system.encumbrance.max\" value=\"{{system.encumbrance.max}}\"", breaks: "A2" },
+  { file: HB, name: "the Weight Allowance submitted again", from: "{{system.encumbrance.max}} lb</strong>", to: "{{system.encumbrance.max}} lb</strong><input name=\"system.encumbrance.max\" value=\"{{system.encumbrance.max}}\">", breaks: "A2" },
   { file: HB, name: "Reach submitted again", from: "<input type=\"number\" value=\"{{system.combat.reach}}\" readonly", to: "<input type=\"number\" name=\"system.combat.reach\" value=\"{{system.combat.reach}}\" readonly", breaks: "A3" },
   { file: HB, name: "a character's Conviction maximum submitted again", from: "{{#if isNPC}}name=\"system.resources.conviction.max\"{{/if}}", to: "name=\"system.resources.conviction.max\"", breaks: "A4" },
   { file: HB, name: "an NPC's Conviction maximum no longer saved", from: "{{#if isNPC}}name=\"system.resources.conviction.max\"{{/if}}", to: "", breaks: "A4" },

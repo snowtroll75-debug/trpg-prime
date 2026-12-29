@@ -920,7 +920,7 @@
 
   .trg-prime .hero-stat-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 7px;
   }
 
@@ -996,11 +996,14 @@
   }
 
   .trg-prime .attribute-medallion {
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    grid-template-rows: auto auto;
-    gap: 1px 5px;
+    /* The name under the number, across the whole width: beside the icon
+       "Constitution" and "Intelligence" were cut short (3.721.118). */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 7px;
     align-items: center;
+    align-content: center;
+    justify-content: center;
     min-height: 67px;
     padding: 7px !important;
     border: 1px solid rgb(105 72 37 / 35%) !important;
@@ -1011,13 +1014,15 @@
   }
 
   .trg-prime .attribute-medallion > i {
-    grid-row: 1 / 3;
     color: var(--trg-gold-dark);
     font-size: 1.08rem;
   }
 
   .trg-prime .attribute-medallion span {
+    order: 1;
+    width: 100%;
     overflow: hidden;
+    text-align: center;
     color: var(--trg-muted);
     font-size: 0.62rem;
     font-weight: 700;

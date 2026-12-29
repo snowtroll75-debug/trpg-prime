@@ -665,8 +665,12 @@
           </div>
         </article>
 
-        <article class="ornate-card summary-identity">
-          <h2><i class="fa-solid fa-id-card"></i> {{#if isCompanion}}Companion{{else if isFamiliar}}Familiar{{else}}Character{{/if}}</h2>
+        <article class="ornate-card summary-identity{{#if detailsOpen}} details-open{{/if}}" data-magic-card="identity">
+          <h2><i class="fa-solid fa-id-card"></i> {{#if isCompanion}}Companion{{else if isFamiliar}}Familiar{{else}}Character{{/if}}
+            <button type="button" class="heading-icon-button magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if detailsOpen}}true{{else}}false{{/if}}" data-tooltip="Gender, age, height, weight and loyalties" aria-label="Personal details"
+            ><i class="fa-solid fa-sliders"></i></button>
+          </h2>
           <div class="field-grid two-column">
             {{#if isFamiliar}}
               <label>
@@ -774,22 +778,6 @@
               <span>Class Bonus</span>
               <output>{{system.identity.classBonus}}</output>
             </label>
-            <label>
-              <span>Gender</span>
-              <input type="text" name="system.identity.gender" value="{{system.identity.gender}}">
-            </label>
-            <label>
-              <span>Age</span>
-              <input type="text" name="system.identity.age" value="{{system.identity.age}}">
-            </label>
-            <label>
-              <span>Height</span>
-              <input type="text" name="system.identity.height" value="{{system.identity.height}}">
-            </label>
-            <label>
-              <span>Weight</span>
-              <input type="text" name="system.identity.weight" value="{{system.identity.weight}}">
-            </label>
             <div class="trg-language-panel wide-field{{#if languages.over}} is-over{{/if}}" data-tooltip="{{languages.tooltip}}">
               <div class="trg-language-header">
                 <span>Languages</span>
@@ -815,10 +803,32 @@
                   <span class="trg-language-chip is-temporary" data-tooltip="From {{this.source}} — until your next daily preparation. Costs no pick.">{{this.name}}<em>today</em></span>
                 {{/each}}
                 {{#unless languages.known}}
-                  <span class="empty-state-compact">No languages yet — add a Race below, then use Manage.</span>
+                  <span class="empty-state-compact">No languages yet — add a Race at the top of the sheet, then use Manage.</span>
                 {{/unless}}
               </div>
             </div>
+          </div>
+          {{!-- Hidden and not left out: the form holds every field, and
+                Inner Tempest puts Age Category and Natural Lifespan beside
+                Age (3.721.118, R-0196). --}}
+          <div class="magic-card-body"{{#unless detailsOpen}} hidden{{/unless}}>
+            <div class="field-grid two-column">
+            <label>
+              <span>Gender</span>
+              <input type="text" name="system.identity.gender" value="{{system.identity.gender}}">
+            </label>
+            <label>
+              <span>Age</span>
+              <input type="text" name="system.identity.age" value="{{system.identity.age}}">
+            </label>
+            <label>
+              <span>Height</span>
+              <input type="text" name="system.identity.height" value="{{system.identity.height}}">
+            </label>
+            <label>
+              <span>Weight</span>
+              <input type="text" name="system.identity.weight" value="{{system.identity.weight}}">
+            </label>
             <label>
               <span>Loyalties</span>
               <input
@@ -827,6 +837,7 @@
                 value="{{system.identity.loyalties}}"
               >
             </label>
+            </div>
           </div>
         </article>
 
@@ -875,14 +886,14 @@
           </div>
           <div class="encumbrance-line">
             <span>Encumbrance</span>
-            <strong>{{system.encumbrance.value}}</strong>
-            <span>/</span>
-            <input
-              type="number"
-              readonly data-tooltip="Weight Allowance: 50 + Strength x 10"
-              value="{{system.encumbrance.max}}"
-            >
+            <strong data-tooltip="Weight carried / Weight Allowance (50 + Strength x 10, with any carrying bonus)">{{system.encumbrance.value}} / {{system.encumbrance.max}} lb</strong>
           </div>
+          {{#if loadWarning}}
+            <p class="hint duplicate-slot-warning load-warning">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <strong>{{loadWarning.over}} lb over.</strong> {{loadWarning.cost}}
+            </p>
+          {{/if}}
           {{#if system.encumbrance.stowage.shown}}
             <div class="encumbrance-line{{#if system.encumbrance.stowage.over}} investment-over{{/if}}">
               <span>Stowed</span>

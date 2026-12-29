@@ -8,6 +8,14 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0196 — The Summary tab, tidied (3.721.118)
+
+- **Asked by Graham**, 29 December 2026, of four suggestions put to him: "Go with your recommendations".
+- **Cramped cards:** an attribute's name is under its number, the medallion's whole width; the combat figures are three to a row, where the sixth sat alone.
+- **Load:** the allowance was a read-only input, which looks like one to type in; it is text. `loadWarning` (`encumbrance.mjs`) says how far over and what it costs, from the same step counts as the penalties.
+- **Personal details** are behind a button, hidden and not left out. Inner Tempest inserts Age Category and Natural Lifespan after the Age field, so they go with it.
+- **Wrong hint:** "add a Race below" dated from when Race was below.
+
 ## R-0195 — The Summary and Combat tabs showed different speeds (3.721.117)
 
 - **Reported by Graham**, 29 December 2026: "movement on this tab always seems to be different to the combat tab."

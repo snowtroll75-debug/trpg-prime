@@ -186,6 +186,7 @@ import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { magicFolds } from "./magic-folds.mjs";
 import { speedRows } from "../combat/speed-pool.mjs";
+import { loadWarning } from "../encumbrance.mjs";
 import { archetypeNames } from "../archetype-progression.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 import { aurasOf } from "../creature-auras.mjs";
@@ -987,6 +988,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.archetypes = archetypeNames(actor.items).join(", ");
     context.speeds = speedRows(system.combat?.movement);
     context.speedsOpen = this.#openMagicCards.has("movement");
+    context.detailsOpen = this.#openMagicCards.has("identity");
+    context.loadWarning = loadWarning({
+      carried: system.encumbrance?.value,
+      allowance: system.encumbrance?.max,
+      immobilised: Boolean(system.combat?.movement?.immobilisedByLoad)
+    });
     // Tradition/PP filter options for the Magic tab's Spells table
     // (Graham, 3.230.5) — derived from what the table is actually
     // showing, not a fixed list; see list-filters.mjs.
@@ -3711,7 +3718,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193), and the
-   * Summary tab's base speeds (3.721.117, R-0195). In place,
+   * Summary tab's base speeds and personal details (R-0195, R-0196). In place,
    * without a re-render, as a skill's details are; the open keys are kept so
    * an edit inside a card does not close it.
    */

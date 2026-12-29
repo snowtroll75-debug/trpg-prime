@@ -2,6 +2,16 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.118 — 29 December 2026: the Summary tab, tidied
+
+Full notes in `Reports/release-notes-3.721.118.md` (R-0196).
+
+- **Attribute names are whole**, and the six Combat Readiness figures sit in two rows of three.
+- **A character over the Weight Allowance is told so**, with what it costs in Dexterity and Speed. The allowance reads as text, not a box.
+- **Gender, age, height, weight and loyalties** open from the button beside "Character".
+- The Languages panel says where the Race is.
+- Display only. No migration, no compendium changes.
+
 ## 3.721.117 — 29 December 2026: one speed on both tabs
 
 Full notes in `Reports/release-notes-3.721.117.md` (R-0195).
