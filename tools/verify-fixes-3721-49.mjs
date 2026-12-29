@@ -133,7 +133,7 @@ eq("T4 an item's Spellcraft path reads a list of the caster's traditions", [opt(
     CS.classSkillTooltip(src, 2, CS.adjustedClassBonus(2, adj, "survival")),
     CS.classSkillTooltip(src, 2)
   ], ["Class skill from Dilettante +1 (Jack of All Trades -1).", "Class skill from Dilettante +2.", "Class skill from Dilettante — +2."]);
-  ok("K2 the sheet passes the adjustment", /skill\.classSkillTooltip = classSkillTooltip\(sources, classBonus, tipAdjustments\.length \? adjustedClassBonus\(classBonus, tipAdjustments, key\) : null\);/.test(read("module", "documents", "actor.mjs")));
+  ok("K2 the sheet passes the adjustment", /const classAdjusted = tipAdjustments\.length \? adjustedClassBonus\(classBonus, tipAdjustments, key\) : null;\s*skill\.classSkillTooltip = classSkillTooltip\(sources, classBonus, classAdjusted\);/.test(read("module", "documents", "actor.mjs")));
 }
 
 /* R — records */
