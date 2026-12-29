@@ -90,7 +90,7 @@ function strikeView(actor, weapon) {
 }
 
 /** The attack bonus this weapon starts from, and the rows that make it. */
-export function standingAttack(actor, weapon, view = strikeView(actor, weapon)) {
+function standingAttack(actor, weapon, view = strikeView(actor, weapon)) {
   const system = actor.system ?? {};
   const { data, ranged, carriers } = view;
   const ability = Number(system.combat?.attack?.ability ?? 0);
@@ -145,7 +145,7 @@ export function standingAttack(actor, weapon, view = strikeView(actor, weapon)) 
 }
 
 /** The damage this weapon starts from: dice, flat, type, and damage of other types. */
-export function standingDamage(actor, weapon, view = strikeView(actor, weapon)) {
+function standingDamage(actor, weapon, view = strikeView(actor, weapon)) {
   const system = actor.system ?? {};
   const { data, unarmed, stone, enhancement, carriers, bab } = view;
   const raw = weapon.system ?? {};
