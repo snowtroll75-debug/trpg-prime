@@ -7,4 +7,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with all five modules: 21 races of 21 show their portrait and each picture loads. On temporary characters, since deleted, a Minoth with the grey figure and an Eshari with the borrowed picture took their portraits when the world opened; a Goblin with a picture chosen by hand kept it.
