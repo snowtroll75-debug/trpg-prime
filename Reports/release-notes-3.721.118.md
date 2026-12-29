@@ -11,4 +11,8 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, on a new character with an allowance of 50 lb.
+
+- No attribute or combat figure's name is cut short, on a sheet 1,010 px wide or 760.
+- The warning matched the penalties applied: 1 lb over, Dexterity 1 to 0 and Speed 30; 45 lb over, -2 and 20 ft; 200 lb over, -9 and 0 ft, with the Encumbered and Immobilised conditions on. At the allowance or under, no warning.
+- Personal details opened closed, Inner Tempest's two fields with them. An age typed in saved, set the Age Category and left them open; an edit elsewhere with them closed kept the age.
