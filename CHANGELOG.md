@@ -2,6 +2,19 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.120 — 29 December 2026: the character sheet, reviewed
+
+Full notes in `Reports/release-notes-3.721.120.md` (R-0198).
+
+- **Attacks on the Combat tab:** each weapon in hand and natural attack, with its attack bonus and its damage at your BAB, and the buttons to roll them.
+- **Conditions show on every tab**, under the HP and PP bars.
+- **The Combat tab's cards show totals.** What makes them opens from a button.
+- **The GM tab is on the same row** as the others, and a narrowed sheet goes to one column.
+- **Search boxes** on Feats & Abilities and Items.
+- **Rarely used buttons** on Combat and Effects are under "More".
+- **Hints** that named tabs the sheet has not got name the right ones.
+- Display only: no roll has changed. No migration, no compendium changes.
+
 ## 3.721.119 — 29 December 2026: the saving throw buttons
 
 Full notes in `Reports/release-notes-3.721.119.md` (R-0197).

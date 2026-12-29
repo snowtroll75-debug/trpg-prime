@@ -648,7 +648,9 @@
   .trg-prime .sheet-tabs {
     z-index: 1;
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    /* However many there are: a GM sees one more than a player (3.721.120). */
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     flex: 0 0 52px;
     border-bottom: 1px solid var(--trg-gold-dark);
     background:
@@ -2284,6 +2286,156 @@
     padding-block: 8px;
   }
 
+  /* A very narrow sheet's header: the names two to a row, the bars three. */
+  @container trg-actor-sheet (max-width: 760px) {
+    .trg-prime .identity-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trg-prime .identity-grid .identity-field > input {
+      min-width: 0;
+    }
+
+    .trg-prime .resource-ribbon {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* THE COMBAT TAB (3.721.120, R-0198). */
+  .trg-prime .attacks-card {
+    grid-column: 1 / -1;
+  }
+
+  .trg-prime .attacks-card .card-heading {
+    gap: 14px;
+  }
+
+  .trg-prime .attack-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.6fr) 62px minmax(130px, 1.3fr) 70px minmax(150px, auto);
+    gap: 8px;
+    align-items: center;
+    padding: 5px 12px;
+    border-top: 1px solid var(--trg-line);
+  }
+
+  .trg-prime .attack-header {
+    color: var(--trg-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .trg-prime .attack-row output {
+    color: var(--trg-burgundy);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .trg-prime .attack-damage strong {
+    color: var(--trg-burgundy);
+  }
+
+  .trg-prime .attack-row .item-controls .gold-button {
+    width: auto;
+    padding: 0 10px;
+    color: #fff3d1;
+  }
+
+  .trg-prime .save-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: end;
+    margin-top: 8px;
+  }
+
+  .trg-prime .save-controls > button {
+    flex: 1 1 0;
+  }
+
+  .trg-prime .combat-line {
+    margin-bottom: 4px;
+  }
+
+  .trg-prime .condition-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .trg-prime .condition-strip .condition-chip {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    width: auto;
+    height: 23px;
+    min-height: 0;
+    padding: 0 9px 0 4px;
+    border: 1px solid rgb(238 210 136 / 55%);
+    border-radius: 12px;
+    background: rgb(16 3 6 / 48%);
+    color: #fff3d1;
+    font-size: 0.74rem;
+  }
+
+  .trg-prime .condition-strip img {
+    width: 16px;
+    height: 16px;
+    border: 0;
+  }
+
+  .trg-prime .more-menu {
+    position: relative;
+  }
+
+  .trg-prime .more-menu > summary {
+    padding: 5px 11px;
+    border: 1px solid var(--trg-gold-dark);
+    border-radius: 3px;
+    color: var(--trg-ink);
+    font-size: 0.78rem;
+    list-style: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .trg-prime .more-menu-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 5;
+    display: grid;
+    gap: 5px;
+    width: max-content;
+    padding: 8px;
+    border: 1px solid var(--trg-gold-dark);
+    border-radius: 5px;
+    background: #f4e8cd;
+    box-shadow: 0 4px 12px rgb(37 16 8 / 35%);
+  }
+
+  .trg-prime .more-menu-list button {
+    width: 100%;
+  }
+
+  .trg-prime .sheet-search {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
+    color: var(--trg-gold-dark);
+  }
+
+  .trg-prime .sheet-search input {
+    width: 150px;
+  }
+
+  .trg-prime .search-hidden {
+    display: none !important;
+  }
+
   .trg-prime .magic-card-body[hidden] {
     display: none;
   }
@@ -2710,9 +2862,16 @@
     font-size: 0.72rem;
   }
 
-  @media (max-width: 900px) {
+  /* THE SHEET'S OWN WIDTH, not the browser window's (3.721.120, R-0198): a
+     narrowed sheet on a wide screen kept its two columns. */
+  .trg-prime.sheet.actor .window-content {
+    container: trg-actor-sheet / inline-size;
+  }
+
+  @container trg-actor-sheet (max-width: 900px) {
     .trg-prime .sheet-tabs {
-      grid-template-columns: repeat(5, 1fr);
+      grid-auto-flow: row;
+      grid-template-columns: repeat(6, 1fr);
       flex-basis: 92px;
     }
 
@@ -3489,7 +3648,7 @@
   align-items: start;
 }
 
-@media (max-width: 760px) {
+@container trg-actor-sheet (max-width: 760px) {
   .trg-prime .features-columns {
     grid-template-columns: 1fr;
   }

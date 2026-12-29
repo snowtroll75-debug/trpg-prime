@@ -105,6 +105,55 @@ export function spellListFilterOptions(rows, traditionLabels = {}) {
   return { traditions, pps };
 }
 
+/** Does this name have every word typed? */
+export function nameMatches(name, typed) {
+  const has = String(name ?? "").toLowerCase();
+  return String(typed ?? "").toLowerCase().split(/\s+/).filter(Boolean).every((word) => has.includes(word));
+}
+
+/**
+ * THE SEARCH BOXES of the Feats & Abilities and Items tabs (3.721.120,
+ * R-0198; Graham, 29 December 2026). For finding one row by name among the
+ * many a character owns. Not the facet filters 3.248.0 took off these tables
+ * (see below): there is nothing to choose, only a name to type.
+ *
+ * Rows are hidden, and a card with rows and no match with them. The words are
+ * kept in `searches` so an edit's re-render leaves the list as it was. The
+ * box's own change event stops here: it is not one of the actor's fields, and
+ * the sheet saves on every change.
+ *
+ * @param {HTMLElement} root The sheet's rendered element.
+ * @param {object} searches What is typed, by tab. Written to.
+ */
+export function wireSheetSearch(root, searches) {
+  for (const input of Array.from(root?.querySelectorAll?.("[data-sheet-search]") ?? [])) {
+    const tab = input.dataset.sheetSearch;
+    const panel = input.closest(".sheet-tab-panel");
+    if (!panel) continue;
+    const apply = () => {
+      const typed = searches[tab] ?? "";
+      for (const card of panel.querySelectorAll("article")) {
+        const rows = Array.from(card.querySelectorAll(".item-row"));
+        let found = 0;
+        for (const row of rows) {
+          const match = nameMatches(row.querySelector(".item-name")?.textContent, typed);
+          row.classList.toggle("search-hidden", !match);
+          if (match) found += 1;
+        }
+        card.classList.toggle("search-hidden", Boolean(typed.trim()) && !found);
+      }
+    };
+    input.addEventListener("input", () => {
+      searches[tab] = input.value;
+      apply();
+    });
+    input.addEventListener("change", (event) => event.stopPropagation());
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    apply();
+  }
+}
 
 // REMOVED AT 3.248.0: `wireItemListFilters` and `listFilterOptions`.
 //

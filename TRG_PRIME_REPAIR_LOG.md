@@ -8,6 +8,18 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0198 — The character sheet, reviewed (3.721.120)
+
+- **Asked by Graham**, 29 December 2026: "examine the sheet and offer any suggestions that you have to make it better", and of the eight put to him, "Lets do them all". Equipped weapons only on the Attacks card, as recommended.
+- **Attacks card** (`combat/standing-strike.mjs`): the bonus and the damage a Strike starts from, by the helpers the rolls use (`weaponManeuverModifiers`, `buildWeaponDamageFormula`). It leaves out what only the roll knows: target, range, flanking, cover, repeat attacks, ammunition, anything the player is asked. `verify-fixes-3721-120` counts the rows `rollWeaponAttack` and the damage add, so a new one there has to be answered for here.
+- **`standingDamageBonus`** reads the damage conditionals taken without asking. It asks and spends nothing.
+- **Conditions** (`sheets/condition-strip.mjs`) from the Effects tab's own rows; each chip opens that tab.
+- **Combat tab folds** with the Magic tab's handler (R-0193). The attack bonuses only a roll adds, a doubled-suit warning, Doomed, Soul Drain and Luck stay on show.
+- **Tab bar:** ten fixed columns gave a GM's eleventh tab a row of its own. It takes as many as there are.
+- **Narrow sheets:** the rules asked the browser window's width; they ask the sheet's (`@container`).
+- **Search:** by name, not saved. Not the facet filters 3.248.0 removed.
+- **Hints:** "Character tab", "Attributes tab", "Identity tab" and "Foundations below" named places that are not there.
+
 ## R-0197 — The saving throw buttons were too short (3.721.119)
 
 - **Seen while testing 3.721.118; asked by Graham**, 29 December 2026: "Please fix the saving throws".

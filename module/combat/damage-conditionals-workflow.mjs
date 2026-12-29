@@ -71,3 +71,22 @@ export async function declaredDamageBonus(actor, weapon, { skipPrompt = false, c
   }
   return { bonus: total, lines };
 }
+
+/**
+ * WHAT THE DAMAGE ROLL TAKES WITHOUT ASKING (3.721.120, R-0198), for the
+ * Combat tab's Attacks card: the `auto` rows of the character's own items,
+ * effects and runes. Nothing is asked and nothing is spent. An ally's aura is
+ * left to the roll, which knows where everyone stands.
+ */
+export function standingDamageBonus(actor, weapon, context = {}) {
+  const entries = collectConditionals(
+    Array.from(actor?.items ?? []),
+    Array.from(actor?.appliedEffects ?? actor?.effects ?? []),
+    actor?.system?.combat?.runeConditionals ?? [],
+    scalingFor(actor)
+  );
+  const rows = damageConditionalRows(entries, { ...context, traits: String(weapon?.system?.traits ?? "") });
+  const auto = autoDamageRowIds(rows);
+  const { total, counted } = damageConditionalTotal(rows.filter((row) => auto.includes(row.id)));
+  return { bonus: total, labels: counted.map((row) => String(row.label ?? "")).filter(Boolean) };
+}

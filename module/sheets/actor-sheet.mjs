@@ -94,7 +94,7 @@ import {
   withFeatGates,
   withPrerequisitesGate
 } from "../picker-filters.mjs";
-import { spellListFilterOptions, wireSpellListFilters } from "./list-filters.mjs";
+import { spellListFilterOptions, wireSpellListFilters, wireSheetSearch } from "./list-filters.mjs";
 import { rollFrightenedRecovery, rollSickenedRetch } from "../combat/conditions-workflow.mjs";
 import { chargedItemSheetWarnings } from "../charged-items-workflow.mjs";
 import { SKILL_POINT_BONUSES, companionFeatBudget, featBudget, registeredFeatPicks, featDisplayName, freeGrantSources, spendsNoFeatPick, effectiveRaces, effectiveClasses, effectiveArchetypes, effectiveTiers, declaredClassFeatAccess, substituteSkillActions } from "../feats.mjs";
@@ -186,6 +186,8 @@ import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { magicFolds } from "./magic-folds.mjs";
 import { speedRows } from "../combat/speed-pool.mjs";
+import { attackCards } from "../combat/standing-strike.mjs";
+import { conditionStrip } from "./condition-strip.mjs";
 import { loadWarning } from "../encumbrance.mjs";
 import { archetypeNames } from "../archetype-progression.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
@@ -261,6 +263,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** The Magic tab's cards that are open on this sheet (3.721.115, R-0193). Not saved, as the skills' are not. */
   #openMagicCards = new Set();
+
+  /** What is typed in the search box of a tab (3.721.120, R-0198). Not saved. */
+  #searches = {};
 
   static DEFAULT_OPTIONS = {
     classes: ["trg-prime", "sheet", "actor"],
@@ -503,6 +508,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         input.dataset.tooltip = tooltip;
       }
     }
+
+    wireSheetSearch(this.element, this.#searches);
 
     // Magic tab's Spells table — Tradition/PP filter row. Plain DOM
     // row-hiding, not sheet state (see list-filters.mjs).
@@ -989,6 +996,17 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.speeds = speedRows(system.combat?.movement);
     context.speedsOpen = this.#openMagicCards.has("movement");
     context.detailsOpen = this.#openMagicCards.has("identity");
+    // THE COMBAT TAB'S CARDS (3.721.120, R-0198): totals on show, what makes
+    // them behind the button; and what this character attacks with.
+    context.cardOpen = Object.fromEntries([...this.#openMagicCards].map((key) => [key, true]));
+    context.searches = { ...this.#searches };
+    try {
+      context.attackCards = isVehicleActor(actor) ? [] : attackCards(actor, context.itemGroups.weapons);
+    } catch (err) {
+      // A figure that cannot be worked out must not cost the whole sheet.
+      console.error("TRG Prime | the Attacks card", err);
+      context.attackCards = context.itemGroups.weapons.filter((w) => w.system?.equipped || w.alwaysReady);
+    }
     context.loadWarning = loadWarning({
       carried: system.encumbrance?.value,
       allowance: system.encumbrance?.max,
@@ -1457,6 +1475,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       temporary: split(groups.temporary),
       permanent: split(groups.permanent)
     };
+    context.activeConditions = conditionStrip(groups.condition);
     context.permanentEffectsExpanded = this._permanentEffectsExpanded ?? false;
     context.permanentEffectCount =
       groups.permanent.length;
@@ -3717,8 +3736,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193), and the
-   * Summary tab's base speeds and personal details (R-0195, R-0196). In place,
+   * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193), the
+   * Summary tab's base speeds and personal details (R-0195, R-0196), and the
+   * Combat tab's cards (R-0198). In place,
    * without a re-render, as a skill's details are; the open keys are kept so
    * an edit inside a card does not close it.
    */

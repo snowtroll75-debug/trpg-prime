@@ -70,7 +70,7 @@
               data-tooltip="Equal to your master's level. Pushed across when they level up, and again on their Daily Preparation."
             >
           {{else}}
-            <output data-tooltip="Derived from XP — 10,000 per level. Edit XP in the Character tab to change it.">{{system.identity.level}}</output>
+            <output data-tooltip="Derived from XP — 10,000 per level. Edit XP on the Summary tab to change it.">{{system.identity.level}}</output>
           {{/if}}
         </div>
         {{!-- THE LEVEL DC (3.721.73; R-0135): level + 14, the DC anything
@@ -102,7 +102,7 @@
         <label>
           <span>{{#if isCompanion}}Species{{else}}Race{{/if}}</span>
           <div class="identity-field">
-            <input type="text" value="{{identitySummary.race.name}}" readonly data-tooltip="Derived from the {{#if isCompanion}}base creature{{else}}Race item{{/if}} in Foundations below — add or change it there.">
+            <input type="text" value="{{identitySummary.race.name}}" readonly data-tooltip="Derived from the {{#if isCompanion}}base creature{{else}}Race item{{/if}} in Foundations, on the Feats &amp; Abilities tab — add or change it there.">
             {{#if identitySummary.race}}
               <button type="button" data-action="itemDelete" data-item-id="{{identitySummary.race.id}}" data-tooltip="Remove {{identitySummary.race.name}}"><i class="fa-solid fa-xmark"></i></button>
             {{/if}}
@@ -135,7 +135,7 @@
           <label>
             <span>Heritage</span>
             <div class="identity-field">
-              <input type="text" value="{{identitySummary.heritage.name}}" readonly data-tooltip="Derived from the Heritage item in Foundations below — add or change it there.">
+              <input type="text" value="{{identitySummary.heritage.name}}" readonly data-tooltip="Derived from the Heritage item in Foundations, on the Feats &amp; Abilities tab — add or change it there.">
               {{#if identitySummary.heritage}}
                 <button type="button" data-action="itemDelete" data-item-id="{{identitySummary.heritage.id}}" data-tooltip="Remove {{identitySummary.heritage.name}}"><i class="fa-solid fa-xmark"></i></button>
               {{/if}}
@@ -145,7 +145,7 @@
         <label>
           <span>Class</span>
           <div class="identity-field">
-            <input type="text" value="{{identitySummary.class.name}}" readonly data-tooltip="Derived from the Class item in Foundations below — add or change it there.">
+            <input type="text" value="{{identitySummary.class.name}}" readonly data-tooltip="Derived from the Class item in Foundations, on the Feats &amp; Abilities tab — add or change it there.">
             {{#if identitySummary.class}}
               <button type="button" data-action="itemDelete" data-item-id="{{identitySummary.class.id}}" data-tooltip="Remove {{identitySummary.class.name}}"><i class="fa-solid fa-xmark"></i></button>
             {{/if}}
@@ -169,7 +169,7 @@
           <label>
             <span>Background</span>
             <div class="identity-field">
-              <input type="text" value="{{identitySummary.background.name}}" readonly data-tooltip="Derived from the Background item in Foundations below — add or change it there.">
+              <input type="text" value="{{identitySummary.background.name}}" readonly data-tooltip="Derived from the Background item in Foundations, on the Feats &amp; Abilities tab — add or change it there.">
               {{#if identitySummary.background}}
                 <button type="button" data-action="itemDelete" data-item-id="{{identitySummary.background.id}}" data-tooltip="Remove {{identitySummary.background.name}}"><i class="fa-solid fa-xmark"></i></button>
               {{/if}}
@@ -267,7 +267,7 @@
               type="number"
               value="{{system.resources.hp.max}}"
               readonly
-              data-tooltip="Derived: Size + (Constitution x level) + (HP per Level x level) + Other. Set HP per Level and Other on the Attributes tab."
+              data-tooltip="Derived: Size + (Constitution x level) + (HP per Level x level) + Other. Set HP per Level and Other in the Attributes breakdown on the Summary tab."
               aria-label="Maximum hit points"
             >
             {{!-- TEMPORARY HP (3.416.0). It was rendered on the PARTY
@@ -378,6 +378,17 @@
         </div>
         {{/if}}
       </div>
+      {{!-- THE CONDITIONS, ON EVERY TAB (3.721.120, R-0198). Each opens the
+            Effects tab, where it is changed. --}}
+      {{#if activeConditions.length}}
+        <div class="condition-strip" aria-label="Conditions">
+          {{#each activeConditions}}
+            <button type="button" class="condition-chip" data-action="selectTab" data-player-ok data-tab="effects" data-tooltip="{{tooltip}}">
+              <img src="{{img}}" alt=""> {{label}}{{#if valued}} <strong>{{value}}</strong>{{/if}}
+            </button>
+          {{/each}}
+        </div>
+      {{/if}}
     </div>
   </header>
 
@@ -992,24 +1003,109 @@
             <i class="fa-solid fa-dice-d20"></i> Roll Initiative
           </button>
           {{/unless}}
-          <button type="button" class="gold-button" data-action="rollExhaustionCheck">
-            <i class="fa-solid fa-person-running"></i> Exhaustion Check
-          </button>
-          <button type="button" class="gold-button" data-action="rollSleepingInArmour">
-            <i class="fa-solid fa-shield-halved"></i> Sleeping in Armour
-          </button>
-          <button type="button" class="gold-button" data-action="rollFalling">
-            <i class="fa-solid fa-person-falling"></i> Falling
-          </button>
-          <button type="button" class="gold-button" data-action="rollCounteractCheck">
-            <i class="fa-solid fa-hand-sparkles"></i> Counteract
-          </button>
+          <details class="more-menu">
+            <summary data-tooltip="Exhaustion Check, Sleeping in Armour, Falling, Counteract"><i class="fa-solid fa-ellipsis"></i> More</summary>
+            <div class="more-menu-list">
+              <button type="button" class="gold-button" data-action="rollExhaustionCheck">
+                <i class="fa-solid fa-person-running"></i> Exhaustion Check
+              </button>
+              <button type="button" class="gold-button" data-action="rollSleepingInArmour">
+                <i class="fa-solid fa-shield-halved"></i> Sleeping in Armour
+              </button>
+              <button type="button" class="gold-button" data-action="rollFalling">
+                <i class="fa-solid fa-person-falling"></i> Falling
+              </button>
+              <button type="button" class="gold-button" data-action="rollCounteractCheck">
+                <i class="fa-solid fa-hand-sparkles"></i> Counteract
+              </button>
+            </div>
+          </details>
         </div>
       </div>
 
       <div class="combat-layout">
-        <article class="ornate-card">
-          <h2>Attack & Defence</h2>
+        {{!-- WHAT THIS CHARACTER ATTACKS WITH (3.721.120, R-0198): weapons in
+              hand and natural attacks, with the figures the rolls start from.
+              See combat/standing-strike.mjs. --}}
+        {{#unless isVehicle}}
+        <article class="ornate-card item-section attacks-card">
+          <div class="card-heading">
+            <h2>Attacks</h2>
+            <span class="hint">Range, target, ammunition and repeat attacks are added when you roll.</span>
+          </div>
+          {{#if attackCards.length}}
+          <div class="attack-row attack-header">
+            <span>Name</span><span>Attack</span><span>Damage</span><span>Range</span><span></span>
+          </div>
+          {{/if}}
+          {{#each attackCards as |item|}}
+            <div class="attack-row" data-item-id="{{item.id}}">
+              <button type="button" class="item-name" data-action="itemEdit">
+                <img src="{{item.img}}" alt="">
+                <strong>{{item.name}}</strong>
+                {{#if item.notProficient}}
+                  <span class="not-proficient-badge" data-tooltip="Not proficient — {{item.proficiencyWhy}}. The -4 is in the attack bonus.">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </span>
+                {{/if}}
+              </button>
+              <output data-tooltip="{{item.attackTooltip}}">{{item.attack}}</output>
+              <span class="attack-damage" data-tooltip="{{item.damageTooltip}}"><strong>{{item.strikeDamage}}</strong> {{item.damageType}}</span>
+              <span>{{#if item.range}}{{item.range}}{{else}}–{{/if}}</span>
+              <div class="item-controls">
+                {{#if item.gripButton}}
+                <button type="button" class="grip-toggle" data-action="toggleWeaponGrip" data-tooltip="{{#if item.system.twoHandedGrip}}Held two-handed — click to hold it in one hand{{else}}Held one-handed — click to hold it in two hands{{/if}}">
+                  <span>{{#if item.system.twoHandedGrip}}2H{{else}}1H{{/if}}</span>
+                </button>
+                {{/if}}
+                {{#if item.hasLoad}}
+                  <button type="button" data-action="reloadWeapon" data-tooltip="{{#if item.system.loaded}}Loaded{{else}}Reload{{/if}}">
+                    <i class="fa-solid fa-rotate{{#if item.system.loaded}} muted-icon{{/if}}"></i>
+                  </button>
+                {{else if item.hasMagazine}}
+                  <button type="button" data-action="reloadWeapon" data-tooltip="Magazine {{item.system.magazine}}/{{item.magazineCap}} — reload (full round)">
+                    <i class="fa-solid fa-layer-group{{#if item.system.magazine}} muted-icon{{/if}}"></i>
+                    <span class="magazine-count">{{item.system.magazine}}</span>
+                  </button>
+                {{/if}}
+                {{#if item.hasSpin}}
+                  <button type="button" data-action="spinWeapon" data-tooltip="Spin (build up next attack's damage)">
+                    <i class="fa-solid fa-compact-disc"></i>
+                  </button>
+                {{/if}}
+                <button type="button" class="gold-button" data-action="rollWeaponAttack" data-tooltip="Attack (targets the selected token)"><i class="fa-solid fa-dice-d20"></i> Attack</button>
+                <button type="button" data-action="rollWeaponDamage" data-tooltip="Damage on its own"><i class="fa-solid fa-burst"></i></button>
+              </div>
+            </div>
+          {{else}}
+            <div class="empty-state compact"><p>No weapon in hand. Equip one on the Items tab.</p></div>
+          {{/each}}
+        </article>
+        {{/unless}}
+        <article class="ornate-card{{#if cardOpen.combatAttack}} details-open{{/if}}" data-magic-card="combatAttack">
+          <h2>Attack & Defence
+            <button type="button" class="heading-icon-button magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if cardOpen.combatAttack}}true{{else}}false{{/if}}" data-tooltip="What makes the attack and defence totals" aria-label="What makes the attack and defence totals"
+            ><i class="fa-solid fa-sliders"></i></button>
+          </h2>
+          <div class="field-grid three-column combat-line">
+            {{#unless isVehicle}}
+            <label><span>Melee Attack</span><output data-tooltip="{{system.combat.attack.tooltip}}">{{system.combat.attack.total}}</output></label>
+            <label><span>Ranged Attack</span><output data-tooltip="With Dexterity in place of the attack ability">{{system.combat.attack.ranged}}</output></label>
+            {{/unless}}
+            <label><span>Defence Bonus</span><output data-tooltip="{{system.combat.defence.tooltip}}">{{system.combat.defence.total}}</output></label>
+            {{#unless isVehicle}}
+            <label><span>BAB</span><output>{{system.combat.bab.total}}</output></label>
+            <label><span>BDB</span><output>{{system.combat.bdb.total}}</output></label>
+            <label><span>Reach</span><output data-tooltip="From your Size">{{system.combat.reach}} ft</output></label>
+            {{/unless}}
+          </div>
+          {{#unless isVehicle}}
+            {{#if combatMatrix.attackRollOnly.length}}
+              <p class="hint matrix-roll-only">Also added when you roll an attack: {{#each combatMatrix.attackRollOnly as |note|}}{{#if @index}}; {{/if}}{{note}}{{/each}}.</p>
+            {{/if}}
+          {{/unless}}
+          <div class="magic-card-body"{{#unless cardOpen.combatAttack}} hidden{{/unless}}>
           <div class="combat-matrix">
             <div class="matrix-header">
               <span></span>
@@ -1089,11 +1185,6 @@
             </div>
             {{/if}}
           </div>
-          {{#unless isVehicle}}
-            {{#if combatMatrix.attackRollOnly.length}}
-              <p class="hint matrix-roll-only">Also added when you roll an attack: {{#each combatMatrix.attackRollOnly as |note|}}{{#if @index}}; {{/if}}{{note}}{{/each}}.</p>
-            {{/if}}
-          {{/unless}}
 
           {{#unless isVehicle}}
           <div class="field-grid four-column compact-fields">
@@ -1150,30 +1241,45 @@
             <label>
               <span>Reach</span>
               <div class="input-with-unit">
-                <input type="number" value="{{system.combat.reach}}" readonly data-tooltip="Derived from Size (Chapter 1). Edit the Size field on the Identity tab to change this.">
+                <input type="number" value="{{system.combat.reach}}" readonly data-tooltip="Derived from Size (Chapter 1). Edit the Size field on the Summary tab to change this.">
                 <small>ft</small>
               </div>
             </label>
           </div>
           {{/unless}}
+          </div>
         </article>
 
-        <article class="ornate-card">
-          <h2>Saving Throws</h2>
-          <div class="field-grid two-column" style="margin-bottom:8px">
-            <label class="field">
-              <span>Death State</span>
-              <input
-                type="number"
-                name="system.combat.deathState"
-                value="{{system.combat.deathState}}"
-                data-tooltip="Dying above this value means death. Usually 5; 4 for the frail, 6 for the resilient."
-              >
-            </label>
-            <button type="button" class="gold-button" data-action="promptSetDoomed" style="align-self:end">
+        <article class="ornate-card{{#if cardOpen.combatSaves}} details-open{{/if}}" data-magic-card="combatSaves">
+          <h2>Saving Throws
+            <button type="button" class="heading-icon-button magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if cardOpen.combatSaves}}true{{else}}false{{/if}}" data-tooltip="What makes the saving throws, and the Death State" aria-label="What makes the saving throws, and the Death State"
+            ><i class="fa-solid fa-sliders"></i></button>
+          </h2>
+          <div class="save-row">
+            <button type="button" data-action="rollSave" data-save="fortitude">
+              <span>Fortitude</span>
+              <strong>{{system.combat.saves.fortitude.total}}</strong>
+              <i class="fa-solid fa-dice-d20"></i>
+            </button>
+            {{#unless isVehicle}}
+            <button type="button" data-action="rollSave" data-save="reflex">
+              <span>Reflex</span>
+              <strong>{{system.combat.saves.reflex.total}}</strong>
+              <i class="fa-solid fa-dice-d20"></i>
+            </button>
+            <button type="button" data-action="rollSave" data-save="will">
+              <span>Will</span>
+              <strong>{{system.combat.saves.will.total}}</strong>
+              <i class="fa-solid fa-dice-d20"></i>
+            </button>
+            {{/unless}}
+          </div>
+          <div class="save-controls">
+            <button type="button" class="gold-button" data-action="promptSetDoomed">
               <i class="fa-solid fa-skull"></i> Doomed
             </button>
-            <button type="button" class="gold-button" data-action="promptSetSoulDrain" style="align-self:end">
+            <button type="button" class="gold-button" data-action="promptSetSoulDrain">
               <i class="fa-solid fa-heart-crack"></i> Soul Drain
             </button>
             {{#if enableLuck}}
@@ -1186,10 +1292,22 @@
                   data-tooltip="Appendix 5, optional rule. Belongs to the player, not the character, per the rulebook — carry this manually between characters if you want that."
                 >
               </label>
-              <button type="button" class="gold-button" data-action="rollLuckCheck" style="align-self:end" data-tooltip="Arm luck for your next skill check, attack or saving throw — or roll a luck check now.">
+              <button type="button" class="gold-button" data-action="rollLuckCheck" data-tooltip="Arm luck for your next skill check, attack or saving throw — or roll a luck check now.">
                 <i class="fa-solid fa-clover"></i> Luck{{#if luckArmed}} (armed){{/if}}
               </button>
             {{/if}}
+          </div>
+          <div class="magic-card-body"{{#unless cardOpen.combatSaves}} hidden{{/unless}}>
+          <div class="field-grid two-column" style="margin-bottom:8px">
+            <label class="field">
+              <span>Death State</span>
+              <input
+                type="number"
+                name="system.combat.deathState"
+                value="{{system.combat.deathState}}"
+                data-tooltip="Dying above this value means death. Usually 5; 4 for the frail, 6 for the resilient."
+              >
+            </label>
           </div>
           {{#if system.progression}}
             <p class="hint">Your class contributes its base save at level {{system.progression.level}} on top of these: Fort +{{system.progression.fortitude}}, Ref +{{system.progression.reflex}}, Will +{{system.progression.will}} from {{system.progression.source}}. The columns below stay yours.</p>
@@ -1288,15 +1406,26 @@
             </div>
             {{/unless}}
           </div>
+          </div>
         </article>
 
-        <article class="ornate-card armour-card">
-          <h2>Protection</h2>
+        <article class="ornate-card{{#if cardOpen.combatProtection}} details-open{{/if}} armour-card" data-magic-card="combatProtection">
+          <h2>Protection
+            <button type="button" class="heading-icon-button magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if cardOpen.combatProtection}}true{{else}}false{{/if}}" data-tooltip="Where the Damage Reduction comes from" aria-label="Where the Damage Reduction comes from"
+            ><i class="fa-solid fa-sliders"></i></button>
+          </h2>
+          <div class="field-grid three-column combat-line">
+            <label><span>Damage Reduction</span><output data-tooltip="Every source, against an ordinary physical hit. Shield DR applies only through the Shield Block reaction.">{{totalDR}}</output></label>
+            <label><span>Shield Block DR</span><output data-tooltip="What a Shield Block stops">{{system.combat.shield.blockDR}}</output></label>
+            <label><span>Armour Hardness</span><output>{{system.combat.armour.hardness}}</output></label>
+          </div>
+          {{#if system.combat.armour.suitsWarning}}<span class="hint warning"><i class="fa-solid fa-triangle-exclamation"></i> {{system.combat.armour.suitsWarning}}</span>{{/if}}
+          <div class="magic-card-body"{{#unless cardOpen.combatProtection}} hidden{{/unless}}>
           <div class="field-grid three-column">
             <label>
               <span>Armour DR</span>
               <output data-tooltip="The best suit of body armour, plus the fittings (bracers, greaves, helmets), including quality/material bonuses. Broken armour halves its own contribution; destroyed armour contributes nothing.">{{system.combat.armour.dr}}</output>
-              {{#if system.combat.armour.suitsWarning}}<span class="hint warning"><i class="fa-solid fa-triangle-exclamation"></i> {{system.combat.armour.suitsWarning}}</span>{{/if}}
             </label>
             <label>
               <span>Armour Hardness</span>
@@ -1376,6 +1505,7 @@
               <span>Damage Reduction (total)</span>
               <output data-tooltip="Armour DR (after the Chapter 6 BDB multiplier), or Mage Armour / Bracers DR if higher, + Natural Armour DR + Bonus DR — the same figure as the Summary tab's headline, against an ordinary physical hit. Shield DR is excluded: it applies only through the Shield Block reaction.">{{totalDR}}</output>
             </label>
+          </div>
           </div>
         </article>
 
@@ -1924,6 +2054,11 @@
           <span class="eyebrow">Talents, training, and bloodlines</span>
           <h2>Feats & Abilities</h2>
         </div>
+        {{!-- No name, so it is not saved. See wireSheetSearch. --}}
+        <label class="sheet-search" data-tooltip="Show only what has these words in its name">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" data-sheet-search="features" value="{{searches.features}}" placeholder="Search" aria-label="Search this tab">
+        </label>
         {{#if editable}}
           <div class="button-group">
             <button type="button" class="gold-button" data-action="itemCreate" data-item-type="feat">
@@ -2360,6 +2495,11 @@
           <span class="eyebrow">Arms, armour, and adventuring gear</span>
           <h2>Items</h2>
         </div>
+        {{!-- No name, so it is not saved. See wireSheetSearch. --}}
+        <label class="sheet-search" data-tooltip="Show only what has these words in its name">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" data-sheet-search="items" value="{{searches.items}}" placeholder="Search" aria-label="Search this tab">
+        </label>
         <div class="encumbrance-badge">
           <i class="fa-solid fa-weight-hanging"></i>
           <span>{{system.encumbrance.value}} / {{system.encumbrance.max}}</span>
@@ -3782,15 +3922,20 @@
           <h2>Effects</h2>
         </div>
         <div class="heading-actions">
-          <button type="button" class="gold-button" data-action="rollFatigueRecovery">
-            <i class="fa-solid fa-bed"></i> Fatigue Recovery
-          </button>
-          <button type="button" class="gold-button" data-action="rollFrightenedRecovery">
-            <i class="fa-solid fa-face-scream"></i> Frightened Recovery
-          </button>
-          <button type="button" class="gold-button" data-action="rollSickenedRetch">
-            <i class="fa-solid fa-face-dizzy"></i> Retch (Sickened)
-          </button>
+          <details class="more-menu">
+            <summary data-tooltip="Fatigue Recovery, Frightened Recovery, Retch"><i class="fa-solid fa-ellipsis"></i> More</summary>
+            <div class="more-menu-list">
+              <button type="button" class="gold-button" data-action="rollFatigueRecovery">
+                <i class="fa-solid fa-bed"></i> Fatigue Recovery
+              </button>
+              <button type="button" class="gold-button" data-action="rollFrightenedRecovery">
+                <i class="fa-solid fa-face-scream"></i> Frightened Recovery
+              </button>
+              <button type="button" class="gold-button" data-action="rollSickenedRetch">
+                <i class="fa-solid fa-face-dizzy"></i> Retch (Sickened)
+              </button>
+            </div>
+          </details>
           {{#if editable}}
             <button type="button" class="gold-button" data-action="effectCreate">
               <i class="fa-solid fa-plus"></i> Add Effect
