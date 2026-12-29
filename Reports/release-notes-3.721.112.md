@@ -16,3 +16,5 @@ Not yet run in Foundry.
 
 ## Checks
 
+- `verify-fixes-3721-112` (17 checks) passes; `mutate-fixes-3721-112`: all 8 mutations caught.
+- All 526 per-rule verify files pass (`verify-checks-read-source` and `verify` themselves were not run). `verify-`/`mutate-fixes-3721-4`, `-fixes-3721-33` and `-held-change-3702` pinned the old lines and were re-anchored.
