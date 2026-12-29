@@ -8,4 +8,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with all five modules: the 145 heritages and 15 feats show their portraits, each picture loads, and nothing else has one. Hishtar's Beastman and five characters' Vesperyn took theirs when the world opened, and core heritages showed the new pictures. On temporary characters, a Pillars of Faith heritage with a borrowed picture and an Echoes of Steel one with the grey figure took theirs, and a picture chosen by hand was left alone.
