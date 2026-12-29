@@ -12,7 +12,18 @@ const failures = [];
 const ok = (label, c, d = "") => { checks += 1; if (!c) failures.push(`${label}${d ? ` — ${d}` : ""}`); };
 const eq = (label, a, b) => ok(label, JSON.stringify(a) === JSON.stringify(b), `${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
 const read = (...p) => { try { return fs.readFileSync(path.join(SYSTEM_ROOT, ...p), "utf8"); } catch { return ""; } };
-const F = await import("../module/sheets/magic-folds.mjs");
+const { magicFolds } = await import("../module/sheets/magic-folds.mjs");
+// Each card's line, as the sheet gets it.
+const lineOf = ({ summary, owed }) => ({ summary, owed });
+const F = {
+  magicFolds,
+  repertoireLine: (r) => lineOf(magicFolds({ repertoire: r }).repertoire),
+  cantripLine: (c) => lineOf(magicFolds({ knownCantrips: c }).knownCantrips),
+  memorisationLine: (m) => lineOf(magicFolds({ memorisation: m }).memorisation),
+  slotLine: (g) => lineOf(magicFolds({ featSpellSlots: [g] }).slotCards[0].fold),
+  archetypeLine: (a) => lineOf(magicFolds({ archetypeCasting: [a] }).archetypeCards[0].fold),
+  controlLine: (magic) => magicFolds({ magic }).power.control
+};
 
 eq("A1 a full repertoire owes nothing", F.repertoireLine({ picked: 6, allowed: 6, remaining: 0, swapsLeft: 2 }), { summary: "6 / 6 spells · 2 swaps left", owed: "" });
 eq("A2 a pick owed is said", F.repertoireLine({ picked: 5, allowed: 6, remaining: 1 }), { summary: "5 / 6 spells", owed: "1 spell to choose" });
@@ -24,7 +35,7 @@ eq("A7 another archetype", F.archetypeLine({ permanentPicked: 1, permanentAllowe
 eq("A8 control is on the line only while something is controlled, and says when it is over", [F.controlLine({ controlLevels: 5 }), F.controlLine({ controlLevels: 5, controlLevelsUsed: 5 }), F.controlLine({ controlLevels: 5, controlLevelsUsed: 6 })], [null, { text: "5 / 5", over: false }, { text: "6 / 5", over: true }]);
 const given = [{ key: "arcanist" }, { key: "priest" }];
 const folds = F.magicFolds({ repertoire: {}, archetypeCasting: given, featSpellSlots: [{ tradition: "arcane" }] }, new Set(["archetype-priest"]));
-eq("B1 closed until opened, each by its own key; a card the caster has not is not made", [folds.power.open, folds.repertoire.open, folds.archetypeCasting.map((a) => a.fold.open), folds.featSpellSlots[0].fold.key, folds.memorisation, folds.knownCantrips], [false, false, [false, true], "slots-arcane", null, null]);
+eq("B1 closed until opened, each by its own key; a card the caster has not is not made", [folds.power.open, folds.repertoire.open, folds.archetypeCards.map((a) => a.fold.open), folds.slotCards[0].fold.key, folds.memorisation, folds.knownCantrips], [false, false, [false, true], "slots-arcane", null, null]);
 ok("B2 the rows handed in are untouched", given.every((a) => !("fold" in a)));
 
 const hbs = read("templates", "actor", "actor-sheet.hbs");

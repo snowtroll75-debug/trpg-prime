@@ -834,8 +834,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.memorisation = memorisationContext(actor);
     // FOLDED UNTIL OPENED (3.721.115, R-0193): see magic-folds.mjs.
     context.magicFolds = magicFolds({ ...context, magic: system.magic }, this.#openMagicCards);
-    context.archetypeCasting = context.magicFolds.archetypeCasting;
-    context.featSpellSlots = context.magicFolds.featSpellSlots;
+    context.archetypeCasting = context.magicFolds.archetypeCards;
+    context.featSpellSlots = context.magicFolds.slotCards;
     // The Wizard's own restricted, growing Spell Book moved onto the
     // Spellbook gear item's own sheet (3.230.3; named the Wizard's
     // Spellbook until 3.712.3) — see

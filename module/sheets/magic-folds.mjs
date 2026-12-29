@@ -18,7 +18,7 @@ const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : m
 const list = (...parts) => parts.filter(Boolean).join(" · ");
 
 /** The instinctive caster's repertoire. */
-export function repertoireLine(r = {}) {
+function repertoireLine(r = {}) {
   return {
     summary: list(`${n(r.picked)} / ${n(r.allowed)} spells`, n(r.swapsLeft) ? `${many(n(r.swapsLeft), "swap")} left` : ""),
     owed: n(r.remaining) ? `${many(n(r.remaining), "spell")} to choose` : ""
@@ -26,12 +26,12 @@ export function repertoireLine(r = {}) {
 }
 
 /** Cantrips learned once. */
-export function cantripLine(c = {}) {
+function cantripLine(c = {}) {
   return { summary: `${n(c.picked)} / ${n(c.allowed)} known`, owed: n(c.remaining) ? `${many(n(c.remaining), "cantrip")} to choose` : "" };
 }
 
 /** Feat-granted slots: how full, and what has gone wrong with them. */
-export function slotLine(g = {}) {
+function slotLine(g = {}) {
   const orphans = Array.from(g.orphaned ?? []).length;
   const idle = Array.from(g.suppressed ?? []).length;
   return {
@@ -44,7 +44,7 @@ export function slotLine(g = {}) {
 }
 
 /** A caster archetype's card, the Arcanist's day included. */
-export function archetypeLine(a = {}) {
+function archetypeLine(a = {}) {
   const daily = Boolean(a.prepares || a.keepsBookItem);
   const slots = a.slotGroup ? slotLine(a.slotGroup) : null;
   const unprepared = daily ? Math.max(0, n(a.dailyAllowed) - n(a.dailyPicked)) : 0;
@@ -63,7 +63,7 @@ export function archetypeLine(a = {}) {
 }
 
 /** The learned caster's day. */
-export function memorisationLine(m = {}) {
+function memorisationLine(m = {}) {
   const granted = Array.from(m.granted ?? []);
   const open = granted.reduce((sum, g) => sum + Math.max(0, n(g.slots) - n(g.picked)), 0);
   const spells = n(m.leveledRemaining) + open;
@@ -79,7 +79,7 @@ export function memorisationLine(m = {}) {
 }
 
 /** Creatures controlled, said on the line only while there are any. */
-export function controlLine(magic = {}) {
+function controlLine(magic = {}) {
   const used = n(magic.controlLevelsUsed);
   const limit = n(magic.controlLevels);
   return used ? { text: `${used} / ${limit}`, over: used > limit } : null;
@@ -92,7 +92,8 @@ export function controlLine(magic = {}) {
  * @param {{magic?: object, repertoire?: object|null, knownCantrips?: object|null, archetypeCasting?: object[], featSpellSlots?: object[], memorisation?: object|null}} cards
  * @param {Set<string>} openKeys
  */
-export function magicFolds({ magic = {}, repertoire = null, knownCantrips = null, archetypeCasting = [], featSpellSlots = [], memorisation = null } = {}, openKeys = new Set()) {
+export function magicFolds(cards = {}, openKeys = new Set()) {
+  const { magic = {}, repertoire = null, knownCantrips = null, memorisation = null } = cards;
   const open = openKeys instanceof Set ? openKeys : new Set(openKeys ?? []);
   const fold = (key, line) => ({ key, open: open.has(key), ...line });
   return {
@@ -100,7 +101,7 @@ export function magicFolds({ magic = {}, repertoire = null, knownCantrips = null
     repertoire: repertoire ? fold("repertoire", repertoireLine(repertoire)) : null,
     knownCantrips: knownCantrips ? fold("cantrips", cantripLine(knownCantrips)) : null,
     memorisation: memorisation ? fold("memorisation", memorisationLine(memorisation)) : null,
-    archetypeCasting: Array.from(archetypeCasting ?? []).map((a) => ({ ...a, fold: fold(`archetype-${a.key}`, archetypeLine(a)) })),
-    featSpellSlots: Array.from(featSpellSlots ?? []).map((g) => ({ ...g, fold: fold(`slots-${g.tradition ?? g.label}`, slotLine(g)) }))
+    archetypeCards: Array.from(cards.archetypeCasting ?? []).map((a) => ({ ...a, fold: fold(`archetype-${a.key}`, archetypeLine(a)) })),
+    slotCards: Array.from(cards.featSpellSlots ?? []).map((g) => ({ ...g, fold: fold(`slots-${g.tradition ?? g.label}`, slotLine(g)) }))
   };
 }
