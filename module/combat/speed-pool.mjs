@@ -255,6 +255,14 @@ export function resolveMovement({
   }
 
   /*
+   * WHAT MADE EACH SPEED, for the sheet (3.721.117, R-0195). The pool's own
+   * tooltip stops at the pool, so a 30 ft character in heavy armour was
+   * shown 20 beside "Total +30". Every step below says what it did.
+   */
+  const why = Object.fromEntries(SPEED_KEYS.map((key) => [key,
+    String(movement[key]?.tooltip ?? "").split("\n").filter((line) => line && !line.startsWith("Total "))]));
+
+  /*
    * A FORM'S OWN LAND SPEED REPLACES THE CHARACTER'S (3.595.1), and it is
    * applied HERE — after the typed bonuses have pooled and BEFORE land
    * resolves — for the same reason armour and encumbrance come after the
@@ -277,6 +285,7 @@ export function resolveMovement({
     movement.land = speedPool(movement.land);
     movement.land.base = set.feet;
     movement.land.total = set.feet;
+    why.land = [`This form's own speed ${set.feet}`];
   }
 
   const result = landSpeed({
@@ -285,6 +294,11 @@ export function resolveMovement({
     encumbrancePenalty,
     roundToGrid
   });
+  const reduced = Math.max(0, Number(movement.land.total ?? 0)
+    - Math.max(0, armourPenalty) - Math.max(0, encumbrancePenalty));
+  if (armourPenalty > 0) why.land.push(`Armour -${armourPenalty}`);
+  if (encumbrancePenalty > 0) why.land.push(`Encumbrance -${encumbrancePenalty}`);
+  if (result.speed < reduced) why.land.push("Rounded down to 5 ft");
   movement.land.total = result.speed;
 
   // Quick Climber / Quick Swimmer (Chapter 5): "a climb/swim speed equal
@@ -295,6 +309,7 @@ export function resolveMovement({
   for (const key of halfLandSpeeds) {
     if (!SPEED_KEYS.includes(key)) continue;
     movement[key] = speedPool(movement[key]);
+    if (halfLand > Number(movement[key].total ?? 0)) why[key] = [`Half land speed ${halfLand}`];
     movement[key].total = Math.max(Number(movement[key].total ?? 0), halfLand);
   }
 
@@ -319,6 +334,7 @@ export function resolveMovement({
     if (!SPEED_KEYS.includes(grant?.key)) continue;
     movement[grant.key] = speedPool(movement[grant.key]);
     const feet = grantedSpeedBase(grant, result.speed);
+    if (feet > Number(movement[grant.key].total ?? 0)) why[grant.key] = [`Granted by a spell or ability ${feet}`];
     movement[grant.key].total = Math.max(Number(movement[grant.key].total ?? 0), feet);
     // THE BASE MOVES TOO, because `speedsPresentOn` reads `base` to
     // decide whether a creature HAS a speed — and a granted fly speed
@@ -339,6 +355,7 @@ export function resolveMovement({
     movement[set.key] = speedPool(movement[set.key]);
     movement[set.key].base = set.feet;
     movement[set.key].total = set.feet;
+    why[set.key] = [`This form's own speed ${set.feet}`];
   }
 
   /*
@@ -356,8 +373,13 @@ export function resolveMovement({
       const total = Number(pool.total ?? 0);
       if (!(total > 0)) continue;
       pool.total = roundToGrid ? Math.floor(total / 2 / 5) * 5 : Math.floor(total / 2);
+      why[key].push("Halved");
     }
     movement.halved = true;
+  }
+
+  for (const key of SPEED_KEYS) {
+    if (isSpeedPool(movement[key])) movement[key].why = why[key];
   }
 
   // Recorded rather than applied: derivation does not mutate documents.
@@ -366,4 +388,28 @@ export function resolveMovement({
   // no land speed is not immobilised BY ITS LOAD.
   movement.immobilisedByLoad = result.immobilised && encumbered;
   return movement;
+}
+
+const SPEED_LABELS = Object.freeze({ land: "Land", fly: "Fly", swim: "Swim", climb: "Climb", burrow: "Burrow" });
+
+/**
+ * The five speeds as the sheet shows them (3.721.117, R-0195). The Summary
+ * and Combat tabs both draw THESE rows, so the two cannot disagree.
+ *
+ * @param {object} movement the resolved movement block
+ * @returns {Array<{key:string,label:string,base:number,total:number,changed:boolean,tooltip:string}>}
+ */
+export function speedRows(movement) {
+  return SPEED_KEYS.map((key) => {
+    const base = speedBase(movement?.[key]);
+    const total = speedValue(movement?.[key]);
+    return {
+      key,
+      label: SPEED_LABELS[key],
+      base,
+      total,
+      changed: total !== base,
+      tooltip: total || base ? [...(movement?.[key]?.why ?? []), `Total ${total} ft`].join("\n") : `No ${key} speed`
+    };
+  });
 }

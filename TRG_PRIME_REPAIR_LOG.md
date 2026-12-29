@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0195 — The Summary and Combat tabs showed different speeds (3.721.117)
+
+- **Reported by Graham**, 29 December 2026: "movement on this tab always seems to be different to the combat tab."
+- **The fault:** the Summary tab's boxes hold the base speed, because they are where it is typed; the Combat tab reads the total. In armour with a Speed penalty of 10 one said 30 and the other 20, with nothing on either to say why.
+- **Changed:** `speedRows` (`combat/speed-pool.mjs`) makes the five rows and both tabs draw them. The base boxes are behind a button on the Summary card, hidden and not left out, so the form still holds each field once; burrow's box joins them from the Combat tab.
+- **`resolveMovement` records what each step did** (`why`, derived only), since a speed's own tooltip stopped at the bonus pool and read "Total +30" beside 20.
+
 ## R-0194 — The Summary tab's Archetype field was never filled (3.721.116)
 
 - **Reported by Graham**, 29 December 2026: "Any selected archetypes do not currently populate the archetype field."

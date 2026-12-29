@@ -185,6 +185,7 @@ import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../de
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
 import { magicFolds } from "./magic-folds.mjs";
+import { speedRows } from "../combat/speed-pool.mjs";
 import { archetypeNames } from "../archetype-progression.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 import { aurasOf } from "../creature-auras.mjs";
@@ -984,6 +985,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // THE SUMMARY TAB'S ARCHETYPE FIELD (3.721.116, R-0194): the archetype feats
     // held. With none, the field is the box it always was.
     context.archetypes = archetypeNames(actor.items).join(", ");
+    context.speeds = speedRows(system.combat?.movement);
+    context.speedsOpen = this.#openMagicCards.has("movement");
     // Tradition/PP filter options for the Magic tab's Spells table
     // (Graham, 3.230.5) — derived from what the table is actually
     // showing, not a fixed list; see list-filters.mjs.
@@ -3707,7 +3710,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193). In place,
+   * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193), and the
+   * Summary tab's base speeds (3.721.117, R-0195). In place,
    * without a re-render, as a skill's details are; the open keys are kept so
    * an edit inside a card does not close it.
    */

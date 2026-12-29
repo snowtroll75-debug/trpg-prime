@@ -1221,6 +1221,32 @@
     height: 29px;
   }
 
+  /* Five speeds, base ones and totals alike (3.721.117). */
+  .trg-prime .summary-movement .movement-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .trg-prime .speed-totals > div {
+    text-align: center;
+  }
+
+  .trg-prime .speed-totals span,
+  .trg-prime .speed-totals small {
+    display: block;
+  }
+
+  .trg-prime .speed-totals output {
+    display: block;
+    height: 29px;
+    line-height: 29px;
+    border: 1px solid var(--trg-line);
+    border-radius: 3px;
+    color: var(--trg-burgundy);
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   .trg-prime .movement-grid small {
     align-self: center;
     color: var(--trg-muted);

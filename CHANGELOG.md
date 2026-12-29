@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.117 — 29 December 2026: one speed on both tabs
+
+Full notes in `Reports/release-notes-3.721.117.md` (R-0195).
+
+- **The Summary and Combat tabs show the same speeds**: what the character moves at after armour, load, feats and effects. The Summary tab had shown the base speed.
+- **Hover a speed to see what made it.** Armour, encumbrance, rounding, forms and granted speeds are in the list.
+- **Base speeds are typed behind the button beside "Movement & Load"**, burrow with them (it was on the Combat tab).
+- Display only. No migration, no compendium changes.
+
 ## 3.721.116 — 29 December 2026: the Summary tab's Archetype field
 
 Full notes in `Reports/release-notes-3.721.116.md` (R-0194).

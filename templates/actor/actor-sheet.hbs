@@ -830,45 +830,48 @@
           </div>
         </article>
 
-        <article class="ornate-card summary-movement">
-          <h2><i class="fa-solid fa-person-walking"></i> Movement & Load</h2>
-          <div class="movement-grid">
-            <label>
-              <span>Land</span>
-              <input
-                type="number"
-                name="system.combat.movement.land.base"
-                value="{{system.combat.movement.land.base}}"
-              >
-              <small>ft</small>
-            </label>
-            <label>
-              <span>Fly</span>
-              <input
-                type="number"
-                name="system.combat.movement.fly.base"
-                value="{{system.combat.movement.fly.base}}"
-              >
-              <small>ft</small>
-            </label>
-            <label>
-              <span>Swim</span>
-              <input
-                type="number"
-                name="system.combat.movement.swim.base"
-                value="{{system.combat.movement.swim.base}}"
-              >
-              <small>ft</small>
-            </label>
-            <label>
-              <span>Climb</span>
-              <input
-                type="number"
-                name="system.combat.movement.climb.base"
-                value="{{system.combat.movement.climb.base}}"
-              >
-              <small>ft</small>
-            </label>
+        <article class="ornate-card summary-movement{{#if speedsOpen}} details-open{{/if}}" data-magic-card="movement">
+          {{!-- The speeds the Combat tab shows, from the same rows. What is
+                typed in is behind the button (3.721.117, R-0195). --}}
+          <h2>
+            <i class="fa-solid fa-person-walking"></i> Movement & Load
+            <button type="button" class="heading-icon-button magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if speedsOpen}}true{{else}}false{{/if}}" data-tooltip="Base speeds, before armour, load and effects" aria-label="Base speeds"
+            ><i class="fa-solid fa-sliders"></i></button>
+          </h2>
+          <div class="movement-grid speed-totals">
+            {{#each speeds}}
+            <div data-tooltip="{{tooltip}}">
+              <span>{{label}}</span>
+              <output>{{#if total}}{{total}} ft{{else}}{{#if base}}0 ft{{else}}–{{/if}}{{/if}}</output>
+              {{#if changed}}{{#if base}}<small>base {{base}}</small>{{/if}}{{/if}}
+            </div>
+            {{/each}}
+          </div>
+          <div class="magic-card-body"{{#unless speedsOpen}} hidden{{/unless}}>
+            <p class="hint">Base speeds, before armour, load and effects.</p>
+            <div class="movement-grid">
+              <label>
+                <span>Land</span>
+                <input type="number" name="system.combat.movement.land.base" value="{{system.combat.movement.land.base}}">
+              </label>
+              <label>
+                <span>Fly</span>
+                <input type="number" name="system.combat.movement.fly.base" value="{{system.combat.movement.fly.base}}">
+              </label>
+              <label>
+                <span>Swim</span>
+                <input type="number" name="system.combat.movement.swim.base" value="{{system.combat.movement.swim.base}}">
+              </label>
+              <label>
+                <span>Climb</span>
+                <input type="number" name="system.combat.movement.climb.base" value="{{system.combat.movement.climb.base}}">
+              </label>
+              <label>
+                <span>Burrow</span>
+                <input type="number" name="system.combat.movement.burrow.base" value="{{system.combat.movement.burrow.base}}">
+              </label>
+            </div>
           </div>
           <div class="encumbrance-line">
             <span>Encumbrance</span>
@@ -1367,43 +1370,19 @@
 
         <article class="ornate-card">
           <h2>Defences & Movement</h2>
-          {{!-- Land/Fly/Swim/Climb are edited on the Summary tab's own
-                Movement & Load card (both panels live in the DOM at
-                once, tabs just hide the inactive one) — read-only here
-                on purpose. A second `name="system.combat.movement..."`
-                input duplicated here used to submit alongside the
-                Summary one on every change; Foundry collected both
-                same-named values into an array instead of a single
-                number, silently corrupting the stored field to
+          {{!-- Read-only here on purpose: base speeds are typed on the
+                Summary tab's Movement & Load card. Every tab is in the DOM
+                at once, and a second input of the same name would submit
+                alongside the first; Foundry then stores the field as
                 `[value, value]` (migrateMovementArrays in migration.mjs
-                repairs any actor already carrying one). Burrow has no
-                Summary counterpart, so it stays the one editable field
-                in this card. --}}
+                repairs any actor already carrying one). --}}
           <div class="field-grid three-column">
+            {{#each speeds}}
             <label>
-              <span>Land</span>
-              <output data-tooltip="Edit on the Summary tab's Movement & Load card.">{{system.combat.movement.land.total}}</output>
+              <span>{{label}}</span>
+              <output data-tooltip="{{tooltip}}">{{#if total}}{{total}} ft{{else}}{{#if base}}0 ft{{else}}–{{/if}}{{/if}}</output>
             </label>
-            <label>
-              <span>Fly</span>
-              <output data-tooltip="Edit on the Summary tab's Movement & Load card.">{{system.combat.movement.fly.total}}</output>
-            </label>
-            <label>
-              <span>Swim</span>
-              <output data-tooltip="Edit on the Summary tab's Movement & Load card.">{{system.combat.movement.swim.total}}</output>
-            </label>
-            <label>
-              <span>Climb</span>
-              <output data-tooltip="Edit on the Summary tab's Movement & Load card.">{{system.combat.movement.climb.total}}</output>
-            </label>
-            <label>
-              <span>Burrow</span>
-              <input
-                type="number"
-                name="system.combat.movement.burrow.base"
-                value="{{system.combat.movement.burrow.base}}"
-              >
-            </label>
+            {{/each}}
           </div>
           {{#if senseLines.length}}
             <div class="wide-field">
