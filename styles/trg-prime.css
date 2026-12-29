@@ -3557,6 +3557,10 @@
   font-size: 0.75rem;
 }
 
+.trg-prime .load-warning {
+  margin-top: 6px;
+}
+
 /*
  * General dialog background fallback. Every DialogV2 popup in this
  * project uses classes: ["trg-prime"] with nothing else — only the
