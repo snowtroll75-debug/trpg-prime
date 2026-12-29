@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0186 — A grip button on the weapon's row (3.721.112)
+
+- **Asked for by Graham**, 29 December 2026: "A weapon that may be held one or two handed should have a button to toggle it as an interact action."
+- **Changed:** `held-change-workflow.mjs`: `changeGripOnSheet`, routed through the Interact action as a draw is (3.702.0). `held-change.mjs`: `regripChange`. The sheet's row, its button and its action.
+- **Left as they were:** Release still changes grip for free (Chapter 4), and Echoes of Steel's Change Grip keeps its own price.
+- **Harness:** `verify-fixes-3721-112`, `mutate-fixes-3721-112`; `verify-`/`mutate-fixes-3721-4` and `verify-`/`mutate-held-change-3702` re-anchored.
+
 ## R-0185 — BAB and criticals added one die, not the base damage (3.721.111)
 
 - **Reported by Graham**, 28 December 2026: a greatsword (2d6) at BAB +6 "should do a total damage … of 4d6. A minor critical should add 2d6, serious 4d6 and deadly 6d6."

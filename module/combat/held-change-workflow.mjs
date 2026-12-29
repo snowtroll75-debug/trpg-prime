@@ -11,7 +11,8 @@
  */
 
 import { actorInCombat } from "./action-points-workflow.mjs";
-import { heldChangeIsAction, drawChanges } from "./held-change.mjs";
+import { heldChangeIsAction, drawChanges, regripChange } from "./held-change.mjs";
+import { asRegripped, gripChangeCandidates, gripChangeLabel } from "./grip-change.mjs";
 
 /**
  * Change what the actor holds in combat, as an action.
@@ -83,4 +84,57 @@ export async function heldChangeInCombat(actor, item, { equip, grip = null } = {
     return { handled: true, changed: false };
   }
   return { handled: true, changed: !actor.items.get(item.id)?.system?.equipped };
+}
+
+/**
+ * THE GRIP BUTTON (3.721.112, R-0186; Graham, 29 December 2026: "A weapon that
+ * may be held one or two handed should have a button to toggle it as an
+ * interact action"). In combat it is the Interact action, as a draw is: 1 AP,
+ * and it provokes. Out of combat it is free. The hands are checked first, so
+ * a grip that cannot be taken costs nothing. Release (and Echoes of Steel's
+ * Change Grip) still change it by their own rules.
+ *
+ * @param {Actor} actor
+ * @param {Item} item
+ * @returns {Promise<boolean>} whether the grip changed
+ */
+export async function changeGripOnSheet(actor, item) {
+  if (!actor || !gripChangeCandidates([item]).length) return false;
+  const { canEquip } = await import("../held-items-workflow.mjs");
+  const hands = canEquip(actor, asRegripped(item));
+  if (!hands.allowed) {
+    ui.notifications.warn(hands.reason);
+    return false;
+  }
+  const before = Boolean(item.system?.twoHandedGrip);
+  const { changes, line } = regripChange(item);
+  let isAction = heldChangeIsAction({
+    combatStarted: Boolean(game.combat?.started),
+    actorInCombat: actorInCombat(actor),
+    item,
+    actorSize: actor.system?.identity?.size ?? "medium"
+  });
+  // A GM'S CORRECTION COSTS NOTHING, as for a draw.
+  if (isAction && game.user?.isGM) {
+    const how = await foundry.applications.api.DialogV2.wait({
+      window: { title: `${item.name} — Change Grip` },
+      content: `<p>${gripChangeLabel(item)}. During combat this is an Interact action for ${actor.name}.</p>`,
+      buttons: [
+        { action: "act", label: "As an Interact (1 AP)", default: true },
+        { action: "set", label: "Just set it (no action)" },
+        { action: "cancel", label: "Cancel" }
+      ],
+      rejectClose: false
+    });
+    if (how === "set") isAction = false;
+    else if (how !== "act") return false;
+  }
+  if (isAction) {
+    const { BASIC_ACTIONS } = await import("../data/basic-actions.mjs");
+    const { resolveAction } = await import("./action-workflow.mjs");
+    await resolveAction(actor, BASIC_ACTIONS.find((a) => a.key === "interact"), { heldChange: { item, equip: true, regrip: true, changes, line } });
+  } else {
+    await item.update(changes);
+  }
+  return Boolean(actor.items.get(item.id)?.system?.twoHandedGrip) !== before;
 }

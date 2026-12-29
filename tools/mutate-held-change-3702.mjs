@@ -26,7 +26,7 @@ const MUTATIONS = [
   { name: "C a cancel still changes it", file: HW, from: "  } else {\n    return { handled: true, changed: false };\n  }", to: "  } else {\n    await resolveAction(actor, release, { heldChange: { item, equip: false } });\n  }" },
   { name: "D Release asks again which item", file: AW, from: "    if (action.key === \"release\" && heldChange?.item) {\n      releaseChoice = { item: heldChange.item };\n    } else if", to: "    if" },
   { name: "D Interact never changes the item", file: AW, from: "      await heldChange.item.update(heldChange.changes);\n", to: "" },
-  { name: "D the card says nothing", file: AW, from: "      lines.push(line(heldChangeLine(heldChange.item.name, Boolean(heldChange.equip))));\n", to: "" },
+  { name: "D the card says nothing", file: AW, from: "      lines.push(line(heldChange.line ?? heldChangeLine(heldChange.item.name, Boolean(heldChange.equip))));\n", to: "" },
   { name: "D Interact made exempt from provoking", file: BA, from: "    name: \"Interact\",\n    traits: \"Manipulate\",\n", to: "    name: \"Interact\",\n    traits: \"Manipulate\",\n    provokeExempt: true,\n" },
   { name: "E the character sheet changes freely in combat", file: AS, from: "    if (routed.handled) {\n      if (routed.changed && lightSourceKeyForItem(item)) {", to: "    if (false) {\n      if (routed.changed && lightSourceKeyForItem(item)) {" },
   { name: "E the grip is not passed on", file: AS, from: "      grip: changes[\"system.twoHandedGrip\"] ?? null", to: "      grip: null" },

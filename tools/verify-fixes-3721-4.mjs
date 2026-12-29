@@ -57,7 +57,7 @@ ok("C2 it refuses what is not a held Hand & a Half weapon", /if \(!item \|\| !gr
 ok("C3 it asks the hand budget about the weapon in its new grip", /const result = canEquip\(actor, asRegripped\(item\)\);\n  if \(!result\.allowed\) return \{ changed: false, twoHanded: current, reason: result\.reason \};/.test(fn));
 ok("C4 the budget is asked before anything is written", fn.indexOf("canEquip(") > 0 && fn.indexOf("canEquip(") < fn.indexOf("item.update("));
 ok("C5 it writes the stored grip, and only that", /await item\.update\(\{ "system\.twoHandedGrip": twoHanded \}\);/.test(fn) && (fn.match(/\.update\(/g) ?? []).length === 1 && !/system\.equipped/.test(fn));
-ok("C6 the equip prompt no longer says the only way is to re-equip", !/change grip by re-equipping/.test(hiw) && /To change grip later, use Release \(a free action\)\./.test(hiw));
+ok("C6 the equip prompt no longer says the only way is to re-equip", !/change grip by re-equipping/.test(hiw) && /To change grip later, use the 1H\/2H button/.test(hiw));
 
 /* ---- D. Release offers it and does it ------------------------------ */
 const aw = read("module", "combat", "action-workflow.mjs");

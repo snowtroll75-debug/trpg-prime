@@ -2472,6 +2472,11 @@
                   <i class="fa-solid fa-hand-fist{{#unless item.system.equipped}} muted-icon{{/unless}}"></i>
                 </button>
                 {{/if}}
+                {{#if item.gripButton}}
+                <button type="button" class="grip-toggle" data-action="toggleWeaponGrip" data-tooltip="{{#if item.system.twoHandedGrip}}Held two-handed — click to hold it in one hand{{else}}Held one-handed — click to hold it in two{{/if}} (Interact, 1 AP, in combat)">
+                  <span>{{#if item.system.twoHandedGrip}}2H{{else}}1H{{/if}}</span>
+                </button>
+                {{/if}}
                 <button type="button" data-action="rollWeaponAttack" data-tooltip="Attack (targets the selected token)"><i class="fa-solid fa-dice-d20"></i></button>
                 <button type="button" data-action="rollWeaponDamage" data-tooltip="Damage"><i class="fa-solid fa-burst"></i></button>
                 {{#if item.hasLoad}}

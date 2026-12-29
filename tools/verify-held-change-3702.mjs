@@ -81,7 +81,7 @@ const aw = read("module", "combat", "action-workflow.mjs");
   ok("D3 Interact changes the item", apply > 0 && /await heldChange\.item\.update\(heldChange\.changes\);/.test(aw.slice(apply, apply + 400)));
   ok("D4 ...only after it is paid for", paid > 0 && apply > paid);
   ok("D5 ...and after the conditions that forbid it (Grabbed) have had their say", gate > paid && apply > gate);
-  ok("D6 ...and the card says what was done", /lines\.push\(line\(heldChangeLine\(heldChange\.item\.name, Boolean\(heldChange\.equip\)\)\)\);/.test(aw.slice(apply, apply + 500)));
+  ok("D6 ...and the card says what was done", /lines\.push\(line\(heldChange\.line \?\? heldChangeLine\(heldChange\.item\.name, Boolean\(heldChange\.equip\)\)\)\);/.test(aw.slice(apply, apply + 500)));
   ok("D7 Interact is still a Manipulate action, and is not exempt from provoking", (() => {
     const src = read("module", "data", "basic-actions.mjs");
     const block = src.slice(src.indexOf('key: "interact"'), src.indexOf('key: "prepare"'));

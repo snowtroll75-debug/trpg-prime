@@ -35,6 +35,7 @@
  */
 
 import { itemRequiredHands } from "../held-items.mjs";
+import { gripAfterChange, gripName } from "./grip-change.mjs";
 
 /**
  * Whether changing this item's equipped state is an action right now.
@@ -68,6 +69,18 @@ export function drawChanges(item, grip = null) {
   if (item?.system?.stowed) changes["system.stowed"] = false;
   if (grip !== null && grip !== undefined) changes["system.twoHandedGrip"] = grip;
   return changes;
+}
+
+/**
+ * The update that moves a held weapon to its other grip, and the card's line
+ * for it (3.721.112, R-0186; the grip button on the weapon's row).
+ *
+ * @param {object} item a held Hand & a Half weapon
+ * @returns {{changes: object, line: string}}
+ */
+export function regripChange(item) {
+  const twoHanded = gripAfterChange(item);
+  return { changes: { "system.twoHandedGrip": twoHanded }, line: `<em>${item?.name} is now held ${gripName(twoHanded)}.</em>` };
 }
 
 /** The card's line for a draw or a put-away. */

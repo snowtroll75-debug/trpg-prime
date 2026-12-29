@@ -5708,3 +5708,6 @@
 /* An aura toggle on a feat or ability row (3.721.89): lit while the aura is on. */
 .trg-prime .item-controls button.aura-toggle { opacity: 0.55; }
 .trg-prime .item-controls button.aura-toggle.is-on { opacity: 1; color: #c0782a; }
+
+/* The grip button on a held Hand & a Half weapon's row (3.721.112). */
+.trg-prime .item-controls button.grip-toggle span { font-size: 0.7rem; font-weight: 700; color: var(--trg-gold-dark); }

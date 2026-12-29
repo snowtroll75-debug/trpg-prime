@@ -46,6 +46,7 @@ import {
 import { reloadWeapon, spinWeapon } from "../combat/reload-workflow.mjs";
 import { extractMagazine, hasSpinTrait, RELOAD_CONTROL, reloadControlFor } from "../combat/reload.mjs";
 import { canEquip, isHandAndAHalf, promptTwoHandedGrip } from "../held-items-workflow.mjs";
+import { gripChangeCandidates } from "../combat/grip-change.mjs";
 import { castSpell, rollDisbelieveIllusion, rollMagicRitual, rollSpellConcentration } from "../magic/cast-workflow.mjs";
 // `sustainActiveSpell` is deliberately NOT imported here any more: the
 // sheet reaches a sustain through magic/sustain-workflow.mjs, which is
@@ -382,6 +383,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       itemEdit: TRGActorSheet.itemEdit,
       itemDelete: TRGActorSheet.itemDelete,
       toggleItemEquipped: TRGActorSheet.toggleItemEquipped,
+      toggleWeaponGrip: TRGActorSheet.toggleWeaponGrip,
       toggleItemStowed: TRGActorSheet.toggleItemStowed,
       toggleItemLit: TRGActorSheet.toggleItemLit,
       toggleItemHood: TRGActorSheet.toggleItemHood,
@@ -1565,6 +1567,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (item.type === "weapon" && item.system?.natural && ALWAYS_READY_ACTOR_TYPES.includes(this.actor.type)) {
         row.alwaysReady = true;
       }
+      // THE GRIP BUTTON (3.721.112, R-0186): a held Hand & a Half weapon.
+      row.gripButton = gripChangeCandidates([item]).length > 0;
 
       if (["feat", "ability"].includes(item.type)) {
         row.usesMax = itemUsesMax(item);
@@ -3530,6 +3534,14 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!item) return;
     const { useGoodsItem } = await import("../goods-workflow.mjs");
     await useGoodsItem(this.actor, item, { event });
+  }
+
+  /** The 1H/2H button on a held Hand & a Half weapon (3.721.112, R-0186). */
+  static async toggleWeaponGrip(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    if (!item) return;
+    const { changeGripOnSheet } = await import("../combat/held-change-workflow.mjs");
+    await changeGripOnSheet(this.actor, item);
   }
 
   /** Toggles a physical item's equipped state directly from its row. */

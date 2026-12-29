@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.112 — 29 December 2026: a grip button
+
+Full notes in `Reports/release-notes-3.721.112.md` (R-0186).
+
+- **A held Hand & a Half weapon has a 1H/2H button on its row.** In combat it is an Interact action (1 AP, provokes); out of combat it is free.
+- No migration, no compendium changes.
+
 ## 3.721.111 — 28 December 2026: "+1 base" is the whole base damage
 
 Full notes in `Reports/release-notes-3.721.111.md` (R-0185).

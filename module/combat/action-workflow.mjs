@@ -2482,7 +2482,7 @@ export async function resolveAction(actor, action, {
   // item and whether it is being drawn (`equip` true) or put away, so a
   // handler can price the Interact that sheathes. Read-only; null otherwise.
   const attempt = { actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null,
-    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip) } : null };
+    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip), ...(heldChange.regrip ? { regrip: true } : {}) } : null };
   if (globalThis.Hooks?.call?.("trgPrimeActionAttempt", attempt) === false) return null;
   if (attempt.apCost !== null && attempt.apCost !== undefined && String(attempt.apCost).trim() !== "") {
     action = { ...action, apCost: String(attempt.apCost).trim() };
@@ -3218,7 +3218,8 @@ export async function resolveAction(actor, action, {
     if (action.key === "interact" && heldChange?.item && heldChange.changes) {
       await heldChange.item.update(heldChange.changes);
       const { heldChangeLine } = await import("./held-change.mjs");
-      lines.push(line(heldChangeLine(heldChange.item.name, Boolean(heldChange.equip))));
+      // …or its grip changed, still in hand (3.721.112, R-0186).
+      lines.push(line(heldChange.line ?? heldChangeLine(heldChange.item.name, Boolean(heldChange.equip))));
     }
     // THE ARMOUR (3.703.0): taken and paid for above, so it happens now. See
     // combat/armour-change-workflow.mjs.

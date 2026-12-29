@@ -35,7 +35,7 @@ const MUTATIONS = [
   { file: HIW, name: "the grip is written before the budget is asked", from: "  const result = canEquip(actor, asRegripped(item));\n  if (!result.allowed) return { changed: false, twoHanded: current, reason: result.reason };\n  const twoHanded = gripAfterChange(item);\n  await item.update({ \"system.twoHandedGrip\": twoHanded });\n", to: "  const twoHanded = gripAfterChange(item);\n  await item.update({ \"system.twoHandedGrip\": twoHanded });\n  const result = canEquip(actor, asRegripped(item));\n  if (!result.allowed) return { changed: false, twoHanded: current, reason: result.reason };\n", breaks: "C3/C4" },
   { file: HIW, name: "nothing is written", from: "  await item.update({ \"system.twoHandedGrip\": twoHanded });\n", to: "", breaks: "C4/C5" },
   { file: HIW, name: "the change also unequips the weapon", from: "  await item.update({ \"system.twoHandedGrip\": twoHanded });", to: "  await item.update({ \"system.twoHandedGrip\": twoHanded, \"system.equipped\": false });", breaks: "C5" },
-  { file: HIW, name: "the equip prompt still says to re-equip", from: "To change grip later, use Release (a free action).", to: "You can change grip by re-equipping.", breaks: "C6" },
+  { file: HIW, name: "the equip prompt still says to re-equip", from: "To change grip later, use the 1H/2H button on the weapon's row: in combat, an Interact action.", to: "You can change grip by re-equipping.", breaks: "C6" },
   { file: AW, name: "Release lists every held weapon's grip even when a module has taken it over", from: "const regrips = takenOver.length ? [] : gripChangeCandidates(actor.items);", to: "const regrips = gripChangeCandidates(actor.items);", breaks: "D2/E5" },
   { file: AW, name: "Release never lists a grip", from: "const regrips = takenOver.length ? [] : gripChangeCandidates(actor.items);", to: "const regrips = [];", breaks: "D2/E5" },
   { file: AW, name: "the rows do not say which way the grip goes", from: "          <span>${gripChangeLabel(item)}</span>", to: "          <span>${item.name}</span>", breaks: "D3" },
@@ -59,8 +59,8 @@ const MUTATIONS = [
   { file: BA, name: "Release provokes", from: "    apCost: \"Free\",\n    checkType: \"none\",\n    provokeExempt: true,\n    description: \"Drop an item", to: "    apCost: \"Free\",\n    checkType: \"none\",\n    description: \"Drop an item", breaks: "D12" },
   { file: BA, name: "Release costs an action point", from: "    traits: \"Manipulate\",\n    apCost: \"Free\",\n    checkType: \"none\",\n    provokeExempt: true,", to: "    traits: \"Manipulate\",\n    apCost: \"1\",\n    checkType: \"none\",\n    provokeExempt: true,", breaks: "D12" },
   { file: BA, name: "the description does not say the picker changes grip", from: " (a Hand & a Half weapon you hold is offered there, and choosing it changes the weapon's grip)", to: "", breaks: "D13" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.111\"", to: "\"version\": \"3.721.3\"", breaks: "Z" },
-  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.111\"", to: "\"version\": \"3.721.3\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.112\"", to: "\"version\": \"3.721.3\"", breaks: "Z" },
+  { file: PJ, name: "package.json is left behind", from: "\"version\": \"3.721.112\"", to: "\"version\": \"3.721.3\"", breaks: "Z" }
 ];
 
 function run() {
