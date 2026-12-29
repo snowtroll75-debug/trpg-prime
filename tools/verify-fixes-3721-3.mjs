@@ -26,17 +26,18 @@ const tags = [...hbs.matchAll(/<(button|a|input|select)\b[^>]*?data-action="([A-
 const marked = tags.filter((t) => /\sdata-player-ok(\s|>)/.test(t.tag)).map((t) => t.action).sort();
 // FIVE AT 3.721.74: the PC helper's list (showOutstanding) shows what is left
 // to spend and opens a tab; it writes nothing (R-0136).
-const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "togglePermanentEffects"];
+const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "toggleMagicCard", "togglePermanentEffects"];
 
 ok("A1 the tab buttons are marked", tags.some((t) => t.action === "selectTab" && /\sdata-player-ok(\s|>)/.test(t.tag)));
-ok("A2 the marked controls are exactly the five that only change what is shown", JSON.stringify(marked) === JSON.stringify(VIEW_ONLY), marked.join(","));
-ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === VIEW_ONLY.length);
+// SIX AT 3.721.115: the Magic tab's seven cards open and close (R-0193).
+ok("A2 the marked controls are exactly the six that only change what is shown", JSON.stringify([...new Set(marked)]) === JSON.stringify(VIEW_ONLY), marked.join(","));
+ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === marked.length && marked.length === 12);
 
 // Each marked handler writes nothing: no update, create, delete, flag or roll.
 for (const name of VIEW_ONLY) {
   const found = new RegExp(`\\n  static (async )?${name}\\(`).exec(mjs);
   const start = found ? found.index + 1 : -1;
-  const body = start >= 0 ? mjs.slice(start, mjs.indexOf("\n  }\n", start)) : "";
+  const body = start >= 0 ? mjs.slice(start, mjs.indexOf("\n  }\n", start)).replace("this.#openMagicCards.delete(key)", "") : "";
   ok(`B ${name} exists`, body.length > 0);
   ok(`B ${name} writes nothing`, body.length > 0 && !/\.update\(|\.create\(|\.delete\(|EmbeddedDocuments\(|setFlag\(|unsetFlag\(|rollCheck|\.roll\(/.test(body));
 }

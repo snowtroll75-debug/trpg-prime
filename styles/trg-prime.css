@@ -2235,6 +2235,129 @@
     margin-bottom: 12px;
   }
 
+  /* THE MAGIC TAB'S CARDS, ONE LINE UNTIL OPENED (3.721.115, R-0193). */
+  .trg-prime .magic-card {
+    margin-bottom: 8px;
+    padding-block: 8px;
+  }
+
+  .trg-prime .magic-card-body[hidden] {
+    display: none;
+  }
+
+  .trg-prime .magic-card-body {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--trg-line);
+  }
+
+  .trg-prime .magic-card .magic-card-toggle {
+    width: 30px;
+    height: 30px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--trg-gold-dark);
+  }
+
+  .trg-prime .magic-card .magic-card-toggle.magic-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: 26px;
+    margin: 0;
+    color: var(--trg-ink);
+    text-align: left;
+  }
+
+  .trg-prime .magic-card-heading > i {
+    color: var(--trg-gold-dark);
+  }
+
+  .trg-prime .magic-card-heading > strong {
+    font-size: 1rem;
+  }
+
+  .trg-prime .magic-card .magic-card-toggle:hover,
+  .trg-prime .magic-card.details-open .magic-card-toggle > i,
+  .trg-prime .magic-card-toggle:hover > i {
+    color: var(--trg-burgundy);
+  }
+
+  .trg-prime .magic-card-summary {
+    color: var(--trg-muted);
+    font-size: 0.8rem;
+  }
+
+  .trg-prime .magic-card-owed {
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: 9px;
+    color: var(--trg-parchment-light);
+    background: var(--trg-burgundy);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .trg-prime .magic-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+  }
+
+  .trg-prime .magic-line > label,
+  .trg-prime .magic-line-focus,
+  .trg-prime .magic-line-focus > label {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .trg-prime .magic-line > label > span,
+  .trg-prime .magic-line-focus > span {
+    color: var(--trg-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .trg-prime .magic-line > label,
+  .trg-prime .magic-line-focus > label {
+    flex-flow: row nowrap;
+    font-size: 0.8rem;
+  }
+
+  .trg-prime .magic-line .output-button {
+    width: auto;
+    padding: 0 10px;
+  }
+
+  /* The corner flourish would sit on the words of a one-line card. */
+  .trg-prime .magic-card:not(.details-open)::after {
+    display: none;
+  }
+
+  .trg-prime .magic-line output,
+  .trg-prime .magic-line .output-button {
+    min-width: 42px;
+    height: 29px;
+    line-height: 29px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .trg-prime .magic-line output.over-limit {
+    color: var(--trg-red);
+  }
+
   .trg-prime .spellcraft-breakdown {
     display: grid;
     grid-template-columns: repeat(6, 1fr);

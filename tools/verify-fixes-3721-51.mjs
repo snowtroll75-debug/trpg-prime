@@ -80,7 +80,7 @@ const book = (id, grantedBy = null) => ({ id, type: "gear", name: "Spellbook", s
   ok("T3 the actor sheet merges, and opens the Spellbook", /const merged = mergeArchetypeSlots\(context\.archetypeCasting, context\.featSpellSlots\);\s*context\.archetypeCasting = merged\.archetypes;\s*context\.featSpellSlots = merged\.slotGroups;/.test(as)
     && /openSpellbookItem: TRGActorSheet\.openSpellbookItem,/.test(as) && /static async openSpellbookItem\(\) \{\s*const book = this\.actor\.items\.find\(\(i\) => i\.type === "gear" && i\.system\?\.spellbookContainer\);/.test(as));
   const tpl = read("templates", "actor", "actor-sheet.hbs");
-  const card = tpl.slice(tpl.indexOf("{{#if arch.keepsBookItem}}"), tpl.indexOf("{{else}}\n      <article class=\"ornate-card repertoire-card\">"));
+  const card = tpl.slice(tpl.indexOf("{{#if arch.keepsBookItem}}"), tpl.indexOf("{{else}}\n      <article class=\"ornate-card magic-card repertoire-card"));
   ok("T4 the card: Open Spellbook, today's cantrips, the slots — and no book-growing buttons",
     card.length > 0 && ["data-action=\"openSpellbookItem\"", "data-action=\"prepareArchetypeCantrip\"", "data-action=\"clearArchetypeCantrips\"", "data-action=\"pickFeatSlotSpell\"", "data-action=\"clearFeatSlotSpell\"", "grp.suppressed", "grp.orphaned"].every((w) => card.includes(w))
     && !card.includes("pickArchetypeCantrip") && !card.includes("addArchetypeBookSpell"));

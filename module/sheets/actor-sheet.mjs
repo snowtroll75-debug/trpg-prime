@@ -184,6 +184,7 @@ import {
 import { DEFENCE_LIST_KEYS, grantedDefenceEntries, tidyDefenceList } from "../defence-lists.mjs";
 import { dropItemOntoActor } from "../item-add-workflow.mjs";
 import { skillColumns, withOpenDetails } from "./skill-columns.mjs";
+import { magicFolds } from "./magic-folds.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 import { aurasOf } from "../creature-auras.mjs";
 import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
@@ -254,6 +255,9 @@ const ITEM_ICONS = {
 export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Skills whose details are open on this sheet (3.721.40, R-0100). Not saved: it is how the sheet is being looked at. */
   #openSkillDetails = new Set();
+
+  /** The Magic tab's cards that are open on this sheet (3.721.115, R-0193). Not saved, as the skills' are not. */
+  #openMagicCards = new Set();
 
   static DEFAULT_OPTIONS = {
     classes: ["trg-prime", "sheet", "actor"],
@@ -392,6 +396,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       useGoods: TRGActorSheet.useGoods,
       skillCreate: TRGActorSheet.skillCreate,
       toggleSkillDetails: TRGActorSheet.toggleSkillDetails,
+      toggleMagicCard: TRGActorSheet.toggleMagicCard,
       skillDelete: TRGActorSheet.skillDelete,
       specialistSkillCreate: TRGActorSheet.specialistSkillCreate,
       specialistSkillDelete: TRGActorSheet.specialistSkillDelete,
@@ -827,6 +832,10 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // returns null for anyone whose class isn't "list" or "book" style,
     // so no extra gating is needed here.
     context.memorisation = memorisationContext(actor);
+    // FOLDED UNTIL OPENED (3.721.115, R-0193): see magic-folds.mjs.
+    context.magicFolds = magicFolds({ ...context, magic: system.magic }, this.#openMagicCards);
+    context.archetypeCasting = context.magicFolds.archetypeCasting;
+    context.featSpellSlots = context.magicFolds.featSpellSlots;
     // The Wizard's own restricted, growing Spell Book moved onto the
     // Spellbook gear item's own sheet (3.230.3; named the Wizard's
     // Spellbook until 3.712.3) — see
@@ -3691,6 +3700,24 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const panel = entry.querySelector(".skill-details");
     if (panel) panel.hidden = !open;
     target.setAttribute("aria-expanded", String(open));
+  }
+
+  /**
+   * OPEN OR CLOSE ONE OF THE MAGIC TAB'S CARDS (3.721.115, R-0193). In place,
+   * without a re-render, as a skill's details are; the open keys are kept so
+   * an edit inside a card does not close it.
+   */
+  static toggleMagicCard(event, target) {
+    const card = target.closest("[data-magic-card]");
+    const key = card?.dataset.magicCard;
+    if (!key) return;
+    const open = !this.#openMagicCards.has(key);
+    if (open) this.#openMagicCards.add(key);
+    else this.#openMagicCards.delete(key);
+    card.classList.toggle("details-open", open);
+    const panel = card.querySelector(".magic-card-body");
+    if (panel) panel.hidden = !open;
+    card.querySelector(".magic-card-toggle")?.setAttribute("aria-expanded", String(open));
   }
 
   static async skillDelete(event, target) {

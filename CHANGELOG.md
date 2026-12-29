@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.115 — 29 December 2026: the Magic tab, folded
+
+Full notes in `Reports/release-notes-3.721.115.md` (R-0193).
+
+- **Each card above the spell list is one line until you open it**, as a skill's details are. The line shows its count, and says in a highlighted note what is still to choose, prepare or memorise.
+- **Spellcraft, its DC, Caster Level and "focus in hand"** stay on show. Tradition, casting attribute, base power points, control levels and the Spellcraft bonuses open from the button beside them.
+- Display only. No migration, no compendium changes.
+
 ## 3.721.114 — 29 December 2026: standing rules in the Casting DC
 
 Full notes in `Reports/release-notes-3.721.114.md` (R-0191, R-0192).

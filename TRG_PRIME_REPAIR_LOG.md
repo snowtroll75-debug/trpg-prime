@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0193 — The top of the Magic tab, folded (3.721.115)
+
+- **Asked by Graham**, 29 December 2026: "the Magic tab is very cluttered with a lot of information displayed at the top that is not used frequently. I would like non-essential information to be hidden by default and opened up when selected as we have done with skills."
+- **Changed:** `sheets/magic-folds.mjs` (pure) gives each card its line; the template draws every card with its body `hidden` until opened, so the form still holds every field; `toggleMagicCard` opens one in place and the sheet remembers it until it is closed, as a skill's details (R-0100).
+- **What is owed is never hidden with its card:** picks, preparations, empty slots, a spell with no slot and an empty Spellbook are said on the line.
+- **Left on show:** Active Spells and Stored Spell, which are used in play, and the spell lists.
+
 ## R-0192 — A Specialist Spell's Spell Concentration DC (3.721.114)
 
 - **Ruling (Graham, 29 December 2026: "Yes"):** when a caster is hit during extra casting time, the Spell Concentration check is made against the DC the casting would be read against, a Specialist Spell's Very Easy step (-5) taken off.

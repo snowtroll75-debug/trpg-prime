@@ -2991,7 +2991,47 @@
         {{/if}}
       </div>
 
-      <article class="ornate-card magic-summary">
+      {{!-- WHAT IS READ IN PLAY, AND A BUTTON FOR THE REST (3.721.115,
+            R-0193; Graham, 29 December 2026). Every field is still drawn, so
+            the form still holds it: `magic-card-body` is hidden, not left out. --}}
+      <article class="ornate-card magic-summary magic-card{{#if magicFolds.power.open}} details-open{{/if}}" data-magic-card="power">
+        <div class="magic-line">
+          <label>
+            <span>Spellcraft</span>
+            <button type="button" class="output-button" data-action="rollSpellcraft">
+              <strong>{{system.magic.spellcraft.total}}</strong>
+              <i class="fa-solid fa-dice-d20"></i>
+            </button>
+          </label>
+          <label>
+            <span>Spellcraft DC</span>
+            <output>{{system.magic.spellcraft.dc}}</output>
+          </label>
+          <label>
+            <span>Caster Level</span>
+            <output{{#if casterLevelFixed}} data-tooltip="{{casterLevelWhy}}"{{/if}}>{{system.magic.casterLevelValue}}</output>
+          </label>
+          {{#if magicFolds.power.control}}
+          <label>
+            <span>Controlled</span>
+            <output class="{{#if magicFolds.power.control.over}}over-limit{{/if}}" data-tooltip="Levels of creatures you control, of the levels you can.{{#if magicFolds.power.control.over}} You are over it: the highest-level creature makes a DC 20 Will save each round to break free.{{/if}}">{{magicFolds.power.control.text}}</output>
+          </label>
+          {{/if}}
+          {{#if system.magic.focusCasting}}
+          <div class="magic-line-focus">
+            <span>Focus</span>
+            <label data-tooltip="Whether the focus is currently held and usable. Untick if the focus is lost, stowed, or otherwise unavailable — casting then takes the -2 circumstance penalty and the +10 fumble danger.">
+              <input type="checkbox" name="system.magic.focusReady" {{checked system.magic.focusReady}}>
+              <span>In hand</span>
+            </label>
+          </div>
+          {{/if}}
+          <button type="button" class="magic-card-toggle" data-action="toggleMagicCard" data-player-ok
+              aria-expanded="{{#if magicFolds.power.open}}true{{else}}false{{/if}}" data-tooltip="Tradition, casting attribute, base power points, focus, control levels and Spellcraft bonuses">
+              <i class="fa-solid fa-sliders"></i>
+            </button>
+        </div>
+        <div class="magic-card-body"{{#unless magicFolds.power.open}} hidden{{/unless}}>
         <div class="field-grid six-column">
           {{! A caster class FIXES both of these — "you draw your spells
               from the verdant tradition" is not a choice — so they read
@@ -3041,17 +3081,6 @@
             <input type="number" name="system.resources.pp.base" value="{{system.resources.pp.base}}" min="0" data-tooltip="Your own base maximum PP, before your class and your magical ability score. This is what racial power points, Aura of Power and the Knight feats write into. Resolved maximum: {{system.resources.pp.max}}.">
           </label>
           <label>
-            <span>Spellcraft DC</span>
-            <output>{{system.magic.spellcraft.dc}}</output>
-          </label>
-          <label>
-            <span>Spellcraft</span>
-            <button type="button" class="output-button" data-action="rollSpellcraft">
-              <strong>{{system.magic.spellcraft.total}}</strong>
-              <i class="fa-solid fa-dice-d20"></i>
-            </button>
-          </label>
-          <label>
             <span>Casting Focus</span>
             <input type="text" name="system.magic.focus" value="{{system.magic.focus}}" placeholder="wand, staff, holy symbol…" data-tooltip="The focus item this caster channels through (name it here). Casting Focus is a permanent choice made at character creation.">
           </label>
@@ -3062,10 +3091,12 @@
                 <input type="checkbox" name="system.magic.focusCasting" {{checked system.magic.focusCasting}}>
                 <span>Caster</span>
               </label>
+              {{#unless system.magic.focusCasting}}
               <label data-tooltip="Whether the focus is currently held and usable. Untick if the focus is lost, stowed, or otherwise unavailable — casting then takes the -2 circumstance penalty and the +10 fumble danger.">
                 <input type="checkbox" name="system.magic.focusReady" {{checked system.magic.focusReady}}>
                 <span>In hand</span>
               </label>
+              {{/unless}}
             </div>
           </div>
           <label>
@@ -3088,6 +3119,7 @@
           <label><span>Item</span><input type="number" name="system.magic.spellcraft.item" value="{{system.magic.spellcraft.item}}"></label>
           <label><span>Status</span><input type="number" name="system.magic.spellcraft.status" value="{{system.magic.spellcraft.status}}"></label>
           <label><span>Other</span><input type="number" name="system.magic.spellcraft.other" value="{{system.magic.spellcraft.other}}"></label>
+        </div>
         </div>
       </article>
 
@@ -3152,11 +3184,18 @@
       {{/if}}
 
       {{#if repertoire}}
-      <article class="ornate-card repertoire-card">
+      <article class="ornate-card magic-card repertoire-card{{#if magicFolds.repertoire.open}} details-open{{/if}}" data-magic-card="{{magicFolds.repertoire.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if magicFolds.repertoire.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>Spell Repertoire</strong>
+          <span class="magic-card-summary">{{magicFolds.repertoire.summary}}</span>
+          {{#if magicFolds.repertoire.owed}}<span class="magic-card-owed">{{magicFolds.repertoire.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless magicFolds.repertoire.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">Instinctive caster — no memorisation needed</span>
-            <h2>Spell Repertoire</h2>
           </div>
           {{#if editable}}
           <div class="heading-actions">
@@ -3189,15 +3228,23 @@
             <output data-tooltip="What a pick may be: your tradition{{#if repertoire.category}}, {{repertoire.category}} spells only{{/if}}; PP 2 for the two 1st-level picks, then anything you can actually cast.">{{repertoire.tradition}}{{#if repertoire.category}} · {{repertoire.category}}{{/if}}</output>
           </label>
         </div>
+        </div>
       </article>
       {{/if}}
 
       {{#if knownCantrips}}
-      <article class="ornate-card repertoire-card">
+      <article class="ornate-card magic-card repertoire-card{{#if magicFolds.knownCantrips.open}} details-open{{/if}}" data-magic-card="{{magicFolds.knownCantrips.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if magicFolds.knownCantrips.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>Cantrips</strong>
+          <span class="magic-card-summary">{{magicFolds.knownCantrips.summary}}</span>
+          {{#if magicFolds.knownCantrips.owed}}<span class="magic-card-owed">{{magicFolds.knownCantrips.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless magicFolds.knownCantrips.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">{{#if knownCantrips.fromBook}}Kept in your spell book — memorise them each day{{else}}Learned once — cast at any time, no memorisation{{/if}}</span>
-            <h2>Cantrips</h2>
           </div>
           {{#if editable}}
           <div class="heading-actions">
@@ -3222,6 +3269,7 @@
             <output data-tooltip="What a cantrip may be: PP 0, from your own tradition{{#if knownCantrips.slotLabel}} — the next is your {{knownCantrips.slotLabel}}{{/if}}.">{{knownCantrips.restriction}} · PP 0</output>
           </label>
         </div>
+        </div>
       </article>
       {{/if}}
 
@@ -3232,11 +3280,18 @@
       {{!-- THE ARCANIST'S DAY (3.721.51; Graham, 14 Dec 2026, Q2): one card —
             today's two cantrips and the feat slots, all from the book. The
             book itself is the Spellbook item in the inventory (Q1). --}}
-      <article class="ornate-card repertoire-card archetype-memorisation-card">
+      <article class="ornate-card magic-card repertoire-card archetype-memorisation-card{{#if arch.fold.open}} details-open{{/if}}" data-magic-card="{{arch.fold.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if arch.fold.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>{{arch.label}} — Memorisation</strong>
+          <span class="magic-card-summary">{{arch.fold.summary}}</span>
+          {{#if arch.fold.owed}}<span class="magic-card-owed">{{arch.fold.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless arch.fold.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">Memorise from your Spellbook each day</span>
-            <h2>{{arch.label}} — Memorisation</h2>
             {{#if arch.casterLevelNote}}
             <p class="archetype-caster-level-note"><em>{{arch.casterLevelNote}}</em></p>
             {{/if}}
@@ -3327,13 +3382,21 @@
         {{/each}}
         {{/with}}
         <p class="hint"><em>The Spellbook in your inventory holds your cantrips and levelled spells; new spells are written in there. Here you choose what is memorised today.</em></p>
+        </div>
       </article>
       {{else}}
-      <article class="ornate-card repertoire-card">
+      <article class="ornate-card magic-card repertoire-card{{#if arch.fold.open}} details-open{{/if}}" data-magic-card="{{arch.fold.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if arch.fold.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>{{arch.label}} — {{arch.traditionLabel}} Cantrips</strong>
+          <span class="magic-card-summary">{{arch.fold.summary}}</span>
+          {{#if arch.fold.owed}}<span class="magic-card-owed">{{arch.fold.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless arch.fold.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">{{arch.printed}}</span>
-            <h2>{{arch.label}} — {{arch.traditionLabel}} Cantrips</h2>
             {{#if arch.casterLevelNote}}
             <p class="archetype-caster-level-note"><em>{{arch.casterLevelNote}}</em></p>
             {{/if}}
@@ -3429,6 +3492,7 @@
         <p class="hint"><em>No levelled spells yet.{{#if arch.freeRemaining}} Use Add to Spellbook, or{{else}} Add them with{{/if}} Learn a Spell (Arcana).</em></p>
         {{/if}}
         {{/if}}
+        </div>
       </article>
       {{/if}}
       {{/each}}
@@ -3439,11 +3503,18 @@
             PP ceiling, because one character can hold several slots at
             different ceilings in the same tradition. --}}
       {{#each featSpellSlots as |grp|}}
-      <article class="ornate-card repertoire-card">
+      <article class="ornate-card magic-card repertoire-card{{#if grp.fold.open}} details-open{{/if}}" data-magic-card="{{grp.fold.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if grp.fold.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>{{grp.label}} Spell Slots</strong>
+          <span class="magic-card-summary">{{grp.fold.summary}}</span>
+          {{#if grp.fold.owed}}<span class="magic-card-owed">{{grp.fold.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless grp.fold.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">Granted by feats — one spell per slot, not a pool</span>
-            <h2>{{grp.label}} Spell Slots</h2>
           </div>
         </div>
         {{#if grp.total}}
@@ -3498,15 +3569,23 @@
           caster feats grant a tradition <em>different</em> from your class's,
           and {{sup.tradition}} is already yours.</p>
         {{/each}}
+        </div>
       </article>
       {{/each}}
 
       {{#if memorisation}}
-      <article class="ornate-card memorisation-card">
+      <article class="ornate-card magic-card memorisation-card{{#if magicFolds.memorisation.open}} details-open{{/if}}" data-magic-card="{{magicFolds.memorisation.key}}">
+        <button type="button" class="magic-card-toggle magic-card-heading" data-action="toggleMagicCard" data-player-ok
+          aria-expanded="{{#if magicFolds.memorisation.open}}true{{else}}false{{/if}}" data-tooltip="Show or hide">
+          <i class="fa-solid fa-sliders"></i>
+          <strong>Memorisation</strong>
+          <span class="magic-card-summary">{{magicFolds.memorisation.summary}}</span>
+          {{#if magicFolds.memorisation.owed}}<span class="magic-card-owed">{{magicFolds.memorisation.owed}}</span>{{/if}}
+        </button>
+        <div class="magic-card-body"{{#unless magicFolds.memorisation.open}} hidden{{/unless}}>
         <div class="section-heading">
           <div>
             <span class="eyebrow">Learned caster — memorise for the day before casting</span>
-            <h2>Memorisation</h2>
           </div>
           {{#if editable}}
           <div class="heading-actions">
@@ -3553,6 +3632,7 @@
         {{#if memorisation.isBookStyle}}
         <p class="hint">To add new spells to the book itself (rather than just memorise from it for today), open the Spellbook item in your inventory.</p>
         {{/if}}
+        </div>
       </article>
       {{/if}}
 
