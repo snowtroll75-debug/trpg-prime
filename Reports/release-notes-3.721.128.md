@@ -8,4 +8,4 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026, with all five modules: 135 archetypes of 135 show their portrait, each picture loads, and no other feat has one. Eight characters who already had an archetype, from the core, Eldritch Arts and Pillars of Faith, took theirs when the world opened.
