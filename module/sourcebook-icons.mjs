@@ -19,10 +19,15 @@
  *
  * AND CLASSES (3.721.126, R-0204), the core's eight as well: each gives up the
  * plain book, or the picture its own book or the core had for it before.
+ *
+ * AND A SOURCEBOOK'S BACKGROUNDS (3.721.127, R-0205), as its races. The core's
+ * own are new pictures in the old files, so nothing on a character changes.
  */
 import { isActingGM } from "./acting-gm.mjs";
 
 const SYSTEM_ID = "trg-prime";
+/** What a kind of item with a portrait of its own showed before it had one. */
+const PLAIN = Object.freeze({ race: "icons/svg/mystery-man.svg", background: "icons/svg/book.svg" });
 const KINDS = Object.freeze(["feat", "spell", "ability"]);
 const PLACEHOLDER = /^(icons\/svg\/(upgrade|book|aura|holy-symbol|daze|sun)\.svg|systems\/trg-prime\/assets\/(feats|spells|classes)\/[^/]+)$/;
 
@@ -38,7 +43,8 @@ export function sourcebookIconFor(item, entry) {
   if (!img || img === held) return "";
   if (item?.type === "class") return img.includes("/assets/class-portraits/") && (held === "icons/svg/book.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)) ? img : "";
   if (!img.startsWith("modules/")) return "";
-  if (item?.type === "race") return held === "icons/svg/mystery-man.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`) ? img : "";
+  const plain = PLAIN[item?.type];
+  if (plain) return held === plain || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`) ? img : "";
   return KINDS.includes(item?.type) && PLACEHOLDER.test(held) ? img : "";
 }
 

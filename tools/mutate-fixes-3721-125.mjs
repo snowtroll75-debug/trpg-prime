@@ -10,9 +10,9 @@ const M = (...p) => path.join(SYSTEM_ROOT, ...p);
 const SI = M("module", "sourcebook-icons.mjs");
 const CHECK = M("tools", "verify-fixes-3721-125.mjs");
 const MUTATIONS = [
-  { file: SI, name: "races are left with the grey figure", from: 'held === "icons/svg/mystery-man.svg" || ', to: "", breaks: "A1" },
-  { file: SI, name: "a lent picture stays", from: 'held === "icons/svg/mystery-man.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)', to: 'held === "icons/svg/mystery-man.svg"', breaks: "A2" },
-  { file: SI, name: "a chosen picture is lost", from: 'held === "icons/svg/mystery-man.svg" ||', to: "true ||", breaks: "A3" }
+  { file: SI, name: "races are left with the grey figure", from: 'held === plain || ', to: "", breaks: "A1" },
+  { file: SI, name: "a lent picture stays", from: 'held === plain || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)', to: 'held === plain', breaks: "A2" },
+  { file: SI, name: "a chosen picture is lost", from: 'held === plain ||', to: "true ||", breaks: "A3" }
 ];
 
 function run() {
