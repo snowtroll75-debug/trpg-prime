@@ -7,7 +7,7 @@ The full notes for every release are in `release-notes-<version>.md` beside this
 Full notes in `Reports/release-notes-3.721.114.md` (R-0191, R-0192).
 
 - **A sourcebook's standing rule on the Casting DC is in the DC**, so the box shows it: Ley Bond, Ley Line Connection, High Mage's Focus and Null Aura (Eldritch Arts 0.19.3), Eclectic Cadence and Specialist Curiosity (Dreams & Shadows 1.0.4). They were a bonus or penalty on the roll instead. No result changes.
-- **An interrupted Specialist Spell's Spell Concentration check** uses the reduced DC.
+- **A Specialist Spell's Spell Concentration check**, struck while casting or sustaining it, uses the reduced DC.
 - No migration, no compendium changes.
 
 ## 3.721.113 — 29 December 2026: the Casting DC on the last box

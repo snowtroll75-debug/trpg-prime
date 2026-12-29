@@ -8,10 +8,10 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
-## R-0192 — An interrupted Specialist Spell's Spell Concentration DC (3.721.114)
+## R-0192 — A Specialist Spell's Spell Concentration DC (3.721.114)
 
 - **Ruling (Graham, 29 December 2026: "Yes"):** when a caster is hit during extra casting time, the Spell Concentration check is made against the DC the casting would be read against, a Specialist Spell's Very Easy step (-5) taken off.
-- **Changed:** `cast-workflow.mjs` hands `awaitPendingCast` that DC. A sustained spell's check still uses the DC before the step.
+- **Changed:** `cast-workflow.mjs` hands `awaitPendingCast` that DC. A sustained spell's entry carries it too (Graham, the same day: "Yes"); one sustained since before the update keeps the DC it was cast with.
 
 ## R-0191 — Standing rules in the Casting DC (3.721.114)
 

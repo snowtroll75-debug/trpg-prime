@@ -14,7 +14,8 @@ const MUTATIONS = [
   { file: GATES, name: "a row with no name is kept", from: "if (label && Number.isFinite(value) && value !== 0)", to: "if (Number.isFinite(value) && value !== 0)", breaks: "A3" },
   { file: CW, name: "the sum leaves them out", from: "moduleParts: [...standingDC, ...moduleParts],", to: "moduleParts,", breaks: "B1" },
   { file: CW, name: "an innate zone check leaves them out", from: "    zone.dc += standingDC.reduce((sum, p) => sum + p.value, 0);\n", to: "", breaks: "B4" },
-  { file: CW, name: "THE DEFECT: an interruption reads the DC before the step", from: "      dc: readDC\n    });", to: "      dc\n    });", breaks: "C1" }
+  { file: CW, name: "THE DEFECT: an interruption reads the DC before the step", from: "      dc: readDC\n    });", to: "      dc\n    });", breaks: "C1" },
+  { file: CW, name: "a sustained spell keeps the DC before the step", from: "castingDC: ritual ? dc : readDC,", to: "castingDC: dc,", breaks: "C2" }
 ];
 
 function run() {

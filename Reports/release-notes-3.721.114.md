@@ -1,4 +1,4 @@
-# TRG Prime 3.721.114 — standing rules in the Casting DC (R-0191), and an interrupted Specialist Spell (R-0192)
+# TRG Prime 3.721.114 — standing rules in the Casting DC (R-0191), and a Specialist Spell's Spell Concentration (R-0192)
 
 29 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95.
 
@@ -9,7 +9,7 @@
 - A ritual's check takes them the same way.
 - Resonant Defiance and Arcane Feedback are reactions chosen after Cast is pressed, so they stay on the roll.
 
-**An interrupted Specialist Spell.** The Spell Concentration check for a casting struck during its extra time is made against the reduced DC, 5 lower, as the casting itself is.
+**A Specialist Spell's Spell Concentration.** The check is made against the reduced DC, 5 lower, as the casting itself is: for a casting struck during its extra time, and for one being sustained. A spell already being sustained when you update keeps the DC it was cast with.
 
 **For modules.** `registerCastingDCRule(key, rule(ctx))` returns `{ label, value }` or a list. It is asked before the box opens, of a cast that may be cancelled, so it must only read. An older core has no such function: register the rule as a spell-check gate there.
 

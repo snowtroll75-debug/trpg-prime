@@ -37,6 +37,8 @@ ok("B5 the API hands it to modules", read("module", "module-api-workflow.mjs").i
 const pw = read("module", "magic", "pending-cast-workflow.mjs");
 ok("C1 an interruption's Spell Concentration is against the DC the roll is read against", cw.includes("      dc: readDC\n    });") && pw.includes("increments, unit, size, bonus, dc, handle, castAP,") && pw.includes('data-dc="${record.dc}"'));
 
+ok("C2 and a sustained spell's; a ritual's check has no Specialist step", cw.includes("        castingDC: ritual ? dc : readDC,\n"));
+
 {
   const v = (s) => String(s).split(".").reduce((n, x) => n * 1000 + Number(x), 0);
   const sys = JSON.parse(read("system.json"));
