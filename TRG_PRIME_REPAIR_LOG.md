@@ -12,7 +12,7 @@
 
 - **Asked for by Graham**, 29 December 2026, with 98 pictures: "please move onto backgrounds".
 - **The core:** the 42 files in `assets/backgrounds/` are replaced; only the 42 backgrounds use them, so no compendium changed.
-- **The books:** 57, at `assets/backgrounds/` in each. Echoes of Steel and Inner Tempest each have a Nomad and share its picture. Eldritch Arts' Magical Artisan had none supplied.
+- **The books:** 58, at `assets/backgrounds/` in each. Echoes of Steel and Inner Tempest each have a Nomad and share its picture. Eldritch Arts' Magical Artisan had none supplied and shows Inner Tempest's Enigmatic Artisan (Graham: "use a similar token").
 - **On characters:** `sourcebook-icons.mjs` treats a sourcebook's background as its race.
 
 ## R-0204 — Class portraits (3.721.126)
