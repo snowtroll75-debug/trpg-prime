@@ -28,6 +28,11 @@
  *
  * AND A SOURCEBOOK'S HERITAGES (3.721.129, R-0207), as its races, with the
  * feats that have the Heritage trait, the core's five as well, as archetypes.
+ *
+ * AND A PICTURE THAT NEVER LOADED (3.721.130, R-0208). Fiends & Fables named
+ * five files that do not exist, and put them right in 0.50.9. A creature placed
+ * before then takes each from the entry it came from, on its unlinked tokens as
+ * well. Only those five files are ever given up, whatever kind of item it is.
  */
 import { isActingGM } from "./acting-gm.mjs";
 
@@ -36,6 +41,46 @@ const SYSTEM_ID = "trg-prime";
 const PLAIN = Object.freeze({ race: "icons/svg/mystery-man.svg", heritage: "icons/svg/mystery-man.svg", background: "icons/svg/book.svg" });
 const KINDS = Object.freeze(["feat", "spell", "ability"]);
 const PLACEHOLDER = /^(icons\/svg\/(upgrade|book|aura|holy-symbol|daze|sun)\.svg|systems\/trg-prime\/assets\/(feats|spells|classes)\/[^/]+)$/;
+
+/** Files a compendium once named that neither Foundry nor TRG Prime has. */
+export const MISSING_PICTURES = Object.freeze([
+  "icons/svg/claw.svg",
+  "icons/svg/golem.svg",
+  "systems/trg-prime/assets/armour/breastplate.png",
+  "systems/trg-prime/assets/spells/acid.svg",
+  "systems/trg-prime/assets/spells/lightning.svg"
+]);
+const lost = (item) => MISSING_PICTURES.includes(String(item?.img ?? ""));
+
+/**
+ * Updates for a creature's items whose picture does not exist: each takes the
+ * picture of the same item on the compendium entry the creature came from, by
+ * id, or by kind and name if the entry has been rebuilt since.
+ *
+ * @param {Iterable<object>} items the creature's
+ * @param {Iterable<object>|null} sources its compendium entry's
+ */
+export function missingPictureUpdates(items, sources) {
+  const theirs = Array.from(sources ?? []);
+  const idOf = (i) => i?.id ?? i?._id;
+  const out = [];
+  for (const item of Array.from(items ?? [])) {
+    if (!lost(item)) continue;
+    const same = theirs.filter((s) => s.type === item.type && s.name === item.name);
+    const source = same.find((s) => idOf(s) === idOf(item)) ?? same[0];
+    if (source?.img && !lost(source)) out.push({ _id: idOf(item), img: source.img });
+  }
+  return out;
+}
+
+/** Put right, on an actor in the world or an unlinked token's, the pictures that do not exist. */
+async function repairMissing(actor, compendiumSource) {
+  if (!Array.from(actor?.items ?? []).some(lost)) return;
+  const uuid = String(compendiumSource ?? "");
+  if (!uuid.startsWith("Compendium.")) return;
+  const updates = missingPictureUpdates(actor.items, (await fromUuid(uuid))?.items);
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates, { render: false });
+}
 
 /**
  * The picture this item should take from its compendium entry, or "".
@@ -47,6 +92,7 @@ export function sourcebookIconFor(item, entry) {
   const img = String(entry?.img ?? "");
   const held = String(item?.img ?? "");
   if (!img || img === held) return "";
+  if (lost(item)) return lost(entry) ? "" : img;
   if (item?.type === "class") return img.includes("/assets/class-portraits/") && (held === "icons/svg/book.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)) ? img : "";
   if (item?.type === "feat" && /\/assets\/(archetypes|heritages)\//.test(img)) return PLACEHOLDER.test(held) || (img.startsWith("modules/") && held.startsWith(`${img.split("/").slice(0, 2).join("/")}/assets/`)) ? img : "";
   if (!img.startsWith("modules/")) return "";
@@ -60,8 +106,8 @@ function iconUpdates(items) {
   const out = [];
   for (const item of Array.from(items ?? [])) {
     const parts = String(item?._stats?.compendiumSource ?? "").match(/^Compendium\.([^.]+\.[^.]+)\.Item\.([^.]+)$/);
-    // Of the core's own packs only the classes, archetypes and Heritage feats: its other pictures are not new.
-    if (!parts || (parts[1].startsWith(`${SYSTEM_ID}.`) && !["class", "feat"].includes(item.type))) continue;
+    // Of the core's own packs only the classes, archetypes and Heritage feats, and a picture that does not exist: its others are not new.
+    if (!parts || (parts[1].startsWith(`${SYSTEM_ID}.`) && !["class", "feat"].includes(item.type) && !lost(item))) continue;
     const img = sourcebookIconFor(item, globalThis.game?.packs?.get(parts[1])?.index?.get(parts[2]));
     if (img) out.push({ _id: item.id, img });
   }
@@ -75,7 +121,15 @@ export function registerSourcebookIconHooks() {
       try {
         const updates = iconUpdates(actor.items);
         if (updates.length) await actor.updateEmbeddedDocuments("Item", updates, { render: false });
+        await repairMissing(actor, actor._stats?.compendiumSource);
       } catch (error) { console.warn(`${SYSTEM_ID} | sourcebook icons: ${actor?.name ?? "actor"}`, error); }
+    }
+    // An unlinked token follows its actor, except for an item it holds its own copy of.
+    for (const scene of Array.from(globalThis.game?.scenes ?? [])) for (const token of Array.from(scene.tokens ?? [])) {
+      if (token.actorLink || !(token.delta?._source?.items ?? []).some(lost)) continue;
+      try {
+        await repairMissing(token.actor, token.baseActor?._stats?.compendiumSource);
+      } catch (error) { console.warn(`${SYSTEM_ID} | sourcebook icons: ${token?.name ?? "token"}`, error); }
     }
     try {
       const updates = iconUpdates(globalThis.game?.items);

@@ -22,7 +22,7 @@ ok("A4 a class with no portrait, or no entry, is left alone", take("icons/svg/bo
 ok("A5 a core race, feat or ability is still not this rule's", ["race", "feat", "ability"].every((type) => take("icons/svg/book.svg", core, type) === "" && take("icons/svg/mystery-man.svg", core, type) === ""));
 const fixes = JSON.parse(read("tools", "data-fixes.json")).fixes.filter((f) => f.id.startsWith("class-portrait-"));
 ok("A6 the eight core classes are declared, and each picture is shipped", fixes.length === 8 && fixes.every((f) => f.pack === "classes" && f.path === "img" && f.to === `systems/trg-prime/assets/class-portraits/${f.name.toLowerCase()}.png` && fs.existsSync(path.join(new URL("..", import.meta.url).pathname, f.to.replace("systems/trg-prime/", "")))));
-ok("A7 the core's packs are looked at for classes and feats alone (3.721.129)", read("module", "sourcebook-icons.mjs").includes('(parts[1].startsWith(`${SYSTEM_ID}.`) && !["class", "feat"].includes(item.type))'));
+ok("A7 the core's packs are looked at for classes, feats and lost pictures alone", read("module", "sourcebook-icons.mjs").includes('(parts[1].startsWith(`${SYSTEM_ID}.`) && !["class", "feat"].includes(item.type) && !lost(item))'));
 
 {
   const v = (s) => String(s).split(".").reduce((n, x) => n * 1000 + Number(x), 0);

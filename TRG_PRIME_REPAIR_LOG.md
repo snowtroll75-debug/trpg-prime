@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0208 — Broken pictures on creatures already in a world (3.721.130)
+
+- **Offered after Fiends & Fables 0.50.9, and accepted by Graham**, 29 December 2026: "Yes please".
+- **Cause:** the module named `icons/svg/claw.svg`, `icons/svg/golem.svg` and three old core files, none of which exist. A creature's attacks have no compendium source of their own, so the rule of R-0187 never looked at them.
+- **Fix:** `sourcebook-icons.mjs`, `MISSING_PICTURES` and `missingPictureUpdates`: matched to the item on the creature's own compendium entry by id, else by kind and name. Unlinked tokens that hold their own copy are done too.
+
 ## R-0207 — Heritage portraits (3.721.129)
 
 - **Asked for by Graham**, 29 December 2026, with 161 pictures: "now heritages please".

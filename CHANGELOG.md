@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.130 — 29 December 2026: creatures already in a world lose their broken pictures
+
+Full notes in `Reports/release-notes-3.721.130.md` (R-0208).
+
+- **A creature already in a world loses its broken pictures** (Graham, 29 December 2026). Fiends & Fables named five files that do not exist, on 306 items, and 0.50.9 put the compendium right. When the GM opens the world, each creature placed before then takes those pictures from its compendium entry, on its attacks, race, heritage, armour and spells, and on its unlinked tokens.
+- **Only those five missing files are replaced.** Every other picture, chosen or not, is left alone.
+- It needs Fiends & Fables 0.50.9. A creature made by hand, with no compendium entry to look at, keeps what it has.
+- No migration, no compendium changes.
+
 ## 3.721.129 — 29 December 2026: heritage portraits
 
 Full notes in `Reports/release-notes-3.721.129.md` (R-0207).
