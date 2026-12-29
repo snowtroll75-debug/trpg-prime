@@ -171,7 +171,7 @@ const markCase = caseOf("moduleMark", "marker");
     drainAt > 0 && gateAt > drainAt && rollAt > gateAt && /\n  modifiers\.push\(\.\.\.gateSplit\.check\);/.test(cw)
     && /\]\), \.\.\.gateAttackRows\]\n\s*\}\)\)/.test(cw) && /\/\/ A MODULE'S ANSWER \(3\.672\.0\): this roll is the casting's check\.\n(?:\s*\/\/[^\n]*\n)*\s*\.\.\.gateAttackRows\n/.test(cw)
     && /const gateAttackRows = gateSplit\.check\.filter\(\(m\) => !m\.castingOnly\);/.test(cw)
-    && /rollsCheck: !noCheckCantrip && !ritual\?\.check && \(isItemCast \? \(isAttack && !itemCheck\) : isInnate \? isAttack : true\)/.test(cw));
+    && /rollsCheck: castingRollsCheck,\n\s*\/\/ WHO IS TARGETED/.test(cw) && /const castingRollsCheck = !noCheckCantrip && !ritual\?\.check && \(isItemCast \? \(isAttack && !itemCheck\) : isInnate \? isAttack : true\)/.test(cw));
   ok("C5 its lines reach the card", /const gateLines = gated\.lines\.map\(\(text\) => line\(text\)\);/.test(cw) && /const lines = \[\.\.\.castItems\.lines\.map\(\(text\) => line\(text\)\), \.\.\.reagentLines, \.\.\.gateLines,/.test(cw)); // RE-ANCHORED AT 3.688.0: a cast item's lines (H19) lead
   const payAt = cw.indexOf("      \"system.resources.pp.value\": Math.max(0, ppPool - casterPPSpent)");
   const refundAt = cw.indexOf("            castRefunded = true;");

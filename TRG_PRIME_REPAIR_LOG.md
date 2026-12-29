@@ -8,6 +8,18 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0192 — An interrupted Specialist Spell's Spell Concentration DC (3.721.114)
+
+- **Ruling (Graham, 29 December 2026: "Yes"):** when a caster is hit during extra casting time, the Spell Concentration check is made against the DC the casting would be read against, a Specialist Spell's Very Easy step (-5) taken off.
+- **Changed:** `cast-workflow.mjs` hands `awaitPendingCast` that DC. A sustained spell's check still uses the DC before the step.
+
+## R-0191 — Standing rules in the Casting DC (3.721.114)
+
+- **Ruling (Graham, 29 December 2026: "Yes"):** Ley Bond's "High Magic casting DC -1" lowers the DC on the Casting Conditions box.
+- **Changed:** `registerCastingDCRule` (module API): a rule that only reads, asked before the box opens and named as a part of the DC on the box, the card, the roll and a ritual's check. Eldritch Arts 0.19.3 and Dreams & Shadows 1.0.4 move every such rule of theirs to it and keep the old gate for an older core.
+- **Left as gates:** Resonant Defiance and Arcane Feedback, which a creature chooses after Cast is pressed.
+- **The same degree either way:** a DC lower by n against a roll higher by n. A spell attack never took these rows and still does not.
+
 ## R-0190 — The Casting DC on the Casting Conditions prompt (3.721.113)
 
 - **Asked by Graham**, 29 December 2026: "on the final box before it is cast I would like the DC of the cast to be displayed (after all modifiers)."

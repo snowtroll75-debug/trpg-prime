@@ -115,7 +115,7 @@ const quiet = (fn) => async (...a) => { const e = console.error; console.error =
     && /modifiers\.push\(\.\.\.ritualPlan\.modifiers\);/.test(ritualFn));
   ok("RW the casting's gates reach the ritual check, once (suppression's −level, 0.3.0's gap)",
     /const ritualGated = await runSpellCheckGates\(\{\n\s*actor, spell, spellData, innate: false, itemCast: false, attack: false,\n\s*highMagic: hmCast\.highMagic, ritual: true, rollsCheck: true\n\s*\}\);\n\s*modifiers\.push\(\.\.\.ritualGated\.modifiers\);/.test(ritualFn)
-    && /rollsCheck: !noCheckCantrip && !ritual\?\.check &&/.test(cw));
+    && /const castingRollsCheck = !noCheckCantrip && !ritual\?\.check &&/.test(cw));
   ok("RW M30: a lifted cap keeps the degree, and better than Success casts",
     /const degree = capLifted \? rawDegree : capRitualDegree\(rawDegree\);\n(\s*\/\/[^\n]*\n)*\s*const partialCasts = degree === "partial" && await ritualPartialCasts\(\{ \.\.\.ritualContext, degree \}\);\n\s*const cast = ritualCasts\(degree, \{ partial: partialCasts \}\);/.test(ritualFn)); // RE-ANCHORED 3.687.0 (H13)
   ok("RW the cast is told the variant", /ritual: \{ degree, ppOver, secondaryCount, check, variant: ritualPlan\.variant, partialCasts, alone, gated: /.test(ritualFn)); // RE-ANCHORED 3.687.0 (H13, H14)

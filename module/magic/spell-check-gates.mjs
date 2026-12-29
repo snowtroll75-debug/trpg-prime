@@ -15,7 +15,7 @@
  * A FAILING GATE COSTS ITS OWN ANSWER, NOT THE CASTING. Logged, and said on
  * the card, so the table knows a rule did not run.
  */
-import { registeredSpellCheckGates } from "../module-api.mjs";
+import { registeredCastingDCRules, registeredSpellCheckGates } from "../module-api.mjs";
 import { BONUS_TYPES } from "../dice/resolution.mjs";
 
 /**
@@ -93,6 +93,30 @@ export async function runSpellCheckGates(ctx) {
     }
   }
   return { modifiers, lines, disadvantage, innateCheck };
+}
+
+/**
+ * The standing rules on this casting's DC (3.721.114, R-0191; Graham, 29
+ * December 2026: Ley Bond's −1 lowers the DC in the box). Read before the
+ * Casting Conditions prompt; see `registerCastingDCRule`. A rule that fails is
+ * logged and costs its own answer only.
+ * @returns {Promise<Array<{label: string, value: number}>>}
+ */
+export async function standingCastingDC(ctx) {
+  const parts = [];
+  for (const rule of registeredCastingDCRules()) {
+    try {
+      const said = await rule(ctx);
+      for (const row of Array.isArray(said) ? said : [said]) {
+        const value = Math.trunc(Number(row?.value));
+        const label = String(row?.label ?? "").trim();
+        if (label && Number.isFinite(value) && value !== 0) parts.push({ label, value });
+      }
+    } catch (err) {
+      console.error("TRG Prime | a module's casting DC rule failed", err);
+    }
+  }
+  return parts;
 }
 
 /**

@@ -168,6 +168,7 @@ function emptyRegistry() {
      * magic/spell-check-gates.mjs.
      */
     spellCheckGates: new Map(),
+    castingDCRules: new Map(),
     /**
      * Key → async (ctx) => {pp, label?, lines?} (3.675.0; Eldritch Arts
      * Block 1, C3): extra PP a casting must pay — Zhal-vryn's "All creatures
@@ -1499,6 +1500,27 @@ export function registerSpellCheckGate(key, gate, moduleId = null) {
 
 export function registeredSpellCheckGates() {
   return Array.from(registry.spellCheckGates.values());
+}
+
+/**
+ * A STANDING RULE ON THE CASTING DC (3.721.114, R-0191): `rule(ctx)` is awaited
+ * with the spell-check gate's ctx BEFORE the Casting Conditions prompt opens, and
+ * may return `{ label, value }` or a list of them (`value` is what the DC moves
+ * by: Ley Bond's "reduce the Casting DC by 1" is -1). Each is a named part of the
+ * DC on the prompt, the card and the roll, and of a ritual's check. It must only
+ * read: it is asked of a cast that may yet be cancelled. A rule that asks a
+ * player, rolls or spends stays a spell-check gate.
+ */
+export function registerCastingDCRule(key, rule, moduleId = null) {
+  const k = registryKey(key);
+  if (!k || typeof rule !== "function") { problem(`registerCastingDCRule: "${key}" needs a key and a rule(ctx) function`); return false; }
+  registry.castingDCRules.set(k, rule);
+  noteContributor(moduleId);
+  return true;
+}
+
+export function registeredCastingDCRules() {
+  return Array.from(registry.castingDCRules.values());
 }
 
 /**

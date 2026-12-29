@@ -3216,6 +3216,12 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // so it is offered nothing — an offer is a module's sign that a cast's options
   // are being asked, and a woven spell's must not disturb the first spell's.
   const castOptionOffers = (isItemCast || isInnate || noCheckCantrip || ritualFailed || threaded) ? [] : await offeredCastOptions(castOptionContext);
+  // WHETHER A CHECK IS ROLLED, by the branch that will run (3.672.0 review; said
+  // once since 3.721.114): none for a no-check cantrip, a ritual (rolled
+  // already), an item's spell whose release check was handed in, or an innate or
+  // item spell that is not an attack. A gate's penalty reaches only a check
+  // rolled here.
+  const castingRollsCheck = !noCheckCantrip && !ritual?.check && (isItemCast ? (isAttack && !itemCheck) : isInnate ? isAttack : true);
   // ALWAYS DEFENSIVE, AT A DECLARED PRICE (3.627.0) — Faultless Casting.
   // Every cast, the innate and item ones included: "All spells you cast".
   const { declaredDefensiveCasting } = await import("./defensive-casting.mjs");
@@ -3276,6 +3282,14 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // be displayed (after all modifiers)"). Everything here is settled before the
   // Casting Conditions prompt opens but its three choices, so the prompt asks
   // this same function as they are ticked and the roll asks it once they are made.
+  // A MODULE'S STANDING RULES ON THE DC (3.721.114, R-0191): Ley Bond, Null Aura,
+  // High Mage's Focus. Known before Cast is pressed, so they are in the box.
+  const { standingCastingDC } = await import("./spell-check-gates.mjs");
+  const standingDC = await standingCastingDC({
+    actor, spell, spellData, innate: isInnate, itemCast: isItemCast, attack: isAttack,
+    highMagic: hmCast.highMagic, ritual: Boolean(ritual), rollsCheck: castingRollsCheck,
+    targetUuids: Array.from(game.user?.targets ?? []).map((t) => t?.actor?.uuid).filter(Boolean)
+  });
   const castingDCAt = ({ defensive = false, reagentDelta = 0, moduleParts = [] } = {}) => {
   const castDefensivePrice = cheaperDefensive(declaredDefensive, defensive && classCast.defensive ? { label: classCast.defensive.label, dcAdd: classCast.defensive.dcAdd } : null);
   return assembledCastingDC({
@@ -3311,7 +3325,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     armourExcused: !highMagicArmour && classAllowedArmourItems.length < equippedArmourItems.length
       ? `${classCast.armourLabel}: ${classCast.armourAllowed.join(", ")} armour not prohibited` : "",
     // A MODULE'S CASTING OPTIONS (3.679.0): Spell Trickery's +2.
-    moduleParts,
+    moduleParts: [...standingDC, ...moduleParts],
     // RAW POWER'S PP ARE NOT OVERCAST (3.680.0, review).
     capRaise: capRaise.value
   });
@@ -3609,8 +3623,9 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       // so the card can say it rather than letting a caster who spent
       // every point on the time discover it in a clamp warning.
       castAP: castTimeApCost(warpedCastAP),
-      dc,
-      readDC
+      // THE DC THE ROLL IS READ AGAINST (R-0190), and the one an interruption's
+      // Spell Concentration is made against (R-0192; Graham, 29 December 2026).
+      dc: readDC
     });
     // "No PPs are spent until the Spell is cast" — so stopping is free,
     // and there is nothing to unwind.
@@ -3856,11 +3871,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     // WHETHER THIS CAST IS HIGH MAGIC (3.678.0, D1): a Scaelyn's Ley Line
     // Connection, "When casting High Magic spells, reduce the Casting DC by 1".
     highMagic: hmCast.highMagic,
-    // WHETHER A CHECK IS ROLLED BELOW, by the branch that will run (review):
-    // none for a no-check cantrip, a ritual (rolled already), an item's spell
-    // whose release check was handed in, or an innate or item spell that is
-    // not an attack. A gate's penalty reaches only a check rolled here.
-    rollsCheck: !noCheckCantrip && !ritual?.check && (isItemCast ? (isAttack && !itemCheck) : isInnate ? isAttack : true),
+    rollsCheck: castingRollsCheck,
     // WHO IS TARGETED (3.684.0, G14): Spellblade's Mark's "+1 … to spell
     // attacks" against the Mark alone.
     targetUuids: Array.from(game.user?.targets ?? []).map((t) => t?.actor?.uuid).filter(Boolean)
@@ -4104,6 +4115,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   if (isInnate && !isItemCast && !ritual && !threaded && gated.innateCheck) {
     const { innateZoneCheck } = await import("./spell-check-gates.mjs");
     const zone = innateZoneCheck({ pp: Math.max(0, Number(spellData.ppCost ?? 0)) + Number(warpPP ?? 0), ability: innateAbility, level: innateLevel });
+    zone.dc += standingDC.reduce((sum, p) => sum + p.value, 0);
     const zoneCheck = await TRGCheck.roll({
       actor,
       actionTraits: String(spell.system?.traits ?? ""),
@@ -10095,7 +10107,12 @@ export async function rollMagicRitual(actor, spell) {
   const ritualBase = ritualPlan.dc ? ritualPlan.dc.value : castingDC(basePP);
   const ritualDCRows = [
     ...(highMagicCastingDCStep(hmCast) ? [{ label: "High Magic, Hard", value: highMagicCastingDCStep(hmCast) }] : []),
-    ...ritualPlan.dcRows
+    ...ritualPlan.dcRows,
+    // THE MODULES' STANDING RULES (R-0191), which reached this check as gates.
+    ...await (await import("./spell-check-gates.mjs")).standingCastingDC({
+      actor, spell, spellData, innate: false, itemCast: false, attack: false,
+      highMagic: hmCast.highMagic, ritual: true, rollsCheck: true
+    })
   ];
   const dc = ritualBase + dcModifiers + ritualDCRows.reduce((sum, row) => sum + row.value, 0);
 

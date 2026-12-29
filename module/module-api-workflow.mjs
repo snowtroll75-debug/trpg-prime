@@ -50,6 +50,7 @@ import {
   registerSpellWarps,
   registerRunes, registeredRunes, registerLightSources, registerItemAutomation, registerPerilAutomation, registerFeatPickBonus, registerDamageShare, registerDamageRoute, registerItemUseRefusal, registerCheckModifier, registerItemReleasePath,
   registerSpellCheckGate,
+  registerCastingDCRule,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
   registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerChaosRules, registerLevelRule, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
@@ -195,6 +196,7 @@ export function buildModuleApi() {
     registerItemReleasePath: (key, path, moduleId) => registerItemReleasePath(key, path, moduleId),
     // An answer to a casting before its check is rolled (3.672.0): rows and card lines.
     registerSpellCheckGate: (key, gate, moduleId) => registerSpellCheckGate(key, gate, moduleId),
+    registerCastingDCRule: (key, rule, moduleId) => registerCastingDCRule(key, rule, moduleId),
     // ELDRITCH ARTS BLOCK 1 (3.675.0): a casting's surcharge (C3), another way
     // to read a scroll (C6), a weapon trait's category for a class type (C8).
     registerCastSurcharge: (key, surcharge, moduleId) => registerCastSurcharge(key, surcharge, moduleId),

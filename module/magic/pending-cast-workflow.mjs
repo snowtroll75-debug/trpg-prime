@@ -107,11 +107,10 @@ export function pendingCastOf(actor) {
  * @param {string} state.unit "AP" | "minute"
  * @param {number} state.size the size of one increment
  * @param {number} state.bonus the circumstance bonus they buy
- * @param {number} state.dc the casting DC, already computed
- * @param {number} [state.readDC] the DC the roll is read against, a Specialist Spell's step taken off: what the card says
+ * @param {number} state.dc the casting DC the roll will be read against (a Specialist Spell's Very Easy step taken off, R-0192)
  * @returns {Promise<{outcome: "complete"|"stopped"|"interrupted", criticalSeverity?: string|null}>}
  */
-export async function awaitPendingCast(actor, { spell, increments, unit, size, bonus, dc, readDC = dc, castAP = 0 }) {
+export async function awaitPendingCast(actor, { spell, increments, unit, size, bonus, dc, castAP = 0 }) {
   // ONE AT A TIME. A second casting started while the first is open would
   // leave the first's resolver unreachable and its card dead, so the
   // earlier one is stopped — which costs nothing, by page 237.
@@ -166,7 +165,7 @@ export async function awaitPendingCast(actor, { spell, increments, unit, size, b
     await postCard(actor, `${record.spellName} — Casting`, [
       line(armedLine(record.spellName, record, bonus)),
       ...(record.apOwed > 0 ? [line(castingProgressLine(record.spellName, record, firstPayment))] : []),
-      line(`<em>Casting DC ${readDC}. Damage taken before it completes makes the check `
+      line(`<em>Casting DC ${dc}. Damage taken before it completes makes the check `
         + "automatically a failure — a critical injury, a fumble (page 238).</em>")
     ], pendingCastButtons(record));
   } catch (error) {

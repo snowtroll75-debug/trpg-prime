@@ -43,7 +43,7 @@ ok("D5 it follows the ticks", /fields\.addEventListener\("change", \(\) => \{ sh
 ok("D6 it is the last line of the prompt", /\$\{optionField\}\s*\$\{dcFor \? `<div class="trg-cast-dc" data-cast-dc>/.test(cw));
 
 ok("E1 the cards say the DC the roll is read against, and the engine is still handed the DC before its own step", cw.includes("const readDC = promptCastingDC(castingDCResult, { difficulty: specialistStep }).dc;") && cw.split("Casting DC ${readDC}").length === 3 && !cw.includes("Casting DC ${dc}") && cw.split("      dc,\n      difficulty: isSpecialist ? SPECIALIST_DIFFICULTY : undefined,").length === 3);
-ok("E2 so does the extra-time card", read("module", "magic", "pending-cast-workflow.mjs").includes("<em>Casting DC ${readDC}. Damage") && cw.includes("      dc,\n      readDC\n    });"));
+ok("E2 so does the extra-time card", read("module", "magic", "pending-cast-workflow.mjs").includes("<em>Casting DC ${dc}. Damage") && cw.includes("      dc: readDC\n    });"));
 
 ok("Z the notes and the log", /R-0190/.test(read("Reports", "release-notes-3.721.113.md")) && /## R-0190/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## 3\.721\.113/.test(read("CHANGELOG.md")));
 
