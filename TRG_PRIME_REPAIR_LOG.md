@@ -18,6 +18,7 @@
 - **Reported by Graham**, 29 December 2026: "Jack of All Trades gives full class bonus at the moment?"
 - **The fault:** the sheet worked out its own figure, Class Bonus × sources. The total, the tooltip and the rolls were reduced (3.721.49).
 - **Changed:** `actor.mjs` derives `skill.classSkillValue` from the bonuses the total takes; the sheet shows it.
+- **Ruling (Graham, the same day):** a second source for the same skill (a background, a race, a feat) keeps its full Class Bonus; Jack of All Trades reduces only the class's own.
 
 ## R-0187 — Sourcebook icons on items already held (3.721.112)
 

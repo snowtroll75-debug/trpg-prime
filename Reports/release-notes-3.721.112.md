@@ -16,9 +16,15 @@
 
 ## Live
 
-Not yet run in Foundry.
+Test world, 29 December 2026, with Echoes of Steel 0.22.4, Dreams & Shadows 1.0.3, Inner Tempest 1.1.4 and Eldritch Arts 0.19.1.
+
+- Grip, as a player: free out of combat; in combat the first change free, the next 1 AP on an Interact card. After Change Grip had been used, the button cost 1 AP (one shared count). Free again the next round. Refused, unpaid, with a tower shield in the other hand. The GM's second change asks: Interact, just set it, or cancel.
+- Release, with Echoes of Steel on, drops the item for free and was not counted.
+- Class column, a 1st-level Dilettante: +1 on 25 skills, +2 on the Current Obsession.
+- The repertoire pick and a 20th-level cleric's daily list offer none of the race-only copies; Add Spell does.
+- Every feat, spell and ability in the five sourcebooks shows its book's icon, as do the 300 such items characters in the world already have.
 
 ## Checks
 
-- `verify-fixes-3721-112` (17 checks) passes; `mutate-fixes-3721-112`: all 8 mutations caught.
-- All 526 per-rule verify files pass (`verify-checks-read-source` and `verify` themselves were not run). `verify-`/`mutate-fixes-3721-4`, `-fixes-3721-33` and `-held-change-3702` pinned the old lines and were re-anchored.
+- `verify-fixes-3721-112` (23 checks) passes; `mutate-fixes-3721-112`: all 12 mutations caught.
+- All 526 per-rule verify files pass (`verify-checks-read-source` and `verify` themselves were not run). `verify-`/`mutate-fixes-3721-4`, `-fixes-3721-33`, `-fixes-3721-49`, `verify-chooser-index-fields` and `-held-change-3702` pinned the old lines and were re-anchored.
