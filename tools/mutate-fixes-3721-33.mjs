@@ -36,7 +36,7 @@ const MUTATIONS = [
   { file: BAT, name: "the at-total Shove passes no total", from: "forceMoveAway(actor, target, pushFeet, { checkTotal: res.total, actionKey: data.key })", to: "forceMoveAway(actor, target, pushFeet)", breaks: "C2.11" },
   { file: API, name: "the register keeps nothing", from: "  registry.forcedMoveReactions.set(k, react);\n", to: "", breaks: "C2.8" },
   { file: APIW, name: "the API does not offer it", from: "    registerForcedMoveReaction: (key, react, moduleId) => registerForcedMoveReaction(key, react, moduleId),", to: "", breaks: "C2.12" },
-  { file: AW, name: "THE OLD WAY: the attempt does not say what the held change does", from: "    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip) } : null };", to: "    heldChange: null };", breaks: "C1.1" },
+  { file: AW, name: "THE OLD WAY: the attempt does not say what the held change does", from: "    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip), ...(heldChange.regrip ? { regrip: true } : {}) } : null };", to: "    heldChange: null };", breaks: "C1.1" },
   { file: AW, name: "a handler's cost is ignored", from: "    action = { ...action, apCost: String(attempt.apCost).trim() };", to: "    action = { ...action };", breaks: "C1.2" },
   { file: REF, name: "the API reference has no heading", from: "## Changed in 3.721.33", to: "## Changed later", breaks: "R1" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0089 ", to: "## R-9089 ", breaks: "R2" },

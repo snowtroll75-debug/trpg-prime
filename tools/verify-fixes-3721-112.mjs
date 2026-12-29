@@ -2,6 +2,7 @@
 /**
  * verify-fixes-3721-112 — R-0186: the grip button on a held Hand & a Half
  * weapon is an Interact action in combat. Graham, 29 December 2026.
+ * R-0187: an item already held takes its sourcebook's icon.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -33,11 +34,20 @@ ok("D1 the sheet's action", sheet.includes("toggleWeaponGrip: TRGActorSheet.togg
 ok("D2 the row shows it for a held Hand & a Half weapon alone", sheet.includes("row.gripButton = gripChangeCandidates([item]).length > 0;"));
 ok("D3 the button, saying the grip now", /\{\{#if item\.gripButton\}\}[\s\S]{0,420}data-action="toggleWeaponGrip"[\s\S]{0,320}\{\{#if item\.system\.twoHandedGrip\}\}2H\{\{else\}\}1H\{\{\/if\}\}/.test(read("templates", "actor", "actor-sheet.hbs")));
 
+// R-0187. The module imports a Foundry-side helper, so its hooks are read, and its rule is run.
+globalThis.foundry ??= { applications: { api: {} }, utils: {} };
+const { sourcebookIconFor } = await import("../module/sourcebook-icons.mjs");
+const book = { img: "modules/trg-echoes-of-steel/assets/feats/class.png" };
+eq("E1 a placeholder or the core's picture gives way to the book's", ["icons/svg/upgrade.svg", "icons/svg/holy-symbol.svg", "systems/trg-prime/assets/spells/soul.svg"].map((img) => sourcebookIconFor({ type: "feat", img }, book)), [book.img, book.img, book.img]);
+eq("E2 a chosen picture, the book's own, another kind, or no entry: left alone", [sourcebookIconFor({ type: "feat", img: "worlds/mine/me.webp" }, book), sourcebookIconFor({ type: "feat", img: book.img }, book), sourcebookIconFor({ type: "weapon", img: "icons/svg/book.svg" }, book), sourcebookIconFor({ type: "feat", img: "icons/svg/upgrade.svg" }, null), sourcebookIconFor({ type: "feat", img: "icons/svg/upgrade.svg" }, { img: "icons/svg/book.svg" })], ["", "", "", "", ""]);
+const si = read("module", "sourcebook-icons.mjs");
+ok("E3 the acting GM, once, writing the picture alone", si.includes('Hooks.once("ready"') && si.includes("if (!isActingGM()) return;") && si.includes("out.push({ _id: item.id, img });") && read("scripts", "trg-prime.mjs").includes("  registerSourcebookIconHooks();"));
+
 {
   const v = (s) => { const [a, b, c] = String(s).split(".").map(Number); return a * 1e6 + b * 1e3 + c; };
   const sys = JSON.parse(read("system.json"));
   ok("Z1 3.721.112 or later, in both places", v(sys.version) >= v("3.721.112") && sys.download.includes(`/v${sys.version}/`) && JSON.parse(read("package.json")).version === sys.version);
-  ok("Z2 changelog, notes and repair log", /## 3\.721\.112/.test(read("CHANGELOG.md")) && /R-0186/.test(read("Reports", "release-notes-3.721.112.md")) && /## R-0186/.test(read("TRG_PRIME_REPAIR_LOG.md")));
+  ok("Z2 changelog, notes and repair log", /## 3\.721\.112/.test(read("CHANGELOG.md")) && /R-0186[\s\S]*R-0187/.test(read("Reports", "release-notes-3.721.112.md")) && /## R-0187[\s\S]*## R-0186/.test(read("TRG_PRIME_REPAIR_LOG.md")));
 }
 if (failures.length) { console.log(`verify-fixes-3721-112: ${checks} checks — ${failures.length} FAILED`); for (const x of failures) console.log(`  ✗ ${x}`); process.exit(1); }
 console.log(`verify-fixes-3721-112: ${checks} checks — all green.`);

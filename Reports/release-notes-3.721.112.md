@@ -1,4 +1,4 @@
-# TRG Prime 3.721.112 — a grip button (R-0186)
+# TRG Prime 3.721.112 — a grip button (R-0186), and sourcebook icons (R-0187)
 
 29 December 2026. No migration, no compendium changes. The schema version stays at 3.721.95.
 
@@ -7,6 +7,8 @@
 - Out of combat it is free.
 - If the other hand is full, the two-handed grip is refused and nothing is spent.
 - Release still changes grip for free, as Chapter 4 prints, and Echoes of Steel's Change Grip keeps its own price.
+
+**Sourcebook icons.** Echoes of Steel 0.22.4, Dreams & Shadows 1.0.3, Inner Tempest 1.1.4 and Eldritch Arts 0.19.1 give their feats, spells and abilities the core's artwork in the book's own hue. Items already on a character or in the Items tab keep the picture they were dropped with, so the acting Gamesmaster's client gives them the new one when the world opens: only where the item has a placeholder or the core's picture, and only the picture. An unlinked token's own additions are not reached.
 
 ## Live
 

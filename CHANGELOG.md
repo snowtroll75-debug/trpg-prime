@@ -2,11 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
-## 3.721.112 — 29 December 2026: a grip button
+## 3.721.112 — 29 December 2026: a grip button, and sourcebook icons
 
-Full notes in `Reports/release-notes-3.721.112.md` (R-0186).
+Full notes in `Reports/release-notes-3.721.112.md` (R-0186, R-0187).
 
 - **A held Hand & a Half weapon has a 1H/2H button on its row.** In combat it is an Interact action (1 AP, provokes); out of combat it is free.
+- **A sourcebook's feats, spells and abilities already on a sheet take their book's new icons** when the Gamesmaster opens the world. A picture you chose yourself is left alone.
 - No migration, no compendium changes.
 
 ## 3.721.111 — 28 December 2026: "+1 base" is the whole base damage

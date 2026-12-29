@@ -11,6 +11,7 @@ const HC = M("module", "combat", "held-change.mjs");
 const WF = M("module", "combat", "held-change-workflow.mjs");
 const AW = M("module", "combat", "action-workflow.mjs");
 const SHEET = M("module", "sheets", "actor-sheet.mjs");
+const ICONS = M("module", "sourcebook-icons.mjs");
 const HBS = M("templates", "actor", "actor-sheet.hbs");
 const CHECK = M("tools", "verify-fixes-3721-112.mjs");
 const MUTATIONS = [
@@ -19,7 +20,9 @@ const MUTATIONS = [
   { file: WF, name: "in combat it is Release", from: "BASIC_ACTIONS.find((a) => a.key === \"interact\"), { heldChange: { item, equip: true, regrip", to: "BASIC_ACTIONS.find((a) => a.key === \"release\"), { heldChange: { item, equip: true, regrip", breaks: "B3" },
   { file: AW, name: "the card says it was drawn", from: "line(heldChange.line ?? heldChangeLine(", to: "line(heldChangeLine(", breaks: "C1" },
   { file: SHEET, name: "every weapon shows it", from: "gripChangeCandidates([item]).length > 0;", to: "true;", breaks: "D2" },
-  { file: HBS, name: "the button says the other grip", from: "2H{{else}}1H", to: "1H{{else}}2H", breaks: "D3" }
+  { file: HBS, name: "the button says the other grip", from: "2H{{else}}1H", to: "1H{{else}}2H", breaks: "D3" },
+  { file: ICONS, name: "a chosen picture is replaced", from: "|| !PLACEHOLDER.test(String(item.img ?? \"\"))", to: "", breaks: "E2" },
+  { file: ICONS, name: "every client writes it", from: "    if (!isActingGM()) return;\n", to: "", breaks: "E3" }
 ];
 
 function run() {

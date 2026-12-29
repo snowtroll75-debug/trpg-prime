@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0187 — Sourcebook icons on items already held (3.721.112)
+
+- **Asked for by Graham**, 29 December 2026: "Icons for feats, spells and abilities from the different sourcebook should be the same as core but with a different hue for each sourcebook (as I have done with pillars of faith)."
+- **The books** carry the pictures (Echoes of Steel, Dreams & Shadows, Inner Tempest, Eldritch Arts). **The core**, `module/sourcebook-icons.mjs` (new): at ready, the acting GM gives an owned item its compendium entry's picture where it has a placeholder. Pattern: `token-size-workflow.mjs`.
+- **Harness:** `verify-fixes-3721-112` (E) and its mutations.
+
 ## R-0186 — A grip button on the weapon's row (3.721.112)
 
 - **Asked for by Graham**, 29 December 2026: "A weapon that may be held one or two handed should have a button to toggle it as an interact action."
