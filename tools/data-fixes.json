@@ -14997,6 +14997,94 @@
       "declaredAt": "2026-12-14",
       "systemVersion": "3.721.52",
       "reason": "The Arcanist now keeps the core Spellbook item (3.721.51, R-0112): its book is written in from the Spellbook's sheet and the day's cantrips and slots are chosen on the Magic tab's Arcanist — Memorisation card. The note still sent the player to the Magic tab's old Arcanist card to fill the book. Graham, 14 Dec 2026: \"Yes please correct the text\"."
+    },
+    {
+      "id": "class-portrait-bard",
+      "pack": "classes",
+      "name": "Bard",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/bard.webp",
+      "to": "systems/trg-prime/assets/class-portraits/bard.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-cleric",
+      "pack": "classes",
+      "name": "Cleric",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/cleric.webp",
+      "to": "systems/trg-prime/assets/class-portraits/cleric.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-crusader",
+      "pack": "classes",
+      "name": "Crusader",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/crusader.webp",
+      "to": "systems/trg-prime/assets/class-portraits/crusader.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-druid",
+      "pack": "classes",
+      "name": "Druid",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/druid.webp",
+      "to": "systems/trg-prime/assets/class-portraits/druid.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-fighter",
+      "pack": "classes",
+      "name": "Fighter",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/fighter.webp",
+      "to": "systems/trg-prime/assets/class-portraits/fighter.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-ranger",
+      "pack": "classes",
+      "name": "Ranger",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/ranger.webp",
+      "to": "systems/trg-prime/assets/class-portraits/ranger.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-rogue",
+      "pack": "classes",
+      "name": "Rogue",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/rogue.webp",
+      "to": "systems/trg-prime/assets/class-portraits/rogue.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
+    },
+    {
+      "id": "class-portrait-wizard",
+      "pack": "classes",
+      "name": "Wizard",
+      "path": "img",
+      "from": "systems/trg-prime/assets/classes/wizard.webp",
+      "to": "systems/trg-prime/assets/class-portraits/wizard.png",
+      "reason": "Graham's class portraits, 29 December 2026. The class's abilities keep the old picture.",
+      "declaredAt": "2026-12-29",
+      "systemVersion": "3.721.126"
     }
   ]
 }

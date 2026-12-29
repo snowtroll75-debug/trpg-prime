@@ -16,6 +16,9 @@
  * RACES TOO (3.721.125, R-0203), now that every sourcebook race has a portrait.
  * What a race gives up is the grey figure, or a picture out of the same book:
  * Pillars of Faith had lent its races the core's portraits.
+ *
+ * AND CLASSES (3.721.126, R-0204), the core's eight as well: each gives up the
+ * plain book, or the picture its own book or the core had for it before.
  */
 import { isActingGM } from "./acting-gm.mjs";
 
@@ -32,17 +35,20 @@ const PLACEHOLDER = /^(icons\/svg\/(upgrade|book|aura|holy-symbol|daze|sun)\.svg
 export function sourcebookIconFor(item, entry) {
   const img = String(entry?.img ?? "");
   const held = String(item?.img ?? "");
-  if (!img.startsWith("modules/") || img === held) return "";
+  if (!img || img === held) return "";
+  if (item?.type === "class") return img.includes("/assets/class-portraits/") && (held === "icons/svg/book.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`)) ? img : "";
+  if (!img.startsWith("modules/")) return "";
   if (item?.type === "race") return held === "icons/svg/mystery-man.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`) ? img : "";
   return KINDS.includes(item?.type) && PLACEHOLDER.test(held) ? img : "";
 }
 
-/** A collection's updates: the items whose compendium entry has a book's picture. */
+/** A collection's updates: the items whose compendium entry has a newer picture. */
 function iconUpdates(items) {
   const out = [];
   for (const item of Array.from(items ?? [])) {
     const parts = String(item?._stats?.compendiumSource ?? "").match(/^Compendium\.([^.]+\.[^.]+)\.Item\.([^.]+)$/);
-    if (!parts || parts[1].startsWith(`${SYSTEM_ID}.`)) continue;
+    // Of the core's own packs only the classes: its other pictures are not new.
+    if (!parts || (parts[1].startsWith(`${SYSTEM_ID}.`) && item.type !== "class")) continue;
     const img = sourcebookIconFor(item, globalThis.game?.packs?.get(parts[1])?.index?.get(parts[2]));
     if (img) out.push({ _id: item.id, img });
   }

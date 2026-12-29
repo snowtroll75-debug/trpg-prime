@@ -33,7 +33,7 @@ const named = (t) => /\bname="/.test(t.replace(/\{\{#if isNPC\}\}name="[^"]*"\{\
     const found = showing(expr);
     ok(`${id} ${expr} is shown read-only and not submitted`, found.length === 1 && /\breadonly\b/.test(found[0]) && !/\bname=/.test(found[0]), found.join(" | ") || "no input");
   }
-  // Text since 3.721.125 (R-0196), where it was a read-only input.
+  // Text since 3.721.126 (R-0196), where it was a read-only input.
   ok("A2 the Weight Allowance is shown as text, in no input", H.includes("{{system.encumbrance.max}} lb</strong>") && !inputs.some((t) => t.includes("system.encumbrance.max")));
   const conv = showing("system.resources.conviction.max");
   ok("A4 the Conviction maximum is submitted only on an NPC, whose pool the GM sets", conv.length === 1 && conv[0].includes('{{#if isNPC}}name="system.resources.conviction.max"{{/if}}') && !named(conv[0]) && /\{\{else\}\}readonly\b/.test(conv[0]));

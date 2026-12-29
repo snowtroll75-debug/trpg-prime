@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.126 — 29 December 2026: class portraits
+
+Full notes in `Reports/release-notes-3.721.126.md` (R-0204).
+
+- **The eight core classes have new portraits** (Graham, 29 December 2026), and so do the 25 classes of the sourcebooks: Echoes of Steel 0.22.7, Dreams & Shadows 1.0.6, Inner Tempest 1.1.6, Eldritch Arts 0.19.5 and Pillars of Faith 0.13.8.
+- **Class abilities keep the pictures they have**, so each sourcebook's own hue is unchanged.
+- **A character already of the class takes its portrait** when the GM opens the world. A picture you chose yourself is left alone.
+- No migration. The Classes compendium changed (pictures only).
+
 ## 3.721.125 — 29 December 2026: sourcebook race portraits
 
 Full notes in `Reports/release-notes-3.721.125.md` (R-0203).
