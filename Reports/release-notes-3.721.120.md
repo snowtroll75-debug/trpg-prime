@@ -15,7 +15,7 @@
 
 Test world, 29 December 2026.
 
-- **The Attacks card against the rolls:** 30 comparisons of attack bonus and damage, on copies of three characters and two creatures, all the same. One and two hands, an oversized greatsword, bows, a crossbow, a sling, a javelin, a spear, natural attacks, an unarmed strike, a rapier with Weapon Finesse, quality and material, potency, weapon focus and specialisation, Vanguard, Proper Hardman, Throw Anything, weakened, frightened, prone and a negative Strength. Damage alone while raging: the same. A lit Flaming rune's fire is on the card; a damage roll with no target does not roll it.
+- **The Attacks card against the rolls:** 29 comparisons of attack bonus and damage, on copies of two characters and two creatures, all the same. One and two hands, an oversized greatsword, bows, a crossbow, a sling, a javelin, a spear, natural attacks, an unarmed strike, a rapier with Weapon Finesse, quality and material, potency, weapon focus and specialisation, Vanguard, Proper Hardman, Throw Anything, weakened, frightened, prone and a negative Strength. Damage alone while raging: the same. A lit Flaming rune's fire is on the card; a damage roll with no target does not roll it.
 - **Conditions:** Frightened 2, Prone and Encumbered showed, and went as they ended; a click opened the Effects tab. The first build missed Prone and Encumbered; put right before release.
 - **Combat tab:** three cards closed; an edit inside one saved and left it open.
 - **Search:** "finesse" left the Weapon Finesse rows, through an edit's redraw, and saved nothing.
