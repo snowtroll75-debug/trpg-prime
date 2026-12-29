@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0201 — Party tables on Foundry's dark band (3.721.123)
+
+- **Offered to Graham and accepted**, 29 December 2026.
+- **The fault:** `foundry2.css` colours `table`, `thead` and alternate rows for its dark windows; the party sheet and Send to Party put dark text on them. 3.721.122 cleared the rows of Send to Party but not the table behind them.
+- **The change:** one rule for the party sheet's tables and Send to Party's. Styles only.
+
 ## R-0200 — Goods could not be moved off a sheet (3.721.122)
 
 - **Reported by Graham**, 29 December 2026: "I cannot move items from an NPC sheet to the party sheet at the moment. This makes distributing items after an encounter really difficult."

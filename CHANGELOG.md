@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.123 — 29 December 2026: readable party tables
+
+Full notes in `Reports/release-notes-3.721.123.md` (R-0201).
+
+- **The party sheet's tables are readable.** Inventory, Skills and Encounter had Foundry's dark band behind the rows and a darker one behind the headings. They now sit on the parchment.
+- **The same in the Send to Party window**, which 3.721.122 meant to do and did not.
+- No migration, no compendium changes.
+
 ## 3.721.122 — 29 December 2026: moving items between sheets
 
 Full notes in `Reports/release-notes-3.721.122.md` (R-0200).

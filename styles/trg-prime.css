@@ -2431,11 +2431,6 @@
     flex-wrap: wrap;
   }
 
-  /* Foundry stripes every table grey; dark text cannot be read on it. */
-  .trg-prime .send-list tr {
-    background: transparent !important;
-  }
-
   .trg-prime .send-list {
     max-height: 420px;
     overflow-y: auto;
@@ -5709,6 +5704,16 @@
 }
 
 .trg-prime .party-loot-table { width: 100%; border-collapse: collapse; }
+
+/* FOUNDRY'S TABLE COLOURS OFF (3.721.123, R-0201). It puts a dark band behind
+   every table, a darker one behind its heading and stripes over the rows:
+   made for its own dark windows, and hard to read under this sheet's text. */
+.trg-prime :is(.party-loot-table, .party-skills-table, .send-list table),
+.trg-prime :is(.party-loot-table, .party-skills-table, .send-list table) :is(thead, tbody, tr) {
+  background: transparent;
+}
+
+.trg-prime :is(.party-loot-table, .party-skills-table, .send-list table) thead { border: 0; }
 
 .trg-prime .party-loot-table th {
   text-align: left;
