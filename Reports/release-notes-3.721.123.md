@@ -7,4 +7,4 @@
 
 ## Live
 
-Not yet installed. The same rules were tried in the Test world by adding them to the page.
+Test world, 29 December 2026 (Foundry build 371): the Skills, Inventory and Encounter tables and the Send to Party window all sit on the parchment.
