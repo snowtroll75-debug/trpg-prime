@@ -10,4 +10,10 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026.
+
+- Seven characters opened with every card closed and the right counts and notes. The spell list starts at 239 px where it was 572 (a bard), 291 where it was 754 (an 8th-level Archmage).
+- An edit inside an open card saved and left it open; an edit made with the card closed kept the values hidden in it.
+- "Focus in hand" came onto the line when the character became a focus caster; levels controlled did when they were set, and turned red over the limit.
+- Memorise Cantrip and the Spellcraft roll opened their windows. A 640 px sheet wraps without a sideways scroll.
+- A player with Observer permission could open a card and saw no buttons to change it.
