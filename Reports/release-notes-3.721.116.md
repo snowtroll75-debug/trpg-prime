@@ -7,4 +7,7 @@
 
 ## Live
 
-Not yet installed.
+Test world, 29 December 2026.
+
+- An 8th-level Archmage's field read "Priest, Spell Weaver".
+- On a new character: typed text showed with no archetype; four archetype feats replaced it and wrapped inside the field; the typed text was still stored after another edit, and came back when the feats were removed.
