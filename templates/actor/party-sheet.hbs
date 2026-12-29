@@ -258,7 +258,7 @@
               <tbody>
                 {{#each skills.rows as |r|}}
                   <tr data-uuid="{{r.uuid}}">
-                    <th class="party-skills-name" scope="row">{{#if r.img}}<img src="{{r.img}}" alt="">{{/if}}<span>{{r.name}}</span></th>
+                    <th class="party-skills-name" scope="row">{{#if r.img}}<img src="{{r.img}}" alt="">{{/if}}<span data-tooltip="{{r.name}}">{{r.name}}</span></th>
                     {{#each r.cells as |cell|}}
                       <td data-skill-col="{{cell.key}}" class="{{#if cell.best}}party-skill-best{{/if}} party-skill-{{cell.state}}" {{#unless cell.shown}}hidden{{/unless}}>
                         {{#if cell.rollable}}

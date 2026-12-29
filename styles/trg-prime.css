@@ -5731,7 +5731,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.trg-prime .loot-name { display: flex; align-items: center; gap: 6px; }
+/* A CELL STAYS A CELL (3.721.124, R-0202). These two were flex boxes, which
+   takes a cell out of its table: the column was not made wide enough for the
+   name, and the line under it did not meet the rest of the row's. The image
+   needs `max-width: none`, or its width is not counted either. */
+.trg-prime .loot-name { vertical-align: middle; }
+
+.trg-prime .loot-name img,
+.trg-prime .party-skills-table tbody .party-skills-name img {
+  display: inline-block;
+  max-width: none;
+  margin-right: 6px;
+  vertical-align: middle;
+}
 
 .trg-prime .loot-name img {
   width: 22px;
@@ -5885,7 +5897,16 @@
 
 .trg-prime .party-skills-table thead .party-skills-name { z-index: 3; }
 
-.trg-prime .party-skills-table tbody .party-skills-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.trg-prime .party-skills-table tbody .party-skills-name { vertical-align: middle; font-weight: 600; }
+
+/* The column keeps its place while the skills scroll, so a very long name is cut, and shown whole on hover. */
+.trg-prime .party-skills-table tbody .party-skills-name span {
+  display: inline-block;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
 
 .trg-prime .party-skills-table tbody .party-skills-name img {
   width: 22px;

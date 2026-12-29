@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.124 — 29 December 2026: names on the party sheet
+
+Full notes in `Reports/release-notes-3.721.124.md` (R-0202).
+
+- **Names no longer run into the first skill** on the party sheet's Skills tab: the column is as wide as the longest name. A very long name is cut with "…" and shown whole on hover.
+- **The lines between rows meet** on the Skills, Inventory and Encounter tabs, and an item's name sits level with the rest of its row.
+- No migration, no compendium changes.
+
 ## 3.721.123 — 29 December 2026: readable party tables
 
 Full notes in `Reports/release-notes-3.721.123.md` (R-0201).
