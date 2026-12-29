@@ -58,14 +58,14 @@ const MUTATIONS = [
   // O — casting options
   { name: "an option with no apply is taken", file: API, from: "  if (!k || typeof spec?.offer !== \"function\" || typeof spec?.apply !== \"function\") {", to: "  if (!k || typeof spec?.offer !== \"function\") {", breaks: "O" },
   { name: "an unlabelled option is offered", file: CO, from: "      if (!offer || !str(offer.label)) continue;", to: "      if (!offer) continue;", breaks: "O" },
-  { name: "a required option is offered as a tick", file: CO, from: "required: offer.required === true });", to: "required: false });", breaks: "O" },
+  { name: "a required option is offered as a tick", file: CO, from: "required: offer.required === true, ...", to: "required: false, ...", breaks: "O" },
   { name: "a required option is not applied", file: CO, from: "  return (offered ?? []).filter((o) => o.required || Boolean(form?.[castOptionField(o.key)])).map((o) => o.key);", to: "  return (offered ?? []).filter((o) => Boolean(form?.[castOptionField(o.key)])).map((o) => o.key);", breaks: "O" },
   { name: "the Save DCs are not summed", file: CO, from: "    out.saveDC += num(got?.saveDC);", to: "    out.saveDC = num(got?.saveDC);", breaks: "O" },
   { name: "a zero casting DC part is kept", file: CO, from: "    if (dc) out.castingDC.push({ label, value: dc });", to: "    out.castingDC.push({ label, value: dc });", breaks: "O" },
   { name: "a failing apply stops the others", file: CO, from: "      console.error(`TRG Prime | cast option \"${key}\": apply failed`, err);", to: "      throw err;", breaks: "O" },
   { name: "the casting DC ignores the module's parts", file: CDC, from: "    dc += push(parts, String(part?.label ?? \"\").trim() || \"Module\", int(part?.value));", to: "    push(parts, String(part?.label ?? \"\").trim() || \"Module\", int(part?.value));", breaks: "O" },
   { name: "THE GAP: the true name's +4 never reaches the Save DC", file: CAST, from: "  if (castOptionsApplied.saveDC) warpMods.saveDC = (Number(warpMods.saveDC) || 0) + castOptionsApplied.saveDC;", to: "", breaks: "O" },
-  { name: "Spell Trickery's +2 never reaches the casting DC", file: CAST, from: "    moduleParts: castOptionsApplied.castingDC,\n", to: "    moduleParts: [],\n", breaks: "O" },
+  { name: "Spell Trickery's +2 never reaches the casting DC", file: CAST, from: "moduleParts: castOptionsApplied.castingDC\n", to: "moduleParts: []\n", breaks: "O" },
   { name: "an item cast is offered options", file: CAST, from: "  const castOptionOffers = (isItemCast || isInnate || noCheckCantrip || ritualFailed || threaded) ? [] : await offeredCastOptions(castOptionContext);", to: "  const castOptionOffers = await offeredCastOptions(castOptionContext);", breaks: "O" }, // RE-ANCHORED AT 3.690.0
   { name: "the settled hook forgets the saves", file: CAST, from: "    saveResults: (spellSave?.results ?? []).map((r) => ({ target: r.target, degree: r.degree, saved: Boolean(r.saved) })),\n", to: "", breaks: "O" },
   { name: "the ticks never come back", file: CAST, from: "    castOptions: takenCastOptions(castOptions, form)\n", to: "    castOptions: []\n", breaks: "O" },
@@ -76,7 +76,7 @@ const MUTATIONS = [
   { name: "THE GAP: vital sacrifice's damage is reduced by DR and resistance", file: m("magic", "area-save-workflow.mjs"), from: "    const packet = ignoreDefences ? { taken: dealt, immune: false } : resolveAgainstDefences(target.system ?? {}, {", to: "    const packet = resolveAgainstDefences(target.system ?? {}, {", breaks: "H" },
   { name: "the bypass ignores the save", file: m("magic", "area-save-workflow.mjs"), from: "    const packet = ignoreDefences ? { taken: dealt, immune: false }", to: "    const packet = ignoreDefences ? { taken: base, immune: false }", breaks: "H" },
   // Z
-  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.112\"", to: "\"version\": \"3.678.0\"", breaks: "Z" }
+  { name: "the version is not raised", file: SJ, from: "\"version\": \"3.721.113\"", to: "\"version\": \"3.678.0\"", breaks: "Z" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-ea-block2b-core.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 const guard = guardFiles([...new Set(MUTATIONS.map((x) => x.file))]);

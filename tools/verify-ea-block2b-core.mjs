@@ -186,7 +186,7 @@ const quiet = (fn) => async (...a) => { const e = console.error; console.error =
     && /: check\(castOptionField\(o\.key\), /.test(cw) && /castOptions: takenCastOptions\(castOptions, form\)/.test(cw));
   ok("O only a cast that has the prompt is offered them", // RE-ANCHORED AT 3.690.0 (review: nor a threaded or held release)
     /const castOptionOffers = \(isItemCast \|\| isInnate \|\| noCheckCantrip \|\| ritualFailed(?: \|\| threaded)?\) \? \[\] : await offeredCastOptions\(castOptionContext\);/.test(cw)
-    && /reagents: reagentChoices, castOptions: castOptionOffers \}\)/.test(cw));
+    && /reagents: reagentChoices, castOptions: castOptionOffers(?:, dcFor: promptDC)? \}\)/.test(cw));
   ok("O the Save DC joins the warp's channel; the casting DC its parts; the lines the card",
     /if \(castOptionsApplied\.saveDC\) warpMods\.saveDC = \(Number\(warpMods\.saveDC\) \|\| 0\) \+ castOptionsApplied\.saveDC;/.test(cw)
     && /moduleParts: castOptionsApplied\.castingDC/.test(cw)

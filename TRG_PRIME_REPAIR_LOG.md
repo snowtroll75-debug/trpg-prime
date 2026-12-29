@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0190 — The Casting DC on the Casting Conditions prompt (3.721.113)
+
+- **Asked by Graham**, 29 December 2026: "on the final box before it is cast I would like the DC of the cast to be displayed (after all modifiers)."
+- **Changed:** `cast-workflow.mjs` does the DC's sum in one function (`castingDCAt`), settled before the prompt opens; the prompt asks it as the boxes are ticked, and the roll asks it once they are made. `casting-dc.mjs`: `promptCastingDC` adds the Specialist Spell's Very Easy step (DC -5), which the check engine applies as it reads the roll.
+- **Modules:** a `registerCastOption` offer may say `castingDC`, the amount its `apply` will answer. Echoes of Steel 0.22.5 and Eldritch Arts 0.19.2 say theirs. One that does not is not counted on the box, only on the roll.
+- **Not on the box:** what is decided after Cast is pressed (a spell-check gate, a drain). They are modifiers to the roll, as before.
+
 ## R-0189 — Race-only spell copies on every caster's list (3.721.112)
 
 - **Found** in the live check of the Dilettante, 29 December 2026; Graham: "Yes" to taking them out.

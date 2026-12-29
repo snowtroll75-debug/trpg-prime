@@ -334,7 +334,7 @@ equal("I5 rubbish does not throw", heightenedSavePP(), 0);
 const cast = fs.readFileSync(path.join(SYSTEM_ROOT, "module", "magic", "cast-workflow.mjs"), "utf8");
 
 ok("G1 cast-workflow builds the DC through the assembly",
-  /const castingDCResult = assembledCastingDC\(/.test(cast));
+  /return assembledCastingDC\(\{/.test(cast) && /const castingDCResult = castingDCAt\(\{/.test(cast));
 // THE OLD SHAPE MUST NOT COME BACK. This anchor is the inline sum that
 // this release removed — nine terms added straight together.
 ok("G2 and no longer adds the nine terms inline",

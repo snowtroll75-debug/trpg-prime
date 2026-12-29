@@ -49,7 +49,7 @@ import { describeArea, keepByDisposition, lineOfEffectBlocked, parseRangeFeet, p
 import { declaredSaveNetFeet, saveNetLine } from "./save-net.mjs";
 import { ladderRungAmount, ladderUsesSharedRoll, normaliseSaveLadder, saveLadderLine, saveLadderOutcome } from "./save-ladder.mjs";
 import { valueFromMargin } from "./condition-timing-rules.mjs";
-import { appliedCastOptions, castAPWithOptions, castOptionField, offeredCastOptions, takenCastOptions } from "./cast-options.mjs";
+import { appliedCastOptions, castAPWithOptions, castOptionDCParts, castOptionField, offeredCastOptions, takenCastOptions } from "./cast-options.mjs";
 import {
   normaliseSecondaryDamage, secondaryDamageLine, secondaryReaches
 } from "./secondary-damage.mjs";
@@ -213,9 +213,12 @@ import {
   assembledCastingDC,
   assembledSaveDC,
   assembledSpellAttackTotal,
+  castingDCHtml,
   describeParts,
-  heightenedSavePP
+  heightenedSavePP,
+  promptCastingDC
 } from "./casting-dc.mjs";
+import { DIFFICULTY_BY_KEY } from "../dice/resolution.mjs";
 import {
   RESONANCE_EVENT_TABLE,
   RESONANCE_SPECIALS,
@@ -356,7 +359,7 @@ async function refuseLongCast(actor, spellName, castAP) {
   });
 }
 
-async function promptCastingConditions(spell, { extraInc = null, isAttack = false, actor = null, reagents = [], castOptions = [] } = {}) {
+async function promptCastingConditions(spell, { extraInc = null, isAttack = false, actor = null, reagents = [], castOptions = [], dcFor = null } = {}) {
   const row = (inner) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0">${inner}</label>`;
   const check = (name, label) => `<label style="display:block;margin:3px 0"><input type="checkbox" name="${name}"> ${label}</label>`;
   const extraField = extraInc
@@ -455,6 +458,7 @@ async function promptCastingConditions(spell, { extraInc = null, isAttack = fals
     ${performField}
     ${reagentField}
     ${optionField}
+    ${dcFor ? `<div class="trg-cast-dc" data-cast-dc>${castingDCHtml(dcFor({}))}</div>` : ""}
   </div>`;
   const form = await DialogV2.prompt({
     window: { title: `${spell.name} — Casting Conditions` },
@@ -466,6 +470,15 @@ async function promptCastingConditions(spell, { extraInc = null, isAttack = fals
         const FDE = foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
         return new FDE(button.form).object;
       }
+    },
+    // THE DC FOLLOWS THE TICKS (3.721.113, R-0190).
+    render: (event, dialog) => {
+      const root = dialog?.element ?? event?.target?.element;
+      const shown = root?.querySelector?.("[data-cast-dc]");
+      const fields = root?.querySelector?.("form") ?? root;
+      if (!dcFor || !shown) return;
+      const FDE = foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
+      fields.addEventListener("change", () => { shown.innerHTML = castingDCHtml(dcFor(new FDE(fields).object)); });
     },
     rejectClose: false
   });
@@ -3203,13 +3216,124 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // so it is offered nothing — an offer is a module's sign that a cast's options
   // are being asked, and a woven spell's must not disturb the first spell's.
   const castOptionOffers = (isItemCast || isInnate || noCheckCantrip || ritualFailed || threaded) ? [] : await offeredCastOptions(castOptionContext);
+  // ALWAYS DEFENSIVE, AT A DECLARED PRICE (3.627.0) — Faultless Casting.
+  // Every cast, the innate and item ones included: "All spells you cast".
+  const { declaredDefensiveCasting } = await import("./defensive-casting.mjs");
+  const declaredDefensive = declaredDefensiveCasting(declarationCarriers(actor));
+
+  // Runemage archetype (Chapter 5): Symbol-component casting — "All
+  // casting DCs are reduced by 1... All Defensive Casting DCs are
+  // increased by 2" (the +1 save DC is applied where save DCs resolve;
+  // the room-to-draw requirement stays a table call).
+  // THE THREE BELOW ARE FACTS, NOT NUMBERS, and 3.386.0 changed them
+  // from numbers deliberately. Their arithmetic is part of the rule, and
+  // Runemage proves it: two sentences that interact to net +1 when
+  // casting defensively rather than the -1 a reader expects. A harness
+  // cannot drive arithmetic that was done before the call, so the
+  // booleans go to `assembledCastingDC` and the sums live there.
+  // ASKED IN ONE PLACE SINCE 3.546.0. This test was written out twice in
+  // this file — here and at the save DC — and a third reader was needed
+  // for the component gate. Three copies of a name comparison is three
+  // chances to disagree about it.
+  const runemage = isRunemage(Array.from(actor.items ?? [])
+    .filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name));
+  // WHAT A RUNEMAGE'S FEATS DECLARE (3.684.0, G25): Combat Inscription's
+  // defensive increase and room note. See runemage.mjs `runemageAdjustments`.
+  const { runemageAdjustments } = await import("./runemage.mjs");
+  const runeAdjust = runemageAdjustments(Array.from(actor.items ?? []));
+
+  // Favoured Terrain (Class, Chapter 5): "the DC for all Spellcraft
+  // checks made to cast verdant spells is reduced by 1 whilst in your
+  // favoured terrain" — active while a Favoured Terrain choice-effect is
+  // ENABLED (the player toggles it on entering/leaving the terrain).
+  const favouredTerrainActive = /verdant/i.test(String(tradition ?? "")) &&
+    Array.from(actor.appliedEffects ?? actor.effects ?? []).some(
+      (e) => !e.disabled && e.getFlag?.("trg-prime", "favouredTerrainActive")
+    );
+
+  // Eloquence (Class, Chapter 5): "The DC for all Spellcraft checks made
+  // to cast spells of your tradition is reduced by 1."
+  const hasEloquence = Array.from(actor.items ?? []).some(
+    (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "eloquence"
+  );
+
+  // Wizard School (Class, Chapter 3): "All spells of your chosen school
+  // are easier to cast and reduce their Casting DC by 2." Matched
+  // against the spell's own traits — every school's name doubles as a
+  // spell trait in this pack's data (see wizard.mjs's header note).
+  const wizardSchoolCasting = wizardSchoolCastingDCDelta(schoolsOf(actor), spellData.traits);
+
+  // ASSEMBLED WHERE IT CAN BE CHECKED, AND WHERE IT EXPLAINS ITSELF.
+  // This was one inline expression of nine terms, reachable by no
+  // harness, and five of its nine never reached the card — see
+  // casting-dc.mjs for what that cost. The parts come back labelled and
+  // the subtitle is built from them, so a tenth contributor cannot be
+  // added silently: the only way to move the DC is through `parts`, and
+  // everything in `parts` is printed.
+  //
+  // ONE SUM FOR THE PROMPT AND THE ROLL (3.721.113, R-0190; Graham, 29 December
+  // 2026: "on the final box before it is cast I would like the DC of the cast to
+  // be displayed (after all modifiers)"). Everything here is settled before the
+  // Casting Conditions prompt opens but its three choices, so the prompt asks
+  // this same function as they are ticked and the roll asks it once they are made.
+  const castingDCAt = ({ defensive = false, reagentDelta = 0, moduleParts = [] } = {}) => {
+  const castDefensivePrice = cheaperDefensive(declaredDefensive, defensive && classCast.defensive ? { label: classCast.defensive.label, dcAdd: classCast.defensive.dcAdd } : null);
+  return assembledCastingDC({
+    isCantrip,
+    totalPP,
+    casterLevel,
+    armourPenalty,
+    materialPenalty: Number(system.magic?.materialCastingDC ?? 0),
+    // A declared defensive casting carries its own price; the core's +5 is then not added.
+    // A CLASS'S CHEAPER DEFENSIVE CASTING (3.721.10, D27; Battle Casting's +2),
+    // when the caster chose to cast defensively: the cheaper price stands.
+    defensive: defensive && !castDefensivePrice,
+    declaredDefensive: castDefensivePrice,
+    runemage,
+    runemageDefensive: runeAdjust.defensiveIncrease,
+    runemageDefensiveLabel: runeAdjust.label,
+    favouredTerrain: favouredTerrainActive,
+    // A MODULE'S METAMAGIC'S DC PARTS, AND THE PP AN OPTION PAID IN AP STILL
+    // COUNTS FOR (3.684.0, G1 and G3; Metamagic Adept).
+    metamagicDelta: mm.dcDelta + mmx.dcDelta,
+    dcOnlyPP: mmx.dcPP,
+    // ECONOMIC SPELL'S DC AT THE UNLOWERED PP (3.684.3; Graham, 5 November
+    // 2026: "Yes", the DC ends up 2 higher for each PP lowered): the PP it
+    // took off, after the floor and Signature's (see casting-dc.mjs).
+    economicPP: economicLowered,
+    eloquence: hasEloquence,
+    wizardSchoolDelta: wizardSchoolCasting,
+    reagentDelta,
+    // HARD (+2), AND ITS ARMOUR (3.678.0, D1).
+    highMagicDelta: highMagicCastingDCStep(hmCast),
+    armourLabel: highMagicArmour ? "Armour, High Magic ×4" : "",
+    // WHAT A CLASS'S RULE EXCUSED (3.721.10, D27): "Battle Casting: light, medium armour not prohibited".
+    armourExcused: !highMagicArmour && classAllowedArmourItems.length < equippedArmourItems.length
+      ? `${classCast.armourLabel}: ${classCast.armourAllowed.join(", ")} armour not prohibited` : "",
+    // A MODULE'S CASTING OPTIONS (3.679.0): Spell Trickery's +2.
+    moduleParts,
+    // RAW POWER'S PP ARE NOT OVERCAST (3.680.0, review).
+    capRaise: capRaise.value
+  });
+  };
+  // WHAT THE PROMPT SAYS (R-0190): the DC the check will be read against, the
+  // Specialist Spell's Very Easy step included. A ritual's check is already
+  // rolled, so there is no DC left to say.
+  const promptDC = ritual ? null : (form = {}) => {
+    const reagentsTicked = reagentChoices.filter((r) => Boolean(form[`reagent-${r.id}`]));
+    return promptCastingDC(castingDCAt({
+      defensive: Boolean(form.defensive) || Boolean(declaredDefensive),
+      reagentDelta: reagentMods(reagentsTicked, spellData).castingDC,
+      moduleParts: castOptionDCParts(castOptionOffers, form)
+    }), { isCantrip, totalPP, difficulty: isSpecialist ? DIFFICULTY_BY_KEY[SPECIALIST_DIFFICULTY] : null });
+  };
   const conditions = (isItemCast || isInnate || noCheckCantrip || ritualFailed)
     ? { defensive: false, extraIncrements: 0, interference: false, motion: "", weather: 0, targetInMelee: false, touchUnwilling: false, bardicPerform: false, reagents: [], castOptions: [] }
     // NOR A THREADED SPELL (3.684.0, S-M11): its check is the first spell's,
     // and that spell's prompt was asked. Nothing on it is taken.
     : threaded
     ? { defensive: false, extraIncrements: 0, interference: false, motion: "", weather: 0, targetInMelee: false, touchUnwilling: false, bardicPerform: false, reagents: [], castOptions: [] }
-    : await promptCastingConditions(spell, { extraInc, isAttack, actor, reagents: reagentChoices, castOptions: castOptionOffers });
+    : await promptCastingConditions(spell, { extraInc, isAttack, actor, reagents: reagentChoices, castOptions: castOptionOffers, dcFor: promptDC });
   if (conditions === null) return null;
   // WHAT THE TAKEN OPTIONS DO: a casting DC part each, a Save DC that joins
   // the warp's channel (as a reagent's does), and lines for the card.
@@ -3308,10 +3432,6 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     Object.assign(warpMods, healingChannelWarpMods(warpMods));
   }
 
-  // ALWAYS DEFENSIVE, AT A DECLARED PRICE (3.627.0) — Faultless Casting.
-  // Every cast, the innate and item ones included: "All spells you cast".
-  const { declaredDefensiveCasting } = await import("./defensive-casting.mjs");
-  const declaredDefensive = declaredDefensiveCasting(declarationCarriers(actor));
   const defensive = Boolean(conditions.defensive) || Boolean(declaredDefensive);
   const extraTimeBonus = extraCastingTimeBonus(conditions.extraIncrements);
   /*
@@ -3448,92 +3568,10 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       : { label: "Target in melee", value: -4, type: "circumstance" });
   }
 
-  // Runemage archetype (Chapter 5): Symbol-component casting — "All
-  // casting DCs are reduced by 1... All Defensive Casting DCs are
-  // increased by 2" (the +1 save DC is applied where save DCs resolve;
-  // the room-to-draw requirement stays a table call).
-  // THE THREE BELOW ARE FACTS, NOT NUMBERS, and 3.386.0 changed them
-  // from numbers deliberately. Their arithmetic is part of the rule, and
-  // Runemage proves it: two sentences that interact to net +1 when
-  // casting defensively rather than the -1 a reader expects. A harness
-  // cannot drive arithmetic that was done before the call, so the
-  // booleans go to `assembledCastingDC` and the sums live there.
-  // ASKED IN ONE PLACE SINCE 3.546.0. This test was written out twice in
-  // this file — here and at the save DC — and a third reader was needed
-  // for the component gate. Three copies of a name comparison is three
-  // chances to disagree about it.
-  const runemage = isRunemage(Array.from(actor.items ?? [])
-    .filter((i) => i.type === "feat" || i.type === "ability").map((i) => i.name));
-  // WHAT A RUNEMAGE'S FEATS DECLARE (3.684.0, G25): Combat Inscription's
-  // defensive increase and room note. See runemage.mjs `runemageAdjustments`.
-  const { runemageAdjustments } = await import("./runemage.mjs");
-  const runeAdjust = runemageAdjustments(Array.from(actor.items ?? []));
 
-  // Favoured Terrain (Class, Chapter 5): "the DC for all Spellcraft
-  // checks made to cast verdant spells is reduced by 1 whilst in your
-  // favoured terrain" — active while a Favoured Terrain choice-effect is
-  // ENABLED (the player toggles it on entering/leaving the terrain).
-  const favouredTerrainActive = /verdant/i.test(String(tradition ?? "")) &&
-    Array.from(actor.appliedEffects ?? actor.effects ?? []).some(
-      (e) => !e.disabled && e.getFlag?.("trg-prime", "favouredTerrainActive")
-    );
 
-  // Eloquence (Class, Chapter 5): "The DC for all Spellcraft checks made
-  // to cast spells of your tradition is reduced by 1."
-  const hasEloquence = Array.from(actor.items ?? []).some(
-    (i) => i.type === "feat" && String(i.name).trim().toLowerCase() === "eloquence"
-  );
-
-  // Wizard School (Class, Chapter 3): "All spells of your chosen school
-  // are easier to cast and reduce their Casting DC by 2." Matched
-  // against the spell's own traits — every school's name doubles as a
-  // spell trait in this pack's data (see wizard.mjs's header note).
-  const wizardSchoolCasting = wizardSchoolCastingDCDelta(schoolsOf(actor), spellData.traits);
-
-  // ASSEMBLED WHERE IT CAN BE CHECKED, AND WHERE IT EXPLAINS ITSELF.
-  // This was one inline expression of nine terms, reachable by no
-  // harness, and five of its nine never reached the card — see
-  // casting-dc.mjs for what that cost. The parts come back labelled and
-  // the subtitle is built from them, so a tenth contributor cannot be
-  // added silently: the only way to move the DC is through `parts`, and
-  // everything in `parts` is printed.
-  const castDefensivePrice = cheaperDefensive(declaredDefensive, defensive && classCast.defensive ? { label: classCast.defensive.label, dcAdd: classCast.defensive.dcAdd } : null);
-  const castingDCResult = assembledCastingDC({
-    isCantrip,
-    totalPP,
-    casterLevel,
-    armourPenalty,
-    materialPenalty: Number(system.magic?.materialCastingDC ?? 0),
-    // A declared defensive casting carries its own price; the core's +5 is then not added.
-    // A CLASS'S CHEAPER DEFENSIVE CASTING (3.721.10, D27; Battle Casting's +2),
-    // when the caster chose to cast defensively: the cheaper price stands.
-    defensive: defensive && !castDefensivePrice,
-    declaredDefensive: castDefensivePrice,
-    runemage,
-    runemageDefensive: runeAdjust.defensiveIncrease,
-    runemageDefensiveLabel: runeAdjust.label,
-    favouredTerrain: favouredTerrainActive,
-    // A MODULE'S METAMAGIC'S DC PARTS, AND THE PP AN OPTION PAID IN AP STILL
-    // COUNTS FOR (3.684.0, G1 and G3; Metamagic Adept).
-    metamagicDelta: mm.dcDelta + mmx.dcDelta,
-    dcOnlyPP: mmx.dcPP,
-    // ECONOMIC SPELL'S DC AT THE UNLOWERED PP (3.684.3; Graham, 5 November
-    // 2026: "Yes", the DC ends up 2 higher for each PP lowered): the PP it
-    // took off, after the floor and Signature's (see casting-dc.mjs).
-    economicPP: economicLowered,
-    eloquence: hasEloquence,
-    wizardSchoolDelta: wizardSchoolCasting,
-    reagentDelta: reagentBonus.castingDC,
-    // HARD (+2), AND ITS ARMOUR (3.678.0, D1).
-    highMagicDelta: highMagicCastingDCStep(hmCast),
-    armourLabel: highMagicArmour ? "Armour, High Magic ×4" : "",
-    // WHAT A CLASS'S RULE EXCUSED (3.721.10, D27): "Battle Casting: light, medium armour not prohibited".
-    armourExcused: !highMagicArmour && classAllowedArmourItems.length < equippedArmourItems.length
-      ? `${classCast.armourLabel}: ${classCast.armourAllowed.join(", ")} armour not prohibited` : "",
-    // A MODULE'S CASTING OPTIONS (3.679.0): Spell Trickery's +2.
-    moduleParts: castOptionsApplied.castingDC,
-    // RAW POWER'S PP ARE NOT OVERCAST (3.680.0, review).
-    capRaise: capRaise.value
+  const castingDCResult = castingDCAt({
+    defensive, reagentDelta: reagentBonus.castingDC, moduleParts: castOptionsApplied.castingDC
   });
   const dc = castingDCResult.dc;
 

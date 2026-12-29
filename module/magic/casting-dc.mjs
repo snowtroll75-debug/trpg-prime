@@ -228,6 +228,32 @@ export function assembledCastingDC({
 }
 
 /**
+ * THE CASTING DC AS THE PROMPT SAYS IT (3.721.113, R-0190): `assembledCastingDC`'s
+ * answer with the check's difficulty step, which the check engine adds when it
+ * reads the roll (a Specialist Spell is Very Easy, DC -5). Pure.
+ *
+ * @param {{dc: number, base: number, parts: Array<{label: string, value: number}>}} result
+ * @param {object} [options]
+ * @param {boolean} [options.isCantrip]
+ * @param {number} [options.totalPP]
+ * @param {{label: string, modifier: number}|null} [options.difficulty]
+ * @returns {{dc: number, baseLabel: string, base: number, parts: Array<{label: string, value: number}>}}
+ */
+export function promptCastingDC(result, { isCantrip = false, totalPP = 0, difficulty = null } = {}) {
+  const parts = [...(result?.parts ?? [])];
+  const dc = int(result?.dc) + push(parts, "Specialist Spell, Very Easy", int(difficulty?.modifier));
+  return { dc, base: int(result?.base), baseLabel: isCantrip ? "cantrip" : `${Math.max(0, int(totalPP))} PP`, parts };
+}
+
+/** The line itself: the DC, and beneath it what makes it. */
+export function castingDCHtml({ dc = 0, base = 0, baseLabel = "", parts = [] } = {}) {
+  const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+  const moved = parts.filter((p) => p.value);
+  return `<strong>Casting DC ${dc}</strong>`
+    + `<span class="trg-cast-dc-parts">${base} for ${esc(baseLabel)}${moved.map((p) => `, ${esc(p.label)} ${p.value > 0 ? "+" : "−"}${Math.abs(p.value)}`).join("")}</span>`;
+}
+
+/**
  * The total a spell attack is resolved with, and what moved it.
  *
  * SAME SHAPE, SMALLER GAP. Two of these four announced themselves on the

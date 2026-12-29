@@ -33,7 +33,9 @@ export const castOptionField = (key) => `castOption-${String(key).replace(/[^a-z
 
 /**
  * The options offered for this casting.
- * @returns {Promise<Array<{key: string, label: string, hint: string, required: boolean}>>}
+ * @returns {Promise<Array<{key: string, label: string, hint: string, required: boolean, castingDC: number}>>}
+ *   `castingDC` (3.721.113, R-0190) is what the option WILL do to the Casting DC, said
+ *   with the offer so the prompt can show the DC; `apply` still decides the roll's.
  */
 export async function offeredCastOptions(ctx) {
   const out = [];
@@ -41,7 +43,7 @@ export async function offeredCastOptions(ctx) {
     try {
       const offer = await spec.offer(ctx);
       if (!offer || !str(offer.label)) continue;
-      out.push({ key, label: str(offer.label), hint: str(offer.hint), required: offer.required === true });
+      out.push({ key, label: str(offer.label), hint: str(offer.hint), required: offer.required === true, ...(num(offer.castingDC) ? { castingDC: num(offer.castingDC) } : {}) });
     } catch (err) {
       console.error(`TRG Prime | cast option "${key}": offer failed`, err);
     }
@@ -121,6 +123,12 @@ export function castOptionDCFor(targets = [], target = "") {
 /** Which offered options were taken: the required ones, and the ticked. */
 export function takenCastOptions(offered, form) {
   return (offered ?? []).filter((o) => o.required || Boolean(form?.[castOptionField(o.key)])).map((o) => o.key);
+}
+
+/** The Casting DC parts of the options ticked so far, for the prompt's own figure. Pure. */
+export function castOptionDCParts(offered, form) {
+  const taken = new Set(takenCastOptions(offered, form));
+  return (offered ?? []).filter((o) => taken.has(o.key) && o.castingDC).map((o) => ({ label: o.label, value: o.castingDC }));
 }
 
 /**

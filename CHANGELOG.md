@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.113 — 29 December 2026: the Casting DC on the last box
+
+Full notes in `Reports/release-notes-3.721.113.md` (R-0190).
+
+- **The Casting Conditions box says the Casting DC** above its Cast button, after every modifier and with what makes it up. It changes as you tick Defensive Casting, a reagent or a sourcebook's option.
+- No migration, no compendium changes. The rules are unchanged.
+
 ## 3.721.112 — 29 December 2026: a grip button, sourcebook icons, and the Class column
 
 Full notes in `Reports/release-notes-3.721.112.md` (R-0186 to R-0189).

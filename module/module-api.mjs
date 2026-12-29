@@ -1753,7 +1753,8 @@ export function registeredRitualRules() {
  * `offer(ctx)` is awaited with `{ actor, spell, spellData, innate, itemCast,
  * ritual, highMagic, stored, storedForeign, storedPP, ppSources }` (3.684.0:
  * `ppSources` is `[{ key, label, drawn }]`, the G2 sources drawn on this cast
- * — asked before this prompt; what each paid is on trgPrimeSpellSettled) and returns `{ label, hint, required }` to offer it on
+ * — asked before this prompt; what each paid is on trgPrimeSpellSettled) and returns `{ label, hint, required, castingDC }`
+ * (3.721.113: `castingDC` is what `apply` will answer, so the prompt can show the Casting DC) to offer it on
  * the Casting Conditions prompt, or null. A `required` option is applied
  * without a tick and said on the prompt. `apply(ctx)` is awaited for each
  * option taken and returns `{ castingDC, saveDC, label, lines }`: `castingDC`

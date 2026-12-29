@@ -581,7 +581,7 @@ eq("E11 a second flask adds to the recurring damage of its type; another type st
   const cw = code("module", "magic", "cast-workflow.mjs");
   ok("H12 the cast offers them on its prompt, and only on a cast that has one",
     /const reagentChoices = \(isItemCast \|\| isInnate \|\| noCheckCantrip\)\s*\? \[\]\s*: reagentOffers\(Array\.from\(actor\.items \?\? \[\]\), spellData, \{ tradition \}\);/.test(cw)
-    && /await promptCastingConditions\(spell, \{ extraInc, isAttack, actor, reagents: reagentChoices(?:, castOptions: castOptionOffers)? \}\)/.test(cw));
+    && /await promptCastingConditions\(spell, \{ extraInc, isAttack, actor, reagents: reagentChoices(?:, castOptions: castOptionOffers)?(?:, dcFor: promptDC)? \}\)/.test(cw));
   ok("H12b and the ticks the player left are the ones it uses",
     /reagents: reagents\.filter\(\(r\) => Boolean\(form\[`reagent-\$\{r\.id\}`\]\)\)\.map\(\(r\) => r\.id\)/.test(cw)
     && /const reagentsUsed = reagentChoices\.filter\(\(r\) => \(conditions\.reagents \?\? \[\]\)\.includes\(r\.id\)\);/.test(cw));

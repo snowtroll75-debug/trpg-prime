@@ -5711,3 +5711,14 @@
 
 /* The grip button on a held Hand & a Half weapon's row (3.721.112). */
 .trg-prime .item-controls button.grip-toggle span { font-size: 0.7rem; font-weight: 700; color: var(--trg-gold-dark); }
+
+/* The Casting DC on the Casting Conditions prompt (3.721.113, R-0190). */
+.trg-cast-dc {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  text-align: center;
+}
+.trg-cast-dc strong { display: block; font-size: 1.25em; }
+.trg-cast-dc .trg-cast-dc-parts { display: block; font-size: 0.85em; }

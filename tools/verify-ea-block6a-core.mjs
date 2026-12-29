@@ -447,7 +447,7 @@ ok("D10 the cast: the cut from the parts and `totalPP`; joined to G4's for the p
   ok("E2b the cast hands the Casting DC Economic's own PP, after the floor and less Signature's",
     castBody.includes("  const economicLowered = Math.max(0, coreCostCut - signatureDiscount);")
     && castBody.includes("    economicPP: economicLowered,\n")
-    && before(castBody, "const economicLowered = ", "const castingDCResult = assembledCastingDC({"));
+    && before(castBody, "const economicLowered = ", "return assembledCastingDC({"));
 }
 
 // ── R (3.684.3): a ritual variant's own price is lowered too ─────────────
