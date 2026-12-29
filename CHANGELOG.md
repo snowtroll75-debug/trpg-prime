@@ -2,6 +2,14 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.125 — 29 December 2026: sourcebook race portraits
+
+Full notes in `Reports/release-notes-3.721.125.md` (R-0203).
+
+- **A character of a sourcebook race takes its new portrait** when the GM opens the world (Graham, 29 December 2026: "assign the attached icon images to the respective races"). The portraits are in Echoes of Steel 0.22.6, Dreams & Shadows 1.0.5, Inner Tempest 1.1.5, Eldritch Arts 0.19.4 and Pillars of Faith 0.13.7.
+- **A picture you chose yourself is left alone.** Only the grey figure, or a picture out of the same sourcebook, gives way.
+- No migration, no compendium changes.
+
 ## 3.721.124 — 29 December 2026: names on the party sheet
 
 Full notes in `Reports/release-notes-3.721.124.md` (R-0202).

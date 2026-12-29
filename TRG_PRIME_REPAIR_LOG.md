@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0203 — Sourcebook race portraits on characters who have the race (3.721.125)
+
+- **Asked for by Graham**, 29 December 2026, with 21 portraits: "assign the attached icon images to the respective races in the foundry modules".
+- **The books** carry them at `assets/races/<name>.png`: Echoes of Steel 5, Dreams & Shadows 4, Inner Tempest 4, Eldritch Arts 4, Pillars of Faith 4.
+- **The core:** `sourcebook-icons.mjs` (R-0187) does the same for a race already on a character: over the grey figure or a picture of the same book (Pillars of Faith had borrowed the core's), never over one somebody chose.
+
 ## R-0202 — Party names over the first skill (3.721.124)
 
 - **Offered to Graham and accepted**, 29 December 2026: "Yes please fix".

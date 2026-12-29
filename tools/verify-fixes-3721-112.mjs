@@ -37,7 +37,7 @@ ok("C2 a handler is told it is a change of grip", aw.includes("...(heldChange.re
 const sheet = read("module", "sheets", "actor-sheet.mjs");
 ok("D1 the sheet's action", sheet.includes("toggleWeaponGrip: TRGActorSheet.toggleWeaponGrip,") && sheet.includes("await changeGripOnSheet(this.actor, item);"));
 ok("D2 the row shows it for a held Hand & a Half weapon alone", sheet.includes("row.gripButton = gripChangeCandidates([item]).length > 0;"));
-ok("D3 the button, saying the grip now", /\{\{#if item\.gripButton\}\}[\s\S]{0,420}data-action="toggleWeaponGrip"[\s\S]{0,320}\{\{#if item\.system\.twoHandedGrip\}\}2H\{\{else\}\}1H\{\{\/if\}\}/.test(read("templates", "actor", "actor-sheet.hbs")));
+ok("D3 the button, saying the grip now, on both tabs (3.721.120)", read("templates", "actor", "actor-sheet.hbs").match(/\{\{#if item\.gripButton\}\}[\s\S]{0,420}data-action="toggleWeaponGrip"[\s\S]{0,320}\{\{#if item\.system\.twoHandedGrip\}\}2H\{\{else\}\}1H\{\{\/if\}\}/g)?.length === 2);
 
 // R-0187. The module imports a Foundry-side helper, so its hooks are read, and its rule is run.
 globalThis.foundry ??= { applications: { api: {} }, utils: {} };

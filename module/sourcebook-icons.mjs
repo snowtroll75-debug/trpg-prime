@@ -12,6 +12,10 @@
  * core's own artwork. A picture somebody chose is left alone. Nothing but
  * `img` is written, and an item that has its picture is not looked at again,
  * so this settles and stays quiet.
+ *
+ * RACES TOO (3.721.125, R-0203), now that every sourcebook race has a portrait.
+ * What a race gives up is the grey figure, or a picture out of the same book:
+ * Pillars of Faith had lent its races the core's portraits.
  */
 import { isActingGM } from "./acting-gm.mjs";
 
@@ -26,9 +30,11 @@ const PLACEHOLDER = /^(icons\/svg\/(upgrade|book|aura|holy-symbol|daze|sun)\.svg
  * @param {{img?: string}|null} entry its entry in the compendium's index
  */
 export function sourcebookIconFor(item, entry) {
-  if (!KINDS.includes(item?.type) || !PLACEHOLDER.test(String(item.img ?? ""))) return "";
   const img = String(entry?.img ?? "");
-  return img.startsWith("modules/") ? img : "";
+  const held = String(item?.img ?? "");
+  if (!img.startsWith("modules/") || img === held) return "";
+  if (item?.type === "race") return held === "icons/svg/mystery-man.svg" || held.startsWith(`${img.split("/").slice(0, 3).join("/")}/`) ? img : "";
+  return KINDS.includes(item?.type) && PLACEHOLDER.test(held) ? img : "";
 }
 
 /** A collection's updates: the items whose compendium entry has a book's picture. */
