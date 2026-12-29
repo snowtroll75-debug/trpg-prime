@@ -25,12 +25,13 @@ const MUTATIONS = [
   { file: SS, name: "the second damage is not said", from: "    ...creatureSecondaryPackets(weapon).filter((r) => r.applies),\n", to: "", breaks: "A8" },
   { file: WF, name: "the damage gains an addition the card was not asked about", from: "  if (coatItemDamage) formula += ` + ${coatItemDamage}`;", to: "  if (coatItemDamage) formula += ` + ${coatItemDamage}`;\n  if (coatItemDamage) formula += ` + 0`;", breaks: "B2" },
   { file: CS, name: "a switched-off condition is shown", from: "if (!row || row.disabled) continue;", to: "if (!row) continue;", breaks: "C1" },
+  { file: CS, name: "Prone is missed (found live)", from: "row.statusLabels ?? []", to: "[]", breaks: "C3" },
   { file: CS, name: "the first value stands", from: "Math.max(Number(held.value ?? 0), Number(row.value ?? 0)) || held.value", to: "held.value", breaks: "C1" },
   { file: LF, name: "any word will do", from: ".filter(Boolean).every((word)", to: ".filter(Boolean).some((word)", breaks: "D1" },
   { file: LF, name: "typing saves the sheet", from: "input.addEventListener(\"change\", (event) => event.stopPropagation());", to: "input.addEventListener(\"change\", () => {});", breaks: "D2" },
   { file: HBS, name: "a fold is always open", from: "{{#unless cardOpen.combatSaves}} hidden{{/unless}}", to: "", breaks: "E2" },
   { file: HBS, name: "no conditions in the header", from: "{{#each activeConditions}}", to: "{{#each nothing}}", breaks: "F1" },
-  { file: SHEET, name: "the sheet hands no conditions over", from: "context.activeConditions = conditionStrip(groups.condition);", to: "", breaks: "G1" },
+  { file: SHEET, name: "the sheet hands no conditions over", from: "context.activeConditions = conditionStrip(Array.from(actor.appliedEffects ?? [])", to: "context.activeConditions = conditionStrip(Array.from([])", breaks: "G1" },
   { file: CSS, name: "ten columns again", from: "    grid-auto-columns: minmax(0, 1fr);\n    grid-auto-flow: column;", to: "    grid-template-columns: repeat(10, minmax(0, 1fr));", breaks: "H1" },
   { file: CSS, name: "the window's width again", from: "@container trg-actor-sheet (max-width: 900px)", to: "@media (max-width: 900px)", breaks: "H2" }
 ];

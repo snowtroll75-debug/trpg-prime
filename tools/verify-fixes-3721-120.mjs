@@ -52,6 +52,8 @@ eq("C1 one chip a condition, the higher value, both sources; a switched-off one 
 ]).map((c) => [c.label, c.value, c.tooltip.split("\n").slice(1, -1)]), [["Frightened", 3, ["Dragon", "Ghost"]], ["Prone", null, ["Trip"]]]);
 eq("C2 recurring damage by its type", conditionStrip([{ conditionLabel: "Recurring", valued: true, value: 2, damageType: "fire" }, { conditionLabel: "Recurring", valued: true, value: 1, damageType: "acid" }]).map((c) => c.label), ["Recurring (acid)", "Recurring (fire)"]);
 
+eq("C3 Prone has a status and no flag; an effect that is no condition has no chip; \"None\" is not said", conditionStrip([{ name: "Prone", statusLabels: ["Prone"], origin: "None", duration: "None" }, { name: "Bless", statusLabels: [] }]).map((c) => [c.label, c.tooltip]), [["Prone", "Prone\nClick for the Effects tab"]]);
+
 eq("D1 every word, in any order, either case; nothing typed is everything", [nameMatches("Weapon Focus (Bow)", "bow weap"), nameMatches("Weapon Focus (Bow)", "bow axe"), nameMatches("x", "  ")], [true, false, true]);
 {
   const cl = () => { const set = new Set(); return { set, toggle: (c, on) => (on ? set.add(c) : set.delete(c)) }; };
@@ -86,7 +88,7 @@ ok("F2 no hint names a tab that is not there", !/Character tab|Attributes tab|Id
 ok("F3 the rare buttons are under More, on both tabs", ["rollExhaustionCheck", "rollSleepingInArmour", "rollFalling", "rollCounteractCheck", "rollFatigueRecovery", "rollFrightenedRecovery", "rollSickenedRetch"].every((a) => { const at = hbs.indexOf(`data-action="${a}"`); return hbs.lastIndexOf('<details class="more-menu">', at) > hbs.lastIndexOf("</details>", at); }));
 ok("F4 a search box on both tabs, with no name to save", ["features", "items"].every((t) => new RegExp(`<input type="search" data-sheet-search="${t}" value="\\{\\{searches\\.${t}\\}\\}"`).test(hbs)) && !/data-sheet-search="\w+"[^>]*name=/.test(hbs));
 const sheet = read("module", "sheets", "actor-sheet.mjs");
-ok("G1 the sheet hands them over", ["context.attackCards = isVehicleActor(actor) ? [] : attackCards(actor, context.itemGroups.weapons);", "context.activeConditions = conditionStrip(groups.condition);", "context.cardOpen = Object.fromEntries([...this.#openMagicCards].map((key) => [key, true]));", "wireSheetSearch(this.element, this.#searches);"].every((t) => sheet.includes(t)));
+ok("G1 the sheet hands them over", ["context.attackCards = isVehicleActor(actor) ? [] : attackCards(actor, context.itemGroups.weapons);", "context.activeConditions = conditionStrip(Array.from(actor.appliedEffects ?? [])", "statusLabels: Array.from(effect.statuses ?? []).map((id) => CONDITIONS[id]?.label)", "context.cardOpen = Object.fromEntries([...this.#openMagicCards].map((key) => [key, true]));", "wireSheetSearch(this.element, this.#searches);"].every((t) => sheet.includes(t)));
 const css = read("styles", "trg-prime.css");
 ok("H1 the tab bar takes however many tabs there are", /\.trg-prime \.sheet-tabs \{[^}]*grid-auto-columns: minmax\(0, 1fr\);\s*grid-auto-flow: column;/.test(css) && !/repeat\(10, minmax/.test(css));
 ok("H2 narrow is the sheet's own width", css.includes("container: trg-actor-sheet / inline-size;") && css.includes("@container trg-actor-sheet (max-width: 900px)") && css.includes("@container trg-actor-sheet (max-width: 760px)"));

@@ -1475,7 +1475,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       temporary: split(groups.temporary),
       permanent: split(groups.permanent)
     };
-    context.activeConditions = conditionStrip(groups.condition);
+    // Every effect in force. A condition with a value carries the system's own
+    // flag; Prone and the like only Foundry's status.
+    context.activeConditions = conditionStrip(Array.from(actor.appliedEffects ?? []).map((effect) => ({
+      ...effectRow(effect, effect.parent === actor ? null : effect.parent),
+      statusLabels: Array.from(effect.statuses ?? []).map((id) => CONDITIONS[id]?.label).filter(Boolean)
+    })));
     context.permanentEffectsExpanded = this._permanentEffectsExpanded ?? false;
     context.permanentEffectCount =
       groups.permanent.length;

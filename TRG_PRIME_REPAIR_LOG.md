@@ -13,7 +13,7 @@
 - **Asked by Graham**, 29 December 2026: "examine the sheet and offer any suggestions that you have to make it better", and of the eight put to him, "Lets do them all". Equipped weapons only on the Attacks card, as recommended.
 - **Attacks card** (`combat/standing-strike.mjs`): the bonus and the damage a Strike starts from, by the helpers the rolls use (`weaponManeuverModifiers`, `buildWeaponDamageFormula`). It leaves out what only the roll knows: target, range, flanking, cover, repeat attacks, ammunition, anything the player is asked. `verify-fixes-3721-120` counts the rows `rollWeaponAttack` and the damage add, so a new one there has to be answered for here.
 - **`standingDamageBonus`** reads the damage conditionals taken without asking. It asks and spends nothing.
-- **Conditions** (`sheets/condition-strip.mjs`) from the Effects tab's own rows; each chip opens that tab.
+- **Conditions** (`sheets/condition-strip.mjs`) from the effects in force; each chip opens the Effects tab. Found live: Prone, Encumbered and the other conditions without a value carry a status and not the system's flag, so the first build missed them.
 - **Combat tab folds** with the Magic tab's handler (R-0193). The attack bonuses only a roll adds, a doubled-suit warning, Doomed, Soul Drain and Luck stay on show.
 - **Tab bar:** ten fixed columns gave a GM's eleventh tab a row of its own. It takes as many as there are.
 - **Narrow sheets:** the rules asked the browser window's width; they ask the sheet's (`@container`).
