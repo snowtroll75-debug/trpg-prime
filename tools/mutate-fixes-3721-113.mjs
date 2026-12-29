@@ -18,7 +18,8 @@ const MUTATIONS = [
   { file: OPT, name: "an unticked option counts", from: "taken.has(o.key) && o.castingDC", to: "o.castingDC", breaks: "C1" },
   { file: CW, name: "the roll does its own sum", from: "const castingDCResult = castingDCAt({", to: "const castingDCResult = assembledCastingDC({", breaks: "D1" },
   { file: CW, name: "a ritual is told a DC", from: "const promptDC = ritual ? null :", to: "const promptDC = false ? null :", breaks: "D3" },
-  { file: CW, name: "the ticks do not move it", from: "fields.addEventListener(\"change\", () => { shown", to: "fields.addEventListener(\"never\", () => { shown", breaks: "D5" }
+  { file: CW, name: "the ticks do not move it", from: "fields.addEventListener(\"change\", () => { shown", to: "fields.addEventListener(\"never\", () => { shown", breaks: "D5" },
+  { file: CW, name: "the card names the DC before the step", from: "metamagic` : \"\"})` : \"\"}, Casting DC ${readDC}`", to: "metamagic` : \"\"})` : \"\"}, Casting DC ${dc}`", breaks: "E1" }
 ];
 
 function run() {

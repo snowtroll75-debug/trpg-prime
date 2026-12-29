@@ -36,11 +36,14 @@ eq("C1 a ticked option's amount and a required one's; not an unticked one's, nor
 const cw = read("module", "magic", "cast-workflow.mjs");
 const at = (s) => cw.indexOf(s);
 ok("D1 one sum: the prompt and the roll ask the same function", cw.split("assembledCastingDC({").length === 2 && cw.split("castingDCAt({").length === 3 && at("const castingDCAt = ") < at("const promptDC = ") && at("const promptDC = ") < at(": await promptCastingConditions(spell,") && at(": await promptCastingConditions(spell,") < at("const castingDCResult = castingDCAt({"));
-ok("D2 the Specialist step is the one the roll is given", cw.includes("difficulty: isSpecialist ? DIFFICULTY_BY_KEY[SPECIALIST_DIFFICULTY] : null") && cw.includes("difficulty: isSpecialist ? SPECIALIST_DIFFICULTY : undefined"));
+ok("D2 the Specialist step is the one the roll is given", cw.includes("const specialistStep = isSpecialist ? DIFFICULTY_BY_KEY[SPECIALIST_DIFFICULTY] : null;") && cw.includes("isCantrip, totalPP, difficulty: specialistStep })") && cw.includes("difficulty: isSpecialist ? SPECIALIST_DIFFICULTY : undefined"));
 ok("D3 a ritual's check is already rolled: no DC is said", cw.includes("const promptDC = ritual ? null : (form = {}) => {"));
 ok("D4 always-defensive casters are read as the roll reads them", cw.includes("defensive: Boolean(form.defensive) || Boolean(declaredDefensive),"));
 ok("D5 it follows the ticks", /fields\.addEventListener\("change", \(\) => \{ shown\.innerHTML = castingDCHtml\(dcFor\(new FDE\(fields\)\.object\)\); \}\);/.test(cw));
 ok("D6 it is the last line of the prompt", /\$\{optionField\}\s*\$\{dcFor \? `<div class="trg-cast-dc" data-cast-dc>/.test(cw));
+
+ok("E1 the cards say the DC the roll is read against, and the engine is still handed the DC before its own step", cw.includes("const readDC = promptCastingDC(castingDCResult, { difficulty: specialistStep }).dc;") && cw.split("Casting DC ${readDC}").length === 3 && !cw.includes("Casting DC ${dc}") && cw.split("      dc,\n      difficulty: isSpecialist ? SPECIALIST_DIFFICULTY : undefined,").length === 3);
+ok("E2 so does the extra-time card", read("module", "magic", "pending-cast-workflow.mjs").includes("<em>Casting DC ${readDC}. Damage") && cw.includes("      dc,\n      readDC\n    });"));
 
 ok("Z the notes and the log", /R-0190/.test(read("Reports", "release-notes-3.721.113.md")) && /## R-0190/.test(read("TRG_PRIME_REPAIR_LOG.md")) && /## 3\.721\.113/.test(read("CHANGELOG.md")));
 

@@ -4,7 +4,7 @@
 
 - The Casting Conditions box, the last before a spell is cast, says the **Casting DC** above its Cast button, after every modifier. Beneath it is what makes it: the PP's own DC, then each part (Overcast, armour, Defensive Casting, metamagic, High Magic, a class's or feat's, and the rest).
 - It follows the ticks: Defensive Casting at your own price for it, a reagent, a sourcebook's casting option.
-- A **Specialist Spell** is Very Easy, so 5 less. The box says the DC the roll is read against, with that taken off. The chat card names the DC before it and says "Specialist Spell — Very Easy", as it did.
+- A **Specialist Spell** is Very Easy, so 5 less. The box says the DC the roll is read against, with that taken off. The chat card's first line, and the card of a cast given extra time, now say that DC too ("Specialist Spell — Very Easy -5"); they named the DC before it, beside a footer that had it right.
 - The situational penalties on the box (interference, motion, weather, a target in melee) and extra casting time change your roll, not the DC, so they do not move it.
 - Casts that do not show the box (innate, from an item, an unpenalised cantrip) have no Casting DC. A ritual's check is rolled before the box, so none is said there.
 

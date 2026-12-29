@@ -3319,13 +3319,14 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
   // WHAT THE PROMPT SAYS (R-0190): the DC the check will be read against, the
   // Specialist Spell's Very Easy step included. A ritual's check is already
   // rolled, so there is no DC left to say.
+  const specialistStep = isSpecialist ? DIFFICULTY_BY_KEY[SPECIALIST_DIFFICULTY] : null;
   const promptDC = ritual ? null : (form = {}) => {
     const reagentsTicked = reagentChoices.filter((r) => Boolean(form[`reagent-${r.id}`]));
     return promptCastingDC(castingDCAt({
       defensive: Boolean(form.defensive) || Boolean(declaredDefensive),
       reagentDelta: reagentMods(reagentsTicked, spellData).castingDC,
       moduleParts: castOptionDCParts(castOptionOffers, form)
-    }), { isCantrip, totalPP, difficulty: isSpecialist ? DIFFICULTY_BY_KEY[SPECIALIST_DIFFICULTY] : null });
+    }), { isCantrip, totalPP, difficulty: specialistStep });
   };
   const conditions = (isItemCast || isInnate || noCheckCantrip || ritualFailed)
     ? { defensive: false, extraIncrements: 0, interference: false, motion: "", weather: 0, targetInMelee: false, touchUnwilling: false, bardicPerform: false, reagents: [], castOptions: [] }
@@ -3574,6 +3575,10 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
     defensive, reagentDelta: reagentBonus.castingDC, moduleParts: castOptionsApplied.castingDC
   });
   const dc = castingDCResult.dc;
+  // THE DC THE CARDS SAY IS THE ONE THE ROLL IS READ AGAINST (R-0190; Graham,
+  // the same day: the card shows a Specialist Spell's reduced DC, as the box
+  // does). `dc` stays as it is: the check engine takes the step off itself.
+  const readDC = promptCastingDC(castingDCResult, { difficulty: specialistStep }).dc;
 
   /*
    * THE WINDOW EXTRA CASTING TIME OPENS (3.584.0; page 237, R9 of the
@@ -3604,7 +3609,8 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       // so the card can say it rather than letting a caster who spent
       // every point on the time discover it in a clamp warning.
       castAP: castTimeApCost(warpedCastAP),
-      dc
+      dc,
+      readDC
     });
     // "No PPs are spent until the Spell is cast" — so stopping is free,
     // and there is nothing to unwind.
@@ -4028,8 +4034,8 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       actor,
       actionTraits: String(spell.system?.traits ?? ""),
       label: `${spell.name} — Cast a Spell (the Strike's roll)`,
-      subtitle: `${tradition ? `${tradition} — ` : ""}${totalPP} PP, Casting DC ${dc}. The Strike's total, ${Number(strikeCheck.outcome?.total ?? 0)}, is the casting check` +
-        (isSpecialist ? " (Specialist Spell — Very Easy)" : ""),
+      subtitle: `${tradition ? `${tradition} — ` : ""}${totalPP} PP, Casting DC ${readDC}. The Strike's total, ${Number(strikeCheck.outcome?.total ?? 0)}, is the casting check` +
+        (isSpecialist ? " (Specialist Spell — Very Easy -5)" : ""),
       type: "spellcraft",
       ...castContext,
       dc,
@@ -4043,7 +4049,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       actionTraits: String(spell.system?.traits ?? ""),
       label: `${spell.name} — Cast a Spell`,
       subtitle:
-      `${tradition ? `${tradition} — ` : ""}${totalPP} PP${warpPP || metamagicPP ? ` (${basePP} base${warpPP ? ` + ${warpPP} warp` : ""}${metamagicPP ? ` + ${metamagicPP} metamagic` : ""})` : ""}, Casting DC ${dc}` +
+      `${tradition ? `${tradition} — ` : ""}${totalPP} PP${warpPP || metamagicPP ? ` (${basePP} base${warpPP ? ` + ${warpPP} warp` : ""}${metamagicPP ? ` + ${metamagicPP} metamagic` : ""})` : ""}, Casting DC ${readDC}` +
       // EVERY CONTRIBUTOR, FROM THE ASSEMBLY ITSELF. This used to be a
       // hand-written list beside the sum, and the two disagreed: overcast,
       // armour and Defensive Casting were named while Runemage, Favoured
@@ -4054,7 +4060,7 @@ async function castSpellResolved(actor, spell, { itemCheck = null, stored = null
       (focusMod ? (focusMod.value > 0 ? " (Focus +1)" : " (no focus -2)") : "") +
       (extraTimeBonus ? ` (extra time +${extraTimeBonus})` : "") +
       (situational.length ? ` (situational ${situational.reduce((sum, m) => sum + m.value, 0)})` : "") +
-      (isSpecialist ? " (Specialist Spell — Very Easy)" : ""),
+      (isSpecialist ? " (Specialist Spell — Very Easy -5)" : ""),
       type: "spellcraft",
       ...castContext,
       dc,
