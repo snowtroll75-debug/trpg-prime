@@ -16,4 +16,4 @@ The sourcebooks' containers, the sheaths, Ring, Poison, the reliquaries, the boo
 
 ## Live
 
-Not yet installed.
+Test world, 30 December 2026, as a GM, on temporary characters since deleted. By real drags and clicks on the sheet: arrows into a Quiver, the Quiver into a Backpack; rope refused by a Quiver; 5 of 8 torches into a Sack, the rest by a GM's override, and the Sack marked over; the chooser; taking out; deleting with and without the contents; a GM's limit set and cleared; folding, kept through a redraw, and a search finding what is folded away. A Backpack with a Quiver and arrows went to another character, to a party and back whole. In combat, putting in and drawing cost 1 AP each. Three characters with things stowed before kept every item, shown in their Stash Sacks. Not tried live: a player's own refusal, and a shot fired from a Quiver.
