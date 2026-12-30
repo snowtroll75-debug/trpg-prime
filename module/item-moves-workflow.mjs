@@ -124,7 +124,7 @@ async function deposit(actor, { party, items, coin: withCoin }, coin, isGM) {
     const item = actor.items.get(row.id);
     if (!item) continue;
     const result = await requestTransfer({ kind: TRANSFER_KINDS.DEPOSIT, partyUuid: party, itemUuid: item.uuid, quantity: row.take, quiet: true });
-    if (result?.ok) sent.push(`${row.take > 1 ? `${row.take} × ` : ""}${row.name}`);
+    if (result?.ok) sent.push(`${row.take > 1 ? `${row.take} × ` : ""}${row.name}${row.inside && row.take === row.quantity ? ` (with the ${row.inside} in it)` : ""}`);
   }
   if (withCoin) {
     const request = Object.fromEntries(COIN_DENOMINATIONS.map((key) => [key, coin[key]]));

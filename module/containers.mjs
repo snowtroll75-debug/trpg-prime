@@ -303,12 +303,14 @@ export function containerRows(items) {
     const spec = containerSpec(container);
     const inside = contentsOf(container, at);
     const weight = contentsWeight(container, at);
+    const count = allContentsOf(container, at).length;
     const row = {
       id: idOf(container), name: container.name, img: container.img, depth, parentId,
       quantity: quantityOf(container), equipped: Boolean(container.system?.equipped),
       stash: spec.stash, invested: Boolean(container.system?.invested),
       itemIds: inside.filter((i) => !isContainer(i)).map(idOf),
-      count: allContentsOf(container, at).length,
+      count,
+      countLabel: !count ? "Empty" : count === 1 ? "1 thing" : `${count} things`,
       totalWeight: round(carriedWeightOf(container) + (spec.stash && container.system?.invested ? Math.max(0, weight - spec.lbs) : weight))
     };
     if (spec.takes) {

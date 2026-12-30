@@ -206,7 +206,14 @@ export function nestContents(root, rows) {
     if (!body) continue;
     for (const id of row.itemIds) {
       const own = [items, panel("magicItems")].map((p) => p?.querySelector(`.item-row[data-item-id="${id}"]:not(.container-head)`)).find(Boolean);
-      if (own) body.append(own);
+      if (!own) continue;
+      // IT KEEPS ITS OWN TABLE'S COLUMNS, whose headings stay behind: each says what it is when pointed at.
+      const headings = own.closest("article")?.querySelector(".item-list-header")?.children ?? [];
+      for (const n of [1, 2]) {
+        const [cell, heading] = [own.children[n], headings[n]?.textContent.trim()];
+        if (cell && heading && !cell.dataset.tooltip) cell.dataset.tooltip = heading;
+      }
+      body.append(own);
     }
     if (row.parentId) boxOf(row.parentId)?.querySelector(":scope > .container-body")?.append(boxOf(row.id));
   }

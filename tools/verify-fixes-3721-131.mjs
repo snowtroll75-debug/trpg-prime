@@ -84,6 +84,7 @@ const can = (item, box, all) => { const r = C.roomFor(item, box, all); return [r
   const pack = gear("Backpack", 3); const quiver = gear("Quiver", 1, pack); const a = arrows(14, quiver); const rope = gear("Rope", 5, pack);
   const rows = C.containerRows([pack, quiver, a, rope]);
   eq("E1 a container is followed by those in it", rows.map((r) => [r.name, r.depth, r.count, r.fill, r.pct, r.totalWeight]), [["Backpack", 0, 3, "8.1 lb", null, 11.1], ["Quiver", 1, 1, "14 of 20 arrows", 70, 3.1]]);
+  eq("E1b and says how many things are in it", rows.map((r) => r.countLabel), ["3 things", "1 thing"]);
   eq("E2 what is directly inside, containers apart", rows.map((r) => r.itemIds), [[rope.id], [a.id]]);
   const sack = gear("Sack"); eq("E3 one with too much in it is marked", C.containerRows([sack, gear("Anvil", 30, sack)]).map((r) => [r.over, r.fill]), [[true, "30 of 25 lb"]]);
 }

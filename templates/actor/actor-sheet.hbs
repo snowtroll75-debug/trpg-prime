@@ -2574,7 +2574,7 @@
             <h2>Containers</h2>
           </div>
           <div class="item-list-header inventory-header">
-            <span>Name</span><span>Things</span><span>Holding</span><span data-tooltip="With what is inside">Wt.</span><span></span>
+            <span>Name</span><span></span><span></span><span data-tooltip="With what is inside">Wt.</span><span></span>
           </div>
           {{#each containers as |box|}}
             <div class="container-box{{#if box.folded}} folded{{/if}}" data-container-id="{{box.id}}">
@@ -2585,7 +2585,7 @@
                     <img src="{{box.img}}" alt=""><strong>{{box.name}}{{#if (gt box.quantity 1)}} ×{{box.quantity}}{{/if}}</strong>
                   </button>
                 </div>
-                <span>{{box.count}}</span>
+                <span>{{box.countLabel}}</span>
                 <span class="container-fill{{#if box.over}} over{{/if}}"{{#if box.over}} data-tooltip="More than it holds"{{/if}}>{{box.fill}}{{#unless (eq box.pct null)}}<span class="container-bar"><span style="width: {{box.pct}}%"></span></span>{{/unless}}</span>
                 <span>{{box.totalWeight}}</span>
                 <div class="item-controls">
