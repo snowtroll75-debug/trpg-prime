@@ -39,7 +39,7 @@ const withControl = GROUPS.filter((g) => {
 equal("S1 every carried-item table has the stow control (weapons, armour, shields, gear, consumables, ammunition, charged items, wondrous items)", withControl, GROUPS);
 ok("S1b the action is registered on the sheet", /toggleItemStowed: TRGActorSheet\.toggleItemStowed,/.test(read("module", "sheets", "actor-sheet.mjs")));
 
-/* S2 — a sack is not stowed in itself: the rule is containers.mjs's now (3.721.135), and verify-fixes-3721-131 asks it */
+/* S2 — a sack is not stowed in itself: the rule is containers.mjs's now (3.721.136), and verify-fixes-3721-131 asks it */
 const sheet = read("module", "sheets", "actor-sheet.mjs");
 ok("S2 the control puts an item in a container, or takes it out", /static async toggleItemStowed\([^)]*\) \{[^}]*toggleInside\(this\.actor, item\);/.test(sheet));
 

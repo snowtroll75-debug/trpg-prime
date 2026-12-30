@@ -89,6 +89,12 @@
             {{#if outstanding.count}}<span class="pc-helper-count">{{outstanding.count}}</span>{{/if}}
           </button>
         {{/if}}
+        {{!-- EXPORT TO PDF (3.721.136; R-0214): the Core Rulebook's sheet, filled in. --}}
+        {{#if canExportPdf}}
+          <button type="button" class="export-pdf-button" data-action="exportPdf" data-tooltip="Export to PDF: download this character on the Core Rulebook's character sheet" aria-label="Export to PDF">
+            <i class="fa-solid fa-file-pdf"></i>
+          </button>
+        {{/if}}
         {{!-- REST & DAILY PREPARATION (3.721.36, R-0093; Graham, 10 Dec 2026):
               Natural Healing and PP Recovery merged in. Asks how long the
               character rested, offers Healing Trance and Power Recovery where

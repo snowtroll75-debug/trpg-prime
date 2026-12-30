@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.136 — 30 December 2026: an Export to PDF button
+
+Full notes in `Reports/release-notes-3.721.136.md` (R-0214).
+
+- **An Export to PDF button on the character sheet** (Graham, 30 December 2026), beside the Level and the Rest button at the top, on every tab. It does what the Export Character Sheet macro does. Shown on characters, to whoever owns them; an NPC is exported with the macro.
+
 ## 3.721.135 — 30 December 2026: the character sheet as a PDF
 
 Full notes in `Reports/release-notes-3.721.135.md` (R-0213).

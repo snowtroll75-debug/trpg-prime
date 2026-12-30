@@ -5,6 +5,7 @@ import { mergeArchetypeSlots } from "../magic/archetype-spellbook.mjs";
 import { richTextFields } from "../description-html.mjs";
 import { ALWAYS_READY_ACTOR_TYPES } from "../combat/natural-ready.mjs";
 import { FORMULA_BOOK_CAPACITY, coinValueInGP } from "../items.mjs";
+import { exportCharacterSheet } from "../character-pdf-workflow.mjs";
 import { describeDefenceField } from "../defences.mjs";
 import { CONDITIONS } from "../conditions/registry.mjs";
 import { effectDeletion, effectGroup, isMechanical } from "../effect-grouping.mjs";
@@ -315,6 +316,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       selectTab: TRGActorSheet.selectTab,
       openSheetColour: TRGActorSheet.openSheetColour,
+      exportPdf: TRGActorSheet.exportPdf,
       sendToParty: TRGActorSheet.sendToParty,
       toggleAttributeDetails: TRGActorSheet.toggleAttributeDetails,
       togglePermanentEffects: TRGActorSheet.togglePermanentEffects,
@@ -566,6 +568,13 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return controls.filter((c) => c.action !== "openUniversalModifier");
   }
 
+  /** This character on the Core Rulebook's sheet, as a PDF (3.721.136, R-0214). */
+  static async exportPdf(event, target) {
+    // Off while it is made, so a second click is not a second download.
+    target.disabled = true;
+    try { await exportCharacterSheet(this.actor); } finally { target.disabled = false; }
+  }
+
   /** The colour-wheel window for this character's sheet (3.721.62, R-0123). */
   static openSheetColour() {
     return openSheetColourPicker(this.actor, this.element);
@@ -676,6 +685,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor.type === "character" && game.settings.get(SYSTEM_ID, "endeavourEnabled");
     context.isCharacter = actor.type === "character";
     context.isNPC = actor.type === "npc";
+    context.canExportPdf = context.isCharacter && actor.isOwner;
     // ADJUSTING LEVEL (3.633.0, F&F 3.0 R13) — the GM's EL step.
     context.elAdjust = elAdjustOf(actor);
     // THE LEVEL DC, SHOWN (3.721.73; R-0135). Graham, 17 December 2026: "A

@@ -385,6 +385,7 @@
   }
 
   /* The PC helper (3.721.74): what is still to spend. */
+  .trg-prime .export-pdf-button,
   .trg-prime .pc-helper {
     position: relative;
     flex: 0 0 auto;
