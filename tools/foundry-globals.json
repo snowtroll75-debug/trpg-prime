@@ -11,20 +11,26 @@
   "names": [
     "ActiveEffect",
     "Actor",
+    "Blob",
     "CONFIG",
     "CONST",
     "ChatMessage",
     "Combat",
+    "CompressionStream",
     "Event",
     "Hooks",
     "Item",
     "PIXI",
+    "Response",
     "Roll",
     "Scene",
+    "TextDecoder",
+    "TextEncoder",
     "canvas",
     "clearTimeout",
     "console",
     "document",
+    "fetch",
     "foundry",
     "fromUuid",
     "game",
@@ -32,5 +38,6 @@
     "setTimeout",
     "structuredClone",
     "ui"
-  ]
+  ],
+  "_added": "Blob, CompressionStream, Response, TextDecoder, TextEncoder and fetch: confirmed in the desktop app's browser at localhost:30000 on 30 December 2026, for the character sheet PDF (3.721.135)."
 }
