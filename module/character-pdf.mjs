@@ -143,7 +143,7 @@ const ROW1 = [104, 132], ROW2 = [163, 192], ROW3 = [225, 256];
 const IDENTITY = Object.freeze({
   player: [56, ROW1, 326], name: [342, ROW1, 648], xp: [663, ROW1, 843],
   race: [56, ROW2, 214], heritage: [230, ROW2, 375], size: [390, ROW2, 485], height: [500, ROW2, 590], weight: [602, ROW2, 680], hairEyes: [695, ROW2, 848],
-  classLevel: [56, ROW3, 217], background: [231, ROW3, 384], ethics: [413, ROW3, 537], deity: [570, ROW3, 690], age: [705, ROW3, 776], gender: [798, ROW3, 874]
+  background: [231, ROW3, 384], ethics: [413, ROW3, 537], deity: [570, ROW3, 690], age: [705, ROW3, 776], gender: [798, ROW3, 874]
 });
 const ATTRIBUTE_ROWS = Object.freeze([["strength", 298, 329], ["constitution", 340, 371], ["dexterity", 381, 412], ["intelligence", 423, 454], ["wisdom", 465, 496], ["charisma", 507, 538]]);
 const ATTRIBUTE_COLUMNS = Object.freeze([["base", 141, 197], ["race", 209, 264], ["mod", 276, 332], ["total", 344, 402]]);
@@ -158,6 +158,10 @@ const ATTACK_COLUMNS = Object.freeze([["name", 49, 163], ["bonus", 163, 229], ["
 function firstPage(f, fonts, over) {
   const p = pen(fonts);
   for (const [key, [x0, [y0, y1], x1]] of Object.entries(IDENTITY)) p.fit(f.identity[key], [x0, y0, x1, y1], { size: 18, align: "left", pad: 7, font: key === "name" ? "bold" : "regular" });
+  // A class and its archetypes: on two lines if one would be too small to read.
+  const cls = f.identity.classLevel ?? "";
+  if (p.width(cls, 14) <= 217 - 56 - 14) p.fit(cls, [56, ROW3[0], 217, ROW3[1]], { size: 18, align: "left", pad: 7 });
+  else p.list([cls], [56, ROW3[0], 217, ROW3[1]], { size: 13, min: 8.5, pad: 5 });
   // The picture's own label here read "Diet". Twice, a hair apart, for the weight of its neighbours.
   for (const nudge of [0, 0.6]) p.fit("Deity", [570 + nudge, 200, 640 + nudge, 224], { size: 19.5, align: "left", pad: 6, font: "bold", colour: [0.08, 0.04, 0.02] });
   for (const [key, y0, y1] of ATTRIBUTE_ROWS) for (const [box, x0, x1] of ATTRIBUTE_COLUMNS) p.fit(signed(f.attributes[key]?.[box]), [x0, y0, x1, y1], { size: 20, font: box === "total" ? "bold" : "regular" });

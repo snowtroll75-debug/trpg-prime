@@ -13,4 +13,4 @@ The font is Crimson Text, under the SIL Open Font License (`assets/character-she
 
 ## Live
 
-Not yet tried.
+Test world, 30 December 2026, as a GM. The macro was run from the compendium and a character picked from its list. All 17 characters were exported (2 to 5 pages, the largest with 501 spells): every feat, ability, spell and carried item of each was found in its PDF, and DR, Defence Bonus, BAB and BDB matched the sheet on screen. An NPC and a selected token worked; a party, and a character the page was told it did not own, were refused. Drawn with Foundry's own PDF viewer. Two things found and put right: spells in a spellbook were missing, and a class with two archetypes was too small to read. Not tried: a player signing in.

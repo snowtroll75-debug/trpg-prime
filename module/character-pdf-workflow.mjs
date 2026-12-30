@@ -66,9 +66,12 @@ function playerOf(actor) {
   return (own.length ? own : players.filter((u) => actor.testUserPermission(u, "OWNER"))).map((u) => u.name).join(", ");
 }
 
-function spellRows(groups) {
-  const row = (item, note = "") => [`${item.name}${note}`, String(Number(item.system?.ppCost ?? 0) || 0), Number(item.system?.ppCost ?? 0) || 0];
-  const rows = [...list(groups.spells).map((s) => row(s)), ...list(groups.innateSpells).map((s) => [`${s.name} (innate)`, "–", -1])];
+/** Every spell owned, each once: a spellbook's too, which the Magic tab leaves to the book. */
+function spellRows(items) {
+  const rows = list(items).filter((i) => i.type === "spell").map((i) => {
+    const pp = Number(i.system?.ppCost ?? 0) || 0;
+    return i.system?.innate ? [`${i.name} (innate)`, "–", -1] : [i.name, String(pp), pp];
+  });
   const once = new Map(rows.map((r) => [`${r[0]}|${r[1]}`, r]));
   return [...once.values()].sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0])).map(([name, pp]) => [name, pp]);
 }
@@ -80,7 +83,7 @@ function figuresOf(actor, context) {
   const combat = s.combat ?? {};
   const groups = context.itemGroups ?? {};
   const summary = context.identitySummary ?? {};
-  const cls = [summary.class?.name ?? id.class, context.archetypes || id.archetype].filter(Boolean).join(" / ");
+  const cls = [summary.class?.name ?? id.class, id.level].filter((v) => v !== "" && v !== undefined && v !== null).join(" ");
   const speeds = list(context.speeds);
   const load = [s.encumbrance?.value, s.encumbrance?.max];
   const dexterity = encumbranceSteps(...load);
@@ -98,9 +101,9 @@ function figuresOf(actor, context) {
       player: playerOf(actor), name: actor.name, xp: Number(id.xp?.value ?? 0).toLocaleString("en-GB"),
       race: summary.race?.name ?? id.race, heritage: summary.heritage?.name ?? id.heritage, size: context.sizeChoices?.[id.size] ?? id.size,
       height: id.height, weight: id.weight, hairEyes: "",
-      classLevel: [cls, id.level].filter((v) => v !== "" && v !== undefined && v !== null).join(" "),
+      classLevel: [cls, context.archetypes || id.archetype].filter(Boolean).join(", "),
       background: summary.background?.name ?? id.background,
-      ethics: context.ethicsChoices?.[id.ethics] ?? id.ethics, deity: id.deity, age: id.age, gender: id.gender
+      ethics: id.ethics ? context.ethicsChoices?.[id.ethics] ?? id.ethics : "", deity: id.deity, age: id.age, gender: id.gender
     },
     attributes: Object.fromEntries(Object.entries(s.attributes ?? {}).map(([key, a]) => [key, attributeBoxes(a)])),
     hp: { value: s.resources?.hp?.value, max: s.resources?.hp?.max },
@@ -142,7 +145,7 @@ function figuresOf(actor, context) {
       tradition: s.magic?.tradition ? context.traditionChoices?.[s.magic.tradition] ?? s.magic.tradition : "",
       casterLevel: casterLevel || "", maxPP: casterLevel ? maxPPPerCast(casterLevel) : ""
     },
-    spells: spellRows(groups)
+    spells: spellRows(actor.items)
   };
 }
 

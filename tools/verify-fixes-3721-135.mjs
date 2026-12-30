@@ -57,6 +57,8 @@ const adds = ({ total, ...boxes }) => Object.values(boxes).reduce((a, b) => a + 
   eq("B6 and nothing runs off a page", out, []);
   const long = "Champion of the Extraordinarily Long and Winding Name of the North";
   ok("B7 a long name is made to fit", texts(characterSheetPages(figures({ identity: { name: long } }), fonts, pictures)[0]).some((t) => t.startsWith("Champion of the")));
+  const two = characterSheetPages(figures({ identity: { name: "A", classLevel: "Archmage 8, Priest, Spell Weaver" } }), fonts, pictures)[0].draw.filter((d) => /Archmage|Weaver/.test(d.text ?? ""));
+  eq("B9 a class with archetypes takes two lines, not a tiny one", [two.length, two.every((d) => d.size >= 11.5)], [2, true]);
   eq("B8 a word too long for its column is broken, not lost", wrapText("aaaaaaaaaa bb", 5, (t) => t.length).join("").replace(/\s/g, ""), "aaaaaaaaaabb");
 }
 /* C — the file */
@@ -83,6 +85,7 @@ const adds = ({ total, ...boxes }) => Object.values(boxes).reduce((a, b) => a + 
   ok("D2 what it calls is there", /^ {4}exportCharacterSheet,$/m.test(read("scripts", "trg-prime.mjs")) && /export async function exportCharacterSheet\(/.test(read("module", "character-pdf-workflow.mjs")));
   const flow = read("module", "character-pdf-workflow.mjs");
   ok("D3 only an owner may", /!EXPORTED\.includes\(who\.type\) \|\| !who\.isOwner/.test(flow) && /EXPORTED\.includes\(actor\?\.type\) && actor\.isOwner/.test(flow));
+  ok("D5 the spells are all that are owned, a book's among them", /spells: spellRows\(actor\.items\)/.test(flow));
   ok("D4 it writes nothing to the character", !/\.(update|setFlag|createEmbeddedDocuments|delete)\(/.test(flow));
   const v = (s) => String(s).split(".").reduce((m, x) => m * 1000 + Number(x), 0);
   const sys = JSON.parse(read("system.json"));
