@@ -45,6 +45,7 @@ import { promptEnvironmentalDamage, registerWeatherConfig } from "../module/envi
 import { TRGItemSheet } from "../module/sheets/item-sheet.mjs";
 import { TRGActiveEffectSheet } from "../module/sheets/effect-sheet.mjs";
 import { openRestDialog } from "../module/rest/rest-workflow.mjs";
+import { exportCharacterSheet } from "../module/character-pdf-workflow.mjs";
 // TRAVEL (3.582.1; page 226) — the GM toolbar button and the card it posts.
 import { openTravelDialog } from "../module/travel-dialog.mjs";
 import { advanceSustenanceDay, isDehydrated, sustenanceState } from "../module/sustenance-workflow.mjs";
@@ -784,6 +785,8 @@ Hooks.once("init", () => {
     rest: {
       openRestDialog
     },
+    // THE CHARACTER SHEET AS A PDF (3.721.135): the Export Character Sheet macro.
+    exportCharacterSheet,
     // TRAVEL AND SUSTENANCE (3.582.1; pages 226 and 230).
     travel: {
       openTravelDialog
