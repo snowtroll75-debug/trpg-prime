@@ -60,6 +60,7 @@ const potion = (weight = 1) => it("Potion of Cure I", "consumable", { weight, tr
   eq("C3 a whole step, between nothing and full", [80, -3, "x", 12.4].map((v) => C.amountChanges(w, v)["flags.trg-prime.holds.amount"]).concat(C.amountChanges(gear("Jar/Jug"), 1.4)["flags.trg-prime.holds.amount"]), [50, 0, 0, 12, 1.5]);
   eq("C4 nothing goes in one, and the card has its number", [can(poison(), w, [w]), C.containerRows([w])[0].amount.value, C.containerRows([w])[0].pct], [[false, 0, true], 34, 68]);
 }
+/* C5 */ eq("C5 one day, two days", [gear("Waterskin"), gear("Waterskin", 0, "", { quantity: 2 })].map((x) => C.containerSpec(x).amount.label), ["day of water", "days of water"]);
 /* D — a sourcebook's */
 {
   ok("D1 one that says nothing is refused", !C.registerContainer("", { lbs: 1 }) && !C.registerContainer("Bag", {}) && !C.registerContainer("Bag", null) && !C.isContainer(gear("Bag")));

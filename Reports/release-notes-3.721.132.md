@@ -12,4 +12,4 @@
 
 ## Live
 
-Not yet tried.
+Test world, 30 December 2026, as a GM, on a temporary character since deleted, with the real items of the core and the four sourcebooks. All 27 containers were on the card with their printed limits. Accepted: a Dagger in the spring sheath (still sheathed) and in the False-Bottom Satchel, Arsenic in the Ring, a potion in the Camel Pouch, a map in the Document Tube, a book in the Bookcase. Asked of the GM: rope in a sheath, a potion in the Ring, a torch in the Document Tube. Coins, water and components typed and kept, and more than fits brought down to full. A Formula Book named its two formulae. In combat: spring sheath and Camel Pouch 0 AP, Wrist Sheath 1 AP in and 1 AP out. Not tried live: a player's own refusal.

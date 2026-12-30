@@ -2047,6 +2047,7 @@
      its name — the one number that matters on a wand. `text-transform`
      is reset because `.item-name small` capitalises, which would render
      "regains" as "Regains" mid-sentence. */
+  .trg-prime .item-name small.book-line,
   .trg-prime .item-name small.charge-line {
     text-transform: none;
     font-weight: 600;

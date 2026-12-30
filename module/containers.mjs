@@ -71,7 +71,7 @@ const CONTAINERS = Object.freeze({
   "parrying scabbard": Object.freeze({ takes: Object.freeze([Object.freeze({ label: "weapon", count: 1, types: Object.freeze(["weapon"]) })]), sheath: true }),
   "ring, poison": Object.freeze({ takes: Object.freeze([Object.freeze({ label: "dose of poison", count: 1, types: Object.freeze(["consumable"]), traits: /\bpoison\b/i })]) }),
   "pouch, coin": amount("coins", 50),
-  waterskin: amount("days of water", 1, 0.5),
+  waterskin: Object.freeze({ amount: Object.freeze({ label: "days of water", one: "day of water", max: 1, step: 0.5 }) }),
   "jar/jug": amount("quarts", 2, 0.5),
   // Its hundred components are its uses, which casting already spends.
   "component pouch": Object.freeze({ amount: Object.freeze({ label: "components", max: 100, step: 1, uses: true }) })
@@ -145,7 +145,7 @@ function amountOf(item, printed, many) {
     return { ...printed, max: Math.max(0, Number(uses.max) || 0), value: Math.max(0, Number(uses.value) || 0) };
   }
   const max = printed.max * many;
-  return { ...printed, max, value: Math.min(max, Math.max(0, Number(flagsOf(item)[HOLDS_FLAG]?.amount) || 0)) };
+  return { ...printed, max, label: max === 1 && printed.one ? printed.one : printed.label, value: Math.min(max, Math.max(0, Number(flagsOf(item)[HOLDS_FLAG]?.amount) || 0)) };
 }
 
 /** The update that sets it: to a whole step, between nothing and full. */
@@ -261,7 +261,7 @@ export function roomFor(item, container, items) {
     return no("a Stash Sack cannot go inside a Stash Sack");
   }
   if (spec.stash && !container.system?.invested) return no(`${container.name} is not invested`);
-  if (spec.amount) return no(`${container.name} holds ${spec.amount.label}, counted on it`);
+  if (spec.amount) return no(`${container.name} is for ${spec.amount.label}: type how much is in it on the Containers card`);
   if (spec.only && !fitsKind(spec.only, item)) return { ...no(`${container.name} is for ${spec.only.label}`, false), unfit: true };
 
   if (spec.takes) {

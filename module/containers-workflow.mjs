@@ -195,7 +195,11 @@ export function wireAmounts(root, actor) {
     input.addEventListener("change", async (event) => {
       event.stopPropagation();
       const item = actor.items.get(input.dataset.containerAmount);
-      if (item && actor.isOwner) await item.update(amountChanges(item, input.value));
+      if (!item || !actor.isOwner) return;
+      const changes = amountChanges(item, input.value);
+      // What was typed may round to what is there already, and then nothing redraws.
+      input.value = Object.values(changes)[0];
+      await item.update(changes);
     });
   }
 }
