@@ -29,7 +29,7 @@ const marked = tags.filter((t) => /\sdata-player-ok(\s|>)/.test(t.tag)).map((t) 
 const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "toggleContainer", "toggleMagicCard", "togglePermanentEffects"];
 
 ok("A1 the tab buttons are marked", tags.some((t) => t.action === "selectTab" && /\sdata-player-ok(\s|>)/.test(t.tag)));
-// SEVEN AT 3.721.133: a container folds (R-0209).
+// SEVEN AT 3.721.134: a container folds (R-0209).
 // SIX AT 3.721.115: the Magic tab's seven cards open and close (R-0193).
 ok("A2 the marked controls are exactly the seven that only change what is shown", JSON.stringify([...new Set(marked)]) === JSON.stringify(VIEW_ONLY), marked.join(","));
 ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === marked.length && marked.length === 19);

@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0212 — Natural DR lost in Lightweight armour (3.721.134, Echoes of Steel 0.22.12)
+
+- **Reported by Graham**, 30 December 2026: Throngar's Pain Resistance did not stack with expert Lightweight Full Leather.
+- **Cause:** not stacking. The ability ends in armour with an Armour Check Penalty, and Echoes of Steel read the item's printed -1; the core lessens it to 0 as it prepares the actor and never writes that on the item.
+- **Fix:** `system.combat.acp.armour`, by the same steps as the total and over armour only; the module reads it.
+
 ## R-0211 — The Backpack chosen unasked (3.721.133)
 
 - **Reported by Graham**, 30 December 2026: "it seems to default to backpack and not offer stash sack".

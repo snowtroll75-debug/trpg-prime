@@ -2,6 +2,12 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.134 — 30 December 2026: the penalty of worn armour
+
+Full notes in `Reports/release-notes-3.721.134.md` (R-0212).
+
+- **A character's worn armour has its own Armour Check Penalty figure**, `system.combat.acp.armour`, after quality, Lightweight, material, runes and feats, and without the shield's. Nothing on the sheet changes. Echoes of Steel 0.22.12 uses it for the Berserker's Pain Resistance and Unhindered Motion, which went by the figure printed on the item and so were lost in Lightweight Full Leather (Graham, 30 December 2026).
+
 ## 3.721.133 — 30 December 2026: choosing a container
 
 Full notes in `Reports/release-notes-3.721.133.md` (R-0211).

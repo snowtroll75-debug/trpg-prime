@@ -191,7 +191,7 @@ async function packRows(pack) {
   ok("D5 B5 — Fortification's -1 is on the piece, where Iron Walker sees it",
     ACTOR.includes("const bulk = Number(runeBonusesFor(item).acpPenalty ?? 0) || 0;")
     && !ACTOR.includes("total += runeBonusesForActor(Array.from(actor?.items ?? [])).acpPenalty;"));
-  const order = body(ACTOR, "function prepareArmourCheckPenalty(");
+  const order = body(ACTOR, "function reducedCheckPenalty(");
   ok("D6 and the total is taken from the pieces before Iron Walker", order.indexOf("totalArmourCheckPenalty(pieces)") < order.indexOf("acpReductionPerPiece"));
   ok("D7 B6 — Deathless is not offered on a Heroic", COMBAT.includes('if (deathless && degree !== DEATHLESS_DEGREE && degree !== "heroic"'));
   const clothing = { type: "gear", name: "Travellers", system: { equipped: true, runes: "Potency I, Spell Effect (Feather Fall, 1/day)" }, flags: { "trg-prime": { runeBearing: "armour" } } };

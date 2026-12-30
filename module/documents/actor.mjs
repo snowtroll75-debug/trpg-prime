@@ -424,6 +424,7 @@ function equippedProtection(actor) {
     }
 
     pieces.push({
+      armour: item.type === "armour",
       penalty,
       speedPenalty,
       speedPenaltyDelta,
@@ -732,8 +733,8 @@ function prepareArmourProtection(system, actor) {
   }
 }
 
-function prepareArmourCheckPenalty(system, actor) {
-  const pieces = equippedProtection(actor);
+/** The penalty of these pieces, after everything that lessens it. */
+function reducedCheckPenalty(actor, pieces) {
   let total = totalArmourCheckPenalty(pieces);
 
   // Iron Walker (Chapter 5): "the ACP for any armour that you wear is
@@ -770,11 +771,23 @@ function prepareArmourCheckPenalty(system, actor) {
     const reduction = acpReductionFor(declaredAcp, worn, OTHER_ARMOUR_TIERS);
     if (reduction.amount > 0) total = Math.max(0, total - reduction.amount);
   }
+  return total;
+}
+
+export function prepareArmourCheckPenalty(system, actor) {
+  const pieces = equippedProtection(actor);
+  const total = reducedCheckPenalty(actor, pieces);
 
   // FORTIFICATION's -1 is on the piece now (3.615.0, B5) — see
   // `equippedProtection` — so Iron Walker and Armour Exemplar see it.
 
-  if (system.combat?.acp) system.combat.acp.total = total;
+  if (system.combat?.acp) {
+    system.combat.acp.total = total;
+    // WORN ARMOUR'S ALONE (3.721.134, R-0212), for "while wearing armour with
+    // an Armour Check Penalty": the item prints its figure before quality,
+    // Lightweight and material, and a shield is carried, not worn.
+    system.combat.acp.armour = reducedCheckPenalty(actor, pieces.filter((p) => p.armour));
+  }
   if (!total) return;
 
   const label = `Armour Check Penalty ${total}`;
