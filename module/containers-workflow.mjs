@@ -129,15 +129,22 @@ export async function toggleInside(actor, item) {
     return false;
   }
   const isGM = game.user.isGM === true;
-  const choices = containersFor(item, actor.items).filter(({ room }) => !room.unfit && (isGM || room.fits > 0));
-  if (!choices.length) {
-    ui.notifications.warn(`${actor.name} has nothing with room for ${item.name}.`);
+  const choices = containersFor(item, actor.items);
+  const open = choices.filter(({ room }) => !room.hard && (isGM || room.fits > 0));
+  if (!open.length) {
+    const why = choices.map(({ room }) => room.reason).join("; ");
+    ui.notifications.warn(why ? `${why}.` : `${actor.name} has nothing to put ${item.name} in.`);
     return false;
   }
-  if (choices.length === 1 && choices[0].room.can) return putInside(actor, item, choices[0].container);
+  // STRAIGHT IN only when there is nothing else it could have gone in.
+  if (choices.length === 1 && open[0].room.can) return putInside(actor, item, open[0].container);
   const fill = new Map(containerRows(actor.items).map((r) => [r.id, r]));
-  const rows = choices.map(({ container, room }, n) => `<label class="container-choice"><input type="radio" name="into" value="${container.id}" ${n ? "" : "checked"}>
-      <span>${esc(container.name)}</span><span class="hint">${esc(fill.get(container.id)?.fill ?? "")}${room.can ? "" : room.fits ? `, room for ${room.fits}` : ", full"}</span></label>`).join("");
+  const rows = choices.map((choice) => {
+    const { container, room } = choice;
+    const note = room.can ? "" : room.shut ? "not invested" : room.fits ? `room for ${room.fits}` : "no room";
+    return `<label class="container-choice"><input type="radio" name="into" value="${container.id}" ${choice === open[0] ? "checked" : ""} ${open.includes(choice) ? "" : "disabled"}>
+      <span>${esc(container.name)}</span><span class="hint">${[esc(fill.get(container.id)?.fill ?? ""), note].filter(Boolean).join(", ")}</span></label>`;
+  }).join("");
   const into = await ask(`${item.name}: Put In`, rows, [{
     action: "put", label: "Put in", icon: "fa-solid fa-check", default: true, callback: (event, button) => button.form.elements.into.value
   }]);

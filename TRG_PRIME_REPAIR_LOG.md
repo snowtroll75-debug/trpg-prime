@@ -8,6 +8,12 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0211 — The Backpack chosen unasked (3.721.133)
+
+- **Reported by Graham**, 30 December 2026: "it seems to default to backpack and not offer stash sack".
+- **Cause:** `toggleInside` dropped every container with no room (for a player) and `containersFor` every uninvested sack (for all), then used a lone survivor without a window. Valmorious's sack holds 65 of 50 lb.
+- **Fix:** those stay on the list, disabled, with the reason; straight in only when there is one container in all. `left` is no longer negative for something weightless.
+
 ## R-0210 — Containers hold things, stage two (3.721.132)
 
 - **Asked for by Graham**, 30 December 2026: the borderline containers as well as the plain ones, and a suggested weight for the Backpack and Saddlebags (50 and 80 lb).

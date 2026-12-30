@@ -2532,6 +2532,10 @@
     padding: 2px 0;
   }
 
+  .trg-prime .container-choice:has(input:disabled) {
+    opacity: 0.6;
+  }
+
   .trg-prime .magic-card-body[hidden] {
     display: none;
   }

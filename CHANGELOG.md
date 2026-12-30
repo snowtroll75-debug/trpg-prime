@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.133 — 30 December 2026: choosing a container
+
+Full notes in `Reports/release-notes-3.721.133.md` (R-0211).
+
+- **Putting something away now shows every container it could go in** (Graham, 30 December 2026: "it seems to default to backpack and not offer stash sack"). A Stash Sack that was full or not invested used to be left off the list, and if that left only the Backpack, the item went in there without asking. It is now listed, greyed out, with the reason: "65 of 50 lb, no room" or "not invested".
+- **It goes straight in only when the character has just one container for that kind of thing.** The first with room is ticked. Quivers and sheaths are still listed only for what they take.
+- **If nothing has room, the message says why** for each.
+- **Something that weighs nothing goes into a container that is over its limit.** It was refused.
+
 ## 3.721.132 — 30 December 2026: sheaths, pouches and books
 
 Full notes in `Reports/release-notes-3.721.132.md` (R-0210).

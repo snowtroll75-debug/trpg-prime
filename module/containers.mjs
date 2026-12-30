@@ -239,8 +239,8 @@ const takesLabel = (spec) => spec.takes.map((k) => (k.count === 1 ? `one ${k.lab
  * @param {object} item
  * @param {object} container
  * @param {Iterable<object>} items everything the holder has
- * @returns {{can: boolean, fits: number, of: number, reason: string, hard: boolean, unfit?: boolean}}
- *   `can` it all goes in; `hard` no GM's word changes it; `unfit` it is the wrong kind of thing
+ * @returns {{can: boolean, fits: number, of: number, reason: string, hard: boolean, unfit?: boolean, shut?: boolean}}
+ *   `can` it all goes in; `hard` no GM's word changes it; `unfit` it is the wrong kind of thing; `shut` it would take it if it were invested
  */
 export function roomFor(item, container, items) {
   const of = quantityOf(item);
@@ -260,7 +260,7 @@ export function roomFor(item, container, items) {
   if (up.some((c) => itemStashCapacity(c)) && [item, ...allContentsOf(item, at)].some((i) => itemStashCapacity(i))) {
     return no("a Stash Sack cannot go inside a Stash Sack");
   }
-  if (spec.stash && !container.system?.invested) return no(`${container.name} is not invested`);
+  if (spec.stash && !container.system?.invested) return { ...no(`${container.name} is not invested`), shut: true };
   if (spec.amount) return no(`${container.name} is for ${spec.amount.label}: type how much is in it on the Containers card`);
   if (spec.only && !fitsKind(spec.only, item)) return { ...no(`${container.name} is for ${spec.only.label}`, false), unfit: true };
 
@@ -281,7 +281,7 @@ export function roomFor(item, container, items) {
     const already = [item, ...allContentsOf(item, at)];
     const used = allContentsOf(outer, at).filter((i) => !already.includes(i)).reduce((sum, i) => sum + carriedWeightOf(i), 0);
     const left = limit - used;
-    const n = inner + each * of <= left + 1e-6 ? of : (inner || !each ? 0 : Math.max(0, Math.floor(left / each + 1e-6)));
+    const n = inner + each * of <= Math.max(0, left) + 1e-6 ? of : (inner || !each ? 0 : Math.max(0, Math.floor(left / each + 1e-6)));
     if (n < fits) {
       fits = n;
       reason = `${outer.name} has room for ${round(Math.max(0, left))} lb more, and ${of > 1 ? `${of} × ` : ""}${name} weigh${of > 1 ? "" : "s"} ${round(inner + each * of)} lb`;
@@ -290,12 +290,17 @@ export function roomFor(item, container, items) {
   return fits < of ? no(reason, false, fits) : { can: true, fits: of, of, reason: "", hard: false };
 }
 
-/** The containers this item could be put in, fullest reason first left out: for the picker. */
+/**
+ * The containers for this kind of thing, for the picker, those with room first.
+ * One that is full or not invested is among them, to be shown and not chosen: left
+ * out, the Backpack was filled unasked when the Stash Sack was full (R-0211).
+ */
 export function containersFor(item, items) {
   const at = placement(items);
   return Array.from(items ?? []).filter((c) => isContainer(c) && c !== item && at.get(item) !== c)
     .map((c) => ({ container: c, room: roomFor(item, c, items) }))
-    .filter(({ room }) => !room.hard);
+    .filter(({ room }) => !room.unfit && (!room.hard || room.shut))
+    .sort((a, b) => Number(b.room.can) - Number(a.room.can) || Number(b.room.fits > 0) - Number(a.room.fits > 0));
 }
 
 /** The update that puts an item in a container. A Stash Sack's contents keep the older mark too. */
