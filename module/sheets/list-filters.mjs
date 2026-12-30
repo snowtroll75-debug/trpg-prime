@@ -132,6 +132,8 @@ export function wireSheetSearch(root, searches) {
     if (!panel) continue;
     const apply = () => {
       const typed = searches[tab] ?? "";
+      // A match inside a folded container is shown.
+      panel.classList.toggle("searching", Boolean(typed.trim()));
       for (const card of panel.querySelectorAll("article")) {
         const rows = Array.from(card.querySelectorAll(".item-row"));
         let found = 0;

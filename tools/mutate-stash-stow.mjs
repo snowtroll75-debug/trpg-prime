@@ -8,19 +8,18 @@ import { SYSTEM_ROOT } from "./lib/sources.mjs";
 
 const HBS = path.join(SYSTEM_ROOT, "templates", "actor", "actor-sheet.hbs");
 const SH = path.join(SYSTEM_ROOT, "module", "sheets", "actor-sheet.mjs");
-const ST = path.join(SYSTEM_ROOT, "module", "stowage.mjs");
+const CT = path.join(SYSTEM_ROOT, "module", "containers.mjs");
 const CSS = path.join(SYSTEM_ROOT, "styles", "trg-prime.css");
-const BTN = '                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}\n                <button type="button" data-action="toggleItemStowed"';
+const BTN = '                {{!-- IN OR OUT OF A CONTAINER (3.684.9: every carried row, not only gear. --}}\n                <button type="button" data-action="toggleItemStowed"';
 const rowFor = (group) => ({ name: `THE DEFECT: the ${group} rows lose the stow control`, file: HBS, nth: group, breaks: "S1" });
 const MUTATIONS = [
   ...["weapons", "armour", "shields", "consumables", "ammunition", "chargedItems", "wondrousItems"].map(rowFor),
-  { name: "a Stash Sack may be stowed in itself", file: SH, from: "      if (itemStashCapacity(item) > 0) {", to: "      if (false) {", breaks: "S2" },
-  { name: "the refusal comes after the update", file: SH, from: "      if (itemStashCapacity(item) > 0) {\n        ui.notifications.warn(`${item.name} is a Stash Sack — it holds things; it is not stowed.`);\n        return;\n      }", to: "", breaks: "S2" },
-  { name: "equipped items count as stowed", file: ST, from: "  return Boolean(item?.system?.stowed) && !item?.system?.equipped;", to: "  return Boolean(item?.system?.stowed);", breaks: "S3" },
+  { name: "the control does nothing", file: SH, from: "    if (item) await toggleInside(this.actor, item);", to: "", breaks: "S2" },
+  { name: "equipped items count as stowed", file: CT, from: "  const old = all.filter((i) => i.system?.stowed && !i.system?.equipped &&", to: "  const old = all.filter((i) => i.system?.stowed &&", breaks: "S3" },
   { name: "THE DEFECT: the controls column is 78px again", file: CSS, from: "    grid-template-columns: minmax(110px, 1.6fr) 0.6fr 0.6fr 0.55fr 118px;", to: "    grid-template-columns: minmax(130px, 1.7fr) 0.7fr 0.7fr 0.6fr 78px;", breaks: "S4" },
   { name: "the controls spill out of their column", file: CSS, from: "    flex-wrap: wrap;\n    row-gap: 2px;\n    min-width: 0;\n    overflow: hidden;", to: "    row-gap: 2px;\n    min-width: 0;", breaks: "S4" },
-  { name: "drawing a stowed item leaves it marked stowed", file: SH, from: "    if (willBeEquipped && item.system.stowed) changes[\"system.stowed\"] = false;\n", to: "", breaks: "S5" },
-  { name: "an uninvested sack gives capacity", file: ST, from: "    item?.system?.invested ? total + itemStashCapacity(item) : total", to: "    total + itemStashCapacity(item)", breaks: "S3c" }
+  { name: "drawing a stowed item leaves it marked stowed", file: SH, from: "    if (willBeEquipped) Object.assign(changes, leaveChanges(item));\n", to: "", breaks: "S5" },
+  { name: "an uninvested sack gives capacity", file: CT, from: "    if (!sack.system?.invested) continue;\n", to: "", breaks: "S3c" }
 ];
 function run() { try { execFileSync(process.execPath, [path.join(SYSTEM_ROOT, "tools", "verify-stash-stow.mjs")], { stdio: ["ignore", "pipe", "pipe"] }); return true; } catch { return false; } }
 /** Remove the stow control from one group's block only. */
@@ -28,7 +27,7 @@ function dropFromGroup(text, group) {
   const lines = text.split("\n");
   const i = lines.findIndex((l) => l.includes(`{{#each itemGroups.${group} as |item|}}`));
   const end = lines.findIndex((l, k) => k > i && l.startsWith("          {{/each}}"));
-  const j = lines.findIndex((l, k) => k > i && k < end && l.includes("STOW IN A STASH SACK (3.684.9)"));
+  const j = lines.findIndex((l, k) => k > i && k < end && l.includes("IN OR OUT OF A CONTAINER (3.684.9"));
   if (i < 0 || j < 0) return null;
   lines.splice(j, 4);
   return lines.join("\n");

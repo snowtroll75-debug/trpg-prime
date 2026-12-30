@@ -378,6 +378,7 @@
                         <img src="{{row.img}}" alt=""><span>{{row.name}}</span>
                       </button>
                     {{else}}<img src="{{row.img}}" alt=""><span>{{row.name}}</span>{{/if}}
+                    {{#if row.inside}}<span class="hint" data-tooltip="Goes with it if the {{row.inside}} is taken">in the {{row.inside}}</span>{{/if}}
                   </td>
                   <td>{{row.typeLabel}}</td>
                   <td>{{row.quantity}}</td>

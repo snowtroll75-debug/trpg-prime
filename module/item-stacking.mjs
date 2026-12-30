@@ -27,6 +27,8 @@
  * Pure, so the harness runs it.
  */
 
+import { flagsToCompare } from "./containers.mjs";
+
 const SYSTEM_ID = "trg-prime";
 
 /** Graham's ruling: consumables and ammunition. Gear, weapons, armour and shields keep their own rows. */
@@ -50,7 +52,7 @@ export function stackFingerprint(item) {
   delete system.equipped;
   delete system.stowed;
   delete system.invested;
-  const flags = JSON.parse(JSON.stringify(source.flags ?? {}));
+  const flags = flagsToCompare(source.flags);
   if (flags[SYSTEM_ID] && typeof flags[SYSTEM_ID] === "object") {
     delete flags[SYSTEM_ID].addedFrom;
     if (!Object.keys(flags[SYSTEM_ID]).length) delete flags[SYSTEM_ID];

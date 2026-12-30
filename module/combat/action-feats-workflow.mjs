@@ -11,6 +11,7 @@
  * advances the counter afterwards.
  */
 
+import { insideId, leaveChanges } from "../containers.mjs";
 import { inWeaponGroup } from "../weapon-groups.mjs";
 import { hasWeaponTrait } from "./weapon-chapter6-traits.mjs";
 import { attackCountOf, setAttackCount } from "./turn-records.mjs";
@@ -602,10 +603,9 @@ const RUN = {
   async "quick draw"(actor, item, entry, drawn = null) {
     const weapon = drawn?.weapon ?? null;
     // WHERE IT WAS, so a refused Strike puts it back (3.706.0).
-    const before = weapon ? quickDrawRestore(weapon.system) : null;
+    const before = weapon ? quickDrawRestore(weapon.system, insideId(weapon)) : null;
     if (weapon) {
-      const changes = { "system.equipped": true };
-      if (weapon.system?.stowed) changes["system.stowed"] = false;
+      const changes = { "system.equipped": true, ...leaveChanges(weapon) };
       if (drawn.grip !== null && drawn.grip !== undefined) changes["system.twoHandedGrip"] = drawn.grip;
       await weapon.update(changes);
     }

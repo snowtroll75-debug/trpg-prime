@@ -2480,9 +2480,10 @@ export async function resolveAction(actor, action, {
   // WHAT A HELD CHANGE DOES (3.721.33; Echoes of Steel's Quick Sheath, seam
   // C1: "Quickly sheath a weapon as a free action once per round"): the
   // item and whether it is being drawn (`equip` true) or put away, so a
-  // handler can price the Interact that sheathes. Read-only; null otherwise.
+  // handler can price the Interact that sheathes. Read-only; null otherwise,
+  // and for something put in or taken out of a container (3.721.131).
   const attempt = { actor, action, targetActor, invokedSkillKey: requestedSkillKey, apCost: null,
-    heldChange: heldChange?.item ? { item: heldChange.item, equip: Boolean(heldChange.equip), ...(heldChange.regrip ? { regrip: true } : {}) } : null };
+    heldChange: heldChange?.item && !heldChange.contained ? { item: heldChange.item, equip: Boolean(heldChange.equip), ...(heldChange.regrip ? { regrip: true } : {}) } : null };
   if (globalThis.Hooks?.call?.("trgPrimeActionAttempt", attempt) === false) return null;
   if (attempt.apCost !== null && attempt.apCost !== undefined && String(attempt.apCost).trim() !== "") {
     action = { ...action, apCost: String(attempt.apCost).trim() };

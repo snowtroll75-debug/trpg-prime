@@ -421,6 +421,9 @@
       <article class="ornate-card">
         <h2>Gear</h2>
         <div class="field-grid two-column">
+          {{#if holds}}
+            <label><span>Holds Up To (lb)</span><input type="number" name="flags.trg-prime.holds.lbs" value="{{holds.lbs}}" min="0" step="1" placeholder="{{holds.printed}}"{{#unless holds.isGM}} disabled{{/unless}} data-tooltip="{{holds.tip}}"></label>
+          {{/if}}
           <label><span>Slot</span><input type="text" name="system.slot" value="{{system.slot}}" data-tooltip="e.g. head, hands, feet, waist, neck, ring. Used to flag duplicate-slot items (Chapter 11) — rings are exempt."></label>
           {{#if chargedItem}}
           {{!-- A CHARGED ITEM'S PP IS ONE NUMBER (3.721.121, R-0199). The pair's

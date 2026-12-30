@@ -16,7 +16,7 @@ const BA = M("data", "basic-actions.mjs");
 const MUTATIONS = [
   { name: "A out of combat is an action too", file: HC, from: "  if (!combatStarted || !actorInCombat || !item) return false;", to: "  if (!item) return false;" },
   { name: "A anything at all is an action", file: HC, from: "  return Number(hands ?? 0) > 0;", to: "  return true;" },
-  { name: "B the sack is not emptied", file: HC, from: "  if (item?.system?.stowed) changes[\"system.stowed\"] = false;\n", to: "" },
+  { name: "B the sack is not emptied", file: HC, from: "  Object.assign(changes, leaveChanges(item));\n", to: "" },
   { name: "B the grip is dropped", file: HC, from: "  if (grip !== null && grip !== undefined) changes[\"system.twoHandedGrip\"] = grip;\n", to: "" },
   { name: "C 'just set it' still charges", file: HW, from: "    if (how === \"set\") return { handled: false, changed: false };\n", to: "" },
   { name: "C a GM is never asked", file: HW, from: "  if (game.user?.isGM) {", to: "  if (false) {" },

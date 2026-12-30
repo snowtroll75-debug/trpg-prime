@@ -60,7 +60,7 @@ eq("D1 every word, in any order, either case; nothing typed is everything", [nam
   const row = (name) => ({ classList: cl(), querySelector: () => ({ textContent: name }) });
   const cards = [[row("Power Attack"), row("Dodge")], [row("Low-Light Vision")], []].map((rows) => ({ rows, classList: cl(), querySelectorAll: () => rows }));
   const on = {};
-  const input = { dataset: { sheetSearch: "features" }, value: "", addEventListener: (k, fn) => { on[k] = fn; }, closest: () => ({ querySelectorAll: () => cards }) };
+  const input = { dataset: { sheetSearch: "features" }, value: "", addEventListener: (k, fn) => { on[k] = fn; }, closest: () => ({ classList: cl(), querySelectorAll: () => cards }) };
   const searches = {};
   wireSheetSearch({ querySelectorAll: () => [input] }, searches);
   const hidden = () => [cards.map((c) => c.classList.set.has("search-hidden")), cards[0].rows.map((r) => r.classList.set.has("search-hidden"))];

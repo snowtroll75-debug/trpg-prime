@@ -1,4 +1,5 @@
-import { itemStashCapacity, stashCapacity } from "../stowage.mjs";
+import { containerRows, isContainer, leaveChanges, placement } from "../containers.mjs";
+import { deleteContainer, dropInside, nestContents, putInside, toggleInside } from "../containers-workflow.mjs";
 import { applySheetTint, openSheetColourPicker, sheetColourAllowed } from "../sheet-colour-workflow.mjs";
 import { mergeArchetypeSlots } from "../magic/archetype-spellbook.mjs";
 import { richTextFields } from "../description-html.mjs";
@@ -266,6 +267,9 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The Magic tab's cards that are open on this sheet (3.721.115, R-0193). Not saved, as the skills' are not. */
   #openMagicCards = new Set();
 
+  /** Containers whose contents are folded away, by id. */
+  #foldedContainers = new Set();
+
   /** What is typed in the search box of a tab (3.721.120, R-0198). Not saved. */
   #searches = {};
 
@@ -400,6 +404,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleItemEquipped: TRGActorSheet.toggleItemEquipped,
       toggleWeaponGrip: TRGActorSheet.toggleWeaponGrip,
       toggleItemStowed: TRGActorSheet.toggleItemStowed,
+      toggleContainer: TRGActorSheet.toggleContainer,
       toggleItemLit: TRGActorSheet.toggleItemLit,
       toggleItemHood: TRGActorSheet.toggleItemHood,
       clearMounted: TRGActorSheet.clearMounted,
@@ -478,6 +483,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   _onRender(context, options) {
+    // Before the drag, the search and the hover text look for the rows.
+    nestContents(this.element, context.containers ?? []);
     markDraggable(this.element, this.actor);
     super._onRender?.(context, options);
     // SHEET COLOUR (3.721.62, R-0123): the character's tint over the parchment, while the setting is on.
@@ -1014,6 +1021,17 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     );
 
     context.itemGroups = this.#groupItems(actor.items);
+    // CONTAINERS (3.721.131, R-0209): a card of their own on the Items tab, with
+    // each thing's own row moved under what it is in once the sheet is drawn.
+    // A Stash Sack keeps its row on Magic Items too, where it is invested.
+    context.containers = containerRows(actor.items).map((row) => ({ ...row, folded: this.#foldedContainers.has(row.id) }));
+    {
+      const at = placement(actor.items);
+      for (const key of ["weapons", "armour", "shields", "gear", "chargedItems", "wondrousItems", "consumables", "ammunition"]) {
+        for (const row of context.itemGroups[key]) row.insideName = at.get(actor.items.get(row.id))?.name ?? "";
+      }
+      context.itemGroups.gear = context.itemGroups.gear.filter((row) => !isContainer(actor.items.get(row.id)));
+    }
     // THE SUMMARY TAB'S ARCHETYPE FIELD (3.721.116, R-0194): the archetype feats
     // held. With none, the field is the box it always was.
     context.archetypes = archetypeNames(actor.items).join(", ");
@@ -3442,7 +3460,13 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * asked which level it is. A drop within this sheet is still a re-sort.
    */
   async _onDropItem(event, item) {
-    return dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));
+    // ONTO A CONTAINER, IN IT GOES; off one, out it comes (3.721.131, R-0209).
+    const mine = item?.parent?.uuid === this.actor.uuid;
+    if (mine && await dropInside(this.actor, item, event.target)) return null;
+    const added = await dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));
+    const box = mine ? null : this.actor.items.get(event.target?.closest?.("[data-container-id]")?.dataset.containerId);
+    if (box && added?.id && this.actor.items.has(added.id)) await putInside(this.actor, this.actor.items.get(added.id), box);
+    return added;
   }
 
   static async itemCreate(event, target) {
@@ -3476,42 +3500,20 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (item) await item.sheet.render({ force: true });
   }
 
-  /**
-   * Stow an item in a Stash Sack, or take it out again.
-   *
-   * "Regardless of the weight of the objects placed within it, the sack
-   * magically adjusts and always weighs the same amount" — so a stowed
-   * item stops counting towards Encumbrance. Kept as a tickbox on the
-   * item rather than as a container relationship: see `stowage.mjs` for
-   * why, and for what it leaves possible later.
-   *
-   * REFUSED WITHOUT AN INVESTED SACK, because the weight has to go
-   * somewhere. Refused for an equipped item too — you cannot be wearing
-   * a breastplate and have it in the bag.
-   */
+  /** Put an item in a container, or take it out (3.721.131, R-0209). Rules and writes: containers.mjs, containers-workflow.mjs. */
   static async toggleItemStowed(event, target) {
     const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
-    if (!item) return;
-    const willStow = !item.system.stowed;
-    if (willStow) {
-      if (item.system.equipped) {
-        ui.notifications.warn(`${item.name} is equipped — take it off before stowing it.`);
-        return;
-      }
-      // A SACK IS NOT STOWED IN ITSELF (3.684.9): the stow control is on
-      // every carried row now, the Stash Sacks' own wondrous rows included.
-      if (itemStashCapacity(item) > 0) {
-        ui.notifications.warn(`${item.name} is a Stash Sack — it holds things; it is not stowed.`);
-        return;
-      }
-      if (!stashCapacity(Array.from(this.actor.items ?? []))) {
-        ui.notifications.warn(
-          `${this.actor.name} has no invested Stash Sack to stow ${item.name} in.`
-        );
-        return;
-      }
-    }
-    await item.update({ "system.stowed": willStow });
+    if (item) await toggleInside(this.actor, item);
+  }
+
+  /** Fold a container's contents away, or show them. This sheet only, until it is closed. */
+  static toggleContainer(event, target) {
+    const box = target.closest("[data-container-id]");
+    const id = box?.dataset.containerId;
+    if (!id) return;
+    const folded = !this.#foldedContainers.has(id);
+    this.#foldedContainers = new Set([...this.#foldedContainers].filter((other) => other !== id).concat(folded ? id : []));
+    box.classList.toggle("folded", folded);
   }
 
   /**
@@ -3625,11 +3627,10 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const willBeEquipped = !item.system.equipped;
     const changes = { "system.equipped": willBeEquipped };
-    // TAKEN OUT OF THE SACK TO BE USED (3.684.9, review): drawing a stowed
-    // sword takes it out of the Stash Sack. The mark used to stay, so the
-    // row kept saying "Stowed in a Stash Sack" and the sword went silently
+    // TAKEN OUT TO BE USED (3.684.9, review): drawing a sword takes it out of
+    // whatever it is in. The mark used to stay, so the sword went silently
     // back in when it was sheathed.
-    if (willBeEquipped && item.system.stowed) changes["system.stowed"] = false;
+    if (willBeEquipped) Object.assign(changes, leaveChanges(item));
     if (willBeEquipped) {
       // Hand & a Half (Chapter 6): grip is chosen once, at equip, and stored on
       // the weapon; the attack workflow reads it silently rather than prompting
@@ -3722,6 +3723,8 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (confirmed) await item.update({ "system.prepared": false });
       return;
     }
+
+    if (await deleteContainer(this.actor, item)) return;
 
     const confirmed = await DialogV2.confirm({
       window: {

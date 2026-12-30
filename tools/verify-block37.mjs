@@ -429,8 +429,8 @@ async function packRows(pack) {
   const over = stowageSummary([sack, stowed(40), stowed(30)]);
   const none = stowageSummary([stowed(30)]);
   ok("K1 R22 — what is over the capacity is over; with no invested sack, all of it", over.over === 20 && none.over === 30 && none.shown);
-  ok("K2 the overflow is carried weight", /const stowedOverflow = stowageSummary\(Array\.from\(items \?\? \[\]\)\)\.over;/.test(ACTOR)
-    && /return itemWeight \+ stowedOverflow \+ coinWeight\(currency\);/.test(ACTOR));
+  ok("K2 the overflow is carried weight", /^import \{ stashLoad \} from "\.\.\/containers\.mjs";/m.test(ACTOR)
+    && /return itemWeight - stashLoad\(items\)\.free \+ coinWeight\(currency\);/.test(ACTOR));
   ok("K3 the sheet says so", /The excess is carried/.test(SHEETHBS) && /stowage\.shown/.test(SHEETHBS));
   ok("K4 B18 — a Spell Adder spent on a cancelled cast comes back",
     /if \(spellAdderUsed\) \{\s*const spentNow = Number\(actor\.getFlag\?\.\(SYSTEM_ID, SPELL_ADDER_USED_FLAG\)\) \|\| 0;\s*await actor\.setFlag\(SYSTEM_ID, SPELL_ADDER_USED_FLAG, Math\.max\(0, spentNow - 1\)\);/.test(CAST));

@@ -21,7 +21,8 @@ import { actorSenses } from "../senses.mjs";
 import { shieldBonusInForce } from "../combat/shield-bash.mjs";
 import { armourguardBonus } from "../oils.mjs";
 import { frightenedApplied, shieldBonusKept } from "../combat/passive-feats.mjs";
-import { carryStrengthBonus, carriesAsAnimal, isStowed, stowageSummary } from "../stowage.mjs";
+import { carryStrengthBonus, carriesAsAnimal, stowageSummary } from "../stowage.mjs";
+import { stashLoad } from "../containers.mjs";
 import { getActiveSpells, lockedPP } from "../magic/active-spells.mjs";
 import {
   carriedWeightOf, coinWeight, effectiveArmourDR, itemStatus, brokenArmourDR, shieldBaseDR, shieldBlockDR
@@ -857,13 +858,6 @@ export function prepareIdentity(system, actor) {
 function computeCarriedWeight(items, currency) {
   const itemWeight = Array.from(items ?? []).reduce((total, item) => {
     if (!Object.hasOwn(item.system ?? {}, "weight")) return total;
-    // STOWED IN A WEIGHTLESS CONTAINER. A Never-Ending Stash Sack
-    // "magically adjusts and always weighs the same amount, regardless
-    // of the weight of the objects placed within it" — so what is in
-    // one is not weight anybody is carrying. See `stowage.mjs`. Counted
-    // below, as one sum: only what fits in an invested sack is free.
-    if (isStowed(item)) return total;
-
     // Weight is not always per unit — ammunition is weighed by the
     // bundle. carriedWeightOf owns that, and owns it in one place so the
     // sheet, the party pile and this agree. See items.mjs.
@@ -872,12 +866,10 @@ function computeCarriedWeight(items, currency) {
     });
   }, 0);
 
-  // OVER CAPACITY, OR NO SACK AT ALL, IS CARRIED (3.617.0, Graham's R22 of
-  // block 37): what is stowed beyond the invested sacks' capacity counts as
-  // weight, and so does everything stowed when no invested sack holds it.
-  const stowedOverflow = stowageSummary(Array.from(items ?? [])).over;
-
-  return itemWeight + stowedOverflow + coinWeight(currency);
+  // IN A STASH SACK, WEIGHTLESS, up to that sack's capacity while it is
+  // invested; the rest is carried (3.617.0, Graham's R22 of block 37). What is
+  // in any other container weighs what it weighs. See containers.mjs.
+  return itemWeight - stashLoad(items).free + coinWeight(currency);
 }
 
 /**

@@ -417,13 +417,16 @@ export function distractingStrike({ hits = false, critical = false } = {}) {
  * nothing (Graham, 21 November 2026). Pure.
  *
  * @param {object} system the weapon's system data before the draw
+ * @param {string} [inside] the id of the container it was in
  * @returns {object} an update
  */
-export function quickDrawRestore(system = {}) {
+export function quickDrawRestore(system = {}, inside = "") {
   return {
     "system.equipped": Boolean(system?.equipped),
     "system.stowed": Boolean(system?.stowed),
-    "system.twoHandedGrip": Boolean(system?.twoHandedGrip)
+    "system.twoHandedGrip": Boolean(system?.twoHandedGrip),
+    // AND THE CONTAINER IT CAME OUT OF (3.721.131, R-0209).
+    ...(inside ? { "flags.trg-prime.inside": inside } : {})
   };
 }
 

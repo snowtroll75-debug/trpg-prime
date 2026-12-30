@@ -23,6 +23,7 @@
  */
 
 import { carriedWeightOf } from "./items.mjs";
+import { flagsToCompare, placement } from "./containers.mjs";
 
 /** The actor type this module is about. */
 export const PARTY_TYPE = "party";
@@ -328,6 +329,7 @@ export function quantityOf(item) {
 export function lootSummary(items = []) {
   const rows = [];
   let weight = 0;
+  const at = placement(items);
   for (const item of items) {
     if (!isLootItem(item)) continue;
     const quantity = quantityOf(item);
@@ -342,7 +344,8 @@ export function lootSummary(items = []) {
       type: str(item.type),
       quantity,
       weight: each,
-      totalWeight: Math.round(carriedWeightOf(item) * 100) / 100
+      totalWeight: Math.round(carriedWeightOf(item) * 100) / 100,
+      inside: str(at.get(item)?.name)
     });
   }
   return {
@@ -456,7 +459,7 @@ export function findMergeTarget(existing = [], payload = null) {
       name: str(item?.name),
       type: str(item?.type),
       system,
-      flags: (item?._source ?? item)?.flags ?? {}
+      flags: flagsToCompare((item?._source ?? item)?.flags)
     });
   };
   const want = fingerprint(payload);

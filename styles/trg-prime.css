@@ -2456,6 +2456,69 @@
     display: none !important;
   }
 
+  /* CONTAINERS (3.721.131, R-0209): what is inside sits under it, set in. */
+  .trg-prime .containers-card {
+    margin-bottom: 12px;
+  }
+
+  .trg-prime .container-title {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .trg-prime button.container-fold {
+    flex: 0 0 18px;
+    width: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .trg-prime .container-box.folded > .container-head .container-fold i {
+    transform: rotate(-90deg);
+  }
+
+  .trg-prime .container-body {
+    margin-left: 14px;
+    border-left: 2px solid rgb(94 63 31 / 25%);
+  }
+
+  .trg-prime .container-box.folded > .container-body {
+    display: none;
+  }
+
+  .trg-prime .searching .container-box.folded > .container-body {
+    display: block;
+  }
+
+  .trg-prime .container-bar {
+    display: block;
+    height: 3px;
+    margin-top: 2px;
+    background: rgb(94 63 31 / 20%);
+  }
+
+  .trg-prime .container-bar > span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+  }
+
+  .trg-prime .container-fill.over {
+    color: #a01c1c;
+    font-weight: 700;
+  }
+
+  .trg-prime .container-choice {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 0;
+  }
+
   .trg-prime .magic-card-body[hidden] {
     display: none;
   }

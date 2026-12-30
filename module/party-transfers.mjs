@@ -44,6 +44,8 @@ import {
   normaliseCoin, normaliseMembers, quantityOf
 } from "./party.mjs";
 
+import { INSIDE_FLAG, allContentsOf, clearInside, insideId, isContainer, itemStashCapacity, placement } from "./containers.mjs";
+
 const SYSTEM_ID = "trg-prime";
 
 /** The party flag holding pending and recently finished transfers. */
@@ -164,7 +166,7 @@ export function payloadFor(item, quantity) {
   if (payload.system.equipped) payload.system.equipped = false;
   if (payload.system.invested) payload.system.invested = false;
   delete payload._id;
-  return payload;
+  return clearInside(payload);
 }
 
 /**
@@ -429,8 +431,73 @@ function refusal(reason) {
   return error;
 }
 
+/**
+ * What goes with a container when it changes hands: everything in it that may
+ * (3.721.131, R-0209). Nothing, if some of the row stays behind.
+ */
+export function goesWith(item, holder, take) {
+  if (!isContainer(item) || take !== quantityOf(item)) return [];
+  return allContentsOf(item, placement(holder?.items)).filter((i) => isLootItem(i) && !transferRestriction(i));
+}
+
+const newId = () => globalThis.foundry?.utils?.randomID?.() ?? Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+
+/**
+ * A CONTAINER AND WHAT IS IN IT, as one creation and one deletion, so that
+ * neither can arrive or leave without the other. Each takes a new id chosen
+ * here, and what was inside is pointed at the new container.
+ */
+function containerSteps({ item, holder, receiver, payload, inside }) {
+  const all = [item, ...inside];
+  const ids = new Map(all.map((i) => [i.id, newId()]));
+  const at = placement(holder.items);
+  const payloads = all.map((i) => {
+    const data = i === item ? payload : payloadFor(i, quantityOf(i));
+    data._id = ids.get(i.id);
+    if (i !== item) {
+      // In something that stays behind (a gift that goes with its owner): loose in the container itself.
+      const box = ids.has(at.get(i)?.id) ? at.get(i) : item;
+      const into = ids.get(box.id);
+      if (itemStashCapacity(box)) data.system.stowed = true;
+      data.flags = { ...(data.flags ?? {}), [SYSTEM_ID]: { ...(data.flags?.[SYSTEM_ID] ?? {}), [INSIDE_FLAG]: into } };
+    }
+    return data;
+  });
+  let snapshots = null;
+  return [
+    {
+      label: `add to ${receiver.name}`,
+      run: async () => {
+        const created = await receiver.createEmbeddedDocuments("Item", payloads, { keepId: true, trgPartyTransfer: true });
+        if ((created ?? []).length === payloads.length) return;
+        // Some and not all: `runSteps` undoes finished steps only, so this one tidies up after itself.
+        const some = (created ?? []).map((i) => i.id ?? i._id);
+        if (some.length) await receiver.deleteEmbeddedDocuments("Item", some);
+        throw refusal(`${receiver.name} did not receive it`);
+      },
+      undo: () => receiver.deleteEmbeddedDocuments("Item", payloads.map((p) => p._id))
+    },
+    {
+      label: `remove from ${holder.name}`,
+      run: async () => {
+        const now = all.map((i) => holder.items?.get?.(i.id));
+        if (now.some((i, n) => !i || quantityOf(i) !== payloads[n].system.quantity || (n && insideId(i) !== insideId(all[n])))) {
+          throw refusal(`${holder.name} no longer has ${item.name} as it was`);
+        }
+        snapshots = now.map((i) => (typeof i.toObject === "function" ? i.toObject() : { ...i }));
+        await holder.deleteEmbeddedDocuments("Item", now.map((i) => i.id));
+      },
+      undo: async () => {
+        if (snapshots) await holder.createEmbeddedDocuments("Item", snapshots, { keepId: true, trgPartyTransfer: true });
+      }
+    }
+  ];
+}
+
 /** The steps that move `take` of `item` from `holder` to `receiver`. */
 export function itemSteps({ item, holder, receiver, take, payload }) {
+  const inside = goesWith(item, holder, take);
+  if (inside.length) return containerSteps({ item, holder, receiver, payload, inside });
   let mergedInto = null;
   let created = null;
   let deletedSnapshot = null;
@@ -511,6 +578,8 @@ function subtractCoinFloor(purse, taken) {
 }
 
 const times = (n) => (n === 1 ? "" : `${n} × `);
+/** " and the 3 things in it", for a container that takes its contents along. */
+const andInside = (n) => (n ? `, with the ${n === 1 ? "one thing" : `${n} things`} in it` : "");
 
 async function planWithdrawal(request, party, requesterIsGM, deps) {
   const dest = await deps.resolve(request.destUuid);
@@ -526,6 +595,7 @@ async function planWithdrawal(request, party, requesterIsGM, deps) {
   // The GM gives (Give, or a drag); a player takes (fixed 3.711.1, found
   // live: the GM's Give read "Kharon took").
   const given = request.origin === "drag" || requesterIsGM;
+  const along = andInside(goesWith(item, party, move.take).length);
   return {
     ok: true,
     summary: `${times(move.take)}${item.name} from ${party.name} to ${dest.name}`,
@@ -534,8 +604,8 @@ async function planWithdrawal(request, party, requesterIsGM, deps) {
     card: (who) => transferCard({
       title: given ? "Given from the party" : "Taken from the party",
       line: given
-        ? `<strong>${dest.name}</strong> was given ${times(move.take)}<strong>${item.name}</strong> from ${party.name}.`
-        : `<strong>${dest.name}</strong> took ${times(move.take)}<strong>${item.name}</strong> from ${party.name}.`,
+        ? `<strong>${dest.name}</strong> was given ${times(move.take)}<strong>${item.name}</strong> from ${party.name}${along}.`
+        : `<strong>${dest.name}</strong> took ${times(move.take)}<strong>${item.name}</strong> from ${party.name}${along}.`,
       who, override: allowed.override
     })
   };
@@ -550,6 +620,7 @@ async function planDeposit(request, party, requesterIsGM, deps) {
   if (!allowed.ok) return allowed;
   const move = planItemMove({ item, holder: source, requested: request.quantity });
   if (!move.ok) return move;
+  const along = andInside(goesWith(item, source, move.take).length);
   return {
     ok: true,
     summary: `${times(move.take)}${item.name} from ${source.name} to ${party.name}`,
@@ -557,7 +628,7 @@ async function planDeposit(request, party, requesterIsGM, deps) {
     outcome: { take: move.take, remaining: move.remaining },
     card: (who) => transferCard({
       title: "Deposited with the party",
-      line: `<strong>${source.name}</strong> put ${times(move.take)}<strong>${item.name}</strong> into ${party.name}'s inventory.`,
+      line: `<strong>${source.name}</strong> put ${times(move.take)}<strong>${item.name}</strong> into ${party.name}'s inventory${along}.`,
       who
     })
   };

@@ -35,6 +35,7 @@
  */
 
 import { itemRequiredHands } from "../held-items.mjs";
+import { leaveChanges } from "../containers.mjs";
 import { gripAfterChange, gripName } from "./grip-change.mjs";
 
 /**
@@ -66,7 +67,7 @@ export function heldChangeIsAction({ combatStarted = false, actorInCombat = fals
  */
 export function drawChanges(item, grip = null) {
   const changes = { "system.equipped": true };
-  if (item?.system?.stowed) changes["system.stowed"] = false;
+  Object.assign(changes, leaveChanges(item));
   if (grip !== null && grip !== undefined) changes["system.twoHandedGrip"] = grip;
   return changes;
 }

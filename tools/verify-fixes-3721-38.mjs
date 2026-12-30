@@ -152,7 +152,7 @@ ok("L13 level 1 and level 3 of the same elixir are two stacks, two of level 3 on
 /* W — the wiring */
 const sheet = strip(read("module", "sheets", "actor-sheet.mjs"));
 ok("W1 the character sheet's drop goes through dropItemOntoActor, Foundry's kept for a re-sort",
-  /async _onDropItem\(event, item\) \{\s*return dropItemOntoActor\(this\.actor, item, \(\) => super\._onDropItem\(event, item\)\);\s*\}/.test(sheet)
+  /const added = await dropItemOntoActor\(this\.actor, item, \(\) => super\._onDropItem\(event, item\)\);/.test(sheet)
   && /import \{ dropItemOntoActor \} from "\.\.\/item-add-workflow\.mjs";/.test(sheet));
 const party = strip(read("module", "sheets", "party-sheet.mjs"));
 const pdrop = party.slice(party.indexOf("async _onDropItem(event, item) {"));
@@ -160,7 +160,7 @@ ok("W2 the party sheet's checks run first, then the same drop",
   /const plan = planLootDrop\(\{[^}]*\}\);\s*if \(!plan\.ok\) \{\s*ui\.notifications\?\.warn\(plan\.reason\);\s*return null;\s*\}\s*return dropItemOntoActor\(this\.actor, item, \(\) => super\._onDropItem\(event, item\)\);/.test(pdrop));
 const add = strip(read("module", "item-add-workflow.mjs"));
 ok("W3 a drop within the same actor is still Foundry's re-sort", /if \(actor\.uuid === item\?\.parent\?\.uuid\) return foundryDrop\(\);/.test(add));
-ok("W4 built as Foundry builds it", /item\.inCompendium\s*\? game\.items\.fromCompendium\(item, \{ clearFolder: true, keepId \}\)\s*: item\.toObject\(\);/.test(add)
+ok("W4 built as Foundry builds it", /item\.inCompendium\s*\? game\.items\.fromCompendium\(item, \{ clearFolder: true, keepId \}\)\s*: clearInside\(item\.toObject\(\)\);/.test(add)
   && /const keepId = !actor\.items\.has\(item\.id\);/.test(add));
 ok("W5 only an item from outside play is asked its level; cancelling adds nothing",
   /const fromActor = item\?\.parent\?\.documentName === "Actor";\s*if \(!fromActor && asksLevelOnAdd\(item\)\) \{/.test(add)

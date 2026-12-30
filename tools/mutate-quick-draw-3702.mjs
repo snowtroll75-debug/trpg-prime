@@ -23,7 +23,7 @@ const MUTATIONS = [
   { name: "C full hands do not refuse", file: WF, from: "  if (!hands.allowed) {\n    ui.notifications.warn(`${label}: ${hands.reason} Release something first.`);\n    return null;\n  }", to: "  if (!hands.allowed) {\n    ui.notifications.warn(`${label}: ${hands.reason} Release something first.`);\n  }" },
   { name: "C a cancelled grip goes ahead", file: WF, from: "    grip = await promptTwoHandedGrip(weapon.name, Boolean(weapon.system?.twoHandedGrip));\n    if (grip === null) return null;", to: "    grip = await promptTwoHandedGrip(weapon.name, Boolean(weapon.system?.twoHandedGrip));" },
   { name: "D the weapon is never put in hand", file: WF, from: "      await weapon.update(changes);\n", to: "" },
-  { name: "D a stowed weapon stays in the sack", file: WF, from: "      if (weapon.system?.stowed) changes[\"system.stowed\"] = false;\n", to: "" },
+  { name: "D a stowed weapon stays in the sack", file: WF, from: ", ...leaveChanges(weapon) }", to: " }" },
   { name: "D the grip is dropped", file: WF, from: "      if (drawn.grip !== null && drawn.grip !== undefined) changes[\"system.twoHandedGrip\"] = drawn.grip;\n", to: "" },
   { name: "D a refused Strike keeps the weapon drawn", file: WF, from: "    if (unmade && weapon && before) await weapon.update(before);", to: "" },
   { name: "D the old fallback to a held weapon returns", file: WF, from: "    const weapon = drawn?.weapon ?? null;", to: "    const weapon = drawn?.weapon ?? meleeWeapon(actor);" },

@@ -1,3 +1,4 @@
+import { containerSpec, isContainer, itemStashCapacity } from "../containers.mjs";
 import { spellbookSections } from "../magic/archetype-spellbook.mjs";
 import { archetypeCastingContext } from "../magic/archetype-casting-workflow.mjs";
 import { weaponUsage } from "../weapon-rune-usage.mjs";
@@ -250,6 +251,18 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     }
 
     context.isGear = this.item.type === "gear";
+    // WHAT IT HOLDS (3.721.131, R-0209): the GM's figure, over the printed one.
+    // Not on a Stash Sack, whose capacity is its own; a player sees it on a
+    // container only.
+    if (context.isGear && !itemStashCapacity(this.item) && (game.user.isGM || isContainer(this.item))) {
+      const own = containerSpec(this.item);
+      context.holds = {
+        isGM: game.user.isGM,
+        tip: game.user.isGM ? "The weight this can hold. Leave it blank for what is printed. A number here makes a container of any gear." : "Set by the GM.",
+        lbs: this.item.flags?.["trg-prime"]?.holds?.lbs ?? "",
+        printed: !own ? "holds nothing" : own.takes ? own.takes.map((k) => `${k.count} ${k.label}`).join(" or ") : own.lbs ?? "no limit"
+      };
+    }
     // One number, and the maximum on its flag; other gear has a pair (R-0199).
     context.chargedItem = this.item.flags?.["trg-prime"]?.chargedItem ?? null;
     // A BUILT WONDROUS ITEM CAN BE EDITED (3.721.56, R-0117; Graham's ruling

@@ -26,12 +26,13 @@ const tags = [...hbs.matchAll(/<(button|a|input|select)\b[^>]*?data-action="([A-
 const marked = tags.filter((t) => /\sdata-player-ok(\s|>)/.test(t.tag)).map((t) => t.action).sort();
 // FIVE AT 3.721.74: the PC helper's list (showOutstanding) shows what is left
 // to spend and opens a tab; it writes nothing (R-0136).
-const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "toggleMagicCard", "togglePermanentEffects"];
+const VIEW_ONLY = ["selectTab", "showOutstanding", "showProficiencies", "toggleAttributeDetails", "toggleContainer", "toggleMagicCard", "togglePermanentEffects"];
 
 ok("A1 the tab buttons are marked", tags.some((t) => t.action === "selectTab" && /\sdata-player-ok(\s|>)/.test(t.tag)));
+// SEVEN AT 3.721.131: a container folds (R-0209).
 // SIX AT 3.721.115: the Magic tab's seven cards open and close (R-0193).
-ok("A2 the marked controls are exactly the six that only change what is shown", JSON.stringify([...new Set(marked)]) === JSON.stringify(VIEW_ONLY), marked.join(","));
-ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === marked.length && marked.length === 18);
+ok("A2 the marked controls are exactly the seven that only change what is shown", JSON.stringify([...new Set(marked)]) === JSON.stringify(VIEW_ONLY), marked.join(","));
+ok("A3 nothing else in the template carries the mark", (hbs.match(/data-player-ok/g) ?? []).length === marked.length && marked.length === 19);
 
 // Each marked handler writes nothing: no update, create, delete, flag or roll.
 for (const name of VIEW_ONLY) {

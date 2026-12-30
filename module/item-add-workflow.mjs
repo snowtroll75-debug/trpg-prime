@@ -20,6 +20,7 @@
 
 import { dropMeaning } from "./item-moves.mjs";
 import { findStackTarget, stackedQuantity } from "./item-stacking.mjs";
+import { clearInside } from "./containers.mjs";
 import { SHEET_DROP } from "./creation-origin.mjs";
 import { asksLevelOnAdd, withAlchemicalLevel } from "./alchemical-levels.mjs";
 
@@ -67,7 +68,7 @@ export async function dropItemOntoActor(actor, item, foundryDrop) {
   const keepId = !actor.items.has(item.id);
   let data = item.inCompendium
     ? game.items.fromCompendium(item, { clearFolder: true, keepId })
-    : item.toObject();
+    : clearInside(item.toObject());
 
   // FROM OUTSIDE PLAY ONLY. Owned by an actor means it was made already.
   const fromActor = item?.parent?.documentName === "Actor";

@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0209 — Containers hold things, stage one (3.721.131)
+
+- **Asked for by Graham**, 30 December 2026: make the items described as containers real ones. His answers: refuse what will not fit, with a GM's override; containers inside containers; limits of his own on those that print none.
+- **How:** `containers.mjs` (rules) and `containers-workflow.mjs` (windows and writes). An item carries `flags.trg-prime.inside`, the id of its container. `system.stowed` stays as the mark of a Stash Sack's contents, and what was marked before is read as being in the invested sack with room.
+- **Weight:** `stashLoad` replaces the pooled capacity: each invested sack frees up to its own.
+- **Transfers:** `itemSteps` moves a container and its contents as one creation and one deletion.
+
 ## R-0208 — Broken pictures on creatures already in a world (3.721.130)
 
 - **Offered after Fiends & Fables 0.50.9, and accepted by Graham**, 29 December 2026: "Yes please".

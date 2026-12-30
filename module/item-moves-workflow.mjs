@@ -85,7 +85,7 @@ export async function sendToParty(actor, ids = null) {
   const ticked = ids || actor.type === "npc" ? "checked" : "";
   const rows = going.map((r) => `<tr>
       <td><input type="checkbox" name="pick.${r.id}" ${ticked} aria-label="Send ${esc(r.name)}"></td>
-      <td>${esc(r.name)}${r.equipped ? ` <span class="hint">(in use)</span>` : ""}</td>
+      <td>${esc(r.name)}${r.equipped ? ` <span class="hint">(in use)</span>` : ""}${r.inside ? ` <span class="hint">(with the ${r.inside} in it)</span>` : ""}</td>
       <td>${r.quantity > 1 ? `<input type="number" name="qty.${r.id}" value="${r.quantity}" min="1" max="${r.quantity}" step="1" aria-label="How many ${esc(r.name)}"> of ${r.quantity}` : "1"}</td></tr>`).join("");
   const purse = coinIsEmpty(coin) ? "" : `<tr><td><input type="checkbox" name="coin" ${ticked} aria-label="Send the coin"></td><td colspan="2">Coin: ${esc(coinLine(coin))}</td></tr>`;
   const choice = await DialogV2.wait({
@@ -119,7 +119,8 @@ async function deposit(actor, { party, items, coin: withCoin }, coin, isGM) {
   const sent = [];
   // ONE CARD FOR THE LOT, FOR A GM. A player's deposits are each announced by
   // the GM's client, which does not take a player's word for "quietly".
-  for (const row of items) {
+  // CONTAINERS FIRST: each takes what is in it, which is then no longer here to send.
+  for (const row of items.toSorted((a, b) => Number(Boolean(b.inside)) - Number(Boolean(a.inside)))) {
     const item = actor.items.get(row.id);
     if (!item) continue;
     const result = await requestTransfer({ kind: TRANSFER_KINDS.DEPOSIT, partyUuid: party, itemUuid: item.uuid, quantity: row.take, quiet: true });

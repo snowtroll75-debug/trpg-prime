@@ -16,20 +16,18 @@
  *    than that is a thing the sheet should say out loud rather than
  *    silently allow.
  *
- * WHY A FLAG RATHER THAN A CONTAINER. This system has no parent/child
- * item model — `computeCarriedWeight` sums every item flat — and giving
- * it one means a data model, sheet plumbing for moving things in and
- * out, and a second place for every weight question to be answered
- * from. A `stowed` tickbox gets the rule that matters (the contents
- * weigh nothing, up to a capacity) without any of that, and leaves a
- * real container possible later: an item that knows it is stowed can be
- * told WHICH sack it is in without anything here changing.
+ * CONTAINERS (3.721.131, R-0209): until that release a `stowed` tickbox stood
+ * in for one, and this file kept the sums. An item now says which container
+ * it is in, and containers.mjs answers every question about that; `stowed`
+ * stays as the mark of something in a Stash Sack.
  *
  * Pure and Foundry-free.
  */
 
 import { declaredCarryStrength } from "./focus-declarations.mjs";
-import { carriedWeightOf } from "./items.mjs";
+import { stashLoad } from "./containers.mjs";
+
+export { itemStashCapacity } from "./containers.mjs";
 
 /**
  * What a worn item adds to the Strength that Weight Allowance is worked
@@ -98,90 +96,22 @@ export function carriesAsAnimal(actorType, actorSystem) {
 }
 
 /**
- * Is this item stowed in a weightless container?
+ * The stowage line for the sheet: what is in the Stash Sacks, what they will
+ * take, and what of it is carried all the same.
  *
- * EQUIPPED ARMOUR IS NEVER STOWED. You cannot be wearing a breastplate
- * and have it in the sack, and a tickbox left set from before it was
- * donned should not quietly halve the wearer's load. The same is true of
- * anything held or worn — the check is deliberately about `equipped`
- * rather than about the item's type, so it covers a drawn sword as well.
- */
-export function isStowed(item) {
-  return Boolean(item?.system?.stowed) && !item?.system?.equipped;
-}
-
-/**
- * The weight of one item line, quantity included.
- *
- * Through `carriedWeightOf` (3.311.0) rather than multiplying here, for the
- * reason that helper exists: a bundle's printed weight covers the bundle. A
- * quiver stowed in a stash sack was counting 60 lb against the sack's
- * capacity instead of 3, and could exceed it on arrows alone. Found beside
- * the Inventory-row defect Graham reported on 14 Aug 2026 — same root cause,
- * different file, and not yet noticed at the table.
- *
- * Armour is never halved here: half weight is for armour being WORN, and
- * `isStowed` excludes anything equipped.
- */
-function lineWeight(item) {
-  return carriedWeightOf(item);
-}
-
-/** Everything stowed, totalled. */
-export function stowedWeight(items = []) {
-  return (items ?? []).filter(isStowed).reduce((total, item) => total + lineWeight(item), 0);
-}
-
-/**
- * The capacity a sack declares, in pounds.
- *
- * AUTHORED ON THE ITEM, not parsed from its description. The five tiers
- * print 50 / 200 / 500 / 1,000 / 2,500 lb in prose, and the harness
- * asserts the recorded figure against the printed sentence — one copy of
- * a number that has to agree with itself, checked rather than trusted.
- */
-export function itemStashCapacity(item) {
-  const declared = Number(item?.flags?.["trg-prime"]?.container?.capacityLbs ?? 0);
-  return Number.isFinite(declared) && declared > 0 ? declared : 0;
-}
-
-/**
- * How much stowage a character actually has.
- *
- * INVESTED, NOT MERELY OWNED. Every Stash Sack carries the Invested
- * trait, and this system already makes investment a deliberate act with
- * a limited number of slots — a sack in the cart is not a sack you are
- * using. Carried-but-uninvested sacks contribute nothing, which is also
- * what stops a mule train of them from being infinite stowage.
- *
- * Capacities of several invested sacks add, because they are separate
- * bags and nothing says otherwise.
- */
-export function stashCapacity(items = []) {
-  return (items ?? []).reduce((total, item) => (
-    item?.system?.invested ? total + itemStashCapacity(item) : total
-  ), 0);
-}
-
-/**
- * The stowage line for the sheet: what is stowed, what will fit, and
- * whether the second is smaller than the first.
- *
- * OVER CAPACITY IS REPORTED, NOT REFUSED — a GM mid-inventory should see
- * "that will not fit", not have their typing refused. But the excess IS
- * carried (3.617.0, Graham's R22 of block 37): `over` is added back to the
- * carried weight, and with no invested sack (capacity 0) that is all of
- * it. Before, the stowed weight never counted, sack or no sack.
+ * INVESTED, NOT MERELY OWNED. Every Stash Sack carries the Invested trait; one
+ * in the cart is not one you are using. The excess over a sack's capacity IS
+ * carried (3.617.0, Graham's R22 of block 37), and with no invested sack that
+ * is all of it.
  */
 export function stowageSummary(items = []) {
-  const stowed = stowedWeight(items);
-  const capacity = stashCapacity(items);
-  const count = (items ?? []).filter(isStowed).length;
+  const { stowed, capacity, count, over } = stashLoad(items);
+  const tidy = (n) => Math.round(n * 100) / 100;
   return {
-    stowed,
+    stowed: tidy(stowed),
     capacity,
     count,
-    over: Math.max(0, stowed - capacity),
+    over: tidy(over),
     hasStash: capacity > 0,
     // Shown with no sack too, when something is still stowed (a sack taken
     // off or un-invested): its contents are now carried (R22).

@@ -10,7 +10,7 @@
  * Goods only: weapons, armour, shields, gear, consumables, ammunition.
  */
 import { isLootItem, quantityOf } from "./party.mjs";
-import { isPartyMember, transferRestriction } from "./party-transfers.mjs";
+import { goesWith, isPartyMember, transferRestriction } from "./party-transfers.mjs";
 
 /** Rows of the actor sheet that show an item the character carries. */
 export const ITEM_ROWS = ".item-row[data-item-id], .attack-row[data-item-id]";
@@ -30,7 +30,7 @@ export function sendableItems(actor, ids = null) {
   for (const item of rows) {
     const reason = transferRestriction(item) ?? (quantityOf(item) < 1 ? `there are no ${item.name} left` : null);
     if (reason) staying.push({ name: item.name, reason });
-    else going.push({ id: item.id, name: item.name, img: item.img ?? "", type: item.type, quantity: quantityOf(item), equipped: Boolean(item.system?.equipped) });
+    else going.push({ id: item.id, name: item.name, img: item.img ?? "", type: item.type, quantity: quantityOf(item), equipped: Boolean(item.system?.equipped), inside: goesWith(item, actor, quantityOf(item)).length });
   }
   return { going, staying };
 }

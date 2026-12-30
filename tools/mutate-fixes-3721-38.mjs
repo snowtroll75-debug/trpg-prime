@@ -46,7 +46,7 @@ const MUTATIONS = [
   { file: LVL, name: "made at a level, priced at the old one", from: "  out.system = { ...(out.system ?? {}), itemLevel: choice.level, price: choice.price };", to: "  out.system = { ...(out.system ?? {}), itemLevel: choice.level };", breaks: "L8, L13" },
   { file: LVL, name: "Speed's plan is not carried", from: "  if (choice.plan) {\n    out.flags ??= {};", to: "  if (false) {\n    out.flags ??= {};", breaks: "L9" },
   { file: LVL, name: "the list opens on the base", from: "  return choices.find((choice) => choice.level === level", to: "  return choices.find((choice) => choice.level === -1", breaks: "L11" },
-  { file: SHEET, name: "THE OLD WAY: the character sheet uses Foundry's drop", from: "    return dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));\n  }\n\n  static async itemCreate", to: "    return super._onDropItem(event, item);\n  }\n\n  static async itemCreate", breaks: "W1" },
+  { file: SHEET, name: "THE OLD WAY: the character sheet uses Foundry's drop", from: "    const added = await dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));", to: "    const added = await super._onDropItem(event, item);", breaks: "W1" },
   { file: PARTY, name: "THE OLD WAY: the party sheet uses Foundry's drop", from: "    return dropItemOntoActor(this.actor, item, () => super._onDropItem(event, item));", to: "    return super._onDropItem(event, item);", breaks: "W2" },
   { file: ADD, name: "a re-sort is treated as a new item", from: "  if (actor.uuid === item?.parent?.uuid) return foundryDrop();", to: "", breaks: "W3" },
   { file: ADD, name: "an item from another character is asked its level again", from: '  if (!fromActor && asksLevelOnAdd(item)) {', to: "  if (asksLevelOnAdd(item)) {", breaks: "W5" },
@@ -58,8 +58,8 @@ const MUTATIONS = [
   { file: AW, name: "Craft at Level writes its own update", from: "  await item.update(alchemicalLevelUpdate(choice, item));", to: '  await item.update({ "system.itemLevel": level });', breaks: "W9" },
   { file: LOG, name: "the repair log has no entry", from: "## R-0096 ", to: "## R-9096 ", breaks: "R1" },
   { file: CLG, name: "the changelog has no entry", from: "## 3.721.38 — 10 December 2026", to: "## Later", breaks: "R2" },
-  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.130\"", to: "\"version\": \"3.721.37\"", breaks: "Z" },
-  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.130\"", to: "\"version\": \"3.721.37\"", breaks: "Z" }
+  { file: SJ, name: "the version is not raised", from: "\"version\": \"3.721.131\"", to: "\"version\": \"3.721.37\"", breaks: "Z" },
+  { file: PJ, name: "package.json disagrees", from: "\"version\": \"3.721.131\"", to: "\"version\": \"3.721.37\"", breaks: "Z" }
 ];
 
 

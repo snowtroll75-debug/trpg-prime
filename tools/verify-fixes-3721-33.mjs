@@ -66,8 +66,8 @@ ok("C2.12 the API offers it", /registerForcedMoveReaction: \(key, react, moduleI
 
 /* C1 — the attempt says what a held change does */
 ok("C1.1 the attempt carries the held change's item and direction, and nothing when there is none",
-  /heldChange: heldChange\?\.item \? \{ item: heldChange\.item, equip: Boolean\(heldChange\.equip\), \.\.\.\(heldChange\.regrip \? \{ regrip: true \} : \{\}\) \} : null \};/.test(aw)
-  && aw.indexOf("heldChange: heldChange?.item ?") < aw.indexOf('Hooks?.call?.("trgPrimeActionAttempt", attempt)'));
+  /heldChange: heldChange\?\.item && !heldChange\.contained \? \{ item: heldChange\.item, equip: Boolean\(heldChange\.equip\), \.\.\.\(heldChange\.regrip \? \{ regrip: true \} : \{\}\) \} : null \};/.test(aw)
+  && aw.indexOf("heldChange: heldChange?.item && !heldChange.contained ?") < aw.indexOf('Hooks?.call?.("trgPrimeActionAttempt", attempt)'));
 ok("C1.2 a handler's cost is still charged as before", /if \(attempt\.apCost !== null && attempt\.apCost !== undefined && String\(attempt\.apCost\)\.trim\(\) !== ""\) \{\n\s*action = \{ \.\.\.action, apCost: String\(attempt\.apCost\)\.trim\(\) \};/.test(aw));
 
 /* The record */

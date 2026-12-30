@@ -39,14 +39,9 @@ const withControl = GROUPS.filter((g) => {
 equal("S1 every carried-item table has the stow control (weapons, armour, shields, gear, consumables, ammunition, charged items, wondrous items)", withControl, GROUPS);
 ok("S1b the action is registered on the sheet", /toggleItemStowed: TRGActorSheet\.toggleItemStowed,/.test(read("module", "sheets", "actor-sheet.mjs")));
 
-/* S2 — a sack is not stowed in itself */
+/* S2 — a sack is not stowed in itself: the rule is containers.mjs's now (3.721.131), and verify-fixes-3721-131 asks it */
 const sheet = read("module", "sheets", "actor-sheet.mjs");
-const action = sheet.slice(sheet.indexOf("static async toggleItemStowed("), sheet.indexOf("static async toggleItemStowed(") + 1600);
-ok("S2 stowing a Stash Sack is refused (its capacity read the way the weight rule reads it), after the equipped check and before the update",
-  /if \(itemStashCapacity\(item\) > 0\) \{\s*ui\.notifications\.warn\(`\$\{item\.name\} is a Stash Sack — it holds things; it is not stowed\.`\);\s*return;\s*\}/.test(action)
-  && action.indexOf("item.system.equipped") < action.indexOf("itemStashCapacity(item)")
-  && action.indexOf("itemStashCapacity(item)") < action.indexOf('item.update({ "system.stowed": willStow })')
-  && /^import \{ itemStashCapacity, stashCapacity \} from "\.\.\/stowage\.mjs";/.test(sheet));
+ok("S2 the control puts an item in a container, or takes it out", /static async toggleItemStowed\([^)]*\) \{[^}]*toggleInside\(this\.actor, item\);/.test(sheet));
 
 /* S3 — the weight rule over every kind of row */
 const st = await import(new URL("../module/stowage.mjs", import.meta.url));
@@ -60,8 +55,8 @@ const kit = [
 ];
 const sum = st.stowageSummary(kit);
 equal("S3 a stowed weapon, armour, shield, consumables (×3), a bundle of ammunition, a charged item: all stowed, worn armour not; capacity 200; nothing over",
-  [sum.count, sum.capacity, sum.over, st.isStowed(kit[7]), sum.stowed],
-  [6, 200, 0, false, 8 + 30 + 6 + 3 + 3 + 2]);
+  [sum.count, sum.capacity, sum.over, sum.stowed],
+  [6, 200, 0, 8 + 30 + 6 + 3 + 3 + 2]);
 const small = st.stowageSummary([sack(true, 50), item("armour", 30), item("weapon", 25)]);
 equal("S3b over the capacity, the overflow is carried (30 + 25 in a 50-lb sack: 5 over)", [small.stowed, small.over], [55, 5]);
 const none = st.stowageSummary([sack(false), item("weapon", 8)]);
@@ -74,8 +69,8 @@ equal("S3d a sack's own capacity is what the refusal reads", [st.itemStashCapaci
 // before the update pushed it past a fixed 2,400 characters.
 const equip = sheet.slice(sheet.indexOf("static async toggleItemEquipped("), sheet.indexOf("static async itemDelete("));
 ok("S5 equipping a stowed item clears its stowed mark in the same update",
-  /if \(willBeEquipped && item\.system\.stowed\) changes\["system\.stowed"\] = false;/.test(equip)
-  && equip.indexOf('changes["system.stowed"] = false') < equip.indexOf("await item.update(changes);"));
+  /if \(willBeEquipped\) Object\.assign\(changes, leaveChanges\(item\)\);/.test(equip)
+  && equip.indexOf("leaveChanges(item)") < equip.indexOf("await item.update(changes);"));
 ok("S5b the charged and wondrous rows' equip tooltips no longer use \"stow\" (the Stash Sack's word)",
   !/Held — click to stow|Stowed — click to hold|Worn — click to stow|Stowed — click to wear/.test(hbs)
   && hbs.includes("Held — click to put away") && hbs.includes("Worn — click to take off"));

@@ -85,14 +85,14 @@ const wf = read("module", "combat", "action-feats-workflow.mjs");
 /* D — the draw and the Strike ----------------------------------------------- */
 {
   const h = wf.slice(wf.indexOf('async "quick draw"'), wf.indexOf('async "reverse strike"'));
-  ok("D1 the weapon is put in hand", /const changes = \{ "system\.equipped": true \};/.test(h) && /await weapon\.update\(changes\);/.test(h));
-  ok("D2 ...out of any sack", /if \(weapon\.system\?\.stowed\) changes\["system\.stowed"\] = false;/.test(h));
+  ok("D1 the weapon is put in hand", /const changes = \{ "system\.equipped": true, \.\.\.leaveChanges\(weapon\) \};/.test(h) && /await weapon\.update\(changes\);/.test(h));
+  ok("D2 ...out of any sack", /\.\.\.leaveChanges\(weapon\)/.test(h));
   ok("D3 ...with the grip chosen", /changes\["system\.twoHandedGrip"\] = drawn\.grip;/.test(h));
   ok("D4 ...before the Strike, which is made with it", h.indexOf("await weapon.update(changes);") < h.indexOf('await strikePlan(actor, weapon, "quick draw");') && h.indexOf("await weapon.update(changes);") > 0);
   ok("D5 the card names the weapon drawn", /draws <strong>\$\{esc\(weapon\?\.name \?\? "a weapon"\)\}<\/strong> and strikes in one motion/.test(h));
   // 3.706.0 (Graham: a refused Strike costs a Strike feat nothing): no Strike, no draw, no AP.
   ok("D6 a refused Strike puts the weapon back, and says so", /const unmade = !checks\.resolved;\n\s+if \(unmade && weapon && before\) await weapon\.update\(before\);/.test(h)
-    && /goes back where it was: no Strike, so no draw/.test(h) && /const before = weapon \? quickDrawRestore\(weapon\.system\) : null;/.test(h));
+    && /goes back where it was: no Strike, so no draw/.test(h) && /const before = weapon \? quickDrawRestore\(weapon\.system, insideId\(weapon\)\) : null;/.test(h));
   ok("D7 no fallback to a weapon already in hand", !/meleeWeapon\(actor\)/.test(h));
 }
 
@@ -110,7 +110,7 @@ const wf = read("module", "combat", "action-feats-workflow.mjs");
 {
   const sys = JSON.parse(read("system.json"));
   equal("G1 the version and the download name 3.707.3", [sys.version, sys.download, JSON.parse(read("package.json")).version],
-    ["3.721.130", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.130/trg-prime.zip", "3.721.130"]);
+    ["3.721.131", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.131/trg-prime.zip", "3.721.131"]);
 }
 
 console.log(`verify-quick-draw-3702: ${checks} checks${failures.length ? ` — ${failures.length} FAILED` : " — all green."}`);

@@ -2566,6 +2566,51 @@
         </div>
       {{/if}}
 
+      {{#if containers.length}}
+        {{!-- CONTAINERS (3.721.131, R-0209). Each thing inside is its own row
+              from the tables below, moved here when the sheet is drawn. --}}
+        <article class="ornate-card item-section containers-card">
+          <div class="card-heading">
+            <h2>Containers</h2>
+          </div>
+          <div class="item-list-header inventory-header">
+            <span>Name</span><span>Things</span><span>Holding</span><span data-tooltip="With what is inside">Wt.</span><span></span>
+          </div>
+          {{#each containers as |box|}}
+            <div class="container-box{{#if box.folded}} folded{{/if}}" data-container-id="{{box.id}}">
+              <div class="item-row inventory-row container-head" data-item-id="{{box.id}}">
+                <div class="container-title">
+                  <button type="button" class="container-fold" data-action="toggleContainer" data-player-ok data-tooltip="Show or hide what is inside" aria-label="Show or hide what is in the {{box.name}}"><i class="fa-solid fa-chevron-down"></i></button>
+                  <button type="button" class="item-name" data-action="itemEdit">
+                    <img src="{{box.img}}" alt=""><strong>{{box.name}}{{#if (gt box.quantity 1)}} ×{{box.quantity}}{{/if}}</strong>
+                  </button>
+                </div>
+                <span>{{box.count}}</span>
+                <span class="container-fill{{#if box.over}} over{{/if}}"{{#if box.over}} data-tooltip="More than it holds"{{/if}}>{{box.fill}}{{#unless (eq box.pct null)}}<span class="container-bar"><span style="width: {{box.pct}}%"></span></span>{{/unless}}</span>
+                <span>{{box.totalWeight}}</span>
+                <div class="item-controls">
+                  <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if box.parentId}}Take it out{{else}}Put it in another container{{/if}}">
+                    <i class="fa-solid fa-box-open{{#unless box.parentId}} muted-icon{{/unless}}"></i>
+                  </button>
+                  {{#if box.stash}}
+                    <span class="hint" data-tooltip="{{#if box.invested}}Invested: what it holds weighs nothing{{else}}Not invested: what it holds is carried, and nothing more goes in. Invest it on the Magic Items tab{{/if}}"><i class="fa-solid fa-link{{#unless box.invested}} muted-icon{{/unless}}"></i></span>
+                  {{else}}
+                    <button type="button" data-action="toggleItemEquipped" data-tooltip="{{#if box.equipped}}Worn or held — click to put down{{else}}Not worn — click to wear or hold{{/if}}">
+                      <i class="fa-solid fa-hand-fist{{#unless box.equipped}} muted-icon{{/unless}}"></i>
+                    </button>
+                  {{/if}}
+                  <button type="button" data-action="itemEdit"><i class="fa-solid fa-pen-to-square"></i></button>
+                  {{#if ../editable}}
+                    <button type="button" data-action="itemDelete"><i class="fa-solid fa-trash"></i></button>
+                  {{/if}}
+                </div>
+              </div>
+              <div class="container-body"></div>
+            </div>
+          {{/each}}
+        </article>
+      {{/if}}
+
       <div class="inventory-columns">
         <article class="ornate-card item-section">
           <div class="card-heading">
@@ -2601,9 +2646,9 @@
               <span>{{item.system.range}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 {{#if item.alwaysReady}}
                 <span class="always-ready" data-tooltip="Natural attack — always ready, and it takes no hand">
@@ -2689,9 +2734,9 @@
               <span>{{item.system.dr}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 <button type="button" data-action="toggleItemEquipped" data-tooltip="{{#if item.system.equipped}}Worn — click to remove{{else}}Not worn — click to wear{{/if}}">
                   <i class="fa-solid fa-shirt{{#unless item.system.equipped}} muted-icon{{/unless}}"></i>
@@ -2722,9 +2767,9 @@
               <span>{{item.system.dr}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 {{#if item.isBuckler}}
                   <button type="button" data-action="toggleShieldArm" data-tooltip="{{#if item.shieldArmInUse}}Shield arm is in use — {{item.bucklerPenalty}} to attack and no DB from the buckler. Click to free it.{{else}}Shield arm free — the buckler gives its full DB. Click if you are using a weapon with it.{{/if}}">
@@ -2787,8 +2832,8 @@
                 <button type="button" data-action="toggleItemEquipped" data-tooltip="{{#if item.system.equipped}}Equipped — click to unequip{{else}}Not equipped — click to equip{{/if}}">
                   <i class="fa-solid fa-hand-fist{{#unless item.system.equipped}} muted-icon{{/unless}}"></i>
                 </button>
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 {{#if item.isLightSource}}
                   <button type="button" data-action="toggleItemLit" data-tooltip="{{#if item.isLit}}Lit — click to put out{{else}}Not lit — click to light it (must also be equipped to shed light){{/if}}">
@@ -2876,9 +2921,9 @@
               <span>{{item.system.quantity}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 {{#if item.canUseConsumable}}
                   <button type="button" data-action="useConsumable" data-tooltip="{{#if item.consumableTip}}{{item.consumableTip}}{{else}}{{item.consumableVerb}} it{{#if item.consumableSpell}} — releases {{item.consumableSpell}}{{else}} — nothing is recorded on it, so its description is read out instead{{/if}}{{/if}}">
@@ -2914,9 +2959,9 @@
               <span>{{item.system.quantity}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 <button type="button" data-action="itemEdit"><i class="fa-solid fa-pen-to-square"></i></button>
                 {{#if ../editable}}
@@ -2986,9 +3031,9 @@
               <span>{{item.system.price}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 <button type="button" data-action="toggleItemEquipped" data-tooltip="{{#if item.system.equipped}}Held — click to put away{{else}}Not held — click to hold{{/if}}">
                   <i class="fa-solid fa-hand-fist{{#unless item.system.equipped}} muted-icon{{/unless}}"></i>
@@ -3048,9 +3093,9 @@
               <span>{{item.system.price}}</span>
               <span>{{item.system.totalWeight}}</span>
               <div class="item-controls">
-                {{!-- STOW IN A STASH SACK (3.684.9): every carried row, not only gear. --}}
-                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.system.stowed}}Stowed in a Stash Sack — click to take out{{else}}Stow in a Stash Sack (its weight stops counting){{/if}}">
-                  <i class="fa-solid fa-sack-xmark{{#unless item.system.stowed}} muted-icon{{/unless}}"></i>
+                {{!-- IN OR OUT OF A CONTAINER (3.684.9, 3.721.131): every carried row. --}}
+                <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if item.insideName}}In the {{item.insideName}} — click to take out{{else}}Put in a container{{/if}}">
+                  <i class="fa-solid fa-box-open{{#unless item.insideName}} muted-icon{{/unless}}"></i>
                 </button>
                 <button type="button" data-action="toggleItemEquipped" data-tooltip="{{#if item.system.equipped}}Worn — click to take off{{else}}Not worn — click to wear{{/if}}">
                   <i class="fa-solid fa-hand-fist{{#unless item.system.equipped}} muted-icon{{/unless}}"></i>

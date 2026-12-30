@@ -147,7 +147,7 @@ const MUTATIONS = [
 
   /* K — stowage */
   { file: STOWAGE, name: "R22 — the overflow is weightless (the shipped defect)",
-    from: "    over: Math.max(0, stowed - capacity),", to: "    over: 0,", breaks: "K1" },
+    from: "    over: tidy(over),", to: "    over: 0,", breaks: "K1" },
 
   /* L — the repairs */
   { file: REPAIRS, name: "R6 — an owned Potion of Flying keeps its Engage",
