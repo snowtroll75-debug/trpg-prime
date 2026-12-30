@@ -12,6 +12,7 @@ ok("A2 for a character its user owns", /\{\{#if canExportPdf\}\}\s*<button[^>]*d
 ok("A3 it is wired to the export", /exportPdf: TRGActorSheet\.exportPdf,/.test(sheet) && /static async exportPdf\(event, target\) \{[^}]*await exportCharacterSheet\(this\.actor\);/.test(sheet));
 ok("A4 a second click waits for the first", /target\.disabled = true;[\s\S]{0,120}finally \{ target\.disabled = false; \}/.test(sheet));
 ok("A5 it says what it does to a screen reader, and looks like its neighbours", /data-action="exportPdf"[^>]*aria-label="Export to PDF"/.test(hbs) && /\.export-pdf-button,\n {2}\.trg-prime \.pc-helper \{/.test(css));
+ok("A6 a narrow sheet gives the name its own line", /@container trg-actor-sheet \(max-width: 760px\) \{[\s\S]{0,400}\.title-row \.name-field \{\n\s*flex: 1 0 100%;/.test(css));
 const v = (s) => String(s).split(".").reduce((m, x) => m * 1000 + Number(x), 0);
 const sys = JSON.parse(read("system.json"));
 ok("Z1 3.721.136 or later", v(sys.version) >= v("3.721.136") && JSON.parse(read("package.json")).version === sys.version);
