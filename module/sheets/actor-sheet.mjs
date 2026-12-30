@@ -1,10 +1,10 @@
 import { containerRows, isContainer, leaveChanges, placement } from "../containers.mjs";
-import { deleteContainer, dropInside, nestContents, putInside, toggleInside } from "../containers-workflow.mjs";
+import { deleteContainer, dropInside, nestContents, putInside, toggleInside, wireAmounts } from "../containers-workflow.mjs";
 import { applySheetTint, openSheetColourPicker, sheetColourAllowed } from "../sheet-colour-workflow.mjs";
 import { mergeArchetypeSlots } from "../magic/archetype-spellbook.mjs";
 import { richTextFields } from "../description-html.mjs";
 import { ALWAYS_READY_ACTOR_TYPES } from "../combat/natural-ready.mjs";
-import { coinValueInGP } from "../items.mjs";
+import { FORMULA_BOOK_CAPACITY, coinValueInGP } from "../items.mjs";
 import { describeDefenceField } from "../defences.mjs";
 import { CONDITIONS } from "../conditions/registry.mjs";
 import { effectDeletion, effectGroup, isMechanical } from "../effect-grouping.mjs";
@@ -196,6 +196,8 @@ import { archetypeNames } from "../archetype-progression.mjs";
 import { alchemicalLevelSummary } from "../elixirs.mjs";
 import { aurasOf } from "../creature-auras.mjs";
 import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
+import { parseGrantList } from "../grants.mjs";
+import { spellBookSpells } from "../magic/spellbook.mjs";
 
 /** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
 function alchemicalUseVerb(section) {
@@ -485,6 +487,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _onRender(context, options) {
     // Before the drag, the search and the hover text look for the rows.
     nestContents(this.element, context.containers ?? []);
+    wireAmounts(this.element, this.actor);
     markDraggable(this.element, this.actor);
     super._onRender?.(context, options);
     // SHEET COLOUR (3.721.62, R-0123): the character's tint over the parchment, while the setting is on.
@@ -1814,6 +1817,13 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         row.goodsUse = goodsUseLabel(item);
         row.hasInvested = /\binvested\b/i.test(String(item.system?.traits ?? ""));
         row.hasFormulae = /\bstores formulae\b/i.test(String(item.system?.traits ?? ""));
+        // WHAT A BOOK HOLDS (3.721.132, R-0210): how many on its row, which in the tooltip.
+        const written = row.hasFormulae ? parseGrantList(item.system?.formulae)
+          : item.system?.spellbookContainer ? spellBookSpells(this.actor).map((s) => s.name) : null;
+        if (written) {
+          row.bookLine = row.hasFormulae ? `${written.length} of ${FORMULA_BOOK_CAPACITY} formulae` : `${written.length} spell${written.length === 1 ? "" : "s"}`;
+          row.bookTip = written.length ? [...written].sort((a, b) => a.localeCompare(b)).join(", ") : "Nothing written in it yet";
+        }
         // A charged item's remaining PP is the number a player looks at
         // most, and until 3.235.5 it was invisible without opening the
         // item — the row showed quantity, price and weight for a wand

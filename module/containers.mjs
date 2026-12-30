@@ -23,9 +23,19 @@
  *   - `lbs`: a weight, or null for no limit;
  *   - `takes`: kinds of thing, each with how many fill it on its own. "20
  *     bullets or 50 darts" is two kinds, and ten bullets leave room for 25 darts.
+ *   - `amount`: something that is not an item (coins, water), as a number kept
+ *     on the container itself (`flags.trg-prime.holds.amount`), or in the uses
+ *     a Component Pouch already counts. Nothing else goes in one.
+ * `only` says what kind of thing a weight may be made up of. What is the wrong
+ * kind is refused to a player and asked of a GM, since a kind is read from a
+ * name and a size; arrows, bolts and bullets are `strict`, refused to all.
+ * `sheath` is a container whose weapon still counts as sheathed; `quick`, one
+ * that gives up what it holds for 0 AP.
+ * A module names its own with `registerContainer` (container-registry.mjs).
  * A GM can type a weight on any piece of gear (`flags.trg-prime.holds.lbs`),
  * which replaces a printed one and makes a container of something that was not.
  */
+import { addedContainer } from "./container-registry.mjs";
 import { carriedWeightOf } from "./items.mjs";
 
 const SYSTEM_ID = "trg-prime";
@@ -35,7 +45,9 @@ const HOLDS_FLAG = "holds";
 /** The kinds of thing a player can carry. */
 const CARRIED_TYPES = Object.freeze(["weapon", "armour", "shield", "gear", "consumable", "ammunition"]);
 
-const kind = (label, count, types, name) => Object.freeze({ label, count, types: Object.freeze(types), name });
+const kind = (label, count, types, name) => Object.freeze({ label, count, types: Object.freeze(types), name, strict: true });
+const ONE_TINY = Object.freeze({ label: "Tiny item", count: 1, size: "tiny" });
+const amount = (label, max, step = 1) => Object.freeze({ amount: Object.freeze({ label, max, step }) });
 const ARROWS = kind("arrows", 20, ["ammunition"], /\barrows?\b/i);
 const BOLTS = kind("bolts", 20, ["ammunition"], /\bbolts?\b/i);
 const BULLETS = kind("bullets", 20, ["ammunition"], /\bbullets?\b|\bslugs?\b|\brounds?\b/i);
@@ -43,15 +55,50 @@ const DARTS = kind("darts", 50, ["ammunition", "weapon"], /\bdarts?\b|\bneedles?
 
 /** The core's ordinary containers, by name, with what each entry prints. */
 const CONTAINERS = Object.freeze({
-  backpack: Object.freeze({ lbs: null }),
-  saddlebags: Object.freeze({ lbs: null }),
+  // 50 and 80 lb are not printed: suggested at Graham's asking, 30 December 2026.
+  backpack: Object.freeze({ lbs: 50 }),
+  saddlebags: Object.freeze({ lbs: 80 }),
   sack: Object.freeze({ lbs: 25 }),
   "chest, small": Object.freeze({ lbs: 100 }),
   "chest, large": Object.freeze({ lbs: 300 }),
   quiver: Object.freeze({ takes: Object.freeze([ARROWS]) }),
   "crossbow bolt case": Object.freeze({ takes: Object.freeze([BOLTS]) }),
-  "pouch, ammo": Object.freeze({ takes: Object.freeze([BULLETS, DARTS]) })
+  "pouch, ammo": Object.freeze({ takes: Object.freeze([BULLETS, DARTS]) }),
+  "concealed sheath": Object.freeze({ takes: Object.freeze([ONE_TINY]), sheath: true }),
+  "wrist sheath": Object.freeze({ takes: Object.freeze([ONE_TINY]), sheath: true }),
+  // "0 AP to drop item into hand"
+  "wrist sheath (spring)": Object.freeze({ takes: Object.freeze([ONE_TINY]), sheath: true, quick: true }),
+  "parrying scabbard": Object.freeze({ takes: Object.freeze([Object.freeze({ label: "weapon", count: 1, types: Object.freeze(["weapon"]) })]), sheath: true }),
+  "ring, poison": Object.freeze({ takes: Object.freeze([Object.freeze({ label: "dose of poison", count: 1, types: Object.freeze(["consumable"]), traits: /\bpoison\b/i })]) }),
+  "pouch, coin": amount("coins", 50),
+  waterskin: amount("days of water", 1, 0.5),
+  "jar/jug": amount("quarts", 2, 0.5),
+  // Its hundred components are its uses, which casting already spends.
+  "component pouch": Object.freeze({ amount: Object.freeze({ label: "components", max: 100, step: 1, uses: true }) })
 });
+
+const SIZES = Object.freeze(["tiny", "small", "medium", "large", "huge", "gargantuan", "colossal"]);
+
+/**
+ * How big a thing is, as a place in SIZES. A weapon says; gear prints a letter.
+ * "medium" in full is what gear is given when nobody said (rings, rods), so
+ * that and everything with no size at all go by weight.
+ */
+function sizeRank(item) {
+  if (["armour", "shield"].includes(item?.type)) return 2;
+  const said = String((item?.type === "weapon" ? item.system?.size : item?.system?.itemSize) ?? "").trim();
+  if (item?.type === "weapon" || (said && said !== "medium" && said !== "-")) {
+    const at = SIZES.findIndex((s) => s[0] === said[0]?.toLowerCase());
+    if (at >= 0) return at;
+  }
+  const weight = Number(item?.system?.weight ?? 0) / Math.max(1, Number(item?.system?.batchSize ?? 1) || 1);
+  return weight <= 1 ? 0 : weight <= 3 ? 1 : 2;
+}
+
+const fitsKind = (k, item) => (!k.types || k.types.includes(item?.type))
+  && (!k.name || k.name.test(String(item?.name ?? "")))
+  && (!k.traits || k.traits.test(String(item?.system?.traits ?? "")))
+  && (!k.size || sizeRank(item) <= SIZES.indexOf(k.size));
 
 const flagsOf = (item) => item?.flags?.[SYSTEM_ID] ?? {};
 const idOf = (item) => item?.id ?? item?._id ?? null;
@@ -67,24 +114,46 @@ export function itemStashCapacity(item) {
 /**
  * What this item holds, or null if it is not a container.
  *
- * @returns {{lbs: number|null, takes: object[]|null, stash: boolean, set: boolean}|null}
+ * @returns {{lbs: number|null, takes: object[]|null, only: object|null, amount: object|null, stash: boolean, set: boolean, sheath: boolean, quick: boolean}|null}
  */
 export function containerSpec(item) {
-  if (item?.type !== "gear") return null;
+  if (!["gear", "shield"].includes(item?.type)) return null;
+  const plain = { lbs: null, takes: null, only: null, amount: null, stash: false, set: false, sheath: false, quick: false };
   const stash = itemStashCapacity(item);
-  if (stash) return { lbs: stash, takes: null, stash: true, set: false };
+  if (stash) return { ...plain, lbs: stash, stash: true };
   // TWO SACKS HOLD TWICE AS MUCH: one row, a quantity of two.
   const many = Math.max(1, quantityOf(item));
   const set = Number(flagsOf(item)[HOLDS_FLAG]?.lbs ?? 0);
-  if (Number.isFinite(set) && set > 0) return { lbs: set * many, takes: null, stash: false, set: true };
   const name = String(item.name ?? "").trim().toLowerCase();
-  if (!Object.hasOwn(CONTAINERS, name)) return null;
-  const printed = CONTAINERS[name];
+  const printed = Object.hasOwn(CONTAINERS, name) ? CONTAINERS[name] : addedContainer(name);
+  const same = { sheath: Boolean(printed?.sheath), quick: Boolean(printed?.quick) };
+  if (Number.isFinite(set) && set > 0 && !printed?.amount) return { ...plain, ...same, lbs: set * many, set: true };
+  if (!printed) return null;
   return {
+    ...plain, ...same,
+    only: printed.only ?? null,
+    amount: printed.amount ? amountOf(item, printed.amount, many) : null,
     lbs: printed.lbs ? printed.lbs * many : null,
-    takes: printed.takes ? printed.takes.map((k) => ({ ...k, count: k.count * many })) : null,
-    stash: false, set: false
+    takes: printed.takes ? printed.takes.map((k) => ({ ...k, count: k.count * many })) : null
   };
+}
+
+/** What a container of coins or water has in it now, and how much it takes. */
+function amountOf(item, printed, many) {
+  if (printed.uses) {
+    const uses = item.system?.uses ?? {};
+    return { ...printed, max: Math.max(0, Number(uses.max) || 0), value: Math.max(0, Number(uses.value) || 0) };
+  }
+  const max = printed.max * many;
+  return { ...printed, max, value: Math.min(max, Math.max(0, Number(flagsOf(item)[HOLDS_FLAG]?.amount) || 0)) };
+}
+
+/** The update that sets it: to a whole step, between nothing and full. */
+export function amountChanges(item, wanted) {
+  const spec = containerSpec(item)?.amount;
+  if (!spec) return {};
+  const value = Math.min(spec.max, Math.max(0, Math.round((Number(wanted) || 0) / spec.step) * spec.step));
+  return { [spec.uses ? "system.uses.value" : `flags.${SYSTEM_ID}.${HOLDS_FLAG}.amount`]: value };
 }
 
 export const isContainer = (item) => containerSpec(item) !== null;
@@ -149,17 +218,17 @@ const weightWithContents = (item, at) => carriedWeightOf(item) + contentsWeight(
 
 /** The kind of thing this container counts the item as, or null. */
 function kindIn(spec, item) {
-  return spec.takes?.find((k) => k.types.includes(item?.type) && k.name.test(String(item?.name ?? ""))) ?? null;
+  return spec.takes?.find((k) => fitsKind(k, item)) ?? null;
 }
 
 /** How full a counting container is, 1 being full. */
 function shareUsed(spec, container, at, except = null) {
   return contentsOf(container, at).filter((i) => i !== except)
-    .reduce((sum, i) => sum + quantityOf(i) / (kindIn(spec, i)?.count ?? 1), 0);
+    .reduce((sum, i) => sum + quantityOf(i) / ((kindIn(spec, i) ?? spec.takes[0]).count), 0);
 }
 
-/** "arrows", or "bullets or darts". */
-const takesLabel = (spec) => spec.takes.map((k) => k.label).join(" or ");
+/** "arrows", or "bullets or darts"; "one Tiny item". */
+const takesLabel = (spec) => spec.takes.map((k) => (k.count === 1 ? `one ${k.label}` : k.label)).join(" or ");
 
 /**
  * How many of an item will go into a container, and why no more.
@@ -170,8 +239,8 @@ const takesLabel = (spec) => spec.takes.map((k) => k.label).join(" or ");
  * @param {object} item
  * @param {object} container
  * @param {Iterable<object>} items everything the holder has
- * @returns {{can: boolean, fits: number, of: number, reason: string, hard: boolean}}
- *   `can` it all goes in; `hard` no GM's word changes it
+ * @returns {{can: boolean, fits: number, of: number, reason: string, hard: boolean, unfit?: boolean}}
+ *   `can` it all goes in; `hard` no GM's word changes it; `unfit` it is the wrong kind of thing
  */
 export function roomFor(item, container, items) {
   const of = quantityOf(item);
@@ -192,10 +261,12 @@ export function roomFor(item, container, items) {
     return no("a Stash Sack cannot go inside a Stash Sack");
   }
   if (spec.stash && !container.system?.invested) return no(`${container.name} is not invested`);
+  if (spec.amount) return no(`${container.name} holds ${spec.amount.label}, counted on it`);
+  if (spec.only && !fitsKind(spec.only, item)) return { ...no(`${container.name} is for ${spec.only.label}`, false), unfit: true };
 
   if (spec.takes) {
     const fit = kindIn(spec, item);
-    if (!fit) return no(`${container.name} holds ${takesLabel(spec)}`);
+    if (!fit) return { ...no(`${container.name} holds ${takesLabel(spec)}`, spec.takes.some((k) => k.strict)), unfit: true };
     const room = Math.max(0, Math.floor((1 - shareUsed(spec, container, at, item)) * fit.count + 1e-6));
     if (room < of) return no(room ? `${container.name} has room for ${room} more` : `${container.name} is full`, false, room);
   }
@@ -253,6 +324,15 @@ export function flagsToCompare(flags) {
   return copy;
 }
 
+/** Is what this container holds to hand for 0 AP? */
+export const isQuick = (container) => Boolean(containerSpec(container)?.quick);
+
+/** Packed away, and not merely in a sheath: in anything that is not one, however far up. */
+export function packedAway(item, at) {
+  for (let up = at.get(item); up; up = at.get(up)) if (!containerSpec(up)?.sheath) return true;
+  return false;
+}
+
 /** Item data about to be created for somebody else: not in anything. Changes it in place. */
 export function clearInside(data) {
   const own = data?.flags?.[SYSTEM_ID];
@@ -307,7 +387,7 @@ export function containerRows(items) {
     const row = {
       id: idOf(container), name: container.name, img: container.img, depth, parentId,
       quantity: quantityOf(container), equipped: Boolean(container.system?.equipped),
-      stash: spec.stash, invested: Boolean(container.system?.invested),
+      type: container.type, stash: spec.stash, invested: Boolean(container.system?.invested),
       itemIds: inside.filter((i) => !isContainer(i)).map(idOf),
       count,
       countLabel: !count ? "Empty" : count === 1 ? "1 thing" : `${count} things`,
@@ -316,10 +396,14 @@ export function containerRows(items) {
     if (spec.takes) {
       const held = spec.takes.map((k) => ({ k, n: inside.filter((i) => kindIn(spec, i) === k).reduce((sum, i) => sum + quantityOf(i), 0) })).filter((h) => h.n);
       const used = shareUsed(spec, container, at);
-      row.fill = held.length === 1 ? `${held[0].n} of ${held[0].k.count} ${held[0].k.label}`
-        : held.length ? held.map((h) => `${h.n} ${h.k.label}`).join(", ") : `holds ${spec.takes.map((k) => `${k.count} ${k.label}`).join(" or ")}`;
+      const other = inside.filter((i) => !kindIn(spec, i)).length;
+      row.fill = other ? `${inside.length} inside`
+        : held.length === 1 ? `${held[0].n} of ${held[0].k.count} ${held[0].k.label}`
+          : held.length ? held.map((h) => `${h.n} ${h.k.label}`).join(", ") : `holds ${spec.takes.map((k) => `${k.count} ${k.label}`).join(" or ")}`;
       row.pct = Math.min(100, Math.round(used * 100));
       row.over = used > 1 + 1e-6;
+    } else if (spec.amount) {
+      Object.assign(row, { amount: spec.amount, countLabel: "", fill: "", pct: spec.amount.max ? Math.min(100, Math.round((spec.amount.value / spec.amount.max) * 100)) : 0, over: false });
     } else {
       row.fill = spec.lbs === null ? `${round(weight)} lb` : `${round(weight)} of ${spec.lbs.toLocaleString("en-GB")} lb`;
       row.pct = spec.lbs === null ? null : Math.min(100, Math.round((weight / spec.lbs) * 100));

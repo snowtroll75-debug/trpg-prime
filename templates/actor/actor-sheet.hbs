@@ -2586,7 +2586,7 @@
                   </button>
                 </div>
                 <span>{{box.countLabel}}</span>
-                <span class="container-fill{{#if box.over}} over{{/if}}"{{#if box.over}} data-tooltip="More than it holds"{{/if}}>{{box.fill}}{{#unless (eq box.pct null)}}<span class="container-bar"><span style="width: {{box.pct}}%"></span></span>{{/unless}}</span>
+                <span class="container-fill{{#if box.over}} over{{/if}}"{{#if box.over}} data-tooltip="More than it holds"{{/if}}>{{#if box.amount}}<label class="container-amount"><input type="number" data-container-amount="{{box.id}}" value="{{box.amount.value}}" min="0" max="{{box.amount.max}}" step="{{box.amount.step}}" aria-label="How much is in the {{box.name}}"> of {{box.amount.max}} {{box.amount.label}}</label>{{/if}}{{box.fill}}{{#unless (eq box.pct null)}}<span class="container-bar"><span style="width: {{box.pct}}%"></span></span>{{/unless}}</span>
                 <span>{{box.totalWeight}}</span>
                 <div class="item-controls">
                   <button type="button" data-action="toggleItemStowed" data-tooltip="{{#if box.parentId}}Take it out{{else}}Put it in another container{{/if}}">
@@ -2820,6 +2820,11 @@
                   <span>
                     <strong>{{item.name}}</strong>
                     <small class="charge-line{{#if item.chargedEmpty}} charge-empty{{/if}}" data-tooltip="Power points held by the item — regains {{item.chargedRecharge}} per day while invested (Chapter 11)">{{item.chargedPP}}/{{item.chargedMaxPP}} PP · regains {{item.chargedRecharge}}/day</small>
+                  </span>
+                {{else if item.bookLine}}
+                  <span>
+                    <strong>{{item.name}}</strong>
+                    <small class="book-line" data-tooltip="{{item.bookTip}}">{{item.bookLine}}</small>
                   </span>
                 {{else}}
                   <strong>{{item.name}}</strong>

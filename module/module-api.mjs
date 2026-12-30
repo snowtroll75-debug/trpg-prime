@@ -41,6 +41,7 @@
  * silently ignored, so a clash is visible in the console at startup.
  */
 
+import { registerContainer as addContainer } from "./container-registry.mjs";
 import { normaliseCreateRoute as createRouteNormaliser } from "./create-crafting.mjs";
 // Pure, and imports only the pure dice helper (3.684.0, G1).
 import { normaliseMetamagicSpec } from "./magic/module-metamagic.mjs";
@@ -2370,6 +2371,16 @@ export function registerFumbleModifier(key, modify, moduleId = null) {
 
 export function registeredFumbleModifiers() {
   return Array.from(registry.fumbleModifiers?.entries?.() ?? []).map(([key, modify]) => ({ key, modify }));
+}
+
+/**
+ * A CONTAINER BY NAME (3.721.132, R-0210): a sourcebook's satchel, case or
+ * reliquary. What `spec` may say is at the top of containers.mjs.
+ */
+export function registerContainer(name, spec, moduleId = null) {
+  if (!addContainer(name, spec)) { problem(`registerContainer: "${name}" needs a name and a spec with lbs, takes or amount`); return false; }
+  noteContributor(moduleId);
+  return true;
 }
 
 /**

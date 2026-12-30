@@ -2512,6 +2512,18 @@
     font-weight: 700;
   }
 
+  .trg-prime .container-amount {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .trg-prime .container-amount input {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 22px;
+  }
+
   .trg-prime .container-choice {
     display: flex;
     gap: 8px;

@@ -14,7 +14,7 @@ const MUTATIONS = [
   { file: CT, name: "a thing in use stays inside", from: "holder !== item && !item.system?.equipped &&", to: "holder !== item &&", breaks: "B2" },
   { file: CT, name: "old stowed things go nowhere", from: "  if (old.length) {", to: "  if (false) {", breaks: "B4" },
   { file: CT, name: "a stack goes in or not, never part", from: "(inner || !each ? 0 : Math", to: "(true ? 0 : Math", breaks: "C2" },
-  { file: CT, name: "a quiver takes anything", from: "    if (!fit) return no(", to: "    if (false) return no(", breaks: "C3" },
+  { file: CT, name: "a quiver takes anything", from: "    if (!fit) return { ...no(", to: "    if (false) return { ...no(", breaks: "C3" },
   { file: CT, name: "the container around it is not asked", from: "  for (let next = at.get(container); next; next", to: "  for (let next = null; next; next", breaks: "C6" },
   { file: CT, name: "what is in a bag weighs nothing going in", from: "  const inner = contentsWeight(item, at);", to: "  const inner = 0;", breaks: "C7" },
   { file: CT, name: "a sack in a sack", from: "  if (up.some((c) => itemStashCapacity(c)) &&", to: "  if (false &&", breaks: "C8" },

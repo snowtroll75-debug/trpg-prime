@@ -254,7 +254,7 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // WHAT IT HOLDS (3.721.131, R-0209): the GM's figure, over the printed one.
     // Not on a Stash Sack, whose capacity is its own; a player sees it on a
     // container only.
-    if (context.isGear && !itemStashCapacity(this.item) && (game.user.isGM || isContainer(this.item))) {
+    if (context.isGear && !itemStashCapacity(this.item) && !containerSpec(this.item)?.amount && (game.user.isGM || isContainer(this.item))) {
       const own = containerSpec(this.item);
       context.holds = {
         isGM: game.user.isGM,

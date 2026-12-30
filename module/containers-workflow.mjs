@@ -13,7 +13,7 @@
  */
 import { actorInCombat } from "./combat/action-points-workflow.mjs";
 import {
-  allContentsOf, clearInside, containerRows, containerSpec, containersFor, contentsOf, insideChanges, leaveChanges, placement, roomFor
+  allContentsOf, amountChanges, clearInside, containerRows, containerSpec, containersFor, contentsOf, insideChanges, isQuick, leaveChanges, placement, roomFor
 } from "./containers.mjs";
 import { isStackable, stackFingerprint } from "./item-stacking.mjs";
 
@@ -28,12 +28,12 @@ const ask = (title, content, buttons) => DialogV2.wait({
 }).then((answer) => (answer === "cancel" ? null : answer));
 
 /** Write the change, as an Interact when the holder is fighting. Answers whether it was made. */
-async function change(actor, item, changes, line) {
+async function change(actor, item, changes, line, free = false) {
   const made = () => {
     const now = actor.items.get(item.id);
     return Object.entries(changes).every(([key, value]) => foundry.utils.getProperty(now ?? {}, key) === value);
   };
-  if (game.combat?.started && actorInCombat(actor)) {
+  if (!free && game.combat?.started && actorInCombat(actor)) {
     let act = true;
     if (game.user?.isGM) {
       const how = await ask(`${item.name}: in Combat`, `<p>${line} During combat that is an action.</p>`, [
@@ -116,7 +116,7 @@ async function takeOut(actor, item) {
   const at = placement(actor.items);
   const container = at.get(item);
   if (!actor.isOwner || !container) return false;
-  if (!await change(actor, item, leaveChanges(item), `${esc(actor.name)} takes ${esc(item.name)} out of the ${esc(container.name)}.`)) return false;
+  if (!await change(actor, item, leaveChanges(item), `${esc(actor.name)} takes ${esc(item.name)} out of the ${esc(container.name)}.`, isQuick(container))) return false;
   await join(actor, item, Array.from(actor.items).filter((i) => i.type === item.type && !i.system?.equipped && !placement(actor.items).has(i)));
   return true;
 }
@@ -129,7 +129,7 @@ export async function toggleInside(actor, item) {
     return false;
   }
   const isGM = game.user.isGM === true;
-  const choices = containersFor(item, actor.items).filter(({ room }) => isGM || room.fits > 0);
+  const choices = containersFor(item, actor.items).filter(({ room }) => !room.unfit && (isGM || room.fits > 0));
   if (!choices.length) {
     ui.notifications.warn(`${actor.name} has nothing with room for ${item.name}.`);
     return false;
@@ -187,6 +187,17 @@ export async function dropInside(actor, item, target) {
     return true;
   }
   return false;
+}
+
+/** The number box of a coin pouch or a waterskin. It has no name, so the sheet's own save passes it by. */
+export function wireAmounts(root, actor) {
+  for (const input of root?.querySelectorAll?.("[data-container-amount]") ?? []) {
+    input.addEventListener("change", async (event) => {
+      event.stopPropagation();
+      const item = actor.items.get(input.dataset.containerAmount);
+      if (item && actor.isOwner) await item.update(amountChanges(item, input.value));
+    });
+  }
 }
 
 /**

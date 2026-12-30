@@ -10,6 +10,7 @@
  * changes nothing in hand.
  */
 
+import { isQuick, placement } from "../containers.mjs";
 import { actorInCombat } from "./action-points-workflow.mjs";
 import { GRIP_CHANGED_FLAG, gripChangeIsFree, heldChangeIsAction, drawChanges, regripChange } from "./held-change.mjs";
 import { asRegripped, gripChangeCandidates, gripChangeLabel, gripName } from "./grip-change.mjs";
@@ -34,6 +35,13 @@ export async function heldChangeInCombat(actor, item, { equip, grip = null } = {
     actorSize: actor?.system?.identity?.size ?? "medium"
   });
   if (!isAction) return { handled: false, changed: false };
+  // "0 AP to drop item into hand" (3.721.132, R-0210): the spring Wrist Sheath
+  // and a sourcebook's like it. No Interact, so nothing provokes.
+  const from = equip ? placement(actor.items).get(item) : null;
+  if (from && isQuick(from)) {
+    ui.notifications.info(`${item.name} comes to hand from the ${from.name} for 0 AP.`);
+    return { handled: false, changed: false };
+  }
 
   const { DialogV2 } = foundry.applications.api;
   // A GM'S CORRECTION COSTS NOTHING (Graham's ruling): asked, not assumed.

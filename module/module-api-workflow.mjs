@@ -52,7 +52,7 @@ import {
   registerSpellCheckGate,
   registerCastingDCRule,
   registerCastSurcharge, registerReleasePath, registerWeaponTraitRule, registerGripChangeRule,
-  registerWeaponRefusal, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerChaosRules, registerLevelRule, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
+  registerWeaponRefusal, registerContainer, registerForcedMoveReaction, registerReloadStep, registerFumbleTable, registerChaosRules, registerLevelRule, registerCastRefusal, registerCastTargetRefusal, registerDeferredTeleport, registerCastDegreeRemap, registerResonanceSuppressor, registerEffectSuppressor, registerHighMagicRules,
   registerRitualRules, registerCastOption, registerCastItemOption, registerMaterial, registerDispelModifier,
   registerCastCapModifier, registerSpecialistAccess, registerFamiliarModifier, registerPPGrant,
   registerCheckReaction, registerDamageReaction, registerStrikeSecondaryOffer, registerCastReaction, registerCriticalReaction, registerReactionStep,
@@ -210,6 +210,8 @@ export function buildModuleApi() {
     // FIREARMS (3.721.28; Echoes of Steel Block 10b): a weapon that may not be
     // fired or reloaded, what a reload put in it, and a fumble table of its own.
     registerWeaponRefusal: (key, refuse, moduleId) => registerWeaponRefusal(key, refuse, moduleId),
+    // 3.721.132 (R-0210): a sourcebook's bags, cases and reliquaries, by name.
+    registerContainer: (name, spec, moduleId) => registerContainer(name, spec, moduleId),
     // 3.721.33 (Echoes of Steel Block 13, seam C2): Brace Against.
     registerForcedMoveReaction: (key, react, moduleId) => registerForcedMoveReaction(key, react, moduleId),
     registerReloadStep: (key, step, moduleId) => registerReloadStep(key, step, moduleId),

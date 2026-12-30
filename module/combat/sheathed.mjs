@@ -8,12 +8,12 @@
  *
  * Graham's ruling B7-5: a sword is sheathed when you CARRY a weapon of the
  * Sword group that you are NOT WIELDING — on you (quantity at least 1),
- * not equipped, and not packed away in a container (containers.mjs).
+ * not equipped, and not packed away in a container that is not a sheath (containers.mjs).
  * Natural attacks are never sheathed. The system has no scabbard; this is
  * the state its two flags can say.
  */
 
-import { placement } from "../containers.mjs";
+import { packedAway, placement } from "../containers.mjs";
 import { weaponGroupsOf, inWeaponGroup } from "../weapon-groups.mjs";
 
 const lower = (v) => String(v ?? "").trim().toLowerCase();
@@ -33,7 +33,7 @@ export function sheathedWeapons(items = [], group = "") {
     && !item.system?.natural
     && !item.system?.equipped
     && !item.system?.stowed
-    && !packed.has(item)
+    && !packedAway(item, packed)
     && Number(item.system?.quantity ?? 1) > 0
     && (!g || inWeaponGroup(item.system?.group, g)));
 }

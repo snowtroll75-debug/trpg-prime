@@ -31,11 +31,11 @@ const can = (item, box, all) => { const r = C.roomFor(item, box, all); return [r
 {
   const names = ["Backpack", "Saddlebags", "Sack", "Chest, Small", "Chest, Large", "Quiver", "Crossbow Bolt case", "Pouch, Ammo"];
   ok("A1 the core's eight ordinary containers", names.every((name) => C.isContainer(gear(name))) && !C.isContainer(gear("Rope, Hemp")) && !C.isContainer(it("Sack", "weapon")));
-  eq("A2 the printed weights; two Sacks hold twice as much", [C.containerSpec(gear("Sack")).lbs, C.containerSpec(gear("Chest, Large")).lbs, C.containerSpec(gear("Backpack")).lbs, C.containerSpec(gear("Sack", 0, "", { quantity: 2 })).lbs], [25, 300, null, 50]);
+  eq("A2 the printed weights; two Sacks hold twice as much", [C.containerSpec(gear("Sack")).lbs, C.containerSpec(gear("Chest, Large")).lbs, C.containerSpec(gear("Backpack")).lbs, C.containerSpec(gear("Sack", 0, "", { quantity: 2 })).lbs], [25, 300, 50, 50]);
   const limited = it("Backpack", "gear", {}, "", { holds: { lbs: 40 } });
   const box = it("Dwarven Strongbox", "gear", {}, "", { holds: { lbs: 60 } });
   eq("A3 a GM's figure limits a Backpack, and makes a container of other gear", [C.containerSpec(limited).lbs, C.containerSpec(box).lbs], [40, 60]);
-  eq("A4 a blank or zero figure is no figure", [C.containerSpec(it("Backpack", "gear", {}, "", { holds: { lbs: null } })).lbs, C.isContainer(it("Rope", "gear", {}, "", { holds: { lbs: 0 } }))], [null, false]);
+  eq("A4 a blank or zero figure is no figure", [C.containerSpec(it("Backpack", "gear", {}, "", { holds: { lbs: null } })).lbs, C.isContainer(it("Rope", "gear", {}, "", { holds: { lbs: 0 } }))], [50, false]);
 }
 /* B — where things are */
 {
@@ -83,7 +83,7 @@ const can = (item, box, all) => { const r = C.roomFor(item, box, all); return [r
 {
   const pack = gear("Backpack", 3); const quiver = gear("Quiver", 1, pack); const a = arrows(14, quiver); const rope = gear("Rope", 5, pack);
   const rows = C.containerRows([pack, quiver, a, rope]);
-  eq("E1 a container is followed by those in it", rows.map((r) => [r.name, r.depth, r.count, r.fill, r.pct, r.totalWeight]), [["Backpack", 0, 3, "8.1 lb", null, 11.1], ["Quiver", 1, 1, "14 of 20 arrows", 70, 3.1]]);
+  eq("E1 a container is followed by those in it", rows.map((r) => [r.name, r.depth, r.count, r.fill, r.pct, r.totalWeight]), [["Backpack", 0, 3, "8.1 of 50 lb", 16, 11.1], ["Quiver", 1, 1, "14 of 20 arrows", 70, 3.1]]);
   eq("E1b and says how many things are in it", rows.map((r) => r.countLabel), ["3 things", "1 thing"]);
   eq("E2 what is directly inside, containers apart", rows.map((r) => r.itemIds), [[rope.id], [a.id]]);
   const sack = gear("Sack"); eq("E3 one with too much in it is marked", C.containerRows([sack, gear("Anvil", 30, sack)]).map((r) => [r.over, r.fill]), [[true, "30 of 25 lb"]]);
