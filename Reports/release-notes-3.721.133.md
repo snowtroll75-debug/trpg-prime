@@ -9,4 +9,4 @@
 
 ## Live
 
-Not yet tried.
+Test world, 30 December 2026, on a temporary character since deleted, by clicking the box button. A Stash Sack at 65 of 50 lb: listed with "no room", open to a GM and greyed out in the player's view (tried by telling the page it was not a GM, not by a player signing in). Uninvested: greyed out for a GM too. With room: listed first, chosen, and the rope went in. As the only container: straight in. A map that weighs nothing went into the full sack.
