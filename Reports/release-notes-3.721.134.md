@@ -6,4 +6,4 @@
 
 ## Live
 
-Not yet tried.
+Test world, 30 December 2026, with Echoes of Steel 0.22.12, on a temporary character since deleted: BDB 6, Iron Hide, expert Lightweight Full Leather. Before the update Pain Resistance and Unhindered Motion were off, as reported. Opening the world on the new version switched both on: DR 6 at Wisdom 0. Wisdom raised to 2 with the armour on: DR 8. Without Lightweight: both off, DR 4; with it again, 8. Armour off: 6.
