@@ -199,6 +199,7 @@ import { aurasOf } from "../creature-auras.mjs";
 import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
 import { parseGrantList } from "../grants.mjs";
 import { spellBookSpells } from "../magic/spellbook.mjs";
+import { customBookSpells, isCustomSpellbook } from "../magic/custom-spellbook.mjs";
 
 /** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
 function alchemicalUseVerb(section) {
@@ -1829,6 +1830,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         row.hasFormulae = /\bstores formulae\b/i.test(String(item.system?.traits ?? ""));
         // WHAT A BOOK HOLDS (3.721.132, R-0210): how many on its row, which in the tooltip.
         const written = row.hasFormulae ? parseGrantList(item.system?.formulae)
+          : isCustomSpellbook(item) ? customBookSpells(item).map((s) => s.name)
           : item.system?.spellbookContainer ? spellBookSpells(this.actor).map((s) => s.name) : null;
         if (written) {
           row.bookLine = row.hasFormulae ? `${written.length} of ${FORMULA_BOOK_CAPACITY} formulae` : `${written.length} spell${written.length === 1 ? "" : "s"}`;

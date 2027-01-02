@@ -2,6 +2,13 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.137 — 2 January 2027: the Custom Spellbook
+
+Full notes in `Reports/release-notes-3.721.137.md` (R-0215).
+
+- **A new item, the Custom Spellbook** (Graham, 2 January 2027), in the gear compendium. It is written in one tradition (Arcane, Divinity, Ethereal or Verdant) or in High Magic, which takes them all.
+- **Its spells cannot be memorised.** They can be learned from it into a caster's own spell book with Learn a Spell, if the spell is of their tradition.
+
 ## 3.721.136 — 30 December 2026: an Export to PDF button
 
 Full notes in `Reports/release-notes-3.721.136.md` (R-0214).

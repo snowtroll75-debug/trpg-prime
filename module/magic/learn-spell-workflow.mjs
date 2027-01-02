@@ -37,6 +37,7 @@ import {
   bookTraditionLabel,
   learnSpellRoute
 } from "./arcanist-book.mjs";
+import { asIndexEntry, customBookSpells, isCustomSpellbook } from "./custom-spellbook.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 import { castingDerives } from "../creature-ability-rules.mjs";
@@ -110,6 +111,60 @@ export function learnSpellEligible(actor) {
   return routeFor(actor).kind !== null;
 }
 
+/** The traditions this caster learns in: "any", a list, or null. */
+export function learningRule(actor) {
+  const route = routeFor(actor);
+  if (route.kind === "archetype") return [String(route.book.tradition ?? "").trim().toLowerCase()];
+  return actorPickRule(actor, castingDerives(Array.from(actor.items ?? [])).traditions);
+}
+
+/**
+ * Why this caster cannot learn this spell now, or "" if they can
+ * (3.721.137, R-0215). `eligibilityFor` decides; this puts words to its no.
+ */
+export function learnRefusal(actor, entry) {
+  if (!learnSpellEligible(actor)) return `${actor?.name ?? "This character"} keeps no spell book to learn it into.`;
+  if (eligibilityFor(actor)(entry)) return "";
+  if (alreadyKnownSpell(ownedEntryIds(actor), entry)) return "Already known.";
+  if (!pickAllowed(learningRule(actor), entry.system?.tradition)) return "Not of your tradition.";
+  return "Above the PP you can cast.";
+}
+
+/** The Custom Spellbooks carried that hold something to learn (R-0215). */
+function learnableBooks(actor) {
+  const eligible = eligibilityFor(actor);
+  return Array.from(actor.items ?? []).filter(isCustomSpellbook)
+    .map((book) => ({ book, spells: customBookSpells(book).filter((s) => eligible(asIndexEntry(s))) }))
+    .filter((entry) => entry.spells.length);
+}
+
+/**
+ * Asked only of someone carrying such a book: learn from it, or from anything
+ * else. Answers the book's entry, "other", or null when cancelled.
+ */
+async function promptBook(books) {
+  const esc = foundry.utils.escapeHTML ?? ((t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`));
+  const options = books.map(({ book, spells }) =>
+    `<option value="${book.id}">${esc(book.name)} (${spells.length} you can learn)</option>`).join("");
+  const chosen = await DialogV2.wait({
+    window: { title: "Learn a Spell — from what?", icon: "fa-solid fa-book" },
+    classes: ["trg-prime"],
+    position: { width: 380 },
+    content: `<div class="trg-prime trg-check-dialog"><div class="form-group stacked">
+      <label>Where are you learning it from?</label>
+      <select name="bookId">${options}<option value="other">Another book, a scroll or a teacher</option></select>
+    </div></div>`,
+    buttons: [
+      { action: "ok", label: "Continue", icon: "fa-solid fa-check", default: true,
+        callback: (event, button) => (button.form ?? button.closest("form")).elements.bookId.value },
+      { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  });
+  if (!chosen || chosen === "cancel") return null;
+  return chosen === "other" ? "other" : books.find(({ book }) => book.id === chosen) ?? null;
+}
+
 async function promptSource() {
   const options = Object.values(LEARN_SPELL_SOURCES)
     .map((source) => `<option value="${source.key}">${source.label}</option>`)
@@ -148,30 +203,50 @@ async function promptSource() {
  * override and the post-roll application both need, or null if either
  * step was cancelled.
  *
+ * FROM A CUSTOM SPELLBOOK (3.721.137, R-0215): the list is what the book holds
+ * and this caster can learn, and the source is a spellbook, so it is not asked.
+ *
  * @param {Actor} actor
+ * @param {{bookId: string, spellId: string}|null} [learnFrom] The book and the
+ *   spell already chosen, by the Learn button on the book's own sheet.
  * @returns {Promise<{spellId: string, spellName: string, ppCost: number,
  *   sourceKey: string, cost: {gp: number, dc: number},
  *   hours: number}|null>}
  */
-export async function promptLearnSpellSetup(actor) {
+export async function promptLearnSpellSetup(actor, learnFrom = null) {
+  const books = learnableBooks(actor);
+  let from = null;
+  if (learnFrom) {
+    from = books.find(({ book }) => book.id === learnFrom.bookId) ?? null;
+    if (!from?.spells.some((s) => s.id === learnFrom.spellId)) return null;
+  } else if (books.length) {
+    from = await promptBook(books);
+    if (!from) return null;
+    if (from === "other") from = null;
+  }
   const route = routeFor(actor);
   const tradition = route.kind === "archetype"
     ? bookTraditionLabel(route.book).toLowerCase()
     : String(actor.system?.magic?.tradition ?? "");
   const casterLevel = Number(actor.system?.magic?.casterLevelValue ?? 0);
-  const picked = await pickFromPack("spells", {
-    title: `Learn a Spell — any ${tradition || "tradition"} spell of PP ${casterLevel + 1} or less (your castable maximum)`,
+  const eligible = eligibilityFor(actor);
+  const written = from ? new Set(from.spells.map((s) => s.id)) : null;
+  const picked = learnFrom ? { itemId: learnFrom.spellId } : await pickFromPack("spells", {
+    title: from ? `Learn a Spell — from ${from.book.name}` : `Learn a Spell — any ${tradition || "tradition"} spell of PP ${casterLevel + 1} or less (your castable maximum)`,
     fields: ["system.tradition", "system.ppCost", "system.specialist"],
-    filter: eligibilityFor(actor),
+    filter: written ? (entry) => written.has(String(entry._id)) && eligible(entry) : eligible,
     emptyMessage: "No spells in the pack are within your castable maximum — spells already in your book are not listed."
   });
   if (!picked) return null;
 
   const pack = contentPack("spells");
   const document = await pack?.getDocument(picked.itemId);
-  if (!document) return null;
+  if (!document) {
+    ui.notifications.warn("Learn a Spell: that spell's compendium is not available. Is its sourcebook turned on?");
+    return null;
+  }
 
-  const sourceKey = await promptSource();
+  const sourceKey = from ? "spellbook" : await promptSource();
   if (!sourceKey) return null;
 
   const ppCost = Number(document.system?.ppCost ?? 0);

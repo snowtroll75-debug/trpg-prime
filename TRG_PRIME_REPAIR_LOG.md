@@ -8,6 +8,11 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0215 — The Custom Spellbook (3.721.137)
+
+- **Asked for by Graham**, 2 January 2027: a book that spells of one tradition (or all, if High Magic) can be added to, never memorised from, and learned from with Learn a Spell.
+- **How:** its spells are a list on the book, `flags.trg-prime.customSpellbook`, not items on its owner as the Spellbook's are, so memorising never sees them and they go with the book. `custom-spellbook.mjs` (rules), `custom-spellbook-workflow.mjs` (windows). `resolveAction` takes `learnFrom`.
+
 ## R-0214 — An Export to PDF button (3.721.136)
 
 - **Asked for by Graham**, 30 December 2026, who could not find the macro: "Yes please".

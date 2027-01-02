@@ -439,7 +439,7 @@
           <label><span>Hands Required</span><input type="number" name="system.heldHands" value="{{system.heldHands}}" min="0" max="2" data-tooltip="How many hands this item needs while equipped/in use — 0 if it doesn't need a hand at all (most gear)."></label>
         </div>
         <label class="wide-field"><span>Formulae</span><input type="text" name="system.formulae" value="{{system.formulae}}" data-tooltip="Chapter 6, Item Formulas — use the Add Formula button on the actor sheet to purchase and add a new one automatically, or edit this list directly."></label>
-        <label class="checkbox-field"><span>Spell Book Container</span><input type="checkbox" name="system.spellbookContainer" {{checked system.spellbookContainer}} data-tooltip="This gear item IS a spell book — its own sheet grows a slot ladder and offers Add to Book. The core's Spellbook ships with this set; companion modules may add their own books."></label>
+        {{#unless customBook}}<label class="checkbox-field"><span>Spell Book Container</span><input type="checkbox" name="system.spellbookContainer" {{checked system.spellbookContainer}} data-tooltip="This gear item IS a spell book — its own sheet grows a slot ladder and offers Add to Book. The core's Spellbook ships with this set; companion modules may add their own books."></label>{{/unless}}
       </article>
     {{/if}}
 
@@ -456,6 +456,53 @@
         {{/if}}
         {{#if runestone.cracked}}
           <p class="hint"><i class="fa-solid fa-heart-crack"></i> Cracked by a Transfer Runes Partial: it can never store a rune again{{#if system.runes}}, though the rune it holds can still be transferred off{{/if}}.</p>
+        {{/if}}
+      </article>
+    {{/if}}
+
+    {{!-- THE CUSTOM SPELLBOOK (3.721.137, R-0215). --}}
+    {{#if customBook}}
+      <article class="ornate-card custom-book-card">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Learn from it — it cannot be memorised from</span>
+            <h2>Written Spells</h2>
+          </div>
+          {{#if editable}}{{#if customBook.tradition}}
+          <div class="heading-actions">
+            <button type="button" class="gold-button" data-action="addToCustomBook"
+              data-tooltip="Write spells of the book's tradition in it, of any PP. You can also drag them here.{{#unless customBook.isGM}} The GM is asked first.{{/unless}}">
+              <i class="fa-solid fa-book-medical"></i> Add Spells
+            </button>
+          </div>
+          {{/if}}{{/if}}
+        </div>
+        <label class="wide-field"><span>Tradition</span>
+          <select name="flags.trg-prime.customSpellbook.tradition" data-tooltip="What may be written in the book. A tradition is greyed out when a spell already in the book does not belong to it.">
+            {{#unless customBook.tradition}}<option value="" selected>Choose a tradition</option>{{/unless}}
+            {{#each customBook.choices as |choice|}}
+            <option value="{{choice.value}}"{{#if choice.selected}} selected{{/if}}{{#if choice.disabled}} disabled{{/if}}>{{choice.label}}</option>
+            {{/each}}
+          </select>
+        </label>
+        {{#if customBook.spells.length}}
+        <div class="item-list-header custom-book-row">
+          <span>Spell</span><span>Tradition</span><span>PP</span><span>Learn</span><span></span>
+        </div>
+        {{#each customBook.spells as |spell|}}
+        <div class="item-row custom-book-row" data-spell-id="{{spell.id}}" data-spell-uuid="{{spell.uuid}}">
+          <button type="button" class="item-name" data-action="openCustomBookSpell" data-tooltip="Read this spell.">
+            <img src="{{spell.img}}" alt=""><span><strong>{{spell.name}}</strong></span>
+          </button>
+          <span>{{spell.traditionLabel}}</span>
+          <span>{{spell.ppCost}}</span>
+          <span>{{#if spell.learnable}}{{#if @root.editable}}<button type="button" class="gold-button" data-action="learnFromCustomBook"
+            data-tooltip="Learn a Spell from this book: +2 item bonus, and the worst result is a Failure. The time and materials are as usual, and the spell stays in this book.">Learn</button>{{/if}}{{else if spell.refusal}}<em>{{spell.refusal}}</em>{{else}}—{{/if}}</span>
+          <span class="item-controls">{{#if @root.editable}}<button type="button" data-action="removeFromCustomBook" aria-label="Remove {{spell.name}} from the book" data-tooltip="Remove from the book"><i class="fa-solid fa-trash"></i></button>{{/if}}</span>
+        </div>
+        {{/each}}
+        {{else}}
+        <p class="hint">{{#if customBook.tradition}}Nothing is written in it yet.{{else}}Choose a tradition, then add spells.{{/if}}</p>
         {{/if}}
       </article>
     {{/if}}

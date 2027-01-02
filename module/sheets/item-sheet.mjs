@@ -19,6 +19,10 @@ import { useRuneAction } from "../rune-actions-workflow.mjs";
 import { openSpellBookPick, spellBookContext } from "../magic/spellbook-workflow.mjs";
 import { isFreeBookSpell, spellBookSpells } from "../magic/spellbook.mjs";
 import { openFreeSpellPick } from "../magic/spellbook-free-workflow.mjs";
+import { isCustomSpellbook } from "../magic/custom-spellbook.mjs";
+import {
+  customBookContext, dropOnCustomBook, learnFromCustomBook, openCustomBookPick, removeFromCustomBook
+} from "../magic/custom-spellbook-workflow.mjs";
 import { spellListFilterOptions, wireSpellListFilters } from "./list-filters.mjs";
 import { itemRequiredHands } from "../held-items.mjs";
 import { richTextFields } from "../description-html.mjs";
@@ -122,7 +126,11 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addFreeSpellToBook: TRGItemSheet.addFreeSpellToBook,
       pickArchetypeCantrip: TRGItemSheet.pickArchetypeCantrip,
       addArchetypeBookSpell: TRGItemSheet.addArchetypeBookSpell,
-      openBookSpell: TRGItemSheet.openBookSpell
+      openBookSpell: TRGItemSheet.openBookSpell,
+      addToCustomBook: TRGItemSheet.addToCustomBook,
+      learnFromCustomBook: TRGItemSheet.learnFromCustomBook,
+      removeFromCustomBook: TRGItemSheet.removeFromCustomBook,
+      openCustomBookSpell: TRGItemSheet.openCustomBookSpell
     }
   };
 
@@ -332,6 +340,8 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       context.twoBooks = sections.twoBooks;
       context.showClassCard = sections.showClassCard;
     }
+    // THE CUSTOM SPELLBOOK (3.721.137, R-0215): its spells are its own.
+    context.customBook = isCustomSpellbook(this.item) ? customBookContext(this.item) : null;
     context.isConsumable = this.item.type === "consumable";
     if (context.isConsumable) {
       // WHICH SPELL DOES THIS RELEASE (3.310.0). The builder writes this
@@ -485,6 +495,15 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         { select: ".spell-filter-pp", data: "pp" }
       ]
     });
+    const book = this.element.querySelector(".custom-book-card");
+    if (book && this.isEditable) {
+      book.addEventListener("dragover", (event) => event.preventDefault());
+      book.addEventListener("drop", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        return dropOnCustomBook(this.item, foundry.applications.ux.TextEditor.implementation.getDragEventData(event));
+      });
+    }
   }
 
   /** Opens Foundry's own file picker to change the item's icon. */
@@ -667,6 +686,26 @@ export class TRGItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (!owner) return;
     const { addFreeBookSpell } = await import("../magic/archetype-casting-workflow.mjs");
     return addFreeBookSpell(owner, target?.dataset?.source);
+  }
+
+  static async addToCustomBook() {
+    return openCustomBookPick(this.item);
+  }
+
+  static async learnFromCustomBook(event, target) {
+    return learnFromCustomBook(this.item, target.closest("[data-spell-id]")?.dataset.spellId);
+  }
+
+  static async removeFromCustomBook(event, target) {
+    return removeFromCustomBook(this.item, target.closest("[data-spell-id]")?.dataset.spellId);
+  }
+
+  /** A spell in a Custom Spellbook, opened from its compendium to read. */
+  static async openCustomBookSpell(event, target) {
+    const uuid = target.closest("[data-spell-uuid]")?.dataset.spellUuid;
+    const spell = uuid ? await fromUuid(uuid) : null;
+    if (!spell) return ui.notifications.warn("That spell's compendium is not available. Is its sourcebook turned on?");
+    return spell.sheet.render(true);
   }
 
   static async openBookSpell(event, target) {

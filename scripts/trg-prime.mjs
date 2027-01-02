@@ -60,6 +60,7 @@ import { registerSustainInterruptHooks } from "../module/magic/sustain-workflow.
 // A held Power Crystal's points are DERIVED into the pool (3.594.0); these
 // hooks are only what keeps the item and that arithmetic in step.
 import { registerConjuredItemHooks } from "../module/magic/conjured-item-workflow.mjs";
+import { registerCustomSpellbookHooks } from "../module/magic/custom-spellbook-workflow.mjs";
 import { registerPowerCrystalHooks } from "../module/magic/power-crystal-workflow.mjs";
 import {
   controlSummary, registerControlRegisterCardListeners, releaseControlled
@@ -277,6 +278,7 @@ Hooks.once("init", () => {
   // A cast held open by extra casting time, and the damage that ends it.
   registerPendingCastHooks();
   registerPowerCrystalHooks();
+  registerCustomSpellbookHooks();
   registerConjuredItemHooks();
   registerPendingCastCardListeners();
   // AND THE SAME BLOW AGAINST A SPELL ALREADY RUNNING (3.585.0, page

@@ -1516,6 +1516,9 @@ export async function resolveAction(actor, action, {
   // `{ item, piece, equip }` for a piece's Interact, `{ item, pay }` for a
   // turn's payment on a suit. Applied once the action is taken and paid for.
   armourChange = null,
+  // THE BOOK AND SPELL ALREADY CHOSEN FOR LEARN A SPELL (3.721.137, R-0215):
+  // `{ bookId, spellId }`, from the Learn button on a Custom Spellbook.
+  learnFrom = null,
   // ONE ROLL AGAINST SEVERAL CREATURES (3.669.0; Inner Tempest's Spirit Roar:
   // "Make a single Demoralise check and compare the result against the Level
   // DC of each enemy within the area … as though you had used Demoralise
@@ -2137,7 +2140,7 @@ export async function resolveAction(actor, action, {
       return null;
     }
     if (skipDialog(event)) return null; // setup needs the dialog
-    learnSpellSetup = await promptLearnSpellSetup(actor);
+    learnSpellSetup = await promptLearnSpellSetup(actor, learnFrom);
     if (!learnSpellSetup) return null;
   }
 

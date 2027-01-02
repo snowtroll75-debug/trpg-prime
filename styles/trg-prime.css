@@ -2749,6 +2749,11 @@
       70px;                   /* prepared */
   }
 
+  /* The Custom Spellbook's own list (3.721.137, R-0215). */
+  .trg-prime .custom-book-row {
+    grid-template-columns: minmax(150px, 1.5fr) 0.9fr 36px minmax(90px, 0.9fr) 34px;
+  }
+
   .trg-prime .prepared-state {
     color: var(--trg-green);
     text-align: center;
