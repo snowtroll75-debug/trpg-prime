@@ -352,8 +352,8 @@ function caster(items) {
 
 /* ================================================================== Z */
 equal("Z1 the version is 3.690.0, and the download names it", [sys.version, sys.download],
-  ["3.721.137", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.137/trg-prime.zip"]);
-equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.137");
+  ["3.721.138", "https://github.com/snowtroll75-debug/trpg-prime/releases/download/v3.721.138/trg-prime.zip"]);
+equal("Z2 package.json agrees", JSON.parse(read("package.json")).version, "3.721.138");
 
 api.resetModuleRegistry();
 if (failures.length) {

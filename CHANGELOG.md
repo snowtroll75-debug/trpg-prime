@@ -2,6 +2,15 @@
 
 The full notes for every release are in `release-notes-<version>.md` beside this file; this changelog summarises from 3.697.0 onward.
 
+## 3.721.138 — 2 January 2027: runes bought on their own
+
+Full notes in `Reports/release-notes-3.721.138.md` (R-0216).
+
+- **Runes for weapons, armour and shields can be bought on their own** (Graham, 2 January 2027), with a Rune button beside the weapons and the armour on the Items tab. The rune comes on a Runestone: its printed price, and 80 gp for the stone unless you carry an empty one.
+- **Transfer Runes checks what the rune is for.** An armour rune no longer goes on a weapon, nor a weapon's Potency on a shield.
+- **A rune on ammunition cannot be transferred off it.**
+- **The same rune twice, or a second Potency, destroys the first,** as printed. Transfer Runes left both on the item.
+
 ## 3.721.137 — 2 January 2027: the Custom Spellbook
 
 Full notes in `Reports/release-notes-3.721.137.md` (R-0215).

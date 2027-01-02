@@ -301,7 +301,9 @@ export function isCracked(item) {
 }
 
 /**
- * The items that could give up a rune: anything that has one to give.
+ * The items that could give up a rune: anything that has one to give, but
+ * ammunition (3.721.138, R-0216; Graham, 2 January 2027: "Please block it"). A
+ * batch of arrows is a cheap way to come by a weapon's Potency.
  *
  * @param {Array} items
  * @returns {Array<{item:object, kind:string, entries:string[]}>}
@@ -309,6 +311,7 @@ export function isCracked(item) {
 export function transferSources(items = []) {
   const out = [];
   for (const item of items ?? []) {
+    if (item?.type === "ammunition") continue;
     const entries = splitRuneEntries(item?.system?.runes ?? "");
     if (!entries.length) continue;
     out.push({ item, kind: sourceKind(item), entries });

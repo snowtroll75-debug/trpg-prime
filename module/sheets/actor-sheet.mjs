@@ -199,6 +199,8 @@ import { aurasOf } from "../creature-auras.mjs";
 import { AURA_TOGGLE_TYPES, auraSwitchedOff, auraToggleable, auraToggleHint, auraToggleLine, auraToggleUpdate, hasAuraTrait } from "../aura-toggle.mjs";
 import { parseGrantList } from "../grants.mjs";
 import { spellBookSpells } from "../magic/spellbook.mjs";
+import { RUNE_KINDS, STORED_RUNE_FLAG } from "../rune-purchase.mjs";
+import { isRunestone } from "../rune-transfer.mjs";
 import { customBookSpells, isCustomSpellbook } from "../magic/custom-spellbook.mjs";
 
 /** What using an alchemical item is called, by its chapter section (3.721.39, R-0099). */
@@ -364,6 +366,7 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       perilTrigger: TRGActorSheet.perilTrigger,
       perilResolve: TRGActorSheet.perilResolve,
       addFromPicker: TRGActorSheet.addFromPicker,
+      buyRune: TRGActorSheet.buyRune,
       buildMagicItem: TRGActorSheet.buildMagicItem,
       throwBomb: TRGActorSheet.throwBomb,
       craftAtLevel: TRGActorSheet.craftAtLevel,
@@ -1836,6 +1839,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           row.bookLine = row.hasFormulae ? `${written.length} of ${FORMULA_BOOK_CAPACITY} formulae` : `${written.length} spell${written.length === 1 ? "" : "s"}`;
           row.bookTip = written.length ? [...written].sort((a, b) => a.localeCompare(b)).join(", ") : "Nothing written in it yet";
         }
+        // AND WHICH RUNE A RUNESTONE HOLDS (3.721.138, R-0216).
+        if (item.type === "gear" && isRunestone(item) && String(item.system?.runes ?? "").trim()) {
+          const kind = item.flags?.[SYSTEM_ID]?.[STORED_RUNE_FLAG]?.kind;
+          row.bookLine = `${item.system.runes}${RUNE_KINDS[kind] ? ` (${RUNE_KINDS[kind].toLowerCase()})` : ""}`;
+          row.bookTip = "The rune this stone holds. Transfer Runes moves it onto an item.";
+        }
         // A charged item's remaining PP is the number a player looks at
         // most, and until 3.235.5 it was invisible without opening the
         // item — the row showed quantity, price and weight for a wand
@@ -3153,6 +3162,12 @@ export class TRGActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
     if (!item) return;
     return craftAtLevel(this.actor, item);
+  }
+
+  /** A rune on its own, on a Runestone (3.721.138, R-0216). */
+  static async buyRune(event, target) {
+    const { buyRune } = await import("../rune-purchase-workflow.mjs");
+    return buyRune(this.actor, target.dataset.kind);
   }
 
   static async addFromPicker(event, target) {

@@ -18,7 +18,7 @@ import {
   TRANSFER_SOURCES,
   TRANSFER_TIME_DEFAULT,
   TRANSFER_TIME_OPTIONS,
-  addRuneEntry,
+  isRunestone,
   removeRuneEntry,
   sourceKind,
   splitRuneEntries,
@@ -27,6 +27,8 @@ import {
   transferSources,
   transferTargets
 } from "./rune-transfer.mjs";
+import { RUNE_KINDS, STORED_RUNE_FLAG, inscribeRune, runeMisfit } from "./rune-purchase.mjs";
+import { runeKindOf } from "./rune-bearing.mjs";
 
 const SYSTEM_ID = "trg-prime";
 
@@ -35,6 +37,12 @@ function esc(text) {
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
   );
+}
+
+/** ", for a shield": two stones of Potency I read alike without it (R-0216). */
+function madeFor(item) {
+  const label = RUNE_KINDS[item?.flags?.[SYSTEM_ID]?.[STORED_RUNE_FLAG]?.kind]?.toLowerCase();
+  return label ? `, for ${label === "armour" ? "" : "a "}${label}` : "";
 }
 
 /**
@@ -55,7 +63,7 @@ export async function promptRuneTransfer(actor) {
 
   if (!sources.length) {
     ui.notifications.warn(
-      `${actor?.name ?? "This character"} carries nothing with a rune on it to transfer.`
+      `${actor?.name ?? "This character"} carries nothing with a rune that can be transferred.`
     );
     return null;
   }
@@ -70,7 +78,7 @@ export async function promptRuneTransfer(actor) {
     .flatMap(({ item, entries }) =>
       entries.map(
         (entry) =>
-          `<option value="${esc(item.id)}::${esc(entry)}">${esc(entry)} — ${esc(item.name)}</option>`
+          `<option value="${esc(item.id)}::${esc(entry)}">${esc(entry)} — ${esc(item.name)}${madeFor(item)}</option>`
       )
     )
     .join("");
@@ -138,6 +146,14 @@ export async function promptRuneTransfer(actor) {
   if (!source || !target) return null;
   if (source.id === target.id) {
     ui.notifications.warn("A rune cannot be transferred to the item it is already on.");
+    return null;
+  }
+
+  // THE RIGHT KIND OF ITEM (3.721.138, R-0216): an armour rune does not go on
+  // a weapon, nor a weapon's Potency on a shield.
+  const misfit = runeMisfit(source, entry, target);
+  if (misfit) {
+    ui.notifications.warn(misfit);
     return null;
   }
 
@@ -209,11 +225,22 @@ export async function applyRuneTransfer(actor, degreeKey, setup) {
   const target = actor.items.get(setup.targetId);
 
   if (outcome.transferred && source && target) {
+    // THE SAME RUNE TWICE, OR A SECOND POTENCY, DESTROYS THE FIRST (R-0216).
+    const inscribed = inscribeRune(target, setup.entry);
+    // A stone keeps the kind of item its rune came off, for the same reason a
+    // bought one does; it is worth no more than it was.
+    const from = source.flags?.[SYSTEM_ID]?.[STORED_RUNE_FLAG]?.kind ?? runeKindOf(source);
+    const keeps = isRunestone(target) && from
+      ? { [`flags.${SYSTEM_ID}.${STORED_RUNE_FLAG}`]: { kind: from, entry: setup.entry, price: 0, level: Number(target.system?.itemLevel) || 0 } }
+      : {};
     await source.update({ "system.runes": removeRuneEntry(source.system?.runes ?? "", setup.entry) });
-    await target.update({ "system.runes": addRuneEntry(target.system?.runes ?? "", setup.entry) });
+    await target.update({ "system.runes": inscribed.field, ...keeps });
     lines.push(
       `<strong>${esc(setup.entry)}</strong> moves from ${esc(setup.sourceName)} to <strong>${esc(setup.targetName)}</strong>.`
     );
+    if (inscribed.destroyed.length) {
+      lines.push(`<em>${inscribed.destroyed.map(esc).join(", ")}, which was on it, is destroyed.</em>`);
+    }
   }
 
   if (outcome.crackSource && source) {

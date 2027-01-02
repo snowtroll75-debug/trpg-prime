@@ -8,6 +8,13 @@
 - **Two files that had never been seen to finish do finish:** `verify-checks-read-source` takes 12 minutes in the container used and `mutate-fixes-3685-3b` 55; both had been stopped at 5. `verify-checks-read-source` was failing: four (check, file) pairs it called vacuous, in `verify-fixes-3721-79` and `verify-fixes-3721-86`. All four read a file only to assert that something is absent from it, which that instrument cannot measure, so they are declared in its list of exceptions with their reasons. It passes, and its own mutation file passes (48 minutes).
 - **Checks:** every one of the 506 mutation files has now been run and passes: 472 untouched ones on 3.721.95 as released, 14 with that release, and the 16 re-anchored here after their change, with `mutate-fixes-3721-58` and `-65` (reported failing earlier; they pass), `mutate-fixes-3685-3b` and `mutate-checks-read-source`. All 511 verify files pass. Not live: nothing here runs in Foundry.
 
+## R-0216 — Runes bought on their own (3.721.138)
+
+- **Asked for by Graham**, 2 January 2027: "Runes for armour, shields and weapons should be able to be purchased separately, at the moment this is not possible."
+- **How:** `rune-purchase.mjs` (rules) and `rune-purchase-workflow.mjs` (the window) put the rune on a Runestone, with `flags.trg-prime.storedRune` saying what kind of item it is for and what it added to the stone's price and level; those come off when it leaves.
+- **Found on the way:** Transfer Runes checked neither the kind of item nor a rune already there. Both are put right.
+- **Blocked at his word:** a rune coming off ammunition.
+
 ## R-0215 — The Custom Spellbook (3.721.137)
 
 - **Asked for by Graham**, 2 January 2027: a book that spells of one tradition (or all, if High Magic) can be added to, never memorised from, and learned from with Learn a Spell.

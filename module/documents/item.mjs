@@ -19,6 +19,7 @@ import { applyCodexInheritance } from "../codex-inheritance-workflow.mjs";
 import { formLosesOf, naturalAlwaysReady } from "../combat/natural-ready.mjs";
 import { RUNESTONE_TRAITS_FLAG, runestoneRefusal, runestoneTraitsUpdate } from "../runestone.mjs";
 import { isCracked, isRunestone } from "../rune-transfer.mjs";
+import { STORED_RUNE_FLAG, emptiedStone } from "../rune-purchase.mjs";
 import { sendFirstAlone } from "./fresh-token-batch.mjs";
 
 // WHICH ITEMS CARRY RUNES: `runeKindOf` (rune-bearing.mjs), since 3.577.0.
@@ -362,6 +363,15 @@ export class TRGItem extends Item {
       if (stone) {
         foundry.utils.setProperty(changed, "system.traits", stone.traits);
         foundry.utils.setProperty(changed, `flags.${SYSTEM_ID}.${RUNESTONE_TRAITS_FLAG}`, stone.added);
+      }
+      // A BOUGHT RUNE LEAVING takes its price and level with it (R-0216).
+      const emptied = emptiedStone(this, changed.system.runes);
+      if (emptied) {
+        for (const [key, value] of Object.entries(emptied)) {
+          if (changed.system[key] === undefined || changed.system[key] === this.system[key]) changed.system[key] = value;
+        }
+        const flag = `flags.${SYSTEM_ID}.${STORED_RUNE_FLAG}`;
+        if (!foundry.utils.getProperty(changed, flag)?.entry) foundry.utils.setProperty(changed, flag, { kind: "", entry: "", price: 0, level: 0 });
       }
     }
     // Several feats convert an existing spell by setting `system.innate`

@@ -278,7 +278,7 @@ export function priceSelection(kind, quality, selection = [], { spells = [] } = 
 
     price += runePrice(kind, entry.key, entry.tier);
     if (rune?.parameter && rune.parameter.choices.length && !entry.parameter) {
-      problems.push(`${rune.name} needs a ${rune.parameter.label.toLowerCase()} chosen.`);
+      problems.push(`${rune.name} needs ${/^[aeiou]/i.test(rune.parameter.label) ? "an" : "a"} ${rune.parameter.label.toLowerCase()} chosen.`);
     }
     if (rune?.parameter?.perTier && entry.parameter) {
       const { types, allowed } = perTierChoices(entry.key, entry.parameter, entry.tier);
